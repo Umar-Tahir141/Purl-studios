@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <style>
     *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
     :root{
@@ -29,9 +31,9 @@
     ══════════════════════════════ */
     nav{
       position:fixed;top:0;left:0;right:0;z-index:300;
-      height:72px;
+      height:auto;
       display:flex;align-items:center;justify-content:space-between;
-      padding:0 52px;
+      padding:10px 52px;
       background:var(--purple);
       border-bottom:1px solid rgba(233,226,177,0.12);
       transition:box-shadow 0.3s,background 0.3s;
@@ -42,17 +44,13 @@
     }
 
     /* LOGO */
+    .logo-purl{
+        width:120px;
+        height:auto;
+        display:block;
+      }
     .logo{text-decoration:none;display:flex;align-items:baseline;gap:1px;}
-    .logo-word{
-      font-family:'Playfair Display',serif;
-      font-size:22px;font-weight:800;
-      color:var(--cream);letter-spacing:-0.3px;
-    }
-    .logo-dot{
-      font-family:'Playfair Display',serif;
-      font-size:27px;font-weight:700;
-      color:rgba(233,226,177,0.45);line-height:1;
-    }
+    
 
     /* NAV LINKS — inline desktop */
     .nav-links{
@@ -62,7 +60,7 @@
     .nav-links li a{
       position:relative;
       display:inline-block;
-      font-size:15px;font-weight:400;letter-spacing:0.25px;
+      font-size:18px;font-weight:400;letter-spacing:0.25px;
       color:rgba(233,226,177,0.7);
       text-decoration:none;
       padding:8px 16px;
@@ -120,19 +118,56 @@
 
     /* right side of nav */
     .nav-right{display:flex;align-items:center;gap:14px;}
-    .nav-cta{
-      display:inline-flex;align-items:center;gap:7px;
-      background:var(--cream);color:var(--purple);
-      font-size:15px;font-weight:700;letter-spacing:0.3px;
-      padding:9px 20px;border-radius:100px;
-      text-decoration:none;
-      transition:background 0.2s,transform 0.15s,box-shadow 0.2s;
-    }
-    .nav-cta:hover{background:var(--off-white);transform:translateY(-1px);box-shadow:0 6px 20px rgba(233,226,177,0.25);}
-    .nav-cta svg{width:12px;height:12px;transition:transform 0.2s;}
-    .nav-cta:hover .cta-icon{transform: scale(1.1);}
-    .cta-icon{width:16px;height:16px;transition:transform 0.3s ease,filter 0.3s ease;}
+       .button{
+      position:relative;
+      overflow:hidden;
 
+      padding:10px 24px;
+      border:2px solid white;
+      border-radius:100px;
+
+      color:white;
+      text-decoration:none;
+      font-size:18px;
+      font-weight:bold;
+
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+
+      cursor:pointer;
+    }
+
+    .button__label{
+      position:relative;
+      z-index:2;
+      transition:color 0.3s ease;
+    }
+
+    .button__flair{
+      position:absolute;
+
+      width:250px;
+      height:250px;
+
+      background:#e9e2b1;
+      border-radius:50%;
+
+      z-index:1;
+
+      left:0;
+      top:0;
+
+      transform:translate(-50%, -50%) scale(0);
+      pointer-events:none;
+    }
+
+    .button:hover .button__label{
+      color:#550273;
+    }
+    .button:hover{
+      border-color:#550273;
+    }
 
 /* default */
 .cta-icon .circle {
@@ -372,7 +407,7 @@
     @media(max-width:600px){
       /* ── Nav: hide links + CTA, show hamburger, center logo ── */
       nav{
-        padding:0 20px;
+        padding:10px 20px;
         justify-content:center;
         position:relative;
       }
@@ -381,6 +416,7 @@
  
       /* logo centered via absolute positioning of hamburger */
       .logo{position:relative;z-index:1;}
+      
  
       /* hamburger appears on far right */
       .mob-hamburger{
@@ -532,7 +568,8 @@
 <nav id="navbar">
 
   <a href="#" class="logo">
-    <span class="logo-word">Purl Studios</span><span class="logo-dot">.</span>
+    <img src={{ asset('images/purl-studios-bg.png') }} alt="purl-sutdio-logo" class="logo-purl">
+    <!-- <span class="logo-word">Purl Studios</span><span class="logo-dot">.</span> -->
   </a>
 
   <ul class="nav-links">
@@ -543,10 +580,15 @@
   </ul>
 
   <div class="nav-right">
-    <a href="#" class="nav-cta">
-      Login
-      <img src={{ asset('images/login-icon.png') }} alt="Arrow icon" class="cta-icon">
-    </a>
+     <a href="#" class="button">
+
+    <span class="button__flair"></span>
+
+    <span class="button__label">
+      Purl Studios
+    </span>
+
+  </a>
   </div>
 
    <!-- mobile hamburger — only shown on mobile via CSS -->
@@ -564,7 +606,9 @@
 <div class="mob-drawer" id="mobDrawer">
  
   <div class="mob-drawer-head">
-    <a href="#" class="mob-drawer-logo">Purl Studios.</a>
+    <a href="#" class="mob-drawer-logo">
+      <img src={{ asset('images/purl-studios-bg.png') }} alt="Purl Studios Logo" class="logo-purl">
+    </a>
     <div class="mob-drawer-close" id="mobClose">
       <svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke-linecap="round"/></svg>
     </div>
@@ -742,5 +786,49 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 </script>
+
+ <script>
+
+    const button = document.querySelector(".button");
+    const flair = document.querySelector(".button__flair");
+
+    // Mouse move inside button
+    button.addEventListener("mousemove", (e) => {
+
+      const rect = button.getBoundingClientRect();
+
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      gsap.set(flair, {
+        x: x,
+        y: y
+      });
+
+    });
+
+    // Mouse enter
+    button.addEventListener("mouseenter", () => {
+
+      gsap.to(flair, {
+        scale: 1,
+        duration: 0.4,
+        ease: "power2.out"
+      });
+
+    });
+
+    // Mouse leave
+    button.addEventListener("mouseleave", () => {
+
+      gsap.to(flair, {
+        scale: 0,
+        duration: 0.4,
+        ease: "power2.out"
+      });
+
+    });
+
+  </script>
 </body>
 </html>
