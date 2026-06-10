@@ -59,23 +59,14 @@ nav.scrolled{box-shadow:0 2px 24px rgba(26,18,8,0.06)}
   display:flex;align-items:center;gap:10px;
 }
 .nav-logo-mark{
-  width:32px;height:32px;
-  border:1.5px solid var(--gold);
-  border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  position:relative;
+ display:block;
 }
-.nav-logo-mark::after{
-  content:'';
-  width:8px;height:8px;
-  border-radius:50%;
-  background:var(--gold);
-  animation:pulse-ring 2.4s ease-in-out infinite;
+.nav-logo-mark img{
+  max-width:220px;height:auto;
+  width:100%;
+  object-fit:cover;
 }
-@keyframes pulse-ring{
-  0%,100%{transform:scale(1);opacity:1}
-  50%{transform:scale(0.6);opacity:0.5}
-}
+
 
 .nav-links{
   display:flex;gap:40px;list-style:none;
@@ -695,7 +686,13 @@ footer{
 .footer-logo{
   font-family:var(--serif);font-size:24px;font-weight:500;
   color:var(--gold-light);
-  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+  display:flex;align-items:center;gap:12px;
+}
+
+.footer-img{
+  max-width:220px !important ;height:auto;
+  width:100%;
+  object-fit:cover;
 }
 .footer-tagline{font-size:13px;color:rgba(197,178,155,0.5);line-height:1.6;font-weight:300;max-width:260px}
 .footer-col h4{
@@ -776,8 +773,9 @@ footer{
 <!-- NAV -->
 <nav id="nav">
   <div class="nav-logo">
-    <div class="nav-logo-mark"></div>
-    Pulse Studios
+    <div class="nav-logo-mark">
+        <img src="{{ asset('images/logo-purlstudios.png') }}" alt="Logo">
+    </div>
   </div>
   <ul class="nav-links">
     <li><a href="#capabilities">Capabilities</a></li>
@@ -1252,8 +1250,7 @@ footer{
     <div class="footer-top">
       <div>
         <div class="footer-logo">
-          <div class="nav-logo-mark" style="border-color:rgba(201,146,42,0.4)"></div>
-          Pulse Studios
+          <img src="{{ asset('images/logo-purlstudios.png') }}" alt="Logo" class="footer-img">
         </div>
         <div class="footer-tagline">The connected platform for modern fashion manufacturing. Lower minimums, faster timelines, better results.</div>
       </div>
