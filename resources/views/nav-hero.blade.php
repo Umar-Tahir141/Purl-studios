@@ -60,7 +60,7 @@
     .nav-links li a{
       position:relative;
       display:inline-block;
-      font-size:18px;font-weight:400;letter-spacing:0.25px;
+      font-size:16px;font-weight:400;letter-spacing:0.25px;
       color:rgba(233,226,177,0.7);
       text-decoration:none;
       padding:8px 16px;
@@ -128,7 +128,7 @@
 
       color:white;
       text-decoration:none;
-      font-size:18px;
+      font-size:16px;
       font-weight:bold;
 
       display:inline-flex;
