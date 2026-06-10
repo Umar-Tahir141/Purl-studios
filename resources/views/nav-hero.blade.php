@@ -39,7 +39,7 @@
       transition:box-shadow 0.3s,background 0.3s;
     }
     nav.scrolled{
-      background:var(--charcoal-mid);
+      background:#550273;
       box-shadow:0 4px 32px rgba(0,0,0,0.35);
     }
 
