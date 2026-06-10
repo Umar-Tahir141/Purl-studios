@@ -62,7 +62,7 @@
     .nav-links li a{
       position:relative;
       display:inline-block;
-      font-size:13.5px;font-weight:400;letter-spacing:0.25px;
+      font-size:15px;font-weight:400;letter-spacing:0.25px;
       color:rgba(233,226,177,0.7);
       text-decoration:none;
       padding:8px 16px;
@@ -123,14 +123,40 @@
     .nav-cta{
       display:inline-flex;align-items:center;gap:7px;
       background:var(--cream);color:var(--purple);
-      font-size:12.5px;font-weight:700;letter-spacing:0.3px;
+      font-size:15px;font-weight:700;letter-spacing:0.3px;
       padding:9px 20px;border-radius:100px;
       text-decoration:none;
       transition:background 0.2s,transform 0.15s,box-shadow 0.2s;
     }
     .nav-cta:hover{background:var(--off-white);transform:translateY(-1px);box-shadow:0 6px 20px rgba(233,226,177,0.25);}
     .nav-cta svg{width:12px;height:12px;transition:transform 0.2s;}
-    .nav-cta:hover svg{transform:translate(2px,-2px);}
+    .nav-cta:hover .cta-icon{transform: scale(1.1);}
+    .cta-icon{width:16px;height:16px;transition:transform 0.3s ease,filter 0.3s ease;}
+
+
+/* default */
+.cta-icon .circle {
+  fill: #550273;
+  transition: filter 0.3s ease;
+}
+
+.cta-icon .arrow {
+  fill: #E9E2B1;
+  transform: translateX(-6px);
+  transition: transform 0.3s ease, fill 0.3s ease;
+}
+
+/* hover */
+.nav-cta:hover .cta-icon .arrow {
+  transform: translateX(0);
+  fill: #550273;
+}
+
+.nav-cta:hover .cta-icon .circle {
+  filter: brightness(1.2);
+}
+
+    
 
     /* ══════════════════════════════
        HERO — white left, purple right, REAL image prominent
@@ -518,8 +544,8 @@
 
   <div class="nav-right">
     <a href="#" class="nav-cta">
-      Start a Project
-      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+      Login
+      <img src={{ asset('images/login-icon.png') }} alt="Arrow icon" class="cta-icon">
     </a>
   </div>
 
