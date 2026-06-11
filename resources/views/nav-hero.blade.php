@@ -29,15 +29,30 @@
     /* ══════════════════════════════
        NAVBAR — deep purple bg
     ══════════════════════════════ */
-    nav{
-      position:fixed;top:0;left:0;right:0;z-index:300;
-      height:auto;
-      display:flex;align-items:center;justify-content:space-between;
-      padding:10px 52px;
-      background:var(--purple);
-      border-bottom:1px solid rgba(233,226,177,0.12);
-      transition:box-shadow 0.3s,background 0.3s;
-    }
+   nav {
+  position: fixed;
+  top: 20px;              /* distance from top */
+  left: 50%;
+  transform: translateX(-50%);
+
+  z-index: 300;
+
+  width: calc(100% - 40px);
+  max-width: 1170px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 20px 52px;
+
+  background: var(--purple);
+  border-radius: 50px;
+  border-bottom: 1px solid rgba(233,226,177,0.12);
+
+  transition: all 0.3s ease;
+}
+
     nav.scrolled{
       background:#550273;
       box-shadow:0 4px 32px rgba(0,0,0,0.35);
@@ -45,7 +60,8 @@
 
     /* LOGO */
     .logo-purl{
-        width:120px;
+        max-width:90px;
+        width: 100%;
         height:auto;
         display:block;
       }
@@ -60,7 +76,7 @@
     .nav-links li a{
       position:relative;
       display:inline-block;
-      font-size:16px;font-weight:400;letter-spacing:0.25px;
+      font-size:14px;font-weight:400;letter-spacing:0.25px;
       color:rgba(233,226,177,0.7);
       text-decoration:none;
       padding:8px 16px;
@@ -128,7 +144,7 @@
 
       color:white;
       text-decoration:none;
-      font-size:16px;
+      font-size:14px;
       font-weight:bold;
 
       display:inline-flex;
@@ -202,7 +218,7 @@
       grid-template-columns:55% 45%;
       overflow:hidden;
       background:var(--white);
-      padding-top:72px;
+
     }
 
     /* LEFT — text content on white */
@@ -585,7 +601,7 @@
     <span class="button__flair"></span>
 
     <span class="button__label">
-      Purl Studios
+      PurlStudios OS
     </span>
 
   </a>
