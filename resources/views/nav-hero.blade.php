@@ -44,7 +44,7 @@
   align-items: center;
   justify-content: space-between;
 
-  padding: 20px 52px;
+  padding: 14px 52px;
 
   background: var(--purple);
   border-radius: 50px;
