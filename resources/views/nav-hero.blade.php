@@ -224,7 +224,7 @@
     /* LEFT — text content on white */
     .hero-content{
       display:flex;flex-direction:column;justify-content:center;
-      padding:60px 56px 80px 64px;
+      padding:112px 56px 80px 64px;
       position:relative;background:var(--white);z-index:2;
     }
     .hero-content::after{
@@ -236,7 +236,7 @@
     }
 
     .eyebrow{
-      display:inline-flex;align-items:center;gap:8px;
+      display:none;align-items:center;gap:8px;
       background:rgba(85,2,115,0.07);
       border:1px solid rgba(85,2,115,0.18);
       border-radius:100px;padding:6px 16px 6px 8px;
@@ -245,10 +245,10 @@
     }
     .eyebrow-dot{
       width:20px;height:20px;border-radius:50%;background:var(--purple);
-      display:flex;align-items:center;justify-content:center;
+      display:none;align-items:center;justify-content:center;
     }
     .eyebrow-dot svg{width:10px;height:10px;}
-    .eyebrow-text{font-size:10.5px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--purple);}
+    .eyebrow-text{font-size:10.5px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--purple); display:none}
 
     .headline{
       font-family:poppins, sans-serif;
@@ -539,7 +539,7 @@
       .mob-drawer-cta svg{width:13px;height:13px;stroke:var(--purple);fill:none;stroke-width:2;}
  
       /* hero adjustments */
-      .hero{grid-template-columns:1fr;padding-top:72px;}
+      .hero{grid-template-columns:1fr;padding-top:1px;}
       .hero-content{padding:40px 24px 56px;}
       .hero-img-panel{height:60vw;}
       .img-blend{width:0;}
@@ -575,7 +575,19 @@
       .mob-hamburger{display:flex;}
       .mob-drawer,.mob-backdrop{display:flex;}
       .mob-backdrop{display:block;}
+      .stat-num{
+      font-family:poppins, sans-serif;
+      font-size:25px;font-weight:800;color:var(--purple);
+      line-height:1;margin-bottom:5px;letter-spacing:-0.5px;
     }
+    .stat-lbl{font-size:7.5px;font-weight:400;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-mid);opacity:0.7;}
+
+    .stats {
+        padding-top:0px;
+    }
+}
+    
+
   </style>
 </head>
 <body>
@@ -654,8 +666,7 @@
   </ul>
  
   <a href="#" class="mob-drawer-cta">
-    Start a Project
-    <svg viewBox="0 0 14 14"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+    PurlStudios OS
   </a>
  
 </div>
@@ -726,7 +737,7 @@
     <div class="img-blend"></div>
 
     <!-- floating chip top -->
-    <div class="hero-chip">
+    <div class="hero-chip" style="display:none">
       <div class="chip-icon">
         <svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7"/><path d="M9 5v4l2.5 1.8"/></svg>
       </div>
