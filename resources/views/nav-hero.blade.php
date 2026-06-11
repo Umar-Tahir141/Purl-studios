@@ -38,7 +38,7 @@
   z-index: 300;
 
   width: calc(100% - 40px);
-  max-width: 1170px;
+  max-width: 90%;
 
   display: flex;
   align-items: center;
