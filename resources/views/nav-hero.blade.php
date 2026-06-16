@@ -506,7 +506,7 @@
       .mob-drawer-links a{
         display:flex;align-items:center;justify-content:space-between;
         font-size:16px;font-weight:400;
-        color:rgba(233,226,177,0.65);
+        color:#fff;
         text-decoration:none;
         padding:16px 12px;
         border-bottom:1px solid rgba(233,226,177,0.07);
@@ -525,7 +525,7 @@
       .mob-drawer-cta{
         margin:24px 20px 0;
         display:flex;
-        background:var(--cream);color:var(--purple);
+        background:var(--purple);color:#fff;
         font-size:13.5px;font-weight:700;letter-spacing:0.3px;
         padding:14px 24px;border-radius:100px;
         text-decoration:none;
