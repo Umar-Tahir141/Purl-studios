@@ -229,7 +229,7 @@
     }
 
     /* Purplish glassmorphic overlay */
-    .hero-overlay{
+    /* .hero-overlay{
       position:absolute;inset:0;z-index:1;
       background:linear-gradient(
         135deg,
@@ -239,7 +239,7 @@
         rgba(20,5,50,0.82) 100%
       );
       backdrop-filter:blur(1px);
-    }
+    } */
 
     /* Content layer */
     .hero-content{
@@ -279,7 +279,7 @@
     .hero-title em{
       font-style:italic;
       font-weight:500;
-      color:var(--cream);
+      color:#fff;
     }
 
     .hero-subtitle{
@@ -326,7 +326,7 @@
     .glass-box-label{
       font-family:'Inter',sans-serif;
       font-size:9px;letter-spacing:0.2em;text-transform:uppercase;
-      color:var(--cream);
+      color:#fff;
       margin-bottom:24px;
       padding-bottom:16px;
       border-bottom:1px solid rgba(201,146,42,0.2);
@@ -372,7 +372,7 @@
     }
     .glass-badge-dot{
       width:8px;height:8px;border-radius:50%;
-      background:var(--cream);
+      background:#fff;
       flex-shrink:0;
       box-shadow:0 0 8px rgba(201,146,42,0.6);
       animation:pulse-dot 2s ease-in-out infinite;
@@ -387,7 +387,7 @@
       line-height:1.4;
     }
     .glass-badge-text strong{
-      color:var(--cream);font-weight:500;
+      color:#fff;font-weight:500;
       display:block;font-size:13px;
     }
 
@@ -539,7 +539,7 @@
  
       /* hero adjustments */
       .hero{min-height:auto;padding-top:100px;margin-top: -60px;}
-      .hero-title{font-size: 34px;}
+      .hero-title{font-size: 32px;}
       .hero-subtitle{
         line-height:1.4;
         font-weight:300;
@@ -664,7 +664,7 @@
       muted
       loop
       playsinline
-      poster="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1800&q=80&auto=format&fit=crop"
+      poster="{{ asset('images/vid-poster.jpg') }}"
     >
       <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
     </video>
