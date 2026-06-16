@@ -152,6 +152,9 @@
     .button-hero{
           max-width: 170px !important;
     padding: 14px 24px !important;
+    color: #fff !important;
+    background: var(--purple) !important;
+    border: 2px solid var(--purple) !important;
     }
 
     .button__label{
