@@ -229,17 +229,14 @@
     }
 
     /* Purplish glassmorphic overlay */
-    /* .hero-overlay{
+    .hero-overlay{
       position:absolute;inset:0;z-index:1;
-      background:linear-gradient(
-        135deg,
-        rgba(60,20,90,0.72) 0%,
-        rgba(80,30,120,0.60) 30%,
-        rgba(40,10,70,0.75) 60%,
-        rgba(20,5,50,0.82) 100%
-      );
-      backdrop-filter:blur(1px);
-    } */
+     background:linear-gradient( 135deg, rgba(60,20,90,0.52) 0%, 
+                                rgba(80,30,120,0.40) 30%, 
+                                rgba(40,10,70,0.35) 60%, 
+                                rgba(20,5,50,0.52) 100% );
+      /* backdrop-filter:blur(1px); */
+    }
 
     /* Content layer */
     .hero-content{
