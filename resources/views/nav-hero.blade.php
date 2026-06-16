@@ -214,7 +214,8 @@
       position:relative;
       min-height:100vh;
       display:flex;align-items:center;
-      padding-top:76px;
+      padding-top:7rem;
+      padding-bottom:2.5rem;
       overflow:hidden;
     }
 
@@ -268,7 +269,7 @@
     .hero-eyebrow::before{content:'';width:32px;height:1px;background:rgba(201,146,42,0.7)}
 
     .hero-title{
-      font-size:clamp(44px,5.5vw,76px);
+      font-size:58px;
       font-weight:500;
       line-height:1.05;
       letter-spacing:-0.01em;
@@ -392,7 +393,7 @@
 
     /* ── TICKER ── */
     .ticker-wrap{
-      position:fixed;bottom:0;left:0;right:0;z-index:100;
+      position:static;bottom:0;left:0;right:0;z-index:100;
       height:38px;overflow:hidden;
       border-top:1px solid rgba(85,2,115,0.1);
       background:var(--white);
