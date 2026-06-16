@@ -142,97 +142,183 @@ nav.scrolled{box-shadow:0 2px 24px rgba(26,18,8,0.06)}
 
 /* ── HERO ── */
 .hero{
+  position:relative;
   min-height:100vh;
-  display:grid;grid-template-columns:1fr 1fr;
+  display:flex;align-items:center;
   padding-top:76px;
-  position:relative;
+  overflow:hidden;
 }
+
+/* Video background */
+.hero-video-wrap{
+  position:absolute;inset:0;z-index:0;
+}
+.hero-video-wrap video{
+  width:100%;height:100%;
+  object-fit:cover;object-position:center;
+}
+
+/* Purplish glassmorphic overlay */
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(
+    135deg,
+    rgba(60,20,90,0.72) 0%,
+    rgba(80,30,120,0.60) 30%,
+    rgba(40,10,70,0.75) 60%,
+    rgba(20,5,50,0.82) 100%
+  );
+  backdrop-filter:blur(2px);
+}
+
+/* Content layer */
+.hero-content{
+  position:relative;z-index:2;
+  width:100%;
+  max-width:1280px;
+  margin:0 auto;
+  padding:0 64px;
+  display:grid;
+  grid-template-columns:1fr 420px;
+  gap:64px;
+  align-items:center;
+}
+
+/* Left side */
 .hero-left{
-  display:flex;flex-direction:column;justify-content:center;
-  padding:80px 64px 80px 64px;
-  border-right:1px solid var(--border);
-  position:relative;
+  display:flex;flex-direction:column;
+  gap:0;
 }
 .hero-eyebrow{
   font-family:var(--mono);
-  font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
-  color:var(--gold);
-  margin-bottom:32px;
+  font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
+  color:rgba(201,146,42,0.9);
+  margin-bottom:28px;
   display:flex;align-items:center;gap:12px;
 }
-.hero-eyebrow::before{content:'';width:32px;height:1px;background:var(--gold)}
+.hero-eyebrow::before{content:'';width:32px;height:1px;background:rgba(201,146,42,0.7)}
+
 .hero-title{
   font-family:var(--serif);
-  font-size:clamp(52px,6vw,88px);
+  font-size:clamp(44px,5.5vw,76px);
   font-weight:300;
-  line-height:1.0;
+  line-height:1.05;
   letter-spacing:-0.01em;
-  color:var(--espresso);
-  margin-bottom:32px;
+  color:#FAF8F4;
+  margin-bottom:28px;
 }
 .hero-title em{
   font-style:italic;
   font-weight:300;
-  color:var(--gold);
+  color:var(--gold-mid);
 }
+
 .hero-subtitle{
   font-size:16px;font-weight:300;
-  color:var(--stone);
-  line-height:1.75;
-  max-width:400px;
-  margin-bottom:48px;
+  color:rgba(250,248,244,0.65);
+  line-height:1.8;
+  max-width:520px;
+  margin-bottom:44px;
 }
-.hero-actions{display:flex;gap:14px;align-items:center;margin-bottom:72px}
-.hero-stats{
-  display:flex;gap:0;
-  border-top:1px solid var(--border);
-  padding-top:32px;
-}
-.hero-stat{
-  flex:1;
-  padding-right:32px;
-  border-right:1px solid var(--border);
-  margin-right:32px;
-}
-.hero-stat:last-child{border-right:none;margin-right:0;padding-right:0}
-.stat-val{
-  font-family:var(--serif);
-  font-size:36px;font-weight:600;
+
+/* Hero CTA button — styled like nav's btn-gold but inverted for dark bg */
+.hero-cta{
+  font-family:var(--sans);
+  font-size:12px;font-weight:500;
+  letter-spacing:0.12em;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:10px;
+  padding:16px 40px;
+  background:var(--gold);
   color:var(--espresso);
-  line-height:1;margin-bottom:6px;
+  border:1px solid var(--gold);
+  border-radius:2px;
+  cursor:pointer;
+  transition:all 0.25s ease;
+  align-self:flex-start;
 }
-.stat-lbl{
+.hero-cta:hover{
+  background:transparent;
+  color:var(--gold-light);
+  border-color:var(--gold-light);
+}
+
+/* Right side — glassmorphic info box */
+.hero-glass-box{
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:4px;
+  padding:40px 36px;
+  display:flex;flex-direction:column;
+  gap:0;
+}
+.glass-box-label{
   font-family:var(--mono);
-  font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
-  color:var(--stone-light);
+  font-size:9px;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:24px;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(201,146,42,0.2);
 }
-.hero-right{
-  position:relative;overflow:hidden;
+.glass-stats{
+  display:flex;flex-direction:column;gap:0;
 }
-.hero-img{
-  width:100%;height:100%;
-  object-fit:cover;object-position:center;
+.glass-stat{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 0;
+  border-bottom:1px solid rgba(255,255,255,0.07);
 }
-.hero-img-overlay{
-  position:absolute;inset:0;
-  background:linear-gradient(to right,rgba(250,248,244,0.18) 0%,transparent 40%);
+.glass-stat:last-child{border-bottom:none}
+.glass-stat-label{
+  font-size:12px;font-weight:300;
+  color:rgba(250,248,244,0.55);
+  letter-spacing:0.02em;
 }
-.hero-badge{
-  position:absolute;bottom:48px;left:48px;
-  background:rgba(250,248,244,0.95);
-  backdrop-filter:blur(12px);
-  border:1px solid var(--border-gold);
-  padding:20px 28px;
+.glass-stat-val{
+  font-family:var(--serif);
+  font-size:22px;font-weight:600;
+  color:#FAF8F4;
+  letter-spacing:-0.01em;
+}
+.glass-stat-val span{
+  font-size:13px;font-weight:300;
+  color:rgba(250,248,244,0.5);
+  margin-left:4px;
+  font-family:var(--mono);
+  letter-spacing:0.06em;
+}
+.glass-divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,146,42,0.3),transparent);
+  margin:24px 0;
+}
+.glass-badge{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;
+  background:rgba(201,146,42,0.1);
+  border:1px solid rgba(201,146,42,0.2);
   border-radius:2px;
 }
-.hero-badge-val{
-  font-family:var(--serif);
-  font-size:28px;font-weight:600;
-  color:var(--espresso);line-height:1;
+.glass-badge-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold);
+  flex-shrink:0;
+  box-shadow:0 0 8px rgba(201,146,42,0.6);
+  animation:pulse-dot 2s ease-in-out infinite;
 }
-.hero-badge-lbl{
-  font-size:11px;color:var(--stone);margin-top:4px;
-  font-family:var(--mono);letter-spacing:0.08em;text-transform:uppercase;
+@keyframes pulse-dot{
+  0%,100%{box-shadow:0 0 8px rgba(201,146,42,0.6)}
+  50%{box-shadow:0 0 16px rgba(201,146,42,0.9),0 0 24px rgba(201,146,42,0.3)}
+}
+.glass-badge-text{
+  font-size:12px;font-weight:300;
+  color:rgba(250,248,244,0.7);
+  line-height:1.4;
+}
+.glass-badge-text strong{
+  color:var(--gold-mid);font-weight:500;
+  display:block;font-size:13px;
 }
 
 /* ── SECTION COMMONS ── */
@@ -792,40 +878,75 @@ footer{
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-left">
-    <div class="hero-eyebrow">Fashion Manufacturing Platform</div>
-    <h1 class="hero-title">
-      Craft.<br>
-      <em>Source.</em><br>
-      Deliver.
-    </h1>
-    <p class="hero-subtitle">Work with specialised factories, lower minimums, and flexible production — all through one connected platform built for the brands of tomorrow.</p>
-    <div class="hero-actions">
-      <a href="#" class="btn btn-large">Start Building Free</a>
-      <a href="#process" class="btn btn-gold-outline">See How It Works</a>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <div class="stat-val">50–100</div>
-        <div class="stat-lbl">Min. Order Qty</div>
-      </div>
-      <div class="hero-stat">
-        <div class="stat-val">5–8</div>
-        <div class="stat-lbl">Week Lead Time</div>
-      </div>
-      <div class="hero-stat">
-        <div class="stat-val">30+</div>
-        <div class="stat-lbl">Vetted Factories</div>
-      </div>
-    </div>
+
+  <!-- Looping muted background video -->
+  <div class="hero-video-wrap">
+    <video
+      autoplay
+      muted
+      loop
+      playsinline
+      poster="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1800&q=80&auto=format&fit=crop"
+    >
+      <!-- Fashion/manufacturing free-use video -->
+      <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
+      <!-- Fallback source -->
+      <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
+    </video>
   </div>
-  <div class="hero-right">
-    <img class="hero-img" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=85&auto=format&fit=crop" alt="Fashion atelier with fabric swatches" loading="eager">
-    <div class="hero-img-overlay"></div>
-    <div class="hero-badge">
-      <div class="hero-badge-val">400+</div>
-      <div class="hero-badge-lbl">Brands Served Worldwide</div>
+
+  <!-- Purplish glassmorphic overlay -->
+  <div class="hero-overlay"></div>
+
+  <!-- Content -->
+  <div class="hero-content">
+
+    <!-- LEFT: heading + subheading + CTA -->
+    <div class="hero-left">
+      <div class="hero-eyebrow">Fashion Manufacturing Platform</div>
+      <h1 class="hero-title">
+        Focus on Building the<br>
+        Fashion Brand You<br>
+        <em>Believe In.</em>
+      </h1>
+      <p class="hero-subtitle">Behind every successful brand is a reliable production process. We'll handle the suppliers, sampling, production coordination, and manufacturing complexity. You stay focused on creating products, growing your community, and building a brand that lasts.</p>
+      <a href="#" class="hero-cta">Start Building Free <i class="ti ti-arrow-right"></i></a>
     </div>
+
+    <!-- RIGHT: glassmorphic info box -->
+    <div class="hero-glass-box">
+      <div class="glass-box-label">Platform at a glance</div>
+
+      <div class="glass-stats">
+        <div class="glass-stat">
+          <div class="glass-stat-label">Minimum Order Quantity</div>
+          <div class="glass-stat-val">50 <span>units</span></div>
+        </div>
+        <div class="glass-stat">
+          <div class="glass-stat-label">Average Lead Time</div>
+          <div class="glass-stat-val">5–8 <span>weeks</span></div>
+        </div>
+        <div class="glass-stat">
+          <div class="glass-stat-label">Vetted Factories</div>
+          <div class="glass-stat-val">30+ <span>global</span></div>
+        </div>
+        <div class="glass-stat">
+          <div class="glass-stat-label">Brands Served</div>
+          <div class="glass-stat-val">400+ <span>worldwide</span></div>
+        </div>
+      </div>
+
+      <div class="glass-divider"></div>
+
+      <div class="glass-badge">
+        <div class="glass-badge-dot"></div>
+        <div class="glass-badge-text">
+          <strong>Free to start</strong>
+          Create an account and receive quotes at no cost — you only pay when you enter production.
+        </div>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -858,227 +979,13 @@ footer{
 </div>
 
 <!-- CAPABILITIES -->
-<section class="capabilities" id="capabilities">
-  <div class="section-wrap">
-    <div class="caps-head reveal">
-      <div>
-        <div class="section-eyebrow">Manufacturing Capabilities</div>
-        <h2 class="section-title">More Than Any Single<br><em>Factory Can Offer</em></h2>
-      </div>
-      <div>
-        <p class="section-body">With 30+ factories in our network, Pulse Studios covers the full range of apparel manufacturing — from intimate 50-piece drops to 3,000+ unit production runs without compromise.</p>
-        <a href="#" class="btn btn-gold" style="margin-top:28px">Explore All Capabilities <i class="ti ti-arrow-right"></i></a>
-      </div>
-    </div>
-    <div class="caps-grid reveal">
-      <div class="cap-card">
-        <div class="cap-card-img">
-          <img src="https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?w=600&q=80&auto=format&fit=crop" alt="Cut and sew manufacturing" loading="lazy">
-        </div>
-        <div class="cap-card-body">
-          <div class="cap-card-icon"><i class="ti ti-scissors" aria-hidden="true"></i></div>
-          <div class="cap-card-name">Cut &amp; Sew</div>
-          <div class="cap-card-desc">All clothing types from jersey, fleece, french terry, and waffle knit — covering the full range of essential styles and fits.</div>
-        </div>
-      </div>
-      <div class="cap-card">
-        <div class="cap-card-img">
-          <img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=600&q=80&auto=format&fit=crop" alt="Outerwear jacket manufacturing" loading="lazy">
-        </div>
-        <div class="cap-card-body">
-          <div class="cap-card-icon"><i class="ti ti-cloud-rain" aria-hidden="true"></i></div>
-          <div class="cap-card-name">Outerwear</div>
-          <div class="cap-card-desc">Jackets and pants in nylon, polyester, or cotton twill and canvas fabrics engineered for performance and style.</div>
-        </div>
-      </div>
-      <div class="cap-card">
-        <div class="cap-card-img">
-          <img src="https://images.unsplash.com/photo-1483721310020-03333e577078?w=600&q=80&auto=format&fit=crop" alt="Activewear performance fabric" loading="lazy">
-        </div>
-        <div class="cap-card-body">
-          <div class="cap-card-icon"><i class="ti ti-bolt" aria-hidden="true"></i></div>
-          <div class="cap-card-name">Activewear</div>
-          <div class="cap-card-desc">Engineered for high-intensity training, running, and yoga. Built from technical performance fabrics that move with the body.</div>
-        </div>
-      </div>
-      <div class="cap-card">
-        <div class="cap-card-img">
-          <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&q=80&auto=format&fit=crop" alt="Denim manufacturing" loading="lazy">
-        </div>
-        <div class="cap-card-body">
-          <div class="cap-card-icon"><i class="ti ti-wash" aria-hidden="true"></i></div>
-          <div class="cap-card-name">Denim</div>
-          <div class="cap-card-desc">Various washes and constructions — from raw selvedge to fully distressed and faded. Custom developments welcome.</div>
-        </div>
-      </div>
-      <div class="cap-card">
-        <div class="cap-card-img">
-          <img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=80&auto=format&fit=crop" alt="Knitwear manufacturing" loading="lazy">
-        </div>
-        <div class="cap-card-body">
-          <div class="cap-card-icon"><i class="ti ti-wave-square" aria-hidden="true"></i></div>
-          <div class="cap-card-name">Knitwear</div>
-          <div class="cap-card-desc">Custom gauge and construction knitwear including mohair, merino, and technical knit blends with full development support.</div>
-        </div>
-      </div>
-      <div class="cap-card">
-        <div class="cap-card-img">
-          <img src="https://images.unsplash.com/photo-1521369909029-2afed882baee?w=600&q=80&auto=format&fit=crop" alt="Headwear caps manufacturing" loading="lazy">
-        </div>
-        <div class="cap-card-body">
-          <div class="cap-card-icon"><i class="ti ti-diamond" aria-hidden="true"></i></div>
-          <div class="cap-card-name">Headwear</div>
-          <div class="cap-card-desc">Basecaps, dad caps, and 5-panel fits from high-quality woven fabrics. Full construction, colour, and brim options available.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<hr class="rule">
 
-<!-- GALLERY STRIP -->
-<div class="gallery-strip">
-  <div class="gallery-track" id="gallery">
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=75&auto=format&fit=crop" alt="Fashion production" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1565084888279-aca607ecce0c?w=400&q=75&auto=format&fit=crop" alt="Factory interior" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=400&q=75&auto=format&fit=crop" alt="Garment quality check" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?w=400&q=75&auto=format&fit=crop" alt="Sewing detail" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&q=75&auto=format&fit=crop" alt="Outerwear detail" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&q=75&auto=format&fit=crop" alt="Denim detail" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=400&q=75&auto=format&fit=crop" alt="Knitwear process" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1483721310020-03333e577078?w=400&q=75&auto=format&fit=crop" alt="Performance fabric" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1521369909029-2afed882baee?w=400&q=75&auto=format&fit=crop" alt="Cap production" loading="lazy"></div>
-    <!-- duplicate for seamless loop -->
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=75&auto=format&fit=crop" alt="Fashion production" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1565084888279-aca607ecce0c?w=400&q=75&auto=format&fit=crop" alt="Factory interior" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=400&q=75&auto=format&fit=crop" alt="Garment quality check" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?w=400&q=75&auto=format&fit=crop" alt="Sewing detail" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&q=75&auto=format&fit=crop" alt="Outerwear detail" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&q=75&auto=format&fit=crop" alt="Denim detail" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=400&q=75&auto=format&fit=crop" alt="Knitwear process" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1483721310020-03333e577078?w=400&q=75&auto=format&fit=crop" alt="Performance fabric" loading="lazy"></div>
-    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1521369909029-2afed882baee?w=400&q=75&auto=format&fit=crop" alt="Cap production" loading="lazy"></div>
-  </div>
-</div>
 
-<!-- ADVANTAGES -->
-<section class="advantages">
-  <div class="section-wrap adv-inner">
-    <div class="reveal">
-      <div class="adv-eyebrow">Why Pulse Studios</div>
-      <h2 class="adv-title">Supercharge Your<br><em>Sourcing.</em></h2>
-    </div>
-    <div class="adv-grid reveal">
-      <div class="adv-card">
-        <div class="adv-num">01</div>
-        <div class="adv-icon"><i class="ti ti-rocket" aria-hidden="true"></i></div>
-        <div class="adv-name">Faster Production</div>
-        <div class="adv-desc">We instantly detect open factory capacity across our network, so you skip the waitlist and enter production without delay or uncertainty.</div>
-      </div>
-      <div class="adv-card">
-        <div class="adv-num">02</div>
-        <div class="adv-icon"><i class="ti ti-chart-line" aria-hidden="true"></i></div>
-        <div class="adv-name">Real Market Pricing</div>
-        <div class="adv-desc">Quotes benchmarked against 1,000+ similar orders and multiple supplier bids. Know you're paying exactly what the market costs — nothing more.</div>
-      </div>
-      <div class="adv-card">
-        <div class="adv-num">03</div>
-        <div class="adv-icon"><i class="ti ti-topology-star" aria-hidden="true"></i></div>
-        <div class="adv-name">Everything In One Place</div>
-        <div class="adv-desc">Cut &amp; sew, knitwear, denim, outerwear, caps, and more — every manufacturing capability accessible through a single connected platform.</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- PLATFORM -->
-<section class="platform" id="platform">
-  <div class="section-wrap">
-    <div class="platform-head reveal">
-      <div class="section-eyebrow">The Platform</div>
-      <h2 class="section-title">One Digital Platform for<br><em>Global Production</em></h2>
-      <p class="section-body">Manufacturing at the touch of a button. Extend your supply chain with virtually limitless capacity and specialised capabilities — all in one place.</p>
-    </div>
-    <div class="features-mosaic reveal">
-      <div class="feat feat-1">
-        <div class="feat-num">01 / 05</div>
-        <div class="feat-icon"><i class="ti ti-pencil-plus" aria-hidden="true"></i></div>
-        <div class="feat-title">Create Without Limits</div>
-        <div class="feat-body">Build custom garments from scratch or use our curated library of fabrics and trims to move faster and reduce spec time significantly.</div>
-        <div class="feat-tag"><i class="ti ti-color-swatch" aria-hidden="true"></i> Design Tool</div>
-      </div>
-      <div class="feat feat-2">
-        <div class="feat-num">02 / 05</div>
-        <div class="feat-icon"><i class="ti ti-message-dots" aria-hidden="true"></i></div>
-        <div class="feat-title">Product-Linked Communication</div>
-        <div class="feat-body">Every conversation stays attached to the product. Pin comments to tech packs so feedback and revisions never get lost in endless email chains.</div>
-        <div class="feat-tag"><i class="ti ti-users" aria-hidden="true"></i> Collaboration</div>
-      </div>
-      <div class="feat feat-3">
-        <div class="feat-num">03 / 05</div>
-        <div class="feat-icon"><i class="ti ti-receipt" aria-hidden="true"></i></div>
-        <div class="feat-title">Instant Free Quotes</div>
-        <div class="feat-body">Get real-time price estimates as you build — including volume pricing across hubs and full landed cost comparison before you commit to anything.</div>
-        <div class="feat-tag"><i class="ti ti-currency-pound" aria-hidden="true"></i> Pricing Engine</div>
-      </div>
-      <div class="feat feat-4">
-        <div class="feat-num">04 / 05</div>
-        <div class="feat-icon"><i class="ti ti-robot" aria-hidden="true"></i></div>
-        <div class="feat-title">Co-Pilot AI Assistance</div>
-        <div class="feat-body">Ask sourcing questions, get manufacturing guidance, or build full tech packs through a conversational workflow — from prompt to production-ready specifications. Our AI understands garment construction, fabric properties, and factory requirements so you never have to guess.</div>
-        <div class="feat-tag"><i class="ti ti-sparkles" aria-hidden="true"></i> AI-Powered</div>
-      </div>
-      <div class="feat feat-5">
-        <div class="feat-num">05 / 05</div>
-        <div class="feat-icon"><i class="ti ti-satellite" aria-hidden="true"></i></div>
-        <div class="feat-title">Live Production Tracking</div>
-        <div class="feat-body">Track progress, monitor quality checkpoints, and get your products delivered reliably with full supply chain visibility. Every status update across every factory in one place — so you're never left wondering where your order is.</div>
-        <div class="feat-tag"><i class="ti ti-map-pin" aria-hidden="true"></i> Real-Time Tracking</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- PROCESS -->
-<section class="steps-section" id="process">
-  <div class="section-wrap">
-    <div class="steps-head reveal">
-      <div class="section-eyebrow">The Process</div>
-      <h2 class="section-title">Four Steps to<br><em>Production</em></h2>
-    </div>
-    <div class="steps-grid reveal">
-      <div class="step">
-        <div class="step-num-bg">01</div>
-        <div class="step-num">STEP 01</div>
-        <div class="step-icon"><i class="ti ti-search" aria-hidden="true"></i></div>
-        <div class="step-title">Feasibility Check</div>
-        <div class="step-desc">Instantly receive feedback on feasibility, estimated costs, and production timelines — before you've committed anything.</div>
-      </div>
-      <div class="step">
-        <div class="step-num-bg">02</div>
-        <div class="step-num">STEP 02</div>
-        <div class="step-icon"><i class="ti ti-file-description" aria-hidden="true"></i></div>
-        <div class="step-title">Tech Pack Creation</div>
-        <div class="step-desc">Use preconfigured library assets or build fully custom specifications from scratch. Our co-pilot guides you through every field.</div>
-      </div>
-      <div class="step">
-        <div class="step-num-bg">03</div>
-        <div class="step-num">STEP 03</div>
-        <div class="step-icon"><i class="ti ti-building-factory" aria-hidden="true"></i></div>
-        <div class="step-title">Matching &amp; Pricing</div>
-        <div class="step-desc">Receive instant quotes and start production with vetted, specialised suppliers matched exactly to your product requirements.</div>
-      </div>
-      <div class="step">
-        <div class="step-num-bg">04</div>
-        <div class="step-num">STEP 04</div>
-        <div class="step-icon"><i class="ti ti-truck-delivery" aria-hidden="true"></i></div>
-        <div class="step-title">Produce &amp; Track</div>
-        <div class="step-desc">Track progress, monitor quality at every checkpoint, and receive your products delivered reliably and on schedule.</div>
-      </div>
-    </div>
-  </div>
-</section>
+
+
 
 <!-- QUALITY -->
 <section class="quality" id="quality">

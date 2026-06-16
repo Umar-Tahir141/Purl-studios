@@ -137,21 +137,21 @@
        .button{
       position:relative;
       overflow:hidden;
-
       padding:10px 24px;
       border:2px solid white;
       border-radius:100px;
-
       color:white;
       text-decoration:none;
       font-size:14px;
       font-weight:bold;
-
       display:inline-flex;
       align-items:center;
       justify-content:center;
-
       cursor:pointer;
+    }
+    .button-hero{
+          max-width: 170px !important;
+    padding: 14px 24px !important;
     }
 
     .button__label{
@@ -207,196 +207,188 @@
   filter: brightness(1.2);
 }
 
-    
-
     /* ══════════════════════════════
-       HERO — white left, purple right, REAL image prominent
+       HERO — VIDEO HERO
     ══════════════════════════════ */
     .hero{
+      position:relative;
       min-height:100vh;
-      display:grid;
-      grid-template-columns:55% 45%;
+      display:flex;align-items:center;
+      padding-top:76px;
       overflow:hidden;
-      background:var(--white);
-
     }
 
-    /* LEFT — text content on white */
-    .hero-content{
-      display:flex;flex-direction:column;justify-content:center;
-      padding:112px 56px 80px 64px;
-      position:relative;background:var(--white);z-index:2;
+    /* Video background */
+    .hero-video-wrap{
+      position:absolute;inset:0;z-index:0;
     }
-    .hero-content::after{
-      content:'';position:absolute;
-      top:-100px;right:-100px;
-      width:300px;height:300px;border-radius:50%;
-      background:radial-gradient(circle,rgba(233,226,177,0.22) 0%,transparent 70%);
-      pointer-events:none;z-index:-1;
-    }
-
-    .eyebrow{
-      display:none;align-items:center;gap:8px;
-      background:rgba(85,2,115,0.07);
-      border:1px solid rgba(85,2,115,0.18);
-      border-radius:100px;padding:6px 16px 6px 8px;
-      margin-bottom:28px;width:fit-content;
-      opacity:0;animation:fadeUp 0.6s 0.15s forwards;
-    }
-    .eyebrow-dot{
-      width:20px;height:20px;border-radius:50%;background:var(--purple);
-      display:none;align-items:center;justify-content:center;
-    }
-    .eyebrow-dot svg{width:10px;height:10px;}
-    .eyebrow-text{font-size:10.5px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--purple); display:none}
-
-    .headline{
-      font-family:poppins, sans-serif;
-      font-size:clamp(38px,4.4vw,62px);
-      font-weight:800;line-height:1.07;
-      color:var(--charcoal);
-      letter-spacing:-1.5px;margin-bottom:22px;
-    }
-    .headline .ln{overflow:hidden;display:block;}
-    .headline .lni{display:block;opacity:0;transform:translateY(105%);}
-    .headline .lni.go{animation:lineUp 0.85s cubic-bezier(0.16,1,0.3,1) forwards;}
-    .headline .pu{color:var(--purple);}
-    .headline em{font-style:italic;}
-
-    @keyframes lineUp{from{opacity:0;transform:translateY(105%);}to{opacity:1;transform:translateY(0);}}
-    @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
-
-    .sub{
-      font-size:15.5px;font-weight:300;line-height:1.8;
-      color:var(--text-mid);max-width:400px;margin-bottom:36px;
-      opacity:0;animation:fadeUp 0.6s 0.85s forwards;
-    }
-    .btns{
-      display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-      opacity:0;animation:fadeUp 0.6s 1s forwards;
-    }
-    .btn-fill{
-      display:inline-flex;align-items:center;gap:8px;
-      background:var(--purple);color:var(--cream);
-      font-size:13.5px;font-weight:600;
-      padding:13px 28px;border-radius:100px;text-decoration:none;
-      transition:background 0.2s,transform 0.15s,box-shadow 0.2s;
-    }
-    .btn-fill:hover{background:var(--purple-light);transform:translateY(-2px);box-shadow:0 8px 26px rgba(85,2,115,0.3);}
-    .btn-fill svg{width:14px;height:14px;transition:transform 0.2s;}
-    .btn-fill:hover svg{transform:translate(2px,-2px);}
-    .btn-ghost{
-      display:inline-flex;align-items:center;gap:7px;
-      font-size:13.5px;font-weight:400;color:var(--purple);
-      border:1.5px solid rgba(85,2,115,0.25);
-      padding:13px 24px;border-radius:100px;text-decoration:none;
-      transition:border-color 0.2s,background 0.2s;
-    }
-    .btn-ghost:hover{border-color:var(--purple);background:rgba(85,2,115,0.05);}
-
-    .stats{
-      display:flex;gap:0;
-      margin-top:44px;padding-top:36px;
-      border-top:1px solid rgba(85,2,115,0.1);
-      opacity:0;animation:fadeUp 0.6s 1.15s forwards;
-    }
-    .stat{flex:1;position:relative;}
-    .stat+.stat{padding-left:24px;}
-    .stat+.stat::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:1px;background:rgba(85,2,115,0.1);}
-    .stat-num{
-      font-family:poppins, sans-serif;
-      font-size:34px;font-weight:800;color:var(--purple);
-      line-height:1;margin-bottom:5px;letter-spacing:-0.5px;
-    }
-    .stat-lbl{font-size:10.5px;font-weight:400;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-mid);opacity:0.7;}
-
-    /* ── RIGHT — image panel ── */
-    .hero-img-panel{
-      position:relative;overflow:hidden;
-      background:var(--charcoal);
-    }
-
-    /* main hero image — FULL, prominent */
-    .hero-main-photo{
-      position:absolute;inset:0;
+    .hero-video-wrap video{
       width:100%;height:100%;
-      object-fit:cover;object-position:center 15%;
-      opacity:0.75;
-      animation:slowzoom 22s ease-in-out infinite alternate;
-      transition:opacity 0.5s;
-    }
-    @keyframes slowzoom{
-      from{transform:scale(1.03);}
-      to{transform:scale(1.09) translateY(-18px);}
+      object-fit:cover;object-position:center;
     }
 
-    /* subtle purple tint overlay */
-    .img-tint{
+    /* Purplish glassmorphic overlay */
+    .hero-overlay{
       position:absolute;inset:0;z-index:1;
       background:linear-gradient(
-        160deg,
-        rgba(85,2,115,0.5) 0%,
-        rgba(85,2,115,0.1) 60%,
-        rgba(26,10,34,0.55) 100%
+        135deg,
+        rgba(60,20,90,0.72) 0%,
+        rgba(80,30,120,0.60) 30%,
+        rgba(40,10,70,0.75) 60%,
+        rgba(20,5,50,0.82) 100%
       );
+      backdrop-filter:blur(1px);
     }
 
-    /* left-edge blend into white */
-    .img-blend{
-      position:absolute;left:0;top:0;bottom:0;width:18%;z-index:2;
-      background:linear-gradient(90deg,var(--white) 0%,transparent 100%);
-    }
-
-    /* floating photo mosaic — bottom-right corner */
-    .mosaic{
-      position:absolute;
-      bottom:52px;right:24px;
-      z-index:3;
+    /* Content layer */
+    .hero-content{
+      position:relative;z-index:2;
+      width:100%;
+      max-width:1480px;
+      margin:0 auto;
+      padding:0 64px;
       display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:8px;
-      width:220px;
-      opacity:0;
-      animation:fadeUp 0.8s 1.1s forwards;
-    }
-    .mc{
-      border-radius:10px;overflow:hidden;
-      border:2px solid rgba(255,255,255,0.15);
-      position:relative;
-    }
-    .mc img{
-      width:100%;height:100%;object-fit:cover;display:block;
-      transition:transform 0.5s ease;
-    }
-    .mc:hover img{transform:scale(1.07);}
-    .mc:nth-child(1){height:100px;}
-    .mc:nth-child(2){height:100px;}
-    .mc:nth-child(3){grid-column:span 2;height:72px;}
-    .mc-badge{
-      position:absolute;bottom:6px;left:6px;
-      background:rgba(233,226,177,0.92);color:var(--purple);
-      font-size:8.5px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;
-      padding:3px 9px;border-radius:100px;
+      grid-template-columns:1fr 420px;
+      gap:64px;
+      align-items:center;
     }
 
-    /* floating chip top-left of image */
-    .hero-chip{
-      position:absolute;top:36px;left:24px;z-index:3;
-      background:rgba(255,255,255,0.1);
-      border:1px solid rgba(233,226,177,0.25);
-      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-      border-radius:14px;padding:14px 18px;
+    /* Left side */
+    .hero-left{
+      display:flex;flex-direction:column;
+      gap:0;
+    }
+    .hero-eyebrow{
+      font-family:'Inter',sans-serif;
+      font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
+      color:rgba(201,146,42,0.9);
+      margin-bottom:28px;
       display:flex;align-items:center;gap:12px;
-      opacity:0;animation:fadeUp 0.8s 1.3s forwards;
     }
-    .chip-icon{
-      width:38px;height:38px;border-radius:10px;
-      background:var(--cream);flex-shrink:0;
-      display:flex;align-items:center;justify-content:center;
+    .hero-eyebrow::before{content:'';width:32px;height:1px;background:rgba(201,146,42,0.7)}
+
+    .hero-title{
+      font-size:clamp(44px,5.5vw,76px);
+      font-weight:500;
+      line-height:1.05;
+      letter-spacing:-0.01em;
+      color:#FAF8F4;
+      margin-bottom:28px;
     }
-    .chip-icon svg{width:18px;height:18px;stroke:var(--purple);fill:none;stroke-width:1.8;}
-    .chip-lbl{font-size:11.5px;font-weight:600;color:var(--cream);line-height:1.3;}
-    .chip-sub{font-size:10px;color:rgba(233,226,177,0.55);margin-top:2px;}
+    .hero-title em{
+      font-style:italic;
+      font-weight:500;
+      color:var(--cream);
+    }
+
+    .hero-subtitle{
+      font-size:18px;font-weight:400;
+      color:#fff;
+      line-height:1.8;
+      max-width:520px;
+      margin-bottom:44px;
+    }
+
+    /* Hero CTA button */
+    .hero-cta{
+      font-family:'Inter',sans-serif;
+      font-size:12px;font-weight:500;
+      letter-spacing:0.12em;text-transform:uppercase;
+      display:inline-flex;align-items:center;gap:10px;
+      padding:16px 40px;
+      background:var(--cream);
+      color:var(--purple);
+      border:1px solid var(--cream);
+      border-radius:2px;
+      cursor:pointer;
+      transition:all 0.25s ease;
+      align-self:flex-start;
+      text-decoration:none;
+    }
+    .hero-cta:hover{
+      background:transparent;
+      color:var(--cream);
+      border-color:var(--cream);
+    }
+
+    /* Right side — glassmorphic info box */
+    .hero-glass-box{
+      background:rgba(255,255,255,0.06);
+      backdrop-filter:blur(20px);
+      -webkit-backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:4px;
+      padding:40px 36px;
+      display:flex;flex-direction:column;
+      gap:0;
+    }
+    .glass-box-label{
+      font-family:'Inter',sans-serif;
+      font-size:9px;letter-spacing:0.2em;text-transform:uppercase;
+      color:var(--cream);
+      margin-bottom:24px;
+      padding-bottom:16px;
+      border-bottom:1px solid rgba(201,146,42,0.2);
+    }
+    .glass-stats{
+      display:flex;flex-direction:column;gap:0;
+    }
+    .glass-stat{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:16px 0;
+      border-bottom:1px solid rgba(255,255,255,0.07);
+    }
+    .glass-stat:last-child{border-bottom:none}
+    .glass-stat-label{
+      font-size:12px;font-weight:300;
+      color:rgba(250,248,244,0.55);
+      letter-spacing:0.02em;
+    }
+    .glass-stat-val{
+      font-family:'Playfair Display',serif;
+      font-size:22px;font-weight:600;
+      color:#FAF8F4;
+      letter-spacing:-0.01em;
+    }
+    .glass-stat-val span{
+      font-size:13px;font-weight:300;
+      color:rgba(250,248,244,0.5);
+      margin-left:4px;
+      font-family:'Inter',sans-serif;
+      letter-spacing:0.06em;
+    }
+    .glass-divider{
+      height:1px;
+      background:linear-gradient(90deg,transparent,rgba(201,146,42,0.3),transparent);
+      margin:24px 0;
+    }
+    .glass-badge{
+      display:flex;align-items:center;gap:12px;
+      padding:14px 16px;
+      background:rgba(201,146,42,0.1);
+      border:1px solid rgba(201,146,42,0.2);
+      border-radius:2px;
+    }
+    .glass-badge-dot{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--cream);
+      flex-shrink:0;
+      box-shadow:0 0 8px rgba(201,146,42,0.6);
+      animation:pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot{
+      0%,100%{box-shadow:0 0 8px rgba(201,146,42,0.6)}
+      50%{box-shadow:0 0 16px rgba(201,146,42,0.9),0 0 24px rgba(201,146,42,0.3)}
+    }
+    .glass-badge-text{
+      font-size:12px;font-weight:300;
+      color:rgba(250,248,244,0.7);
+      line-height:1.4;
+    }
+    .glass-badge-text strong{
+      color:var(--cream);font-weight:500;
+      display:block;font-size:13px;
+    }
 
     /* ── TICKER ── */
     .ticker-wrap{
@@ -420,6 +412,10 @@
     .ti::after{content:'✦';font-size:7px;color:var(--purple);opacity:0.6;}
 
     /* ══ RESPONSIVE ══ */
+    @media(max-width:1024px){
+      .hero-content{grid-template-columns:1fr;padding:40px 32px;gap:40px}
+      .hero-glass-box{max-width:100%}
+    }
     @media(max-width:600px){
       /* ── Nav: hide links + CTA, show hamburger, center logo ── */
       nav{
@@ -432,6 +428,8 @@
  
       /* logo centered via absolute positioning of hamburger */
       .logo{position:relative;z-index:1;}
+
+
       
  
       /* hamburger appears on far right */
@@ -539,12 +537,12 @@
       .mob-drawer-cta svg{width:13px;height:13px;stroke:var(--purple);fill:none;stroke-width:2;}
  
       /* hero adjustments */
-      .hero{grid-template-columns:1fr;padding-top:1px;}
-      .hero-content{padding:40px 24px 56px;}
-      .hero-img-panel{height:60vw;}
-      .img-blend{width:0;}
-      .mosaic{width:160px;bottom:32px;right:16px;}
-      .hero-chip{top:16px;left:16px;}
+      .hero{min-height:auto;padding-top:100px;margin-top: -60px;}
+      .hero-title{font-size: 34px;}
+      .hero-subtitle{
+        line-height:1.4;
+        font-weight:300;
+      }
       .ticker-wrap{position:static;}
     }
  
@@ -575,18 +573,10 @@
       .mob-hamburger{display:flex;}
       .mob-drawer,.mob-backdrop{display:flex;}
       .mob-backdrop{display:block;}
-      .stat-num{
-      font-family:poppins, sans-serif;
-      font-size:25px;font-weight:800;color:var(--purple);
-      line-height:1;margin-bottom:5px;letter-spacing:-0.5px;
     }
-    .stat-lbl{font-size:7.5px;font-weight:400;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-mid);opacity:0.7;}
-
-    .stats {
-        padding-top:0px;
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation:none!important;transition-duration:0.01ms!important}
     }
-}
-    
 
   </style>
 </head>
@@ -596,8 +586,7 @@
 <nav id="navbar">
 
   <a href="#" class="logo">
-    <img src={{ asset('images/purl-studios-bg.png') }} alt="purl-sutdio-logo" class="logo-purl">
-    <!-- <span class="logo-word">Purl Studios</span><span class="logo-dot">.</span> -->
+    <img src={{ asset('images/purl-studios-final.png') }} alt="purl-sutdio-logo" class="logo-purl">
   </a>
 
   <ul class="nav-links">
@@ -609,17 +598,12 @@
 
   <div class="nav-right">
      <a href="#" class="button">
-
-    <span class="button__flair"></span>
-
-    <span class="button__label">
-      PurlStudios OS
-    </span>
-
-  </a>
+      <span class="button__flair"></span>
+      <span class="button__label">PurlStudios OS</span>
+    </a>
   </div>
 
-   <!-- mobile hamburger — only shown on mobile via CSS -->
+  <!-- mobile hamburger -->
   <div class="mob-hamburger" id="mobHamburger" role="button" aria-label="Open menu">
     <span class="hb"></span>
     <span class="hb"></span>
@@ -635,7 +619,7 @@
  
   <div class="mob-drawer-head">
     <a href="#" class="mob-drawer-logo">
-      <img src={{ asset('images/purl-studios-bg.png') }} alt="Purl Studios Logo" class="logo-purl">
+      <img src={{ asset('images/purl-studios-final.png') }} alt="Purl Studios Logo" class="logo-purl">
     </a>
     <div class="mob-drawer-close" id="mobClose">
       <svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke-linecap="round"/></svg>
@@ -665,105 +649,74 @@
     </li>
   </ul>
  
-  <a href="#" class="mob-drawer-cta">
-    PurlStudios OS
-  </a>
+  <a href="#" class="mob-drawer-cta">PurlStudios OS</a>
  
 </div>
 
-<!-- ══════ HERO ══════ -->
+<!-- ══════ HERO (VIDEO HERO) ══════ -->
 <section class="hero">
 
-  <!-- LEFT: text -->
+  <!-- Looping muted background video -->
+  <div class="hero-video-wrap">
+    <video
+      autoplay
+      muted
+      loop
+      playsinline
+      poster="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1800&q=80&auto=format&fit=crop"
+    >
+      <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- Purplish glassmorphic overlay -->
+  <div class="hero-overlay"></div>
+
+  <!-- Content -->
   <div class="hero-content">
 
-    <div class="eyebrow">
-      <div class="eyebrow-dot">
-        <svg viewBox="0 0 10 10" fill="none" stroke="#E9E2B1" stroke-width="2.2"><path d="M5 1v4l2.5 1.5"/></svg>
-      </div>
-      <span class="eyebrow-text">Premium Garments Manufacturing</span>
+    <!-- LEFT: heading + subheading + CTA -->
+    <div class="hero-left">
+      <h1 class="hero-title">
+        Focus on Building the<br>
+        Fashion Brand You<br>
+        <em>Believe In.</em>
+      </h1>
+      <p class="hero-subtitle">Behind every successful brand is a reliable production process. We'll handle the suppliers, sampling, production coordination, and manufacturing complexity. You stay focused on creating products, growing your community, and building a brand that lasts.</p>
+      <a href="#" class="button button-hero">
+      <span class="button__flair"></span>
+      <span class="button__label">PurlStudios OS</span>
+    </a>
     </div>
 
-    <h1 class="headline">
-      <span class="ln"><span class="lni" style="animation-delay:0.3s">Crafted with</span></span>
-      <span class="ln"><span class="lni pu" style="animation-delay:0.45s"><em>Precision.</em></span></span>
-      <span class="ln"><span class="lni" style="animation-delay:0.6s">Built to Scale.</span></span>
-    </h1>
+    <!-- RIGHT: glassmorphic info box -->
+    <div class="hero-glass-box">
+      <div class="glass-box-label">Platform at a glance</div>
 
-    <p class="sub">
-      From concept to finished garment — Purl Studios partners with brands to deliver
-      premium cut &amp; sew manufacturing, low minimums, fast lead times,
-      and uncompromising quality at every stitch.
-    </p>
+      <div class="glass-stats">
+       
+        <div class="glass-stat">
+          <div class="glass-stat-label">Vetted Factories</div>
+          <div class="glass-stat-val">30+ <span>global</span></div>
+        </div>
+        <div class="glass-stat">
+          <div class="glass-stat-label">Brands Served</div>
+          <div class="glass-stat-val">400+ <span>worldwide</span></div>
+        </div>
+      </div>
 
-    <div class="btns">
-      <a href="#" class="btn-fill">
-        Request a Sample
-        <svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7.5h9M9 4l3.5 3.5L9 11"/></svg>
-      </a>
-      <a href="#" class="btn-ghost">See Our Capabilities</a>
-    </div>
+      <div class="glass-divider"></div>
 
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-num">50+</div>
-        <div class="stat-lbl">Min. Order</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">6 Wk</div>
-        <div class="stat-lbl">Lead Time</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">100%</div>
-        <div class="stat-lbl">QC Checked</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">12+</div>
-        <div class="stat-lbl">Fabric Types</div>
+      <div class="glass-badge">
+        <div class="glass-badge-dot"></div>
+        <div class="glass-badge-text">
+          <strong>Free to start</strong>
+          Create an account and receive quotes at no cost — you only pay when you enter production.
+        </div>
       </div>
     </div>
 
   </div>
-
-  <!-- RIGHT: LARGE IMAGE + mosaic -->
-  <div class="hero-img-panel">
-
-    <!-- The big garment photo — full height, full width of right panel -->
-    <img class="hero-main-photo"
-      src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1200&q=90"
-      alt="Garment manufacturing workshop"/>
-
-    <div class="img-tint"></div>
-    <div class="img-blend"></div>
-
-    <!-- floating chip top -->
-    <div class="hero-chip" style="display:none">
-      <div class="chip-icon">
-        <svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7"/><path d="M9 5v4l2.5 1.8"/></svg>
-      </div>
-      <div>
-        <div class="chip-lbl">6-Week Turnaround</div>
-        <div class="chip-sub">Sample → Production-ready</div>
-      </div>
-    </div>
-
-    <!-- mosaic bottom corner -->
-    <div class="mosaic">
-      <div class="mc">
-        <img src="{{ asset('images/fabric.jpg') }}" alt="Logo">
-        <span class="mc-badge">Fabric</span>
-      </div>
-      <div class="mc">
-        <img src="{{ asset('images/threads.jpg') }}" alt="Logo">
-      </div>
-      <div class="mc">
-        <img src="{{ asset('images/finished-g.jpg') }}" alt="Logo">
-        <span class="mc-badge">100% QC</span>
-      </div>
-    </div>
-
-  </div>
-
 </section>
 
 <!-- ticker -->
@@ -782,15 +735,11 @@
 </div>
 
 <script>
-window.addEventListener('load',()=>{
-  document.querySelectorAll('.headline .lni').forEach(el=>el.classList.add('go'));
-});
 const nav=document.getElementById('navbar');
 window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
     const hamburger = document.getElementById('mobHamburger');
     const drawer = document.getElementById('mobDrawer');
     const backdrop = document.getElementById('mobBackdrop');
@@ -810,52 +759,29 @@ document.addEventListener('DOMContentLoaded', function () {
         drawer.classList.remove('open');
         backdrop.classList.remove('open');
     };
-
 });
 </script>
 
- <script>
+<script>
+  document.querySelectorAll(".button").forEach(button => {
+    const flair = button.querySelector(".button__flair");
 
-    const button = document.querySelector(".button");
-    const flair = document.querySelector(".button__flair");
-
-    // Mouse move inside button
     button.addEventListener("mousemove", (e) => {
-
       const rect = button.getBoundingClientRect();
-
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-
-      gsap.set(flair, {
-        x: x,
-        y: y
-      });
-
+      gsap.set(flair, { x: x, y: y });
     });
 
-    // Mouse enter
     button.addEventListener("mouseenter", () => {
-
-      gsap.to(flair, {
-        scale: 1,
-        duration: 0.4,
-        ease: "power2.out"
-      });
-
+      gsap.to(flair, { scale: 1, duration: 0.4, ease: "power2.out" });
     });
 
-    // Mouse leave
     button.addEventListener("mouseleave", () => {
-
-      gsap.to(flair, {
-        scale: 0,
-        duration: 0.4,
-        ease: "power2.out"
-      });
-
+      gsap.to(flair, { scale: 0, duration: 0.4, ease: "power2.out" });
     });
+  });
+</script>
 
-  </script>
 </body>
 </html>
