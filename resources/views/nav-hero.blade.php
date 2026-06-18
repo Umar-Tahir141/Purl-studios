@@ -66,8 +66,9 @@
         margin: 0 auto;
         padding: 0 40px;
     }
-    .d-none{
-      display: none !important;
+
+    .d-none {
+        display: none !important;
     }
 
     .ps-eyebrow {
@@ -416,148 +417,151 @@
     }
 
     /* ============ HERO ============ */
-   .hero {
-    position: relative;
-    min-height: 100vh;
-    min-height: 100dvh; 
-    display: flex;
-    align-items: end;
-    justify-content: center;
-    padding: 0; 
-    overflow: hidden;
-}
+    .hero {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        padding: 0;
+        overflow: hidden;
+    }
 
-.hero-video-wrap {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-}
+    .hero-video-wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+    }
 
-.hero-video-wrap video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
+    .hero-video-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
 
-.hero-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    /* Darker, more visible overlay like the reference image */
-   
-}
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        /* Darker, more visible overlay like the reference image */
 
-.hero-inner {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 980px; /* Slightly wider */
-    margin: 20px 0px 0px 0px;
-    padding: 60px 0px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-     background: linear-gradient(
-        135deg, 
-        rgba(30, 15, 50, 0.75) 0%, 
-        rgba(50, 25, 80, 0.65) 40%, 
-        rgba(25, 10, 45, 0.70) 70%, 
-        rgba(15, 5, 35, 0.80) 100%
-    );
-    border-radius: 12px 12px 0px 0px;
-}
+    }
 
-.hero-inner h1 {
-    font-family: 'Poppins', sans-serif;
-    font-weight: 600;
-    font-size: 60px;
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    color: #fff;
-    margin-bottom: 24px;
-    text-wrap: balance;
-}
+    .hero-inner {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 980px;
+        /* Slightly wider */
+        margin: 20px 0px 0px 0px;
+        padding: 60px 0px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: linear-gradient(135deg,
+                rgba(30, 15, 50, 0.75) 0%,
+                rgba(50, 25, 80, 0.65) 40%,
+                rgba(25, 10, 45, 0.70) 70%,
+                rgba(15, 5, 35, 0.80) 100%);
+        border-radius: 12px 12px 0px 0px;
+    }
 
-.hero-inner p {
-    font-size: clamp(15px, 2vw, 20px); /* Larger, responsive */
-    font-weight: 300;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.85);
-    max-width: 640px;
-    margin-bottom: 56px;
-}
+    .hero-inner h1 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 60px;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: #fff;
+        margin-bottom: 24px;
+        text-wrap: balance;
+    }
 
-.hero-stats {
-    display: flex;
-    align-items: end;
-    justify-content: center;
-    gap: 0;
-    width: 100%;
-    max-width: 700px;
-}
+    .hero-inner p {
+        font-size: clamp(15px, 2vw, 20px);
+        /* Larger, responsive */
+        font-weight: 300;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.85);
+        max-width: 640px;
+        margin-bottom: 56px;
+    }
 
-.hero-stat {
-    padding: 0 32px;
-    text-align: center;
-    flex: 1;
-}
+    .hero-stats {
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        gap: 0;
+        width: 100%;
+        max-width: 700px;
+    }
 
-.hero-stat-val {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(22px, 3vw, 32px); /* Larger numbers */
-    font-weight: 600;
-    color: #fff;
-    line-height: 1.2;
-}
+    .hero-stat {
+        padding: 0 32px;
+        text-align: center;
+        flex: 1;
+    }
 
-.hero-stat-label {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.5);
-    margin-top: 8px;
-    font-weight: 400;
-}
+    .hero-stat-val {
+        font-family: 'Poppins', sans-serif;
+        font-size: clamp(22px, 3vw, 32px);
+        /* Larger numbers */
+        font-weight: 600;
+        color: #fff;
+        line-height: 1.2;
+    }
 
-.hero-stat-divider {
-    width: 1px;
-    height: 48px; /* Taller dividers */
-    background: rgba(255, 255, 255, 0.2);
-    flex-shrink: 0;
-}
+    .hero-stat-label {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.5);
+        margin-top: 8px;
+        font-weight: 400;
+    }
 
-.hero-expand {
-    position: absolute;
-    right: 28px;
-    bottom: 28px;
-    z-index: 2;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(8px);
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
+    .hero-stat-divider {
+        width: 1px;
+        height: 48px;
+        /* Taller dividers */
+        background: rgba(255, 255, 255, 0.2);
+        flex-shrink: 0;
+    }
 
-.hero-expand:hover {
-    background: rgba(255, 255, 255, 0.2);
-}
+    .hero-expand {
+        position: absolute;
+        right: 28px;
+        bottom: 28px;
+        z-index: 2;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(8px);
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
 
-.hero-expand svg {
-    width: 16px;
-    height: 16px;
-    stroke: #fff;
-    stroke-width: 2;
-    fill: none;
-}
-   /* ============ TICKER (kept) ============ */
+    .hero-expand:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-expand svg {
+        width: 16px;
+        height: 16px;
+        stroke: #fff;
+        stroke-width: 2;
+        fill: none;
+    }
+
+    /* ============ TICKER (kept) ============ */
     .ticker-wrap {
         height: 38px;
         overflow: hidden;
@@ -764,10 +768,11 @@
         padding: 30px 26px;
         text-align: center;
     }
-    .sourcing-card svg{
-      width: 32px;
-      height: 32px;
-      margin-bottom: 20px ;
+
+    .sourcing-card svg {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 20px;
     }
 
     .sourcing-card h3 {
@@ -946,80 +951,81 @@
 
     /* ============ FACTORY NETWORK BAND ============ */
     .factory-band {
-    background: var(--purple); /* Bright blue like reference — adjust to your var(--purple) if different */
-    padding: 80px 0 0;
-    position: relative;
-    overflow: hidden;
-}
+        background: var(--purple);
+        /* Bright blue like reference — adjust to your var(--purple) if different */
+        padding: 80px 0 0;
+        position: relative;
+        overflow: hidden;
+    }
 
-.factory-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    align-items: center;
-    margin: 0 auto;
-}
+    .factory-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+        margin: 0 auto;
+    }
 
-/* Left Content */
-.factory-content {
-    text-align: left;
-}
+    /* Left Content */
+    .factory-content {
+        text-align: left;
+    }
 
-.factory-title {
-    font-family: 'Poppins', sans-serif;
-    font-weight: 600;
-    font-size: clamp(36px, 5vw, 56px);
-    line-height: 1.15;
-    color: #fff;
-    margin-bottom: 24px;
-    letter-spacing: -0.02em;
-}
+    .factory-title {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: clamp(36px, 5vw, 56px);
+        line-height: 1.15;
+        color: #fff;
+        margin-bottom: 24px;
+        letter-spacing: -0.02em;
+    }
 
-.factory-band .factory-sub {
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 15px;
-    line-height: 1.7;
-    max-width: 480px;
-    margin-bottom: 32px;
-}
+    .factory-band .factory-sub {
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 15px;
+        line-height: 1.7;
+        max-width: 480px;
+        margin-bottom: 32px;
+    }
 
-/* Right Illustration */
-.factory-illustration {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+    /* Right Illustration */
+    .factory-illustration {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-.factory-illustration img {
-    width: 100%;
-    max-width: 480px;
-    height: auto;
-    border-radius: 20px;
-    object-fit: cover;
-}
+    .factory-illustration img {
+        width: 100%;
+        max-width: 480px;
+        height: auto;
+        border-radius: 20px;
+        object-fit: cover;
+    }
 
-/* Bottom Image Carousel */
-.factory-images-wrap {
-    overflow: hidden;
-    margin-top: 60px;
-    padding-bottom: 40px;
-}
+    /* Bottom Image Carousel */
+    .factory-images-wrap {
+        overflow: hidden;
+        margin-top: 60px;
+        padding-bottom: 40px;
+    }
 
-.factory-images {
-    display: flex;
-    gap: 14px;
-    width: max-content;
-    will-change: transform;
-}
+    .factory-images {
+        display: flex;
+        gap: 14px;
+        width: max-content;
+        will-change: transform;
+    }
 
-.factory-images img {
-    flex-shrink: 0;
-    width: 280px;
-    height:370px;
-    object-fit: cover;
-    border-radius: 16px;
-    display: block;
-}
+    .factory-images img {
+        flex-shrink: 0;
+        width: 280px;
+        height: 370px;
+        object-fit: cover;
+        border-radius: 16px;
+        display: block;
+    }
 
     /* ============ PRESS ============ */
     .press {
@@ -1097,7 +1103,7 @@
     }
 
     .testimonial-play {
-      display: none !important;
+        display: none !important;
         position: absolute;
         top: 18px;
         right: 18px;
@@ -1282,6 +1288,7 @@
         text-align: center;
         padding-bottom: 40px;
     }
+
     .footer-bottom img {
         width: 150px;
         height: auto;
@@ -1299,106 +1306,111 @@
     /* ============ RESPONSIVE ============ */
 
     /* Mobile adjustments */
-@media (max-width: 768px) {
-    .hero {
-        /* Remove any potential gap from fixed header */
-        margin-top: -70px;
-        padding-top: env(safe-area-inset-top, 0);
+    @media (max-width: 768px) {
+        .hero {
+            /* Remove any potential gap from fixed header */
+            margin-top: -70px;
+            padding-top: env(safe-area-inset-top, 0);
+        }
+
+        .hero-inner {
+            padding: 30px;
+            /* Ensure content is centered even on short screens */
+            justify-content: center;
+            border-radius: 20px 20px 0px 0px;
+        }
+
+        .hero-inner h1 {
+            font-size: clamp(32px, 10vw, 48px);
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .hero-inner p {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 100%;
+        }
+
+        .swatch-item {
+            width: 96px;
+            height: 96px;
+        }
+
+
+        .hero-stat {
+            padding: 0;
+        }
+
+        .hero-stat-divider {
+            width: 48px;
+            height: 1px;
+        }
+
+        .hero-stat-val {
+            font-size: 24px;
+        }
+
+        .hero-stat-label {
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .hero-expand {
+            right: 16px;
+            bottom: 16px;
+            width: 36px;
+            height: 36px;
+        }
+
+        .step-card h3 {
+            font-size: 22px;
+        }
     }
 
-    .hero-inner {
-        padding:  30px;
-        /* Ensure content is centered even on short screens */
-        justify-content: center;
-        border-radius: 20px 20px 0px 0px;
+    /* Very small screens */
+    @media (max-width: 380px) {
+        .hero-inner h1 {
+            font-size: 28px;
+        }
+
+        .hero-inner p {
+            font-size: 14px;
+        }
     }
 
-    .hero-inner h1 {
-        font-size: clamp(32px, 10vw, 48px);
-        line-height: 1.1;
-        margin-bottom: 16px;
-    }
+    @media (max-width: 900px) {
+        .factory-grid {
+            grid-template-columns: 1fr;
+            gap: 40px;
+            text-align: center;
+        }
 
-    .hero-inner p {
-        font-size: 15px;
-        line-height: 1.6;
-        margin-bottom: 40px;
-        max-width: 100%;
-    }
-     .swatch-item {
-        width: 96px;
-        height: 96px;
-    }
-   
+        .factory-content {
+            order: 2;
+            /* Text moves below */
+        }
 
-    .hero-stat {
-        padding: 0;
-    }
+        .factory-illustration {
+            order: 1;
+            /* Image moves above */
+        }
 
-    .hero-stat-divider {
-        width: 48px;
-        height: 1px;
-    }
+        .factory-band .factory-sub {
+            margin-left: auto;
+            margin-right: auto;
+        }
 
-    .hero-stat-val {
-        font-size: 24px;
-    }
+        .factory-illustration img {
+            max-width: 320px;
+        }
 
-    .hero-stat-label {
-        font-size: 10px;
-        margin-top: 6px;
+        .factory-images img {
+            width: 220px;
+            height: 160px;
+        }
     }
-
-    .hero-expand {
-        right: 16px;
-        bottom: 16px;
-        width: 36px;
-        height: 36px;
-    }
-    .step-card h3 {
-        font-size: 22px;
-    }
-}
-
-/* Very small screens */
-@media (max-width: 380px) {
-    .hero-inner h1 {
-        font-size: 28px;
-    }
-    
-    .hero-inner p {
-        font-size: 14px;
-    }
-}
-@media (max-width: 900px) {
-    .factory-grid {
-        grid-template-columns: 1fr;
-        gap: 40px;
-        text-align: center;
-    }
-
-    .factory-content {
-        order: 2; /* Text moves below */
-    }
-
-    .factory-illustration {
-        order: 1; /* Image moves above */
-    }
-
-    .factory-band .factory-sub {
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .factory-illustration img {
-        max-width: 320px;
-    }
-
-    .factory-images img {
-        width: 220px;
-        height: 160px;
-    }
-}
 
     @media(max-width:1024px) {
         .capabilities-grid {
@@ -1513,9 +1525,11 @@
         .ps-h2 {
             font-size: 25px;
         }
+
         .ps-lead {
-          font-size: 16px;
+            font-size: 16px;
         }
+
         .capabilities-grid {
             grid-template-columns: 1fr;
             gap: 30px;
@@ -1668,41 +1682,43 @@
 
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
-    <div class="hero-video-wrap">
-        <video autoplay muted loop playsinline poster="{{ asset('images/vid-poster.jpg') }}">
-            <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
-        </video>
-    </div>
-    <div class="hero-overlay"></div>
+        <div class="hero-video-wrap">
+            <video autoplay muted loop playsinline poster="{{ asset('images/vid-poster.jpg') }}">
+                <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
+            </video>
+        </div>
+        <div class="hero-overlay"></div>
 
-    <div class="hero-inner">
-        <h1>Focus on Building the Fashion <br>Brand You Believe In.</h1>
-        <p>Behind every successful brand is a reliable production process. We'll handle the suppliers, sampling, production coordination, and manufacturing complexity. You stay focused on creating products, growing your community, and building a brand that lasts.</p>
+        <div class="hero-inner">
+            <h1>Focus on Building the Fashion <br>Brand You Believe In.</h1>
+            <p>Behind every successful brand is a reliable production process. We'll handle the suppliers, sampling,
+                production coordination, and manufacturing complexity. You stay focused on creating products, growing
+                your community, and building a brand that lasts.</p>
 
-        <div class="hero-stats">
-            <div class="hero-stat">
-                <div class="hero-stat-val">50-100</div>
-                <div class="hero-stat-label">MOQ's</div>
-            </div>
-            <div class="hero-stat-divider"></div>
-            <div class="hero-stat">
-                <div class="hero-stat-val">5-8 Weeks</div>
-                <div class="hero-stat-label">Lead Time</div>
-            </div>
-            <div class="hero-stat-divider"></div>
-            <div class="hero-stat">
-                <div class="hero-stat-val">30+</div>
-                <div class="hero-stat-label">Vetted Factories</div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-val">50-100</div>
+                    <div class="hero-stat-label">MOQ's</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-val">5-8 Weeks</div>
+                    <div class="hero-stat-label">Lead Time</div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <div class="hero-stat-val">30+</div>
+                    <div class="hero-stat-label">Vetted Factories</div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="hero-expand d-none">
-        <svg viewBox="0 0 24 24">
-            <path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" />
-        </svg>
-    </div>
-</section>
+        <div class="hero-expand d-none">
+            <svg viewBox="0 0 24 24">
+                <path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" />
+            </svg>
+        </div>
+    </section>
 
     <div class="ticker-wrap">
         <div class="ticker-track">
@@ -1723,7 +1739,9 @@
         <div class="ps-container">
             <div class="capabilities-head">
                 <h2 class="ps-h2">More Than Manufacturing—A Full Customization Experience</h2>
-                <p class="ps-lead">Whether you need a limited batch or bulk production, Purl Studios provides flexible manufacturing solutions with complete design customization, ensuring every garment is crafted to match your vision.</p>
+                <p class="ps-lead">Whether you need a limited batch or bulk production, Purl Studios provides flexible
+                    manufacturing solutions with complete design customization, ensuring every garment is crafted to
+                    match your vision.</p>
             </div>
 
             <div class="capabilities-grid">
@@ -1731,35 +1749,41 @@
                     <img src={{ asset('images/cutandsewing.webp') }} alt="Cut & Sew">
                     <div class="capability-card-body">
                         <h3>Precision Cut & Sew Production</h3>
-                        <p>Our cut-and-sew process allows complete design flexibility, enabling you to create unique apparel with custom fits, fabrics, colors, and finishing details that reflect your brand identity.</p>
+                        <p>Our cut-and-sew process allows complete design flexibility, enabling you to create unique
+                            apparel with custom fits, fabrics, colors, and finishing details that reflect your brand
+                            identity.</p>
                     </div>
                 </div>
                 <div class="capability-card">
                     <img src={{ asset('images/durableoutwear.webp') }} alt="Outerwear">
                     <div class="capability-card-body">
                         <h3>Durable Outerwear Solutions</h3>
-                        <p>Designed to withstand daily wear while maintaining a premium look, our outerwear collection offers versatile customization options for brands seeking quality and distinction.</p>
+                        <p>Designed to withstand daily wear while maintaining a premium look, our outerwear collection
+                            offers versatile customization options for brands seeking quality and distinction.</p>
                     </div>
                 </div>
                 <div class="capability-card">
                     <img src={{ asset('images/highperformance.jpg') }} alt="Activewear">
                     <div class="capability-card-body">
                         <h3>High-Performance Apparel</h3>
-                        <p>Manufactured using advanced performance fabrics, our activewear delivers the perfect balance of mobility, durability, and style for athletes and fitness enthusiasts alike.</p>
+                        <p>Manufactured using advanced performance fabrics, our activewear delivers the perfect balance
+                            of mobility, durability, and style for athletes and fitness enthusiasts alike.</p>
                     </div>
                 </div>
                 <div class="capability-card">
                     <img src={{ asset('images/customcaps.avif') }} alt="Caps">
                     <div class="capability-card-body">
                         <h3>Custom Caps Manufacturing</h3>
-                        <p>Create unique headwear tailored to your brand with a variety of styles, fabrics, colors, embroidery, and branding options designed to make a lasting impression.</p>
+                        <p>Create unique headwear tailored to your brand with a variety of styles, fabrics, colors,
+                            embroidery, and branding options designed to make a lasting impression.</p>
                     </div>
                 </div>
                 <div class="capability-card">
                     <img src={{ asset('images/premiumdenim.jpg') }} alt="Denim">
                     <div class="capability-card-body">
                         <h3>Premium Denim Solutions</h3>
-                        <p>From raw and rigid denim to vintage-inspired faded and distressed finishes, we offer complete customization for every aspect of your denim collection.</p>
+                        <p>From raw and rigid denim to vintage-inspired faded and distressed finishes, we offer complete
+                            customization for every aspect of your denim collection.</p>
                     </div>
                 </div>
             </div>
@@ -1790,19 +1814,19 @@
 
     <!-- ============ BRANDS ============ -->
     <section class="brands">
-            <div class="brands-row">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-                <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
-            </div>
-            <p class="brands-caption">Trusted by <strong>400+ Brands</strong></p>
+        <div class="brands-row">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+            <img src={{ asset('images/dummy-image.png') }} alt="Brand logo">
+        </div>
+        <p class="brands-caption">Trusted by <strong>400+ Brands</strong></p>
     </section>
 
     <!-- ============ SOURCING BAND ============ -->
@@ -1816,35 +1840,54 @@
 
             <div class="sourcing-grid">
                 <div class="sourcing-card">
-                  <svg preserveAspectRatio="xMidYMid meet" data-bbox="-0.014 -0.003 438.67 256.457" viewBox="-0.014 -0.003 438.67 256.457" xmlns="http://www.w3.org/2000/svg" data-type="color" role="presentation" aria-hidden="true" aria-label="">
-    <g>
-        <path d="M203.78.49C265.81-3.8 334.62 20 375.19 67.74L338.66 96.4c-29.79-22.91-63.27-43.48-101.9-46.33-97.36-7.18-173.18 56.05-186.87 151.61-2.38 16.58 2.61 40.46-23.22 41.93-31.57 1.79-27.6-31.56-24.91-52.87C14.68 88.4 100.82 7.61 203.78.49" fill="#ffffff" data-color="1"></path>
-        <path d="M378.94 72.45c3.66-.62 5.26 2.44 7.34 4.69 19.92 21.67 38.47 60.07 45.28 88.57 3.37 14.13 8.65 42.42 6.66 56.22-4.22 29.24-45.63 29.74-49.86-1.87-.81-6.05.64-12.59-.19-18.4-4.82-33.69-16.13-62.52-36.77-89.59l27.54-39.63Z" fill="#ffffff" data-color="1"></path>
-        <path d="M369.59 78.02 238.61 247.25c-26.24 25.7-62.54-7.62-40.05-36.34zM216.66 219.57c-10.91 2.96-7.96 20.78 3.01 19.79 13.87-1.25 9.38-23.15-3.01-19.79" fill="#ffffff" data-color="1"></path>
-    </g>
-</svg>
+                    <svg preserveAspectRatio="xMidYMid meet" data-bbox="-0.014 -0.003 438.67 256.457"
+                        viewBox="-0.014 -0.003 438.67 256.457" xmlns="http://www.w3.org/2000/svg" data-type="color"
+                        role="presentation" aria-hidden="true" aria-label="">
+                        <g>
+                            <path
+                                d="M203.78.49C265.81-3.8 334.62 20 375.19 67.74L338.66 96.4c-29.79-22.91-63.27-43.48-101.9-46.33-97.36-7.18-173.18 56.05-186.87 151.61-2.38 16.58 2.61 40.46-23.22 41.93-31.57 1.79-27.6-31.56-24.91-52.87C14.68 88.4 100.82 7.61 203.78.49"
+                                fill="#ffffff" data-color="1"></path>
+                            <path
+                                d="M378.94 72.45c3.66-.62 5.26 2.44 7.34 4.69 19.92 21.67 38.47 60.07 45.28 88.57 3.37 14.13 8.65 42.42 6.66 56.22-4.22 29.24-45.63 29.74-49.86-1.87-.81-6.05.64-12.59-.19-18.4-4.82-33.69-16.13-62.52-36.77-89.59l27.54-39.63Z"
+                                fill="#ffffff" data-color="1"></path>
+                            <path
+                                d="M369.59 78.02 238.61 247.25c-26.24 25.7-62.54-7.62-40.05-36.34zM216.66 219.57c-10.91 2.96-7.96 20.78 3.01 19.79 13.87-1.25 9.38-23.15-3.01-19.79"
+                                fill="#ffffff" data-color="1"></path>
+                        </g>
+                    </svg>
                     <h3>Faster Production</h3>
                     <p>We instantly direct open factory capacity to our network, so you get more production faster and
                         avoid long wait times.</p>
                 </div>
                 <div class="sourcing-card">
-                  <svg preserveAspectRatio="xMidYMid meet" data-bbox="-0.001 -0.002 485.918 388.759" viewBox="-0.001 -0.002 485.918 388.759" xmlns="http://www.w3.org/2000/svg" data-type="color" role="presentation" aria-hidden="true" aria-label="">
-    <g>
-        <path d="M192.62 108.43V48.82c0-12.74 20.73-25.23 30.83-29.75 56.52-25.32 172.81-25.32 229.54-.65 12.82 5.57 28.58 14.64 31.94 29.3 1.99 95.76.25 191.88.87 287.78-1.91 27.38-39.57 38.91-61.91 44.28-35.4 8.5-72.24 9.9-108.48 8.14-32.82-1.59-66.23-6.46-96.31-20.07-67.59 40.94-155.34 19.86-197.18-46.7-31.61-50.29-28.72-115.27 6.64-162.77 37.76-50.73 103.97-70.32 164.06-49.94Zm122.99-89.05c-26.66 1.24-73.17 7.57-95.32 22.59-9.27 6.29-13 11.64-2.86 19.83 22 17.76 78.52 24.11 106.46 25.13 34.36 1.25 107.6-3.15 135.38-24.21 10.36-7.85 9.46-13.15-.92-20.35-31.92-22.12-104.64-24.77-142.74-22.99m151.27 61.04c-4.44 2.16-8.7 4.64-13.24 6.63-56.8 24.96-172.75 25.09-229.54 0-4.22-1.86-8.38-4.12-12.27-6.61-.6.4-.67.63-.8 1.29-2.96 14.87 8.71 21 20.24 26.17 51.26 22.99 156.92 22.39 209.24 2.5 7.06-2.68 19.95-8.65 24.42-14.67.36-.49 1.95-3.07 1.95-3.26zM132.56 119.7c-74.7 5.46-126.81 79.58-110.82 152.13 19.93 90.45 129.83 129.16 201.81 69.81 95.15-78.46 32.96-230.99-90.99-221.94m334.32 1.76c-6.54 3.22-13 6.56-19.86 9.13-45.53 17.08-111.52 18.85-159.53 12.93-18.02-2.22-35.91-6.16-53.18-11.64 9.39 7.66 17.57 16.53 25.23 25.9 43.32 9.08 90.1 10.81 133.95 4.62 18.5-2.61 55.18-10.14 68.83-23.03 1.1-1.04 4.55-5.35 4.55-6.52v-11.4Zm0 41.04c-4.17 1.17-8.08 3.98-12.14 5.77-44.65 19.67-111.36 21.66-159.51 17.03-1.65-.16-20.54-3.31-20.53-2.27l7.26 19.77c36.17 4.98 73.36 5.51 109.59.65 18.63-2.5 61.89-10.84 73.38-26.29.36-.49 1.95-3.07 1.95-3.26zm0 40.39c-3.11 1.06-5.74 3.27-8.67 4.68-38.99 18.73-101.26 22.55-144.09 20.07-9.01-.52-18.07-1.81-27.04-2.6l1.3 19.54c42.53 4.49 86.44 4.67 128.35-4.88 13.07-2.98 38.05-10 46.91-20.19.83-.95 3.24-4.22 3.24-5.22zm0 41.05c-44.81 23.33-97.19 25.4-146.93 24.79l-33.52-2.64-2.98 18.28c37.14 5.36 76.72 5.55 113.95-.15 18.03-2.76 44.46-8.42 59.66-18.52 2.36-1.56 9.83-7.66 9.83-10.37v-11.4Zm0 41.04c-4.35 1.26-8.35 4.14-12.59 5.98-39.55 17.18-91.05 19.93-133.67 18.13-5.86-.25-11.73-.12-17.58-.66l-27.91-3.28c-.98 4.09-8.5 13.47-8.92 16.64-.19 1.46.22.77.98.97 7.01 1.78 16.88 2.97 24.19 3.84 44.31 5.26 122.25 4.07 161.81-17.82 3.05-1.69 13.67-8.92 13.67-12.39v-11.4h.02Zm0 40.39-16.95 8.13c-46.14 18.57-114.75 20.09-163.75 13.93-11.44-1.44-22.8-3.76-34-6.39l-14.62 13.95c17.93 6.84 37.26 10.54 56.36 12.7 42.88 4.87 123.06 3.36 160.78-19.01 2.6-1.54 12.18-8.37 12.18-11.27v-12.05Z" fill="#ffffff" data-color="1"></path>
-        <path d="m68.85 237.42 2.58-12.77.98-.65c2.17.32 9.14 1.1 10.47-.24.61-.62 3.45-12.14 4.37-14.52 14.57-37.62 61.25-52.29 96.29-34.02l.51 1.15-3.8 17.41c-7.27-3.82-12.84-7.68-21.26-9.03-26.82-4.3-51.26 12.76-54.95 39.65h69.05l-2.61 13.03h-68.4v13.68h65.8l-3.58 13.68h-59.61c2.66 35.74 47.1 52.32 74.27 30.94l1.3.66v18.89c-3.07 2.3-7.46 3.55-11.19 4.45-16.4 3.96-37.68 2.26-52.67-5.73-18.3-9.76-28.92-29.13-31.91-49.2H68.86l2.61-13.68h10.42v-13.68H68.86v-.02Z" fill="#ffffff" data-color="1"></path>
-    </g>
-</svg>
+                    <svg preserveAspectRatio="xMidYMid meet" data-bbox="-0.001 -0.002 485.918 388.759"
+                        viewBox="-0.001 -0.002 485.918 388.759" xmlns="http://www.w3.org/2000/svg" data-type="color"
+                        role="presentation" aria-hidden="true" aria-label="">
+                        <g>
+                            <path
+                                d="M192.62 108.43V48.82c0-12.74 20.73-25.23 30.83-29.75 56.52-25.32 172.81-25.32 229.54-.65 12.82 5.57 28.58 14.64 31.94 29.3 1.99 95.76.25 191.88.87 287.78-1.91 27.38-39.57 38.91-61.91 44.28-35.4 8.5-72.24 9.9-108.48 8.14-32.82-1.59-66.23-6.46-96.31-20.07-67.59 40.94-155.34 19.86-197.18-46.7-31.61-50.29-28.72-115.27 6.64-162.77 37.76-50.73 103.97-70.32 164.06-49.94Zm122.99-89.05c-26.66 1.24-73.17 7.57-95.32 22.59-9.27 6.29-13 11.64-2.86 19.83 22 17.76 78.52 24.11 106.46 25.13 34.36 1.25 107.6-3.15 135.38-24.21 10.36-7.85 9.46-13.15-.92-20.35-31.92-22.12-104.64-24.77-142.74-22.99m151.27 61.04c-4.44 2.16-8.7 4.64-13.24 6.63-56.8 24.96-172.75 25.09-229.54 0-4.22-1.86-8.38-4.12-12.27-6.61-.6.4-.67.63-.8 1.29-2.96 14.87 8.71 21 20.24 26.17 51.26 22.99 156.92 22.39 209.24 2.5 7.06-2.68 19.95-8.65 24.42-14.67.36-.49 1.95-3.07 1.95-3.26zM132.56 119.7c-74.7 5.46-126.81 79.58-110.82 152.13 19.93 90.45 129.83 129.16 201.81 69.81 95.15-78.46 32.96-230.99-90.99-221.94m334.32 1.76c-6.54 3.22-13 6.56-19.86 9.13-45.53 17.08-111.52 18.85-159.53 12.93-18.02-2.22-35.91-6.16-53.18-11.64 9.39 7.66 17.57 16.53 25.23 25.9 43.32 9.08 90.1 10.81 133.95 4.62 18.5-2.61 55.18-10.14 68.83-23.03 1.1-1.04 4.55-5.35 4.55-6.52v-11.4Zm0 41.04c-4.17 1.17-8.08 3.98-12.14 5.77-44.65 19.67-111.36 21.66-159.51 17.03-1.65-.16-20.54-3.31-20.53-2.27l7.26 19.77c36.17 4.98 73.36 5.51 109.59.65 18.63-2.5 61.89-10.84 73.38-26.29.36-.49 1.95-3.07 1.95-3.26zm0 40.39c-3.11 1.06-5.74 3.27-8.67 4.68-38.99 18.73-101.26 22.55-144.09 20.07-9.01-.52-18.07-1.81-27.04-2.6l1.3 19.54c42.53 4.49 86.44 4.67 128.35-4.88 13.07-2.98 38.05-10 46.91-20.19.83-.95 3.24-4.22 3.24-5.22zm0 41.05c-44.81 23.33-97.19 25.4-146.93 24.79l-33.52-2.64-2.98 18.28c37.14 5.36 76.72 5.55 113.95-.15 18.03-2.76 44.46-8.42 59.66-18.52 2.36-1.56 9.83-7.66 9.83-10.37v-11.4Zm0 41.04c-4.35 1.26-8.35 4.14-12.59 5.98-39.55 17.18-91.05 19.93-133.67 18.13-5.86-.25-11.73-.12-17.58-.66l-27.91-3.28c-.98 4.09-8.5 13.47-8.92 16.64-.19 1.46.22.77.98.97 7.01 1.78 16.88 2.97 24.19 3.84 44.31 5.26 122.25 4.07 161.81-17.82 3.05-1.69 13.67-8.92 13.67-12.39v-11.4h.02Zm0 40.39-16.95 8.13c-46.14 18.57-114.75 20.09-163.75 13.93-11.44-1.44-22.8-3.76-34-6.39l-14.62 13.95c17.93 6.84 37.26 10.54 56.36 12.7 42.88 4.87 123.06 3.36 160.78-19.01 2.6-1.54 12.18-8.37 12.18-11.27v-12.05Z"
+                                fill="#ffffff" data-color="1"></path>
+                            <path
+                                d="m68.85 237.42 2.58-12.77.98-.65c2.17.32 9.14 1.1 10.47-.24.61-.62 3.45-12.14 4.37-14.52 14.57-37.62 61.25-52.29 96.29-34.02l.51 1.15-3.8 17.41c-7.27-3.82-12.84-7.68-21.26-9.03-26.82-4.3-51.26 12.76-54.95 39.65h69.05l-2.61 13.03h-68.4v13.68h65.8l-3.58 13.68h-59.61c2.66 35.74 47.1 52.32 74.27 30.94l1.3.66v18.89c-3.07 2.3-7.46 3.55-11.19 4.45-16.4 3.96-37.68 2.26-52.67-5.73-18.3-9.76-28.92-29.13-31.91-49.2H68.86l2.61-13.68h10.42v-13.68H68.86v-.02Z"
+                                fill="#ffffff" data-color="1"></path>
+                        </g>
+                    </svg>
                     <h3>Better Pricing</h3>
                     <p>Quotes are benchmarked against 1,000+ similar orders and multiple supplier bids, so you know
                         you're getting fair market pricing.</p>
                 </div>
                 <div class="sourcing-card">
-                  <svg preserveAspectRatio="xMidYMid meet" data-bbox="6.812 7.5 269.727 268.668" viewBox="6.812 7.5 269.727 268.668" xmlns="http://www.w3.org/2000/svg" data-type="color" role="presentation" aria-hidden="true" aria-label="">
-    <g>
-        <path d="m177.8 203.9-2.4 31.3h20.4c.5 0 4.2 2.5 4.8 3.2 1.1 1.5 1.1 2.6 1.3 4.4.5 5.3.8 25.1-.2 29.5s-3.1 3.9-5.8 3.8l-111.1-.4c-1.9-.7-2.8-2.1-3.1-4.1-.9-5.4-.7-24 0-29.6s3.5-6.8 6-6.8h19.6c-.1-6.5-7.6-27.2 5.9-23.1 4.9 1.5 2.7 17.8 5.8 21.5h45.3l2.4-29.7H37.9C21 203.9 9 186 7.8 170.6c-3.1-41.9 2.3-87.6 0-129.8C8.3 23.9 20 9.7 37 7.5h207.7c19.7 1.9 29.7 15.9 30.9 34.9 2.7 43.7-1.3 91.4-1.1 135.3-1.6 12.4-16.6 26.3-29 26.3h-67.7ZM19.1 37.5v115.4l1.2 1.2h242.9l1.2-1.2V37.5c0-9.8-13.1-20.2-22.9-19.6h-198c-11.6-.4-22.8 7.9-24.4 19.6m1.3 127.2c-3.1 1-.6 12 .5 14.5 2.9 7.2 10.9 12.8 18.6 13.4h205.2c13.1-2 21.3-13.7 19.5-26.8l-.6-1-243.2-.2Zm72.8 81.6-1.2 1.2v16.8l1.2 1.2h97l1.2-1.2v-16.8l-1.2-1.2z" fill="#ffffff" data-color="1"></path>
-        <path d="M124.5 174.2H159c2.7 2.5 2.7 6.3 0 8.8h-34.5c-2.7-2.5-2.7-6.3 0-8.8" fill="#ffffff" data-color="1"></path>
-    </g>
-</svg>
+                    <svg preserveAspectRatio="xMidYMid meet" data-bbox="6.812 7.5 269.727 268.668"
+                        viewBox="6.812 7.5 269.727 268.668" xmlns="http://www.w3.org/2000/svg" data-type="color"
+                        role="presentation" aria-hidden="true" aria-label="">
+                        <g>
+                            <path
+                                d="m177.8 203.9-2.4 31.3h20.4c.5 0 4.2 2.5 4.8 3.2 1.1 1.5 1.1 2.6 1.3 4.4.5 5.3.8 25.1-.2 29.5s-3.1 3.9-5.8 3.8l-111.1-.4c-1.9-.7-2.8-2.1-3.1-4.1-.9-5.4-.7-24 0-29.6s3.5-6.8 6-6.8h19.6c-.1-6.5-7.6-27.2 5.9-23.1 4.9 1.5 2.7 17.8 5.8 21.5h45.3l2.4-29.7H37.9C21 203.9 9 186 7.8 170.6c-3.1-41.9 2.3-87.6 0-129.8C8.3 23.9 20 9.7 37 7.5h207.7c19.7 1.9 29.7 15.9 30.9 34.9 2.7 43.7-1.3 91.4-1.1 135.3-1.6 12.4-16.6 26.3-29 26.3h-67.7ZM19.1 37.5v115.4l1.2 1.2h242.9l1.2-1.2V37.5c0-9.8-13.1-20.2-22.9-19.6h-198c-11.6-.4-22.8 7.9-24.4 19.6m1.3 127.2c-3.1 1-.6 12 .5 14.5 2.9 7.2 10.9 12.8 18.6 13.4h205.2c13.1-2 21.3-13.7 19.5-26.8l-.6-1-243.2-.2Zm72.8 81.6-1.2 1.2v16.8l1.2 1.2h97l1.2-1.2v-16.8l-1.2-1.2z"
+                                fill="#ffffff" data-color="1"></path>
+                            <path d="M124.5 174.2H159c2.7 2.5 2.7 6.3 0 8.8h-34.5c-2.7-2.5-2.7-6.3 0-8.8" fill="#ffffff"
+                                data-color="1"></path>
+                        </g>
+                    </svg>
                     <h3>Everything In One Place</h3>
                     <p>Access a huge range of manufacturing capabilities through one platform, from cut &amp; sew basics
                         to denim, outerwear, caps, and more.</p>
@@ -1857,7 +1900,9 @@
     <section class="platform" id="platform">
         <div class="ps-container">
             <h2 class="ps-h2">From Design to Delivery — <br> Managed in One Place</h2>
-            <p class="ps-lead">Experience a smarter way to manufacture apparel. From custom designs to large-scale production, Purl Studios provides the expertise, resources, and flexibility needed to turn concepts into high-quality garments.</p>
+            <p class="ps-lead">Experience a smarter way to manufacture apparel. From custom designs to large-scale
+                production, Purl Studios provides the expertise, resources, and flexibility needed to turn concepts into
+                high-quality garments.</p>
             <a href="#" class="button button-dark">
                 <span class="button__flair"></span>
                 <span class="button__label">Purl Studios</span>
@@ -1867,11 +1912,13 @@
                 <div class="platform-col">
                     <div class="platform-feature">
                         <h4>Unlimited Customization, Endless Possibilities</h4>
-                        <p>From unique concepts to ready-to-customize options, Purl Studios gives you complete creative control over every detail of your garment.</p>
+                        <p>From unique concepts to ready-to-customize options, Purl Studios gives you complete creative
+                            control over every detail of your garment.</p>
                     </div>
                     <div class="platform-feature">
                         <h4>Stay Connected Throughout Production</h4>
-                        <p>From initial concepts to final approvals, Purl Studios keeps every conversation, update, and design change connected to your custom garments.</p>
+                        <p>From initial concepts to final approvals, Purl Studios keeps every conversation, update, and
+                            design change connected to your custom garments.</p>
                     </div>
                 </div>
 
@@ -1882,11 +1929,13 @@
                 <div class="platform-col">
                     <div class="platform-feature">
                         <h4>Smart Pricing at Your Fingertips</h4>
-                        <p>Generate instant garment quotes with pricing comparisons based on designs, quantities, materials, and production options—all in one seamless experience.</p>
+                        <p>Generate instant garment quotes with pricing comparisons based on designs, quantities,
+                            materials, and production options—all in one seamless experience.</p>
                     </div>
                     <div class="platform-feature">
                         <h4>Real-Time Production Estimates</h4>
-                        <p>Plan your garment production with confidence using instant pricing insights that help you understand costs before placing your order.</p>
+                        <p>Plan your garment production with confidence using instant pricing insights that help you
+                            understand costs before placing your order.</p>
                     </div>
                 </div>
             </div>
@@ -1902,22 +1951,26 @@
                 <div class="step-card">
                     <div class="step-num">1.</div>
                     <h3>PROJECT ASSESSMENT</h3>
-                    <p>Review your garment requirements with our team and get insights into production options, costs, and expected timelines.</p>
+                    <p>Review your garment requirements with our team and get insights into production options, costs,
+                        and expected timelines.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">2.</div>
                     <h3>CUSTOM TECH PACK CREATION</h3>
-                    <p>Develop complete garment specifications with flexibility to customize every detail according to your brand’s requirements.</p>
+                    <p>Develop complete garment specifications with flexibility to customize every detail according to
+                        your brand’s requirements.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">3.</div>
                     <h3>PRICING & ORDER CONFIRMATION</h3>
-                    <p>Review your garment costs, finalize production details, and prepare your order for manufacturing.</p>
+                    <p>Review your garment costs, finalize production details, and prepare your order for manufacturing.
+                    </p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">4.</div>
                     <h3>CREATE & DELIVER</h3>
-                    <p>Follow your garment's journey from production to final delivery while ensuring every detail meets your expectations.</p>
+                    <p>Follow your garment's journey from production to final delivery while ensuring every detail meets
+                        your expectations.</p>
                 </div>
             </div>
 
@@ -1932,7 +1985,9 @@
     <section class="sampling">
         <div class="ps-container sampling-text">
             <h2 class="ps-h2">Precision From First Sample to Final Product.</h2>
-            <p class="ps-lead">Our quality management process ensures every garment meets your specifications and quality expectations. Review production updates, inspection details, and final checks before your order is shipped.</p>
+            <p class="ps-lead">Our quality management process ensures every garment meets your specifications and
+                quality expectations. Review production updates, inspection details, and final checks before your order
+                is shipped.</p>
             <ul class="sampling-list">
                 <li>Complete quality tracking with documented checks, approvals, and production records</li>
                 <li>Standardized manufacturing processes across our trusted production partners</li>
@@ -1951,49 +2006,49 @@
     <section class="youtube-video">
         <div class="ps-container">
             <div class="video-wrapper">
-    <iframe 
-        src="https://www.youtube.com/embed/VIDEO_ID" 
-        title="YouTube video player" 
-        frameborder="0" 
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-        allowfullscreen>
-    </iframe>
-</div>
+                <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="YouTube video player" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            </div>
         </div>
     </section>
 
     <!-- ============ FACTORY NETWORK BAND ============ -->
     <section class="factory-band" id="factories">
-    <div class="ps-container">
-        <div class="factory-grid">
-            <!-- Left: Text Content -->
-            <div class="factory-content">
-                <h2 class="factory-title">Purl Studios<br>Network</h2>
-                <p class="factory-sub">With Purl Studios, you gain access to a network of skilled garment manufacturers specializing in custom apparel production. Our production capabilities support a wide range of designs, fabrics, and order requirements, giving you complete creative freedom and a reliable manufacturing experience.</p>
-                <a href="#" class="button factory-btn">
-                    <span class="button__flair"></span>
-                    <span class="button__label">Discover Our Factory Network</span>
-                </a>
-            </div>
+        <div class="ps-container">
+            <div class="factory-grid">
+                <!-- Left: Text Content -->
+                <div class="factory-content">
+                    <h2 class="factory-title">Purl Studios<br>Network</h2>
+                    <p class="factory-sub">With Purl Studios, you gain access to a network of skilled garment
+                        manufacturers specializing in custom apparel production. Our production capabilities support a
+                        wide range of designs, fabrics, and order requirements, giving you complete creative freedom and
+                        a reliable manufacturing experience.</p>
+                    <a href="#" class="button factory-btn">
+                        <span class="button__flair"></span>
+                        <span class="button__label">Discover Our Factory Network</span>
+                    </a>
+                </div>
 
-            <!-- Right: Illustration -->
-            <div class="factory-illustration">
-                <img src="{{ asset('images/dummy-image.png') }}" alt="Factory Network Illustration">
+                <!-- Right: Illustration -->
+                <div class="factory-illustration">
+                    <img src="{{ asset('images/dummy-image.png') }}" alt="Factory Network Illustration">
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Bottom: Image Carousel -->
-    <div class="factory-images-wrap">
-        <div class="factory-images">
-            <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
-            <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
-            <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
-            <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
-            <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
+        <!-- Bottom: Image Carousel -->
+        <div class="factory-images-wrap">
+            <div class="factory-images">
+                <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
+                <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
+                <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
+                <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
+                <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
+            </div>
         </div>
-    </div>
-</section>
+    </section>
 
     <!-- ============ PRESS ============ -->
     <section class="press">
@@ -2168,7 +2223,7 @@
 
             <div class="footer-bottom">
                 <img src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios">
-               <!-- <span>Purl Studios</span> -->
+                <!-- <span>Purl Studios</span> -->
             </div>
         </div>
     </footer>
@@ -2236,195 +2291,195 @@
     </script>
 
     <script>
-(function() {
-    const track = document.querySelector('.swatch-track');
-    if (!track) return;
+    (function() {
+        const track = document.querySelector('.swatch-track');
+        if (!track) return;
 
-    const originalItems = Array.from(track.children);
-    if (originalItems.length === 0) return;
+        const originalItems = Array.from(track.children);
+        if (originalItems.length === 0) return;
 
-    // Clone items for seamless loop
-    originalItems.forEach(item => {
-        track.appendChild(item.cloneNode(true));
-    });
+        // Clone items for seamless loop
+        originalItems.forEach(item => {
+            track.appendChild(item.cloneNode(true));
+        });
 
-    let position = 0;
-    let animationId;
-    const speed = 0.8;
+        let position = 0;
+        let animationId;
+        const speed = 0.8;
 
-    function getGap() {
-        // Get gap from CSS or computed style
-        const trackStyle = getComputedStyle(track);
-        return parseFloat(trackStyle.gap) || parseFloat(trackStyle.columnGap) || 0;
-    }
+        function getGap() {
+            // Get gap from CSS or computed style
+            const trackStyle = getComputedStyle(track);
+            return parseFloat(trackStyle.gap) || parseFloat(trackStyle.columnGap) || 0;
+        }
 
-    function getFirstSetWidth() {
-        const gap = getGap();
-        let width = 0;
-        
-        originalItems.forEach((item, index) => {
-            const style = getComputedStyle(item);
-            const itemWidth = item.getBoundingClientRect().width; // More accurate than offsetWidth
-            const marginLeft = parseFloat(style.marginLeft) || 0;
-            const marginRight = parseFloat(style.marginRight) || 0;
-            
-            width += itemWidth + marginLeft + marginRight;
-            
-            // Add gap between items (but not after the last one)
-            if (index < originalItems.length - 1) {
-                width += gap;
+        function getFirstSetWidth() {
+            const gap = getGap();
+            let width = 0;
+
+            originalItems.forEach((item, index) => {
+                const style = getComputedStyle(item);
+                const itemWidth = item.getBoundingClientRect().width; // More accurate than offsetWidth
+                const marginLeft = parseFloat(style.marginLeft) || 0;
+                const marginRight = parseFloat(style.marginRight) || 0;
+
+                width += itemWidth + marginLeft + marginRight;
+
+                // Add gap between items (but not after the last one)
+                if (index < originalItems.length - 1) {
+                    width += gap;
+                }
+            });
+
+            return width;
+        }
+
+        function animate() {
+            position -= speed;
+            const firstSetWidth = getFirstSetWidth();
+
+            // Reset when first full set is scrolled
+            if (Math.abs(position) >= firstSetWidth) {
+                position = 0;
             }
-        });
-        
-        return width;
-    }
 
-    function animate() {
-        position -= speed;
+            track.style.transform = `translateX(${position}px)`;
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Start after images load
+        if (document.readyState === 'complete') {
+            animate();
+        } else {
+            window.addEventListener('load', animate);
+        }
+
+        // Pause on hover
+        track.parentElement.addEventListener('mouseenter', () => cancelAnimationFrame(animationId));
+        track.parentElement.addEventListener('mouseleave', animate);
+
+    })();
+    </script>
+    <script>
+    (function() {
+        const track = document.querySelector('.brands-row');
+        if (!track) return;
+
+        const originalItems = Array.from(track.children);
+        if (originalItems.length === 0) return;
+
+        // Calculate how many copies we need to fill 2x viewport
+        function getFirstSetWidth() {
+            let width = 0;
+            const gap = parseFloat(getComputedStyle(track).gap) || 0;
+
+            originalItems.forEach((item, index) => {
+                width += item.getBoundingClientRect().width;
+                if (index < originalItems.length - 1) width += gap;
+            });
+
+            return width;
+        }
+
+        // Clone enough copies to cover 2x viewport width
         const firstSetWidth = getFirstSetWidth();
+        const viewportWidth = window.innerWidth;
+        const copiesNeeded = Math.ceil((viewportWidth * 2) / firstSetWidth);
 
-        // Reset when first full set is scrolled
-        if (Math.abs(position) >= firstSetWidth) {
-            position = 0;
+        for (let i = 0; i < copiesNeeded; i++) {
+            originalItems.forEach(item => {
+                track.appendChild(item.cloneNode(true));
+            });
         }
 
-        track.style.transform = `translateX(${position}px)`;
-        animationId = requestAnimationFrame(animate);
-    }
+        let position = -firstSetWidth; // Start offset so first set is already in view
+        let animationId;
+        const speed = 0.8;
 
-    // Start after images load
-    if (document.readyState === 'complete') {
-        animate();
-    } else {
-        window.addEventListener('load', animate);
-    }
+        function animate() {
+            position += speed;
 
-    // Pause on hover
-    track.parentElement.addEventListener('mouseenter', () => cancelAnimationFrame(animationId));
-    track.parentElement.addEventListener('mouseleave', animate);
+            // Reset when we've scrolled one full original set to the right
+            if (position >= 0) {
+                position = -firstSetWidth;
+            }
 
-})();
-</script>
-<script>
-(function() {
-    const track = document.querySelector('.brands-row');
-    if (!track) return;
-
-    const originalItems = Array.from(track.children);
-    if (originalItems.length === 0) return;
-
-    // Calculate how many copies we need to fill 2x viewport
-    function getFirstSetWidth() {
-        let width = 0;
-        const gap = parseFloat(getComputedStyle(track).gap) || 0;
-        
-        originalItems.forEach((item, index) => {
-            width += item.getBoundingClientRect().width;
-            if (index < originalItems.length - 1) width += gap;
-        });
-        
-        return width;
-    }
-
-    // Clone enough copies to cover 2x viewport width
-    const firstSetWidth = getFirstSetWidth();
-    const viewportWidth = window.innerWidth;
-    const copiesNeeded = Math.ceil((viewportWidth * 2) / firstSetWidth);
-
-    for (let i = 0; i < copiesNeeded; i++) {
-        originalItems.forEach(item => {
-            track.appendChild(item.cloneNode(true));
-        });
-    }
-
-    let position = -firstSetWidth; // Start offset so first set is already in view
-    let animationId;
-    const speed = 0.8;
-
-    function animate() {
-        position += speed;
-
-        // Reset when we've scrolled one full original set to the right
-        if (position >= 0) {
-            position = -firstSetWidth;
+            track.style.transform = `translateX(${position}px)`;
+            animationId = requestAnimationFrame(animate);
         }
 
-        track.style.transform = `translateX(${position}px)`;
-        animationId = requestAnimationFrame(animate);
-    }
-
-    // Wait for images to load
-    if (document.readyState === 'complete') {
-        animate();
-    } else {
-        window.addEventListener('load', animate);
-    }
-
-    // Pause on hover
-    track.parentElement.addEventListener('mouseenter', () => cancelAnimationFrame(animationId));
-    track.parentElement.addEventListener('mouseleave', animate);
-
-})();
-</script>
-
-<script>
-(function() {
-    const track = document.querySelector('.factory-images');
-    if (!track) return;
-
-    const originalItems = Array.from(track.children);
-    if (originalItems.length === 0) return;
-
-    function getFirstSetWidth() {
-        let width = 0;
-        const gap = parseFloat(getComputedStyle(track).gap) || 14;
-        
-        originalItems.forEach((item, index) => {
-            width += item.getBoundingClientRect().width;
-            if (index < originalItems.length - 1) width += gap;
-        });
-        
-        return width;
-    }
-
-    // Clone enough to fill viewport
-    const firstSetWidth = getFirstSetWidth();
-    const viewportWidth = window.innerWidth;
-    const copiesNeeded = Math.max(2, Math.ceil((viewportWidth * 2.5) / firstSetWidth));
-
-    for (let i = 0; i < copiesNeeded; i++) {
-        originalItems.forEach(item => {
-            track.appendChild(item.cloneNode(true));
-        });
-    }
-
-    let position = -firstSetWidth;
-    let animationId;
-    const speed = 0.8;
-
-    function animate() {
-        position += speed;
-
-        if (position >= 0) {
-            position = -firstSetWidth;
+        // Wait for images to load
+        if (document.readyState === 'complete') {
+            animate();
+        } else {
+            window.addEventListener('load', animate);
         }
 
-        track.style.transform = `translateX(${position}px)`;
-        animationId = requestAnimationFrame(animate);
-    }
+        // Pause on hover
+        track.parentElement.addEventListener('mouseenter', () => cancelAnimationFrame(animationId));
+        track.parentElement.addEventListener('mouseleave', animate);
 
-    if (document.readyState === 'complete') {
-        animate();
-    } else {
-        window.addEventListener('load', animate);
-    }
+    })();
+    </script>
 
-    // Pause on hover
-    track.addEventListener('mouseenter', () => cancelAnimationFrame(animationId));
-    track.addEventListener('mouseleave', animate);
+    <script>
+    (function() {
+        const track = document.querySelector('.factory-images');
+        if (!track) return;
 
-})();
-</script>
+        const originalItems = Array.from(track.children);
+        if (originalItems.length === 0) return;
+
+        function getFirstSetWidth() {
+            let width = 0;
+            const gap = parseFloat(getComputedStyle(track).gap) || 14;
+
+            originalItems.forEach((item, index) => {
+                width += item.getBoundingClientRect().width;
+                if (index < originalItems.length - 1) width += gap;
+            });
+
+            return width;
+        }
+
+        // Clone enough to fill viewport
+        const firstSetWidth = getFirstSetWidth();
+        const viewportWidth = window.innerWidth;
+        const copiesNeeded = Math.max(2, Math.ceil((viewportWidth * 2.5) / firstSetWidth));
+
+        for (let i = 0; i < copiesNeeded; i++) {
+            originalItems.forEach(item => {
+                track.appendChild(item.cloneNode(true));
+            });
+        }
+
+        let position = -firstSetWidth;
+        let animationId;
+        const speed = 0.8;
+
+        function animate() {
+            position += speed;
+
+            if (position >= 0) {
+                position = -firstSetWidth;
+            }
+
+            track.style.transform = `translateX(${position}px)`;
+            animationId = requestAnimationFrame(animate);
+        }
+
+        if (document.readyState === 'complete') {
+            animate();
+        } else {
+            window.addEventListener('load', animate);
+        }
+
+        // Pause on hover
+        track.addEventListener('mouseenter', () => cancelAnimationFrame(animationId));
+        track.addEventListener('mouseleave', animate);
+
+    })();
+    </script>
 
 </body>
 
