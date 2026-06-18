@@ -1270,7 +1270,7 @@
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        border: 1px solid rgba(233, 226, 177, .25);
+        border: 1px solid #fff;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1279,7 +1279,7 @@
     .footer-social svg {
         width: 14px;
         height: 14px;
-        stroke: var(--cream);
+        stroke: var(--white);
         fill: none;
         stroke-width: 1.6;
     }
@@ -1638,7 +1638,7 @@
             <li><a href="#" class="">How It Works</a></li>
             <li><a href="#capabilities">Capabilities</a></li>
             <li><a href="#faq">Pricing</a></li>
-            <li><a href="#">For Factories</a></li>
+            <!-- <li><a href="#">For Factories</a></li> -->
         </ul>
 
         <div class="nav-right">
@@ -1673,9 +1673,9 @@
             <li><a href="#faq">Pricing<svg viewBox="0 0 14 14">
                         <path d="M3 7h8M8 4l3 3-3 3" />
                     </svg></a></li>
-            <li><a href="#">For Factories<svg viewBox="0 0 14 14">
+            <!-- <li><a href="#">For Factories<svg viewBox="0 0 14 14">
                         <path d="M3 7h8M8 4l3 3-3 3" />
-                    </svg></a></li>
+                    </svg></a></li> -->
         </ul>
         <a href="#" class="mob-drawer-cta">Purl Studios</a>
     </div>
@@ -2098,13 +2098,13 @@
         <div class="ps-container">
             <div class="faq-head">
                 <h2 class="ps-h2">Frequently Asked Questions</h2>
-                <div class="faq-search">
+                <!-- <div class="faq-search">
                     <svg viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="7" />
                         <path d="M21 21l-4-4" />
                     </svg>
-                    <!-- <input type="text" placeholder="Search our Best Practices"> -->
-                </div>
+                    <input type="text" placeholder="Search our Best Practices">
+                </div> -->
             </div>
 
             <div class="faq-list">
