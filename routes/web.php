@@ -14,13 +14,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/home', function () {
-    return view('home');
-});
+
 
 Route::get('/', function () {
     return view('purlstudios');
-});
+})->name('home');;
 Route::get('/how-works', function () {
     return view('how-works');
 })->name('how-works');

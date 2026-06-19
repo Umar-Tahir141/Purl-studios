@@ -14,7 +14,7 @@
     </ul>
 
     <div class="nav-right">
-        <a href="#" class="button">
+        <a href="/login" class="button">
             <span class="button__flair"></span>
             <span class="button__label">Purl Studios</span>
         </a>
