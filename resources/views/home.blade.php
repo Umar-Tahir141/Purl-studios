@@ -1264,5 +1264,6 @@ const statsObs = new IntersectionObserver(entries => {
 const heroStats = document.querySelector('.hero-stats')
 if(heroStats) statsObs.observe(heroStats)
 </script>
+
 </body>
 </html>
