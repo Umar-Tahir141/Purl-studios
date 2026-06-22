@@ -113,7 +113,7 @@ switch ($roleName) {
     }
 
     /**
-     * Logout — always redirects to nav-hero.
+     * Logout — always redirects to home.
      */
     public function logout(Request $request)
     {

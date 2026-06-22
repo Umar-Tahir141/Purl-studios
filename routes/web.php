@@ -16,9 +16,9 @@ use Illuminate\Support\Facades\Route;
 
 
 
-Route::get('/', function () {
+Route::get('/home', function () {
     return view('purlstudios');
-})->name('home');;
+})->name('home');
 Route::get('/how-works', function () {
     return view('how-works');
 })->name('how-works');
@@ -164,3 +164,11 @@ Route::post('/check-email', function (\Illuminate\Http\Request $request) {
 
 Route::post('/resend-existing-otp', [RegisterController::class, 'resendExistingOtp'])
     ->name('resend.existing.otp');
+
+/* GOOGLE OAUTH ROUTES */
+
+Route::get('/auth/google', [GoogleController::class, 'redirect'])
+    ->name('google.redirect');
+
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
+    ->name('google.callback');

@@ -461,7 +461,7 @@
         width: 100%;
         max-width: 980px;
         /* Slightly wider */
-        margin: 20px 0px 0px 0px;
+        margin-top:6rem;
         padding: 60px 0px;
         text-align: center;
         display: flex;

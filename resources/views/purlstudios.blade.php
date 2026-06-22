@@ -173,7 +173,7 @@
     <section class="sourcing-band" id="sourcing">
         <div class="ps-container">
             <h2>Bring Your Garment Ideas <br>to Life with Purl Studios</h2>
-            <a href="#" class="button">
+            <a href="/login" class="button">
                 <span class="button__flair"></span>
                 <span class="button__label">Purl Studios</span>
             </a>
