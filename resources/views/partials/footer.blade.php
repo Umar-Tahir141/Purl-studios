@@ -326,7 +326,6 @@
                     <h4>Company</h4>
                     <ul>
                         <li><a href="#">About</a></li>
-                        <li><a href="#">Lab Report</a></li>
                         <li><a href="#">Sustainability Report</a></li>
                         <li><a href="#faq">FAQ</a></li>
                         <li><a href="#">Legal Notice</a></li>
@@ -339,9 +338,6 @@
                     <ul>
                         <li><a href="#">Custom Clothes Gallery</a></li>
                         <li><a href="#">Merch for your Business</a></li>
-                        <li><a href="#">Cut &amp; Sew Program</a></li>
-                        <li><a href="#">Activewear Program</a></li>
-                        <li><a href="#">Knitwear Program</a></li>
                         <li><a href="#">Manufacture T-shirts</a></li>
                         <li><a href="#">Manufacture Hoodies</a></li>
                     </ul>

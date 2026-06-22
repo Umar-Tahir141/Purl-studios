@@ -1,5 +1,4 @@
-
- @vite(['resources/css/navbar.css'])
+@vite(['resources/css/navbar.css'])
 <!-- ============ NAVBAR ============ -->
 <nav id="psNavbar">
     <a href="{{ url('/') }}" class="nav-logo">
@@ -7,14 +6,17 @@
     </a>
 
     <ul class="nav-links">
-        <li><a href="{{ route('how-works') }}" class="{{ request()->routeIs('how-works') ? 'active' : '' }}">How It Works</a></li>
-        <li><a href="{{ route('capabilities') }}" class="{{ request()->routeIs('capabilities') ? 'active' : '' }}">Capabilities</a></li>
-        <li><a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Pricing</a></li>
+        <li><a href="{{ route('how-works') }}" class="{{ request()->routeIs('how-works') ? 'active' : '' }}">How It
+                Works</a></li>
+        <li><a href="{{ route('capabilities') }}"
+                class="{{ request()->routeIs('capabilities') ? 'active' : '' }}">Capabilities</a></li>
+        <li><a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Pricing</a>
+        </li>
         <!-- <li><a href="#">For Factories</a></li> -->
     </ul>
 
     <div class="nav-right">
-        <a href="#" class="button">
+        <a href="/login" class="button">
             <span class="button__flair"></span>
             <span class="button__label">Purl Studios</span>
         </a>
@@ -49,7 +51,7 @@
                         <path d="M3 7h8M8 4l3 3-3 3" />
                     </svg></a></li> -->
     </ul>
-    <a href="#" class="mob-drawer-cta">Purl Studios</a>
+    <a href="/login" class="mob-drawer-cta">Purl Studios</a>
 </div>
 
- @vite(['resources/js/nav-footer.js'])
+@vite(['resources/js/nav-footer.js'])

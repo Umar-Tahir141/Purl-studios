@@ -11,15 +11,15 @@
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-     @vite(['resources/css/purlstudios.css'])
+    @vite(['resources/css/purlstudios.css'])
 </head>
 
 <body>
 
     <!-- ============ NAVBAR ============ -->
-     @include('partials.navbar')
+    @include('partials.navbar')
 
-    
+
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
         <div class="hero-video-wrap">
@@ -509,16 +509,16 @@
 
     <!-- ============ FOOTER ============ -->
     <!-- ========= Php partials footer =========== -->
-     @include('partials.footer')
+    @include('partials.footer')
 
 
 
-     <!-- ============== js of landing page ============ -->
-   @vite(['resources/js/purlstudios.js'])
+    <!-- ============== js of landing page ============ -->
+    @vite(['resources/js/purlstudios.js'])
 
 
-   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 </body>
 
 </html>
