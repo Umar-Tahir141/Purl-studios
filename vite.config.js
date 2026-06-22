@@ -1,5 +1,5 @@
-import { defineConfig } from 'vite';
-import laravel from 'laravel-vite-plugin';
+import { defineConfig } from "vite";
+import laravel from "laravel-vite-plugin";
 
 export default defineConfig({
     plugins: [
@@ -16,6 +16,7 @@ export default defineConfig({
                 'resources/js/nav-footer.js',
                 'resources/js/login.js',
                 'resources/js/loginotp-resend.js',
+                 "resources/css/capabilities.css",
             ],
             refresh: true,
         }),
