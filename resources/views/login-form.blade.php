@@ -17,10 +17,10 @@ Turbo.start();
 <body>
 <div class="wrapper">
     <div class="title-text">
-        <a href="/home" class="title login" data-turbo="false">
+        <a href="{{ route('home') }}" class="title login" data-turbo="false">
             <img src="{{ asset('images/logo-purple.png') }}" alt="PurlStudios" class="logo">
         </a>
-        <a href="/home" class="title signup" data-turbo="false">
+        <a href="{{ route('home') }}" class="title signup" data-turbo="false">
             <img src="{{ asset('images/logo-purple.png') }}" alt="PurlStudios" class="logo">
         </a>
     </div>

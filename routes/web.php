@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 
 
-Route::get('/home', function () {
+Route::get('/', function () {
     return view('purlstudios');
 })->name('home');
 Route::get('/how-works', function () {
@@ -28,6 +28,13 @@ Route::get('/capabilities', function () {
 Route::get('/pricing', function () {
     return view('pricing');
 })->name('pricing');
+Route::get('/merchandise', function () {
+    return view('merchandise');
+})->name('merchandise');
+
+Route::get('/gallery', function () {
+    return view('Gallery');
+})->name('gallery');
 
 /*
 |--------------------------------------------------------------------------

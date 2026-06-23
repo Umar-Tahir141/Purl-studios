@@ -336,8 +336,8 @@
                 <div class="footer-col">
                     <h4>Resources</h4>
                     <ul>
-                        <li><a href="#">Custom Clothes Gallery</a></li>
-                        <li><a href="#">Merch for your Business</a></li>
+                        <li><a href="/gallery">Custom Clothes Gallery</a></li>
+                        <li><a href="/merchandise">Merch for your Business</a></li>
                         <li><a href="#">Manufacture T-shirts</a></li>
                         <li><a href="#">Manufacture Hoodies</a></li>
                     </ul>
