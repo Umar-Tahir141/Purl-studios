@@ -577,3 +577,29 @@ document.addEventListener('DOMContentLoaded', function () {
         initFAQ();
     }
 })();
+
+
+
+// paralex pakistan
+
+        const container = document.querySelector('.image-col');
+        const card = document.getElementById('parallax-map');
+        const img = card.querySelector('img');
+
+        if (container && card) {
+            container.addEventListener('mousemove', (e) => {
+                const rect = container.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = 'rotateY(' + (x * 10) + 'deg) rotateX(' + (-y * 10) + 'deg)';
+                if (img) {
+                    img.style.transform = 'translate(' + (x * 30) + 'px, ' + (y * 30) + 'px) scale(1.05)';
+                }
+            });
+            container.addEventListener('mouseleave', () => {
+                card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+                if (img) {
+                    img.style.transform = 'translate(0px, 0px) scale(1)';
+                }
+            });
+        }
