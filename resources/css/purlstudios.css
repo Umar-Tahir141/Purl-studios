@@ -461,7 +461,11 @@
         width: 100%;
         max-width: 980px;
         /* Slightly wider */
+<<<<<<< HEAD
         margin-top: 6rem;
+=======
+        margin-top:6rem;
+>>>>>>> 280577991394eb6b267f65a9982e35591d0bc7b0
         padding: 60px 0px;
         text-align: center;
         display: flex;

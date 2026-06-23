@@ -14,13 +14,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/home', function () {
-    return view('home');
-});
+
 
 Route::get('/', function () {
     return view('purlstudios');
-});
+})->name('home');
 Route::get('/how-works', function () {
     return view('how-works');
 })->name('how-works');
@@ -30,6 +28,13 @@ Route::get('/capabilities', function () {
 Route::get('/pricing', function () {
     return view('pricing');
 })->name('pricing');
+Route::get('/merchandise', function () {
+    return view('merchandise');
+})->name('merchandise');
+
+Route::get('/gallery', function () {
+    return view('Gallery');
+})->name('gallery');
 
 /*
 |--------------------------------------------------------------------------
@@ -166,3 +171,11 @@ Route::post('/check-email', function (\Illuminate\Http\Request $request) {
 
 Route::post('/resend-existing-otp', [RegisterController::class, 'resendExistingOtp'])
     ->name('resend.existing.otp');
+
+/* GOOGLE OAUTH ROUTES */
+
+Route::get('/auth/google', [GoogleController::class, 'redirect'])
+    ->name('google.redirect');
+
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
+    ->name('google.callback');

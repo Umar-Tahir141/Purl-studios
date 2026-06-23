@@ -121,7 +121,7 @@
     </p>
 
 
-    <form action="{{ route('logout') }}" method="POST">
+    <form action="{{ route('logout') }}" method="POST"  data-turbo="false">
         @csrf
 
         <button type="submit">

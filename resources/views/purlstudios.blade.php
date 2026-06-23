@@ -240,8 +240,13 @@
     <!-- ============ SOURCING BAND ============ -->
     <section class="sourcing-band" id="sourcing">
         <div class="ps-container">
+<<<<<<< HEAD
             <h2>EVERYTHING YOU NEED TO <br> BUILD A COLLECTION</h2>
             <a href="#" class="button">
+=======
+            <h2>Bring Your Garment Ideas <br>to Life with Purl Studios</h2>
+            <a href="/login" class="button">
+>>>>>>> 280577991394eb6b267f65a9982e35591d0bc7b0
                 <span class="button__flair"></span>
                 <span class="button__label">Purl Studios</span>
             </a>
