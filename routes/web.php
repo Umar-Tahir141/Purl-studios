@@ -78,6 +78,8 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
+    
+
 /*
 |--------------------------------------------------------------------------
 | Authenticated routes — role-based dashboards
@@ -101,7 +103,7 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->name('faculty.dashboard');
 
     Route::middleware('role:user')
-        ->get('/user/dashboard', fn () => view('userdash'))
+        ->get('/user/dashboard', fn () => view('userdashfull'))
         ->name('user.dashboard');
 });
 

@@ -60,16 +60,23 @@ class GoogleController extends Controller
             // (B) Email already registered — link OAuth to existing account
             $user = User::where('email', strtolower($googleUser->getEmail()))->first();
 
+            if ($user && ! $user->is_confirmed) {
+    $user->update([
+        'is_confirmed' => true,
+        'email_verified_at' => now(),
+    ]);
+}
+
             if (! $user) {
                 // (C) Brand new user — create account
-                $user = User::create([
-                    'email'             => strtolower($googleUser->getEmail()),
-                    'password'          => null,
-                    'role_id'           => 1,
-                    'email_verified_at' => now(),
-                    'is_active'         => true,
-                ]);
-
+               $user = User::create([
+    'email'             => strtolower($googleUser->getEmail()),
+    'password'          => null,
+    'role_id'           => 1,
+    'email_verified_at' => now(),
+    'is_active'         => true,
+    'is_confirmed'      => true,
+]);
                 $nameParts = explode(' ', $googleUser->getName() ?? '', 2);
 
                 UserProfile::create([

@@ -24,6 +24,7 @@
             --radius:        14px;
             --sidebar-w:     240px;
             --topbar-h:      64px;
+            --sidebar-w-collapsed: 68px;
         }
 
         body {
@@ -84,6 +85,72 @@
             align-items: center;
             justify-content: center;
         }
+
+        /* Toggle button - desktop only */
+.sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    margin: 0 0 24px 16px;
+    flex-shrink: 0;
+    transition: background 0.18s;
+}
+.sidebar-toggle:hover { background: rgba(255,255,255,0.2); }
+
+/* Collapsed state */
+.sidebar.collapsed {
+    width: var(--sidebar-w-collapsed);
+}
+
+/* Hide text labels when collapsed */
+.sidebar.collapsed .sidebar-logo-text,
+.sidebar.collapsed .nav-item-label,
+.sidebar.collapsed .badge,
+.sidebar.collapsed .sidebar-user-info {
+    display: none;
+}
+
+/* Center nav items when collapsed */
+.sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding: 11px;
+}
+
+/* Center avatar when collapsed */
+.sidebar.collapsed .sidebar-user {
+    justify-content: center;
+    padding: 16px 0 0;
+}
+
+/* Hide logo text, keep icon centered */
+.sidebar.collapsed .sidebar-logo {
+    justify-content: center;
+    padding: 0 0 32px;
+}
+
+/* Smooth width transition */
+.sidebar {
+    transition: width 0.28s cubic-bezier(.4,0,.2,1), transform 0.28s cubic-bezier(.4,0,.2,1);
+    overflow: hidden;
+}
+
+/* Keep label text from wrapping during animation */
+.nav-item-label, .sidebar-logo-text {
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* Only show toggle on desktop */
+@media (max-width: 768px) {
+    .sidebar-toggle { display: none; }
+}
 
         .nav-group { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 0 12px; }
 
@@ -709,43 +776,52 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
 
+    <!-- Desktop collapse toggle -->
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+    </button>
+
     <div class="sidebar-logo">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" style="flex-shrink:0">
             <circle cx="11" cy="11" r="10" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
             <path d="M7 11 L11 7 L15 11 L11 15 Z" fill="rgba(255,255,255,0.9)"/>
         </svg>
-        PurlStudios
+        <span class="sidebar-logo-text">PurlStudios</span>
     </div>
 
     <nav class="nav-group">
         <button class="nav-item active" data-tab="dashboard" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-            Dashboard
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span class="nav-item-label">Dashboard</span>
         </button>
 
         <button class="nav-item" data-tab="chat" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Chat
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-item-label">Chat</span>
             <span class="badge">2</span>
         </button>
 
         <div class="nav-divider"></div>
 
         <button class="nav-item" data-tab="products" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>
-            Products
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>
+            <span class="nav-item-label">Products</span>
         </button>
 
         <button class="nav-item" data-tab="library" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            Library
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span class="nav-item-label">Library</span>
         </button>
 
         <div class="nav-divider"></div>
 
         <button class="nav-item" data-tab="procurement" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-            Procurement
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span class="nav-item-label">Procurement</span>
         </button>
     </nav>
 
@@ -757,7 +833,6 @@
         </div>
     </div>
 </aside>
-
 <!-- ════════════════════════ MAIN ════════════════════════ -->
 <div class="main">
 
@@ -796,7 +871,7 @@
     <div class="panels">
 
         <!-- ── DASHBOARD ── -->
-        <div class="panel active" id="panel-dashboard">
+        <div class="panel active" id="panel-dashboard" style="display: none !important">
             <div class="stat-grid">
                 <div class="stat-card">
                     <div class="stat-label">Products</div>
@@ -832,7 +907,7 @@
         
 
         <!-- ── CHAT ── -->
-        <div class="panel" id="panel-chat">
+        <div class="panel" id="panel-chat" style="display: none !important">
             <div class="chat-layout">
                 <div class="chat-list">
                     <div class="chat-list-header">Messages</div>
@@ -896,7 +971,7 @@
         </div>
 
         <!-- ── PRODUCTS ── -->
-        <div class="panel" id="panel-products">
+        <div class="panel" id="panel-products" style="display: none !important">
             <div class="toolbar">
                 <div class="search-bar">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -966,7 +1041,7 @@
         </div>
 
         <!-- ── LIBRARY ── -->
-        <div class="panel" id="panel-library">
+        <div class="panel" id="panel-library" style="display: none !important">
             <div class="lib-tabs">
                 <div class="lib-tab active"  onclick="switchLibTab(this)">Fits</div>
                 <div class="lib-tab" onclick="switchLibTab(this)">Fabrics</div>
@@ -1051,7 +1126,7 @@
         </div>
 
         <!-- ── PROCUREMENT ── -->
-        <div class="panel" id="panel-procurement">
+        <div class="panel" id="panel-procurement" style="display: none !important">
             <div class="proc-toolbar">
                 <div class="search-bar" style="min-width:160px;max-width:280px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1119,6 +1194,27 @@
 <button class="fab" title="AI Copilot">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
 </button>
+
+
+
+<script>
+    function toggleSidebar() {
+    // Desktop only
+    if (window.innerWidth <= 768) return;
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('collapsed');
+    // Persist preference
+    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+}
+
+// Restore preference on load
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.innerWidth > 768) {
+        const collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+        if (collapsed) document.getElementById('sidebar').classList.add('collapsed');
+    }
+});
+</script>
 
 <script>
 /* ── Tab switching ── */

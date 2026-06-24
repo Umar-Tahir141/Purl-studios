@@ -16,10 +16,12 @@
     </ul>
 
     <div class="nav-right">
-        <a href="/login" class="button">
-            <span class="button__flair"></span>
-            <span class="button__label">Purl Studios</span>
-        </a>
+       <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+   class="button"
+   data-turbo="false">
+    <span class="button__flair"></span>
+    <span class="button__label">Purl Studios</span>
+</a>
     </div>
 
     <div class="mob-hamburger" id="psHamburger" role="button" aria-label="Open menu">

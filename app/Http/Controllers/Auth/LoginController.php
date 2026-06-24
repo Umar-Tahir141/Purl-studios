@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\OtpMail;
+use App\Models\EmailOtp;
 
 class LoginController extends Controller
 {
@@ -20,6 +23,8 @@ class LoginController extends Controller
     public function login(LoginRequest $request)
     {
         $this->ensureNotThrottled($request);
+
+        $email = strtolower($request->input('email'));
 
         $credentials = [
             'email'     => strtolower($request->input('email')),
@@ -41,6 +46,45 @@ class LoginController extends Controller
                 'email' => 'These credentials do not match our records.',
             ]);
         }
+
+        /** @var User $user */
+$user = Auth::user();
+
+
+/*
+|--------------------------------------------------------------------------
+| Password correct but email not verified
+|--------------------------------------------------------------------------
+*/
+
+if (!$user->is_confirmed) {
+
+    Auth::logout(); // do not keep unverified user logged in
+
+    $otp = random_int(100000, 999999);
+
+   EmailOtp::where('user_id',$user->id)->delete();
+
+EmailOtp::create([
+    'user_id' => $user->id,
+    'otp' => $otp,
+    'expires_at' => now()->addMinutes(3),
+]);
+
+    Mail::to($user->email)->send(new OtpMail($otp));
+
+
+   session([
+    'verify_user_id' => $user->id,
+]);
+
+
+    return back()->with([
+        '_tab'        => 'signup',
+        'verify_step' => true,
+        'success'     => 'Your email is not verified. A new OTP has been sent.',
+    ]);
+}
 
         RateLimiter::clear($this->throttleKey($request));
         $request->session()->regenerate();
