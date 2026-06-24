@@ -257,16 +257,15 @@
                     <p>Create your account and start exploring materials, pricing, and production options today.</p>
                     <a href="#" class="button button-dark">
                         <span class="button__flair"></span>
-                        <span class="button__label">Purl Studios</span>
+                        <span class="button__label">Start Your Project</span>
                     </a>
                 </div>
                 <div class="hiw-cta-card">
-                    <h2>Discover Our Production Capabilities</h2>
-                    <p>See our full range of product categories, materials, customization options, and
-                        manufacturing capabilities.</p>
+                    <h2>Ready to Build Without Manufacturing Complexity?</h2>
+                    <p>Whether you're launching your first collection or scaling an established fashion brand, Purl Studios provides the manufacturing infrastructure behind your next stage of growth.</p>
                     <a href="index.html#capabilities" class="button">
                         <span class="button__flair"></span>
-                        <span class="button__label">Capabilities</span>
+                        <span class="button__label">Talk to Our Team</span>
                     </a>
                 </div>
             </div>

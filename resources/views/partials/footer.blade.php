@@ -339,7 +339,7 @@
                     <ul>
                         <li><a href="/gallery">Custom Clothes Gallery</a></li>
                         <li><a href="/merchandise">Merch for your Business</a></li>
-                        <li><a href="#">Manufacture T-shirts</a></li>
+                        <li><a href="/t-shirts">Manufacture T-shirts</a></li>
                         <li><a href="#">Manufacture Hoodies</a></li>
                     </ul>
                 </div>

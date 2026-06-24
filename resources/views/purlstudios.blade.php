@@ -498,6 +498,66 @@
 </section>
 
 
+<!-- ══ COMPARISON TABLE SECTION ══ -->
+<section class="cmp-section">
+    <div class="ps-container">
+        <p class="ps-eyebrow" style="text-align:center">The Difference</p>
+        <h2 class="cmp-heading">Traditional Manufacturing vs. Purl Studios</h2>
+
+        <div class="cmp-wrap">
+            <table class="cmp-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th class="col-purl">
+                            <span class="col-logo">Purl Studios</span>
+                            <span class="col-tag">Recommended</span>
+                        </th>
+                        <th class="col-trad">Traditional<br>Manufacturing</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Supplier management</td>
+                        <td class="col-purl"><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></td>
+                        <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Centralised communication</td>
+                        <td class="col-purl"><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></td>
+                        <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Structured production planning</td>
+                        <td class="col-purl"><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></td>
+                        <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Real-time project visibility</td>
+                        <td class="col-purl"><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></td>
+                        <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>Transparent pricing</td>
+                        <td class="col-purl"><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></td>
+                        <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+                    </tr>
+                    <tr>
+                        <td>End-to-end project management</td>
+                        <td class="col-purl"><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></td>
+                        <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="cmp-legend">
+                <div class="cmp-legend-item"><span class="cmp-ico cmp-yes cmp-sm"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span> Included</div>
+                <div class="cmp-legend-item"><span class="cmp-ico cmp-no cmp-sm"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></span> Not available</div>
+            </div>
+        </div>
+    </div>
+</section>
+
     <!-- ============ STEPS ============ -->
     <!-- <section class="steps" id="how-it-works">
         <div class="ps-container">
@@ -571,10 +631,10 @@
     </section>
 
     <!-- ============ FACTORY NETWORK BAND ============ -->
-    <section class="factory-band" id="factories">
+    <!-- <section class="factory-band" id="factories">
         <div class="ps-container">
             <div class="factory-grid">
-                <!-- Left: Text Content -->
+               
                 <div class="factory-content">
                     <h2 class="factory-title">Purl Studios<br>Network</h2>
                     <p class="factory-sub">With Purl Studios, you gain access to a network of skilled garment
@@ -587,14 +647,14 @@
                     </a>
                 </div>
 
-                <!-- Right: Illustration -->
+               
                 <div class="factory-illustration">
                     <img src="{{ asset('images/dummy-image.png') }}" alt="Factory Network Illustration">
                 </div>
             </div>
         </div>
 
-        <!-- Bottom: Image Carousel -->
+        
         <div class="factory-images-wrap">
             <div class="factory-images">
                 <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
@@ -604,7 +664,7 @@
                 <img src="{{ asset('images/dummy-image.png') }}" alt="Factory floor">
             </div>
         </div>
-    </section>
+    </section> -->
 
     <!-- ============ PRESS ============ -->
     <section class="press">
