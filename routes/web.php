@@ -36,6 +36,14 @@ Route::get('/gallery', function () {
     return view('Gallery');
 })->name('gallery');
 
+Route::get('/t-shirts', function () {
+    return view('t-shirts');
+})->name('t-shirts');
+
+Route::get('/hoodies', function () {
+    return view('hoodies');
+})->name('hoodies');
+
 /*
 |--------------------------------------------------------------------------
 | Auth routes — guests only
