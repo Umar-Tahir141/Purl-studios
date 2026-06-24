@@ -60,16 +60,22 @@
         }
 
         .sidebar-logo {
-            font-size: 20px;
-            font-weight: 700;
-            color: #fff;
-            letter-spacing: 0.5px;
-            padding: 0 24px 32px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            margin-bottom: 24px;
         }
-        .sidebar-logo svg { flex-shrink: 0; }
+        .sidebar-logo img { width:100%; object-fit: cover; max-width:70px;
+            height: auto;}
+
+            .sidebar-logo {
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.sidebar.collapsed .sidebar-logo {
+    display: none;
+}
 
         /* close btn (mobile only) */
         .sidebar-close {
@@ -786,11 +792,7 @@
     </button>
 
     <div class="sidebar-logo">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" style="flex-shrink:0">
-            <circle cx="11" cy="11" r="10" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
-            <path d="M7 11 L11 7 L15 11 L11 15 Z" fill="rgba(255,255,255,0.9)"/>
-        </svg>
-        <span class="sidebar-logo-text">PurlStudios</span>
+        <img src={{ asset('images/purl-studios-final.png') }} alt="Purl Studios">
     </div>
 
     <nav class="nav-group">
@@ -826,12 +828,22 @@
     </nav>
 
     <div class="sidebar-user">
-        <div class="avatar">UM</div>
-        <div class="sidebar-user-info">
-            <div class="sidebar-user-name">Umair Mushtaq</div>
-            <div class="sidebar-user-email">northlinen09@gmail.com</div>
+
+   <div class="avatar">
+    {{ strtoupper(substr($profile->first_name ?? '', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+</div>
+
+    <div class="sidebar-user-info">
+        <div class="sidebar-user-name">
+            {{ $profile->first_name }} {{ $profile->last_name }}
+        </div>
+
+        <div class="sidebar-user-email">
+            {{ $user->email }}
         </div>
     </div>
+
+</div>
 </aside>
 <!-- ════════════════════════ MAIN ════════════════════════ -->
 <div class="main">

@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Dashboard\UserDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -110,9 +111,9 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->get('/faculty/dashboard', fn () => view('facultydash'))
         ->name('faculty.dashboard');
 
-    Route::middleware('role:user')
-        ->get('/user/dashboard', fn () => view('userdashfull'))
-        ->name('user.dashboard');
+   Route::middleware('role:user')
+    ->get('/user/dashboard', [UserDashboardController::class, 'index'])
+    ->name('user.dashboard');
 });
 
 /*
