@@ -550,10 +550,11 @@
                 </tbody>
             </table>
 
-            <div class="cmp-legend">
+            <!-- <div class="cmp-legend">
                 <div class="cmp-legend-item"><span class="cmp-ico cmp-yes cmp-sm"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span> Included</div>
                 <div class="cmp-legend-item"><span class="cmp-ico cmp-no cmp-sm"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></span> Not available</div>
-            </div>
+            </div> -->
+
         </div>
     </div>
 </section>
@@ -797,6 +798,345 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const section = document.querySelector(".ps-timeline");
+    const wrap = document.querySelector(".ps-tl-wrap");
+    const rows = gsap.utils.toArray(".ps-tl-row");
+    const cards = gsap.utils.toArray(".ps-tl-card");
+    const nodes = gsap.utils.toArray(".ps-tl-node");
+    const fill = document.querySelector("#psSpineFill");
+
+    /* ---------------------------------------
+       SET INITIAL STATES
+    --------------------------------------- */
+
+    gsap.set(cards, {
+        opacity: 0,
+        y: 80
+    });
+
+    gsap.set(nodes, {
+        scale: 0,
+        opacity: 0
+    });
+
+    gsap.set(fill, {
+        height: 0
+    });
+
+    /* ---------------------------------------
+       VERTICAL SPINE FILL
+    --------------------------------------- */
+
+    gsap.to(fill, {
+        height: "100%",
+        ease: "none",
+        scrollTrigger: {
+            trigger: wrap,
+            start: "top 70%",
+            end: "bottom 80%",
+            scrub: true
+        }
+    });
+
+    /* ---------------------------------------
+       ROW REVEALS
+    --------------------------------------- */
+
+    rows.forEach((row, i) => {
+
+        const card = row.querySelector(".ps-tl-card");
+        const node = row.querySelector(".ps-tl-node");
+
+        const fromX = card.classList.contains("ps-tl-left")
+            ? -120
+            : 120;
+
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: row,
+                start: "top 78%",
+                toggleActions: "play none none reverse"
+            }
+        });
+
+        tl.fromTo(node,
+            {
+                scale: 0,
+                opacity: 0
+            },
+            {
+                scale: 1,
+                opacity: 1,
+                duration: 0.45,
+                ease: "back.out(2)"
+            }
+        )
+
+        .fromTo(card,
+            {
+                x: fromX,
+                opacity: 0,
+                y: 40
+            },
+            {
+                x: 0,
+                y: 0,
+                opacity: 1,
+                duration: 0.8,
+                ease: "power3.out"
+            },
+            "-=0.15"
+        )
+
+        .from(card.children,
+            {
+                y: 20,
+                opacity: 0,
+                stagger: 0.08,
+                duration: 0.45,
+                ease: "power2.out"
+            },
+            "-=0.5"
+        );
+
+        /* Active node pulse */
+
+        ScrollTrigger.create({
+            trigger: row,
+            start: "top center",
+            end: "bottom center",
+
+            onEnter: () => {
+                gsap.to(node, {
+                    scale: 1.15,
+                    duration: 0.25
+                });
+
+                gsap.to(node, {
+                    scale: 1,
+                    duration: 0.4,
+                    delay: 0.25
+                });
+            },
+
+            onEnterBack: () => {
+                gsap.to(node, {
+                    scale: 1.15,
+                    duration: 0.25
+                });
+
+                gsap.to(node, {
+                    scale: 1,
+                    duration: 0.4,
+                    delay: 0.25
+                });
+            }
+        });
+
+    });
+
+    /* ---------------------------------------
+       HEADING REVEAL
+    --------------------------------------- */
+
+    const headingTl = gsap.timeline({
+        scrollTrigger: {
+            trigger: section,
+            start: "top 75%"
+        }
+    });
+
+    headingTl
+        .from(".ps-eyebrow", {
+            y: 30,
+            opacity: 0,
+            duration: 0.6
+        })
+        .from(".ps-tl-heading", {
+            y: 50,
+            opacity: 0,
+            duration: 0.8
+        }, "-=0.3")
+        .from(".ps-tl-sub", {
+            y: 30,
+            opacity: 0,
+            duration: 0.8
+        }, "-=0.5");
+
+    /* ---------------------------------------
+       PARALLAX FLOATING CARDS
+    --------------------------------------- */
+
+    cards.forEach(card => {
+
+        gsap.to(card, {
+            y: -25,
+            ease: "none",
+            scrollTrigger: {
+                trigger: card,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.5
+            }
+        });
+
+    });
+
+    /* ---------------------------------------
+       CTA REVEAL
+    --------------------------------------- */
+
+    gsap.from(".ps-tl-cta > *", {
+        opacity: 0,
+        y: 40,
+        stagger: 0.15,
+        duration: 0.8,
+        ease: "power3.out",
+        scrollTrigger: {
+            trigger: ".ps-tl-cta",
+            start: "top 80%"
+        }
+    });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const section = document.querySelector(".cmp-section");
+    const table = document.querySelector(".cmp-table");
+    const rows = gsap.utils.toArray(".cmp-table tbody tr");
+
+    /* --------------------------
+       Initial States
+    -------------------------- */
+
+    gsap.set(".cmp-heading", {
+        opacity: 0,
+        y: 40
+    });
+
+    gsap.set(".cmp-table", {
+        opacity: 0,
+        y: 80,
+        scale: 0.97
+    });
+
+    gsap.set(rows, {
+        opacity: 0,
+        y: 30
+    });
+
+    gsap.set(".cmp-ico", {
+        scale: 0,
+        opacity: 0
+    });
+
+    /* --------------------------
+       Master Timeline
+    -------------------------- */
+
+    const tl = gsap.timeline({
+        scrollTrigger: {
+            trigger: section,
+            start: "top 70%"
+        }
+    });
+
+    tl.to(".cmp-heading", {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: "power3.out"
+    })
+
+    .to(".cmp-table", {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 1,
+        ease: "power3.out"
+    }, "-=0.4")
+
+    .to(rows, {
+        opacity: 1,
+        y: 0,
+        stagger: 0.15,
+        duration: 0.7,
+        ease: "power2.out"
+    }, "-=0.5");
+
+    /* --------------------------
+       Row-by-row Icon Reveal
+    -------------------------- */
+
+    rows.forEach((row) => {
+
+        const icons = row.querySelectorAll(".cmp-ico");
+
+        gsap.timeline({
+            scrollTrigger: {
+                trigger: row,
+                start: "top 82%",
+                toggleActions: "play none none reverse"
+            }
+        })
+        .to(icons, {
+            scale: 1,
+            opacity: 1,
+            duration: 0.4,
+            stagger: 0.08,
+            ease: "back.out(2)"
+        });
+
+    });
+
+    /* --------------------------
+       Highlight Purl Column
+    -------------------------- */
+
+    gsap.fromTo(
+        ".col-purl",
+        {
+            boxShadow: "0 0 0 rgba(124,58,237,0)"
+        },
+        {
+            boxShadow: "0 0 40px rgba(124,58,237,.15)",
+            duration: 1.5,
+            ease: "power2.out",
+            scrollTrigger: {
+                trigger: table,
+                start: "top 75%"
+            }
+        }
+    );
+
+    /* --------------------------
+       Floating Parallax
+    -------------------------- */
+
+    gsap.to(table, {
+        y: -25,
+        ease: "none",
+        scrollTrigger: {
+            trigger: table,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1.5
+        }
+    });
+
+});
+</script>
 </body>
 
 </html>

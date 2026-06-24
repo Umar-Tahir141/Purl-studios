@@ -79,30 +79,7 @@
         border: 0;
     }
 
-    .ps-eyebrow {
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: .16em;
-        text-transform: uppercase;
-        color: var(--purple);
-        margin-bottom: 14px;
-    }
-
-    .ps-h2 {
-        font-family: 'Poppins', sans-serif;
-        font-weight: 700;
-        font-size: 46px;
-        line-height: 1.18;
-        letter-spacing: -0.01em;
-        color: var(--ink);
-    }
-
-    .ps-lead {
-        font-size: 18.5px;
-        line-height: 1.75;
-        color: var(--text-mid);
-    }
-
+  
     /* ============ SHARED BUTTON (GSAP flair) ============ */
     .button {
         position: relative;
