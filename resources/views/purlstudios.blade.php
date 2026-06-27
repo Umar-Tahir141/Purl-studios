@@ -88,11 +88,11 @@
         <div class="ps-container">
             <div class="capabilities-head">
                 <h2 class="ps-h2">Manufacturing Shouldn't Feel Like a Gamble.</h2>
-                <p class="ps-lead">Fashion founders deserve a production partner they can trust.<br>
-                    One that brings transparency to pricing.<br>
-                    Clarity to communication.<br>
-                    Visibility to production.<br>
-                    And accountability to every stage of manufacturing.<br>
+                <p class="ps-lead">Fashion founders deserve a production partner they can trust. 
+                    One that brings transparency to pricing.
+                    Clarity to communication.
+                    Visibility to production.
+                    And accountability to every stage of manufacturing.
                     <span class="highlight">Purl Studios</span> becomes your dedicated production team, giving you
                     confidence from the first sample to the final shipment.
                     <br>
@@ -167,7 +167,7 @@
                         <div class="label-line"></div>
                     </div>
 
-                    <h2 class="ps-h2">
+                    <h2 class="ps-h2" style="margin-bottom: 20px;">
                         World-Class Manufacturing.<br />
                         Finally Made Easy to Access.
                     </h2>
