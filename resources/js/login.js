@@ -165,7 +165,7 @@ regEmail && regEmail.addEventListener('blur', () => {
     clearTimeout(emailCheckTimer);
     emailCheckTimer = setTimeout(async () => {
         try {
-            const res = await fetch('{{ route("check.email") }}', {
+            const res = await fetch('/check-email', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -174,6 +174,7 @@ regEmail && regEmail.addEventListener('blur', () => {
                 body: JSON.stringify({ email: val }),
             });
             const data = await res.json();
+            console.log("EMAIL CHECK RESPONSE:", data);
             document.getElementById('email-checking').style.display = 'none';
           if(data.exists && data.confirmed){
 
@@ -274,7 +275,7 @@ document.getElementById('step1-next') && document.getElementById('step1-next').a
         // hasn't been checked yet — check now
         try {
             document.getElementById('email-checking').style.display = 'block';
-            const res = await fetch('{{ route("check.email") }}', {
+            const res = await fetch(window.routes.checkEmail, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -368,7 +369,7 @@ else {
 
     try {
 
-        const response = await fetch('{{ route("resend.existing.otp") }}', {
+        const response = await fetch('/resend-existing-otp', {
 
             method:'POST',
 

@@ -5,11 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>PurlStudios</title>
-   <script type="module">
-import * as Turbo from "https://cdn.jsdelivr.net/npm/@hotwired/turbo@8/+esm";
-
-Turbo.start();
-</script>
+  
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @vite(['resources/css/login.css', 'resources/js/app.js'])
     
@@ -89,7 +85,7 @@ Turbo.start();
                 {{-- Registration form steps 1–5 --}}
                 <form action="{{ route('register') }}" method="POST"
                       id="signup-form"
-                      style="{{ session('verify_step') ? 'display:none' : '' }}">
+                      style="{{ session('verify_step') ? 'display:none' : '' }}" data-turbo="false">
                     @csrf
                     <input type="hidden" name="_tab" value="signup">
                     <input type="hidden" name="situation"          id="h_situation">
@@ -321,6 +317,13 @@ Turbo.start();
     window.loginData = {
         activeTab: @json(old('_tab', 'login')),
         verifyStep: @json(session('verify_step', false))
+    };
+</script>
+
+<script>
+    window.routes = {
+        checkEmail: "{{ route('check.email') }}",
+        resendExistingOtp: "{{ route('resend.existing.otp') }}"
     };
 </script>
 
