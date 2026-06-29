@@ -57,6 +57,14 @@
                            required autocomplete="current-password">
                 </div>
 
+                <div class="remember-me">
+    <label>
+        <input type="checkbox" name="remember" value="1"
+            {{ old('remember') ? 'checked' : '' }}>
+        <span>Remember me</span>
+    </label>
+</div>
+
                 <div class="btn-cont">
                     <div class="pass-link">
                         <a href="{{ route('password.request') }}">Forgot password?</a>

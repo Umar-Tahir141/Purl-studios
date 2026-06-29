@@ -183,10 +183,4 @@ Route::post('/check-email', function (\Illuminate\Http\Request $request) {
 Route::post('/resend-existing-otp', [RegisterController::class, 'resendExistingOtp'])
     ->name('resend.existing.otp');
 
-/* GOOGLE OAUTH ROUTES */
 
-Route::get('/auth/google', [GoogleController::class, 'redirect'])
-    ->name('google.redirect');
-
-Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
-    ->name('google.callback');

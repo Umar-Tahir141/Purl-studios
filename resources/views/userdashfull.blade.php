@@ -349,6 +349,152 @@
         .send-btn:hover { background: var(--purple-dark); }
         .copilot-note { font-size: 10px; color: var(--text-light); text-align: center; padding: 6px 16px 12px; }
 
+        /* BUILD FROM SCRATCH CSS */
+
+        /* ── Quick Start Section ── */
+.quick-start {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.qs-btn {
+    flex: 1;
+    min-width: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 16px 18px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    transition: border-color 0.18s, background 0.18s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+}
+.qs-btn:hover {
+    border-color: var(--purple-light);
+    background: var(--purple-pale);
+    transform: translateY(-1px);
+}
+.qs-btn.primary-qs {
+    border-color: var(--purple-main);
+    background: linear-gradient(135deg, var(--purple-pale) 0%, #fff 100%);
+}
+.qs-btn.primary-qs:hover {
+    background: linear-gradient(135deg, #ddd6fe 0%, var(--purple-pale) 100%);
+}
+.qs-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.qs-btn.primary-qs .qs-icon { background: var(--purple-main); }
+.qs-btn:not(.primary-qs) .qs-icon { background: var(--bg); border: 1px solid var(--border); }
+.qs-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.qs-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* ── Upload Drop Zone ── */
+.upload-zone-wrapper {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.38s cubic-bezier(.4,0,.2,1), opacity 0.28s ease, margin 0.28s ease;
+    margin-bottom: 0;
+}
+.upload-zone-wrapper.open {
+    max-height: 260px;
+    opacity: 1;
+    margin-bottom: 20px;
+}
+.upload-zone {
+    border: 2px dashed var(--purple-light);
+    border-radius: var(--radius);
+    background: var(--purple-pale);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    position: relative;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--purple-main);
+    background: #ede9fe;
+}
+.upload-zone-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--purple-main);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+}
+.upload-zone h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+.upload-zone p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+}
+.upload-zone .pdf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--purple-main);
+}
+.upload-file-input { display: none; }
+
+.upload-progress {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+.upload-progress.show { display: flex; }
+.upload-progress-name { flex: 1; font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-remove {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 11px;
+}
+.upload-remove:hover { background: #fee2e2; color: #ef4444; }
+
+
+
         .premium-card {
             background: linear-gradient(140deg, #4c1d95 0%, #3730a3 100%);
             border-radius: var(--radius);
@@ -801,13 +947,6 @@
             <span class="nav-item-label">Dashboard</span>
         </button>
 
-        <button class="nav-item" data-tab="chat" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span class="nav-item-label">Chat</span>
-            <span class="badge">2</span>
-        </button>
-
-        <div class="nav-divider"></div>
 
         <button class="nav-item" data-tab="products" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>
@@ -819,11 +958,16 @@
             <span class="nav-item-label">Library</span>
         </button>
 
-        <div class="nav-divider"></div>
-
         <button class="nav-item" data-tab="procurement" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
             <span class="nav-item-label">Procurement</span>
+        </button>
+
+
+        <button class="nav-item" data-tab="chat" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-item-label">Chat</span>
+            <span class="badge">2</span>
         </button>
     </nav>
 
@@ -883,7 +1027,7 @@
     <div class="panels">
 
         <!-- ── DASHBOARD ── -->
-        <div class="panel active" id="panel-dashboard" style="display: none !important">
+        <div class="panel active" id="panel-dashboard">
             <div class="stat-grid">
                 <div class="stat-card">
                     <div class="stat-label">Products</div>
@@ -903,6 +1047,50 @@
                 </div>
             </div>
 
+            <!-- ── Quick Start Buttons ── -->
+<div class="quick-start">
+    <button class="qs-btn primary-qs" onclick="goToProducts()">
+        <div class="qs-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div class="qs-label">Build from scratch</div>
+        <div class="qs-desc">Start with a blank product and configure every detail</div>
+    </button>
+    <button class="qs-btn" onclick="toggleUpload()">
+        <div class="qs-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="qs-label">Upload tech pack</div>
+        <div class="qs-desc">Import your existing tech pack PDF</div>
+    </button>
+</div>
+
+<!-- ── Upload Drop Zone (hidden by default) ── -->
+<div class="upload-zone-wrapper" id="uploadZoneWrapper">
+    <div class="upload-zone" id="uploadZone"
+         onclick="document.getElementById('techpackInput').click()"
+         ondragover="handleDragOver(event)"
+         ondragleave="handleDragLeave(event)"
+         ondrop="handleDrop(event)">
+        <div class="upload-zone-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="12" y2="12"/><line x1="15" y1="15" x2="12" y2="12"/></svg>
+        </div>
+        <h4>Drop your tech pack here</h4>
+        <p>or click to browse your files</p>
+        <span class="pdf-badge">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            PDF only
+        </span>
+    </div>
+    <div class="upload-progress" id="uploadProgress">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="upload-progress-name" id="uploadFileName">techpack.pdf</span>
+        <span style="font-size:11px;color:var(--green);font-weight:600;">✓ Ready</span>
+        <button class="upload-remove" onclick="clearUpload(event)" title="Remove">✕</button>
+    </div>
+    <input type="file" id="techpackInput" class="upload-file-input" accept=".pdf" onchange="handleFileSelect(event)">
+</div>
+
            
 
                 <div class="premium-card">
@@ -919,7 +1107,7 @@
         
 
         <!-- ── CHAT ── -->
-        <div class="panel" id="panel-chat" style="display: none !important">
+        <div class="panel" id="panel-chat">
             <div class="chat-layout">
                 <div class="chat-list">
                     <div class="chat-list-header">Messages</div>
@@ -983,7 +1171,7 @@
         </div>
 
         <!-- ── PRODUCTS ── -->
-        <div class="panel" id="panel-products" style="display: none !important">
+        <div class="panel" id="panel-products">
             <div class="toolbar">
                 <div class="search-bar">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1053,7 +1241,7 @@
         </div>
 
         <!-- ── LIBRARY ── -->
-        <div class="panel" id="panel-library" style="display: none !important">
+        <div class="panel" id="panel-library">
             <div class="lib-tabs">
                 <div class="lib-tab active"  onclick="switchLibTab(this)">Fits</div>
                 <div class="lib-tab" onclick="switchLibTab(this)">Fabrics</div>
@@ -1138,7 +1326,7 @@
         </div>
 
         <!-- ── PROCUREMENT ── -->
-        <div class="panel" id="panel-procurement" style="display: none !important">
+        <div class="panel" id="panel-procurement">
             <div class="proc-toolbar">
                 <div class="search-bar" style="min-width:160px;max-width:280px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1206,6 +1394,57 @@
 <button class="fab" title="AI Copilot">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
 </button>
+
+
+<script>
+    /* ── Quick Start: go to Products tab ── */
+function goToProducts() {
+    const productsBtn = document.querySelector('.nav-item[data-tab="products"]');
+    if (productsBtn) productsBtn.click();
+}
+
+/* ── Quick Start: toggle upload zone ── */
+function toggleUpload() {
+    const wrapper = document.getElementById('uploadZoneWrapper');
+    wrapper.classList.toggle('open');
+}
+
+/* ── Drag & drop ── */
+function handleDragOver(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.add('drag-over');
+}
+function handleDragLeave(e) {
+    document.getElementById('uploadZone').classList.remove('drag-over');
+}
+function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) processFile(file);
+}
+
+/* ── File input ── */
+function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) processFile(file);
+}
+
+function processFile(file) {
+    if (file.type !== 'application/pdf') {
+        alert('Only PDF files are accepted. Please upload a valid tech pack.');
+        return;
+    }
+    document.getElementById('uploadFileName').textContent = file.name;
+    document.getElementById('uploadProgress').classList.add('show');
+}
+
+function clearUpload(e) {
+    e.stopPropagation();
+    document.getElementById('uploadProgress').classList.remove('show');
+    document.getElementById('techpackInput').value = '';
+}
+</script>
 
 
 
@@ -1316,5 +1555,6 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeSidebar();
 });
 </script>
+
 </body>
 </html>

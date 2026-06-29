@@ -46,6 +46,7 @@ class LoginController extends Controller
                 'email' => 'These credentials do not match our records.',
             ]);
         }
+        
 
         /** @var User $user */
 $user = Auth::user();
@@ -88,6 +89,7 @@ EmailOtp::create([
 
         RateLimiter::clear($this->throttleKey($request));
         $request->session()->regenerate();
+       
 
         // Fix: assign to variable first — chaining ->update() directly on
         // Auth::user() causes "method on null" errors in some Laravel 10 versions
