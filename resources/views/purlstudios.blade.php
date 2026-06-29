@@ -172,11 +172,11 @@
                         Finally Made Easy to Access.
                     </h2>
 
-                    <div class="ps-lead">
+                    <div class="ps-lead pakistan-lead">
                         Pakistan has become one of the world's strongest apparel manufacturing hubs. <br><br>
                         Its factories produce garments for internationally recognized brands, combining skilled
                         craftsmanship, modern production capabilities, and competitive pricing.<br><br>
-                        The manufacturing capability has always been here.<br><br>
+                        The manufacturing capability has always been here.
                         The challenge has been navigating it.<br><br>
                         Purl Studios bridges that gap by connecting global brands with Pakistan's trusted manufacturing
                         ecosystem through one structured, transparent workflow.
@@ -1007,136 +1007,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
 
-    gsap.registerPlugin(ScrollTrigger);
-
-    const section = document.querySelector(".cmp-section");
-    const table = document.querySelector(".cmp-table");
-    const rows = gsap.utils.toArray(".cmp-table tbody tr");
-
-    /* --------------------------
-       Initial States
-    -------------------------- */
-
-    gsap.set(".cmp-heading", {
-        opacity: 0,
-        y: 40
-    });
-
-    gsap.set(".cmp-table", {
-        opacity: 0,
-        y: 80,
-        scale: 0.97
-    });
-
-    gsap.set(rows, {
-        opacity: 0,
-        y: 30
-    });
-
-    gsap.set(".cmp-ico", {
-        scale: 0,
-        opacity: 0
-    });
-
-    /* --------------------------
-       Master Timeline
-    -------------------------- */
-
-    const tl = gsap.timeline({
-        scrollTrigger: {
-            trigger: section,
-            start: "top 70%"
-        }
-    });
-
-    tl.to(".cmp-heading", {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: "power3.out"
-    })
-
-    .to(".cmp-table", {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 1,
-        ease: "power3.out"
-    }, "-=0.4")
-
-    .to(rows, {
-        opacity: 1,
-        y: 0,
-        stagger: 0.15,
-        duration: 0.7,
-        ease: "power2.out"
-    }, "-=0.5");
-
-    /* --------------------------
-       Row-by-row Icon Reveal
-    -------------------------- */
-
-    rows.forEach((row) => {
-
-        const icons = row.querySelectorAll(".cmp-ico");
-
-        gsap.timeline({
-            scrollTrigger: {
-                trigger: row,
-                start: "top 82%",
-                toggleActions: "play none none reverse"
-            }
-        })
-        .to(icons, {
-            scale: 1,
-            opacity: 1,
-            duration: 0.4,
-            stagger: 0.08,
-            ease: "back.out(2)"
-        });
-
-    });
-
-    /* --------------------------
-       Highlight Purl Column
-    -------------------------- */
-
-    gsap.fromTo(
-        ".col-purl",
-        {
-            boxShadow: "0 0 0 rgba(124,58,237,0)"
-        },
-        {
-            boxShadow: "0 0 40px rgba(124,58,237,.15)",
-            duration: 1.5,
-            ease: "power2.out",
-            scrollTrigger: {
-                trigger: table,
-                start: "top 75%"
-            }
-        }
-    );
-
-    /* --------------------------
-       Floating Parallax
-    -------------------------- */
-
-    gsap.to(table, {
-        y: -25,
-        ease: "none",
-        scrollTrigger: {
-            trigger: table,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.5
-        }
-    });
-
-});
-</script>
 </body>
 
 </html>

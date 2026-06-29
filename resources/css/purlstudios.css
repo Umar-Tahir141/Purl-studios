@@ -5,6 +5,10 @@
     padding: 0;
     box-sizing: border-box;
 }
+html, body{
+    
+    overflow-x: hidden;
+}
 
 :root {
     --purple: #550273;
@@ -76,7 +80,7 @@ a {
 }
 
 .ps-lead {
-    font-size: 18.5px;
+    font-size: 18px;
     line-height: 1.75;
     color: var(--text-mid);
 }
@@ -662,7 +666,7 @@ nav.scrolled {
     grid-template-columns: 1fr 1fr;
     gap: 60px;
     align-items: start;
-    margin-bottom: 56px;
+    margin-bottom: 70px;
 }
 
 .capabilities-grid {
@@ -2262,6 +2266,15 @@ table.cmp-table {
 }
 
 @media (max-width: 600px) {
+    .capabilities-title{
+        text-align: left;
+    }
+    .capabilities-sub{
+        text-align: left;
+    }
+    .pakistan-lead{
+        margin-top: 15px;
+    }
     .ps-container {
         padding: 0 22px;
     }
