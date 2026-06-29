@@ -1705,6 +1705,9 @@ table.cmp-table {
     color:#fff;
 }
 
+.sampling-list{
+    margin-bottom: 15px;
+}
 .sampling-list li {
     position: relative;
     padding-left: 22px;
@@ -2279,7 +2282,7 @@ table.cmp-table {
         margin-top: 15px;
     }
     .ps-container {
-        padding: 0px;
+        padding: 0px 15px;
     }
 
     nav {

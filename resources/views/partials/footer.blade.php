@@ -255,11 +255,12 @@
 
     @media(max-width:600px) {
         .ps-container {
-            padding: 0 22px;
+            padding: 0 15px;
         }
-
-      
-
+        .footer-social a {
+            width: 26px;
+            height: 26px;
+        }
         .faq-head {
             flex-direction: column;
             align-items: flex-start;
