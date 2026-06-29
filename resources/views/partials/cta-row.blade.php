@@ -185,8 +185,9 @@
     }
 
     @media (max-width: 600px) {
-        
-
+        .hiw-cta-card h2{
+            font-size: 26px;
+        }
         .ps-h2 {
             font-size: 25px;
         }

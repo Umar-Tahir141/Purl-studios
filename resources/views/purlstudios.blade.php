@@ -240,7 +240,7 @@
     <!-- ============ SOURCING BAND ============ -->
     <section class="sourcing-band" id="sourcing">
         <div class="ps-container">
-            <h2>EVERYTHING YOU NEED TO <br> BUILD A COLLECTION</h2>
+            <h2>EVERYTHING YOU NEED TO <br class="no-mbl"> BUILD A COLLECTION</h2>
             <a href="#" class="button">
                 <span class="button__flair"></span>
                 <span class="button__label">Purl Studios</span>
