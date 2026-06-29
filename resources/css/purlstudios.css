@@ -506,8 +506,7 @@ nav.scrolled {
 }
 
 .hero-inner p {
-    font-size: clamp(15px, 2vw, 20px);
-    /* Larger, responsive */
+    font-size: 16px;
     font-weight: 300;
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.85);
@@ -671,7 +670,7 @@ nav.scrolled {
 
 .capabilities-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 18px;
     justify-items: center;
 }
@@ -736,7 +735,7 @@ nav.scrolled {
 }
 
 .label {
-    font-size: 12px;
+    font-size: 26px;
     text-transform: uppercase;
     letter-spacing: 0.3em;
     color: #2e0052;
@@ -1025,6 +1024,9 @@ h1 .italic {
     }
     .no-mbl{
         display: none;
+    }
+    .label{
+        font-size: 18px
     }
 }
 
@@ -1469,7 +1471,7 @@ h1 .italic {
 /* ======== Comparison table ======= */
 /* ══ COMPARISON TABLE ══ */
 .cmp-section {
-    padding: 110px 0;
+    padding: 60px 0;
     /* background-color: #f6f2f8; */
 }
 
@@ -1744,6 +1746,7 @@ table.cmp-table {
 .youtube-video {
     padding: 60px 0;
     text-align: center;
+    background-color: #faf9f6;
 }
 
 .video-wrapper {
@@ -2231,7 +2234,7 @@ table.cmp-table {
 
 @media (max-width: 1024px) {
     .capabilities-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .capabilities-head {
