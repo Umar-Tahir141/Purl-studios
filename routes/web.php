@@ -8,6 +8,8 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Dashboard\UserDashboardController;
+use App\Http\Controllers\Dashboard\ProductController;
+use App\Http\Controllers\Dashboard\BrandDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -111,9 +113,11 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->get('/faculty/dashboard', fn () => view('facultydash'))
         ->name('faculty.dashboard');
 
-   Route::middleware('role:user')
-    ->get('/user/dashboard', [UserDashboardController::class, 'index'])
-    ->name('user.dashboard');
+  
+
+     // Accessible by ANY logged-in active user
+    Route::get('/user/dashboard', [BrandDashboardController::class, 'index'])
+        ->name('brand.dashboard');
 });
 
 /*
@@ -182,5 +186,26 @@ Route::post('/check-email', function (\Illuminate\Http\Request $request) {
 
 Route::post('/resend-existing-otp', [RegisterController::class, 'resendExistingOtp'])
     ->name('resend.existing.otp');
+
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// USER DASHBOARD PRODUCT ROUTES
+// ─────────────────────────────────────────────────────────────────────────────
+
+Route::middleware(['auth'])->prefix('dashboard')->group(function () {
+
+    // ── Collections ──────────────────────────────────────────────
+    Route::post  ('/collections',           [ProductController::class, 'storeCollection'])   ->name('collections.store');
+    Route::patch ('/collections/{collection}', [ProductController::class, 'updateCollection'])->name('collections.update');
+    Route::delete('/collections/{collection}', [ProductController::class, 'destroyCollection'])->name('collections.destroy');
+
+    // ── Products ─────────────────────────────────────────────────
+    Route::post  ('/products/upload',       [ProductController::class, 'storeUpload'])       ->name('products.storeUpload');
+    Route::patch ('/products/{product}',    [ProductController::class, 'update'])            ->name('products.update');
+    Route::delete('/products/{product}',    [ProductController::class, 'destroy'])           ->name('products.destroy');
+});
+
+
 
 
