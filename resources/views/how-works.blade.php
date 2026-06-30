@@ -447,7 +447,7 @@
 
     /* ============ PAGE HEADER ============ */
     .hiw-header {
-        padding: 170px 0 70px;
+        padding: 170px 0 0px;
         text-align: center;
     }
 
@@ -518,18 +518,48 @@
     .hiw-step-content h3 {
         font-family: 'Poppins', sans-serif;
         font-weight: 700;
-        font-size: clamp(23px, 2.6vw, 30px);
         line-height: 1.28;
         color: var(--ink);
         margin-bottom: 16px;
-        max-width: 440px;
+        max-width: 510px;
     }
 
     .hiw-step-content p {
-        font-size: 16px;
         line-height: 1.8;
         color: var(--text-mid);
-        max-width: 440px;
+        max-width: 510px;
+    }
+
+    .hiw-step-list {
+        list-style: none;
+        padding: 0;
+        margin: 5px 0;
+    }
+
+    .hiw-step-list li {
+        position: relative;
+        padding-left: 1.75rem;
+        margin-bottom: 0.75rem;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #333;
+    }
+
+    .hiw-step-list li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: #550273;
+        /* Change to your brand color */
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    .hiw-goal {
+        margin-top: 1.5rem;
+        font-style: italic;
+        color: #555;
     }
 
     .hiw-step-visual {
@@ -704,6 +734,7 @@
     }
 
     @media (max-width: 900px) {
+
         .hiw-step,
         .hiw-step.reverse {
             grid-template-columns: 1fr;
@@ -829,16 +860,13 @@
 
 <body>
 
-     <!-- ============ NAVBAR ============ -->
-     @include('partials.navbar')
+    <!-- ============ NAVBAR ============ -->
+    @include('partials.navbar')
 
     <!-- ============ PAGE HEADER ============ -->
     <header class="hiw-header">
         <div class="ps-container">
-            <p class="ps-eyebrow">How It Works</p>
-            <h1 class="hiw-title">From First Sketch to Finished Garment</h1>
-            <p class="ps-lead hiw-sub">A behind-the-scenes look at how we take your idea through sourcing, sampling,
-                and production — so you always know exactly where your order stands.</p>
+            <h1 class="hiw-title">How It Works</h1>
         </div>
     </header>
 
@@ -850,10 +878,20 @@
             <div class="hiw-step">
                 <div class="hiw-step-content">
                     <span class="hiw-step-num">Step 01</span>
-                    <h3>Check Feasibility</h3>
-                    <p>Tell us about your product and we'll talk through suitable fabrics, capabilities, minimum
-                        order quantities, and realistic pricing — so you know what's achievable before you commit to
-                        anything.</p>
+                    <h3 class="ps-h2">Share Your Vision</h3>
+                    <p class="ps-lead">Every great collection starts with an idea. Whether you have a complete tech pack
+                        or just an inspiration image, we're here to help turn your concept into reality.</p>
+                    <p><Strong>What you can do</Strong></p>
+                    <ul class="hiw-step-list">
+                        <li>Browse our product library and choose your preferred style.</li>
+                        <li>Customize the fit, silhouette, and sizing.</li>
+                        <li>Select fabrics, colors, trims, and accessories.</li>
+                        <li>Choose embroidery, printing, patches, or other embellishments.</li>
+                        <li>Add custom labels, hangtags, and packaging.</li>
+                        <li>Upload your own tech packs, artwork, logos, or reference images.</li>
+                    </ul>
+                    <p class="ps-lead hiw-goal"> <strong>Our goal:</strong> Understand your vision down to the smallest
+                        detail before development begins.</p>
                 </div>
                 <div class="hiw-step-visual">
                     <img src="images/dummy-image.png" alt="Feasibility consultation preview">
@@ -863,9 +901,19 @@
             <div class="hiw-step reverse">
                 <div class="hiw-step-content">
                     <span class="hiw-step-num">Step 02</span>
-                    <h3>Build Your Tech Pack</h3>
-                    <p>From construction notes to trims and finishing details, we help turn a rough idea or
-                        reference photo into a complete, production-ready specification sheet.</p>
+                    <h3 class="ps-h2">Price Quoting</h3>
+                    <p class="ps-lead">Once we understand your requirements, we'll prepare a detailed quotation tailored specifically to your product. We believe in transparent pricing, so you'll know exactly what you're paying for before production starts.</p>
+                    <p><Strong>Your quote includes:</Strong></p>
+                    <ul class="hiw-step-list">
+                        <li>Fabric and material costs</li>
+                        <li>Trims and accessories</li>
+                        <li>Printing or embroidery charges</li>
+                        <li>Sampling (if applicable)</li>
+                        <li>Manufacturing costs</li>
+                        <li>Packaging options</li>
+                        <li>Shipping estimates</li>
+                    </ul>
+                    <p class="ps-lead hiw-goal"> <strong>Our goal:</strong> Give you complete cost clarity so you can plan your collection with confidence.</p>
                 </div>
                 <div class="hiw-step-visual">
                     <img src="images/dummy-image.png" alt="Tech pack builder preview">
@@ -875,9 +923,18 @@
             <div class="hiw-step">
                 <div class="hiw-step-content">
                     <span class="hiw-step-num">Step 03</span>
-                    <h3>File Check</h3>
-                    <p>Before a single pattern is cut, our team reviews your tech pack line by line. If anything's
-                        unclear or missing, we reach out directly so nothing gets lost in translation.</p>
+                    <h3 class="ps-h2">Product Development & Sampling</h3>
+                    <p class="ps-lead">This is where your ideas become tangible. Our development team carefully creates your first sample, ensuring it meets your expectations in quality, fit, and finish.</p>
+                    <p><Strong>During this stage we:</Strong></p>
+                    <ul class="hiw-step-list">
+                        <li>Source the right fabrics and trims.</li>
+                        <li>Develop patterns and sizing.</li>
+                        <li>Produce the first sample.</li>
+                        <li>Test the fit and construction.</li>
+                        <li>Make revisions based on your feedback.</li>
+                        <li>Finalize specifications for production.</li>
+                    </ul>
+                    <p class="ps-lead hiw-goal"> <strong>Our goal:</strong> Deliver a production-ready sample that you're proud to approve.</p>
                 </div>
                 <div class="hiw-step-visual">
                     <img src="images/dummy-image.png" alt="Tech pack file review preview">
@@ -887,9 +944,17 @@
             <div class="hiw-step reverse">
                 <div class="hiw-step-content">
                     <span class="hiw-step-num">Step 04</span>
-                    <h3>Match With a Supplier</h3>
-                    <p>Once your spec is locked, we match your order with the best-suited factory in our network of
-                        30+ vetted partners — based on your fabric, technique, and volume.</p>
+                    <h3 class="ps-h2">Production</h3>
+                    <p class="ps-lead">Once you approve the sample, your collection moves into manufacturing. Our experienced production team follows strict quality standards at every stage to ensure consistency across every piece.</p>
+                    <p><Strong>Throughout production you'll receive:</Strong></p>
+                    <ul class="hiw-step-list">
+                        <li>Regular progress updates</li>
+                        <li>Quality control inspections</li>
+                        <li>Production milestone reports</li>
+                        <li>Clear communication from our team</li>
+                        <li>On-time manufacturing management</li>
+                    </ul>
+                    <p class="ps-lead hiw-goal"> <strong>Our goal:</strong>  Produce high-quality garments that match your approved sample and delivery timeline.</p>
                 </div>
                 <div class="hiw-step-visual">
                     <img src="images/dummy-image.png" alt="Supplier matching network preview">
@@ -899,9 +964,17 @@
             <div class="hiw-step">
                 <div class="hiw-step-content">
                     <span class="hiw-step-num">Step 05</span>
-                    <h3>Pre-Production Sampling</h3>
-                    <p>Before bulk production begins, we send a sample for your approval. Review the fit, fabric,
-                        and finish, and request changes until everything matches your vision.</p>
+                    <h3 class="ps-h2">Delivery</h3>
+                    <p class="ps-lead">Before your order leaves our facility, every garment is carefully inspected, packed, and prepared for shipment. We make sure your products arrive safely and are ready for launch.</p>
+                    <p><Strong>Before shipping we:</Strong></p>
+                    <ul class="hiw-step-list">
+                        <li>Perform final quality inspections.</li>
+                        <li>Fold, pack, and label every product.</li>
+                        <li>Prepare export documentation </li>
+                        <li>Arrange reliable domestic or international shipping.</li>
+                        <li>Provide tracking information for your shipment.</li>
+                    </ul>
+                    <p class="ps-lead hiw-goal"> <strong>Our goal:</strong>  Deliver your collection safely, on schedule, and ready to impress your customers.</p>
                 </div>
                 <div class="hiw-step-visual">
                     <img src="images/dummy-image.png" alt="Pre-production sample preview">
@@ -911,9 +984,17 @@
             <div class="hiw-step reverse">
                 <div class="hiw-step-content">
                     <span class="hiw-step-num">Step 06</span>
-                    <h3>Production &amp; Tracking</h3>
-                    <p>Once you sign off, your order moves into full production with complete visibility — track
-                        cutting, sewing, printing, and quality checks at every stage.</p>
+                    <h3 class="ps-h2">Upload Your Tech Pack (PDF)</h3>
+                    <p class="ps-lead">Already have your product fully designed? Simply upload your complete tech pack in <strong> PDF format,</strong> and our product development team will take it from there.</p>
+                    <p><Strong>What happens next?</Strong></p>
+                    <ul class="hiw-step-list">
+                        <li>Upload your complete tech pack in PDF format.</li>
+                        <li>Our team carefully reviews all specifications and requirements.</li>
+                        <li>We evaluate fabrics, trims, construction details, sizing, and branding.</li>
+                        <li>If anything needs clarification or optimization, we'll reach out with recommendations.</li>
+                        <li>Once everything is reviewed, we'll prepare a detailed quotation and discuss the next steps.</li>
+                    </ul>
+                    <p class="ps-lead hiw-goal"> <strong>Need to discuss something?<br> </strong> Use our <strong> Live Chat</strong> anytime to speak directly with our team. Whether you have questions about your tech pack, fabrics, pricing, sampling, manufacturing, or timelines, we're here to guide you every step of the way.</p>
                 </div>
                 <div class="hiw-step-visual">
                     <img src="images/dummy-image.png" alt="Production tracking dashboard preview">
@@ -931,8 +1012,7 @@
             <p class="ps-lead">A quick walkthrough of the platform — from your first product idea to a finished,
                 shipped garment.</p>
             <div class="hiw-video-frame">
-                <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="How Purl Studios Works"
-                    frameborder="0"
+                <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="How Purl Studios Works" frameborder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen></iframe>
             </div>
@@ -940,11 +1020,11 @@
     </section>
 
     <!-- ============ CTA ROW ============ -->
-     @include('partials.cta-row')
-    
+    @include('partials.cta-row')
+
     <!-- ============ FOOTER ============ -->
     <!-- ========= Php partials footer =========== -->
-     @include('partials.footer')
+    @include('partials.footer')
 
     <script>
     /* ============ SMART HIDE/SHOW NAVBAR ============ */
@@ -980,7 +1060,9 @@
                 window.requestAnimationFrame(updateNav);
                 ticking = true;
             }
-        }, { passive: true });
+        }, {
+            passive: true
+        });
 
         nav.classList.add('nav-visible');
     })();
@@ -1015,7 +1097,9 @@
                         io.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.18 });
+            }, {
+                threshold: 0.18
+            });
             steps.forEach(step => io.observe(step));
         } else {
             steps.forEach(step => step.classList.add('in-view'));
@@ -1027,13 +1111,24 @@
         const flair = button.querySelector(".button__flair");
         button.addEventListener("mousemove", (e) => {
             const rect = button.getBoundingClientRect();
-            gsap.set(flair, { x: e.clientX - rect.left, y: e.clientY - rect.top });
+            gsap.set(flair, {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            });
         });
         button.addEventListener("mouseenter", () => {
-            gsap.to(flair, { scale: 1, duration: 0.4, ease: "power2.out" });
+            gsap.to(flair, {
+                scale: 1,
+                duration: 0.4,
+                ease: "power2.out"
+            });
         });
         button.addEventListener("mouseleave", () => {
-            gsap.to(flair, { scale: 0, duration: 0.4, ease: "power2.out" });
+            gsap.to(flair, {
+                scale: 0,
+                duration: 0.4,
+                ease: "power2.out"
+            });
         });
     });
     </script>
