@@ -78,9 +78,45 @@
         </div>
     </div>
 
+    <!-- =============Problem section=========== -->
+     <section class="problem-section">
+    <div class="ps-container">
+        <p class="ps-eyebrow">The Problem</p>
+        <h2 class="ps-h2">
+            Every Brand Starts With an Idea.<br>
+            Then Manufacturing Gets <em>in the Way.</em>
+        </h2>
+        <div class="prob-body">
+
+            <div class="prob-left">
+                <p>Launching a fashion brand should be exciting.</p>
+                <p>Instead, many founders spend weeks searching for suppliers, comparing quotes, waiting for replies, chasing production updates, and hoping the final product matches the original vision.</p>
+                <p>What should be the beginning of growth often becomes months of uncertainty.</p>
+                
+            </div>
+
+            <div class="prob-tabs">
+                <div class="prob-tab">
+                    <div class="prob-tab-num">1</div>
+                    <div class="prob-tab-label">You're no longer building a brand</div>
+                </div>
+                <div class="prob-tab">
+                    <div class="prob-tab-num">2</div>
+                    <div class="prob-tab-label">You're managing factories</div>
+                </div>
+                <div class="prob-tab">
+                    <div class="prob-tab-num">3</div>
+                    <div class="prob-tab-label"><strong>That is exactly the problem<span class="highlight"> Purl Studios</span> was built to solve</strong></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>   
     <!-- ============ CAPABILITIES ============ -->
     <section class="capabilities" id="capabilities">
         <div class="ps-container">
+            
             <div class="capabilities-head">
                 <h2 class="ps-h2">Manufacturing Shouldn't Feel Like a Gamble.</h2>
                 <p class="ps-lead">Fashion founders deserve a production partner they can trust.
@@ -316,7 +352,7 @@
             <h2 class="ps-h2">HOW IT WORKS</h2>
             <p class="ps-lead"><b>From Concept to Collection in Four Simple Steps
                 </b></p>
-            <a href="#" class="button button-dark">
+            <a href="/how-works" class="button button-dark">
                 <span class="button__flair"></span>
                 <span class="button__label">Purl Studios</span>
             </a>
@@ -365,153 +401,117 @@
     <!--=========== Timeline section ===================-->
     <!-- ══ WHY PURL STUDIOS — TIMELINE SECTION ══ -->
     <section class="ps-timeline">
-        <div class="ps-container">
-            <p class="ps-eyebrow" style="text-align:center">Why Purl Studios</p>
-            <h2 class="ps-tl-heading">Built Around Transparency.</h2>
-            <p class="ps-tl-sub">Purl Studios removes the complexity of apparel production by combining a verified
-                manufacturing network, transparent communication, and structured project management into one streamlined
-                workflow.</p>
+    <div class="ps-container">
+        <p class="ps-eyebrow" style="text-align:center; color: #fff;">Why Purl Studios</p>
+        <h2 class="ps-tl-heading">Built Around Transparency.</h2>
+        <p class="ps-tl-sub">Purl Studios removes the complexity of apparel production by combining a verified
+            manufacturing network, transparent communication, and structured project management into one streamlined
+            workflow.</p>
 
-            <div class="ps-tl-wrap">
-                <div class="ps-tl-spine"></div>
-                <div class="ps-tl-spine-fill" id="psSpineFill"></div>
-
-                <!-- Row 1: LEFT card -->
-                <div class="ps-tl-row">
-                    <div class="ps-tl-card ps-tl-left">
-                        <div class="ps-tl-label">Step 01</div>
-                        <h3>Verified Manufacturing Network</h3>
-                        <p>Every manufacturing partner is carefully selected for quality, consistency, and reliability.
-                        </p>
+        <div class="ps-tl-wrap">
+            <!-- Row 1: 3 cards -->
+            <div class="ps-tl-row">
+                <div class="ps-tl-card">
+                    <div class="ps-tl-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 12l2 2 4-4"></path>
+                            <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
                     </div>
-                    <div class="ps-tl-node-col">
-                        <div class="ps-tl-node">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 12l2 2 4-4" />
-                                <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ps-tl-empty"></div>
+                    <div class="ps-tl-label">Step 01</div>
+                    <h3>Verified Manufacturing Network</h3>
+                    <p>Every manufacturing partner is carefully selected for quality, consistency, and reliability.</p>
                 </div>
 
-                <!-- Row 2: RIGHT card -->
-                <div class="ps-tl-row">
-                    <div class="ps-tl-empty"></div>
-                    <div class="ps-tl-node-col">
-                        <div class="ps-tl-node">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 8v4l3 3" />
-                                <circle cx="12" cy="12" r="9" />
-                            </svg>
-                        </div>
+                <div class="ps-tl-card">
+                    <div class="ps-tl-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 8v4l3 3"></path>
+                            <circle cx="12" cy="12" r="9"></circle>
+                        </svg>
                     </div>
-                    <div class="ps-tl-card ps-tl-right">
-                        <div class="ps-tl-label">Step 02</div>
-                        <h3>Transparent Pricing</h3>
-                        <p>Clear quotations with no hidden surprises, allowing you to plan production with confidence
-                        </p>
-                    </div>
+                    <div class="ps-tl-label">Step 02</div>
+                    <h3>Transparent Pricing</h3>
+                    <p>Clear quotations with no hidden surprises, allowing you to plan production with confidence.</p>
                 </div>
 
-                <!-- Row 3: LEFT card (active badge) -->
-                <div class="ps-tl-row">
-                    <div class="ps-tl-card ps-tl-left">
-                        <div class="ps-tl-label">Step 03 <span class="ps-tl-badge">Active</span></div>
-                        <h3>Dedicated Project Management</h3>
-                        <p>A single point of contact keeps every stage of your project organized and moving forward.</p>
+                <div class="ps-tl-card">
+                    <div class="ps-tl-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"></path>
+                            <rect x="9" y="3" width="6" height="4" rx="2"></rect>
+                            <path d="M9 12h6M9 16h4"></path>
+                        </svg>
                     </div>
-                    <div class="ps-tl-node-col">
-                        <div class="ps-tl-node">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
-                                <rect x="9" y="3" width="6" height="4" rx="2" />
-                                <path d="M9 12h6M9 16h4" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ps-tl-empty"></div>
+                    <div class="ps-tl-label">Step 03</div>
+                    <h3>Dedicated Project Management</h3>
+                    <p>A single point of contact keeps every stage of your project organized and moving forward.</p>
                 </div>
-
-                <!-- Row 4: RIGHT card -->
-                <div class="ps-tl-row">
-                    <div class="ps-tl-empty"></div>
-                    <div class="ps-tl-node-col">
-                        <div class="ps-tl-node">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="7" width="20" height="14" rx="2" />
-                                <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ps-tl-card ps-tl-right">
-                        <div class="ps-tl-label">Step 04</div>
-                        <h3>Faster Product Development</h3>
-                        <p>Structured workflows reduce delays and help you bring new collections to market sooner.</p>
-                    </div>
-                </div>
-
-                <!-- Row 5: LEFT card -->
-                <div class="ps-tl-row">
-                    <div class="ps-tl-card ps-tl-left">
-                        <div class="ps-tl-label">Step 05</div>
-                        <h3>Production Visibility</h3>
-                        <p>Know exactly where your products are at every stage of manufacturing.</p>
-                    </div>
-                    <div class="ps-tl-node-col">
-                        <div class="ps-tl-node">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3" />
-                                <rect x="9" y="11" width="14" height="10" rx="1" />
-                                <circle cx="12" cy="21" r="1" />
-                                <circle cx="20" cy="21" r="1" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ps-tl-empty"></div>
-                </div>
-
-                <!-- Row 6: RIGHT card -->
-                <div class="ps-tl-row">
-                    <div class="ps-tl-empty"></div>
-                    <div class="ps-tl-node-col">
-                        <div class="ps-tl-node">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="7" width="20" height="14" rx="2" />
-                                <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ps-tl-card ps-tl-right">
-                        <div class="ps-tl-label">Step 06</div>
-                        <h3>Manufacturing That Scales</h3>
-                        <p>Whether you're launching your first collection or producing thousands of units, our
-                            manufacturing network grows with your brand.</p>
-                    </div>
-                </div>
-
-            </div><!-- /ps-tl-wrap -->
-
-            <!-- CTA -->
-            <div class="ps-tl-cta">
-                <div class="ps-tl-rule"></div>
-                <p class="ps-tl-quote">"Purl Studios is the infrastructure behind modern fashion supply chains."</p>
-                <a href="#" class="button btn-purple">
-                    <span class="button__flair"></span>
-                    <span class="button__label">See How It Works →</span>
-                </a>
-                <!-- <div class="ps-tl-cities">
-                <span>Lahore</span><span>Faisalabad</span><span>Sialkot</span><span>Karachi</span>
-            </div> -->
             </div>
+
+            <!-- Arrow connector between rows -->
+            <div class="ps-tl-arrow-row">
+                <div class="ps-tl-arrow-line"></div>
+                <svg class="ps-tl-arrow" viewBox="0 0 24 24" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7"></path>
+                </svg>
+                <div class="ps-tl-arrow-line"></div>
+            </div>
+
+            <!-- Row 2: 3 cards -->
+            <div class="ps-tl-row">
+                <div class="ps-tl-card">
+                    <div class="ps-tl-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                            <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"></path>
+                        </svg>
+                    </div>
+                    <div class="ps-tl-label">Step 04</div>
+                    <h3>Faster Product Development</h3>
+                    <p>Structured workflows reduce delays and help you bring new collections to market sooner.</p>
+                </div>
+
+                <div class="ps-tl-card">
+                    <div class="ps-tl-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3"></path>
+                            <rect x="9" y="11" width="14" height="10" rx="1"></rect>
+                            <circle cx="12" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                        </svg>
+                    </div>
+                    <div class="ps-tl-label">Step 05</div>
+                    <h3>Production Visibility</h3>
+                    <p>Know exactly where your products are at every stage of manufacturing.</p>
+                </div>
+
+                <div class="ps-tl-card">
+                    <div class="ps-tl-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                            <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"></path>
+                        </svg>
+                    </div>
+                    <div class="ps-tl-label">Step 06</div>
+                    <h3>Manufacturing That Scales</h3>
+                    <p>Whether you're launching your first collection or producing thousands of units, our
+                        manufacturing network grows with your brand.</p>
+                </div>
+            </div>
+        </div><!-- /ps-tl-wrap -->
+
+        <!-- CTA -->
+        <div class="ps-tl-cta">
+            <div class="ps-tl-rule"></div>
+            <p class="ps-tl-quote">"Purl Studios is the infrastructure behind modern fashion supply chains."</p>
+            <a href="#" class="button btn-purple">
+                <span class="button__flair"></span>
+                <span class="button__label">See How It Works →</span>
+            </a>
         </div>
-    </section>
+    </div>
+</section>
 
 
     <!-- ══ COMPARISON TABLE SECTION ══ -->
@@ -840,9 +840,6 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-    
-
 
 </body>
 
