@@ -126,7 +126,7 @@ switch ($roleName) {
 
     case 'user':
     default:
-        return redirect()->route('user.dashboard');
+        return redirect()->route('brand.dashboard');
 }
     }
 
@@ -154,7 +154,7 @@ switch ($roleName) {
         } elseif ($roleName === 'faculty') {
             return redirect()->route('faculty.dashboard');
         } else {
-            return redirect()->route('user.dashboard');
+            return redirect()->route('brand.dashboard');
         }
     }
 

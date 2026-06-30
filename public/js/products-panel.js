@@ -1,0 +1,543 @@
+/**
+ * products-panel.js
+ * Place this file at: public/js/products-panel.js
+ * Include in your dashboard blade: <script src="{{ asset('js/products-panel.js') }}"></script>
+ */
+
+// ── CSRF helper ────────────────────────────────────────────────────────────────
+function csrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+}
+
+async function apiRequest(url, method = 'POST', body = null, isFormData = false) {
+    const opts = {
+        method,
+        headers: { 'X-CSRF-TOKEN': csrfToken(), 'Accept': 'application/json' },
+    };
+    if (body) {
+        if (isFormData) {
+            opts.body = body;
+        } else {
+            opts.headers['Content-Type'] = 'application/json';
+            opts.body = JSON.stringify(body);
+        }
+    }
+    const res = await fetch(url, opts);
+    return res.json();
+}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let _pendingCollectionForProduct = null; // collection id pre-selected when coming from "Add new product" inside a collection
+
+// ── PANEL SWITCHING ───────────────────────────────────────────────────────────
+const PANEL_PRODUCTS = 'products-main-screen';   // ← changed
+const SCREEN_CHOICE  = 'new-product-screen';
+const SCREEN_FORM    = 'product-form-screen';
+
+function showScreen(id) {
+    [PANEL_PRODUCTS, SCREEN_CHOICE, SCREEN_FORM].forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.style.display = s === id ? 'block' : 'none';
+    });
+}
+
+function openNewProductScreen(collectionId = null) {
+    _pendingCollectionForProduct = collectionId;
+    showScreen(SCREEN_CHOICE);
+}
+
+function closeNewProductScreen() {
+    _pendingCollectionForProduct = null;
+    showScreen(PANEL_PRODUCTS);
+}
+
+function backToChoice() {
+    showScreen(SCREEN_CHOICE);
+}
+
+function showProductForm(type) {
+    const title    = document.getElementById('product-form-title');
+    const subtitle = document.getElementById('product-form-subtitle');
+    const submitBtn = document.getElementById('product-form-submit');
+    const fileWrap  = document.getElementById('pf-file-wrap');
+    const sourceInput = document.getElementById('product-source-type');
+    const fileInput   = document.getElementById('pf-file-input');
+
+    if (type === 'scratch') {
+        // Under construction — show modal instead
+        openModal('modal-under-construction');
+        return;
+    }
+
+    // Upload Your Own
+    title.textContent    = 'Upload Your Own';
+    subtitle.textContent = 'Fill in your product details and upload your design file.';
+    submitBtn.textContent = 'Save';
+    fileWrap.style.display = 'block';
+    fileInput.setAttribute('required', 'required');
+    sourceInput.value = 'upload';
+
+    // Set action URL
+    document.getElementById('product-form').setAttribute('data-url', '/dashboard/products/upload');
+
+    // Pre-select collection if coming from inside a collection
+    if (_pendingCollectionForProduct) {
+        document.getElementById('pf-collection').value = _pendingCollectionForProduct;
+        document.getElementById('form-collection-id').value = _pendingCollectionForProduct;
+    }
+
+    resetProductForm();
+    showScreen(SCREEN_FORM);
+}
+
+function resetProductForm() {
+    document.getElementById('product-form').reset();
+    clearFile();
+}
+
+// ── FILE HANDLING ─────────────────────────────────────────────────────────────
+function handleFileSelect(input) {
+    if (!input.files.length) return;
+    const file = input.files[0];
+    document.getElementById('pf-file-name').textContent = file.name;
+    document.getElementById('pf-file-preview').classList.add('show');
+}
+
+function clearFile() {
+    document.getElementById('pf-file-input').value = '';
+    document.getElementById('pf-file-name').textContent = '';
+    document.getElementById('pf-file-preview').classList.remove('show');
+}
+
+// Drag-and-drop
+document.addEventListener('DOMContentLoaded', () => {
+    const zone = document.getElementById('pf-drop-zone');
+    if (!zone) return;
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const fi = document.getElementById('pf-file-input');
+        fi.files = e.dataTransfer.files;
+        handleFileSelect(fi);
+    });
+});
+
+// ── SUBMIT PRODUCT FORM ────────────────────────────────────────────────────────
+async function submitProductForm(e) {
+    e.preventDefault();
+    const form   = document.getElementById('product-form');
+    const url    = form.getAttribute('data-url') || '/dashboard/products/upload';
+    const btn    = document.getElementById('product-form-submit');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+        const fd = new FormData(form);
+        const data = await apiRequest(url, 'POST', fd, true);
+
+        if (data.success) {
+            showToast('Product saved!');
+            showScreen(PANEL_PRODUCTS);
+            insertProductCard(data.product);
+            _pendingCollectionForProduct = null;
+        } else {
+            const errors = data.errors ? Object.values(data.errors).flat().join('\n') : 'Something went wrong.';
+            alert(errors);
+        }
+    } catch(err) {
+        alert('Network error. Please try again.');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save';
+    }
+}
+
+/** Inject a new product card into the correct collection grid */
+function insertProductCard(product) {
+    const collId = product.collection_id ?? 'uncollected';
+    let container = document.querySelector(`.collection-group[data-collection-id="${collId}"] .product-grid`);
+
+    if (!container) {
+        // collection grid doesn't exist yet — reload to be safe
+        window.location.reload();
+        return;
+    }
+
+    // Remove empty state if present
+    const emptyState = container.closest('.collection-body').querySelector('.empty-collection-state');
+    if (emptyState) emptyState.remove();
+
+    // Build card HTML
+    const imgHtml = buildCardImageHtml(product);
+    const statusBadge = product.status === 'complete'
+        ? `<span class="product-card-badge badge-complete">✓ Complete</span>`
+        : `<span class="product-card-badge badge-draft">✎ Draft</span>`;
+
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.dataset.productId   = product.id;
+    card.dataset.name        = product.name;
+    card.dataset.type        = product.product_type ?? '';
+    card.dataset.gender      = product.gender ?? '';
+    card.dataset.season      = product.season ?? '';
+    card.dataset.colorway    = product.colorway ?? '';
+    card.dataset.description = product.description ?? '';
+    card.dataset.collection  = product.collection_id ?? '';
+
+    card.innerHTML = `
+        <div class="product-card-actions">
+            <button class="product-action-btn edit" title="Edit" onclick="event.stopPropagation(); openEditProduct(this.closest('.product-card'))">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="product-action-btn delete" title="Delete" onclick="event.stopPropagation(); confirmDeleteProduct(${product.id}, '${escHtml(product.name)}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+        </div>
+        <div class="product-card-img">${imgHtml}</div>
+        <div class="product-card-body">
+            <div class="product-card-name" title="${escHtml(product.name)}">${escHtml(product.name)}</div>
+            <div class="product-card-type">${escHtml(product.product_type ?? '—')}</div>
+            ${statusBadge}
+        </div>`;
+
+    container.prepend(card);
+    updateCollectionCount(collId, 1);
+}
+
+function buildCardImageHtml(product) {
+    if (product.source_type === 'upload') {
+        if (product.is_image && product.file_url) {
+            return `<img src="${product.file_url}" alt="${escHtml(product.name)}" loading="lazy">`;
+        }
+        if (product.is_pdf) {
+            return `<div class="pdf-thumb">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                <span>PDF File</span></div>`;
+        }
+    }
+    return `<div class="techpack-thumb">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Tech Pack</span></div>`;
+}
+
+// ── COLLECTIONS ────────────────────────────────────────────────────────────────
+function toggleCollection(header) {
+    const body    = header.nextElementSibling;
+    const chevron = header.querySelector('.chevron');
+    const isOpen  = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    chevron?.classList.toggle('open', !isOpen);
+}
+
+function toggleCollectionMenu(btn, colId) {
+    const menu = document.getElementById(`col-menu-${colId}`);
+    const allMenus = document.querySelectorAll('.collection-dropdown');
+    allMenus.forEach(m => { if (m !== menu) m.style.display = 'none'; });
+    menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+
+    // Close on outside click
+    setTimeout(() => {
+        document.addEventListener('click', function handler() {
+            menu.style.display = 'none';
+            document.removeEventListener('click', handler);
+        });
+    }, 10);
+}
+
+// ── ADD COLLECTION ─────────────────────────────────────────────────────────────
+async function submitAddCollection() {
+    const nameEl = document.getElementById('new-collection-name');
+    const name   = nameEl.value.trim();
+    if (!name) { nameEl.focus(); return; }
+
+    const data = await apiRequest('/dashboard/collections', 'POST', { name });
+    if (data.success) {
+        closeModal('modal-add-collection');
+        nameEl.value = '';
+        insertCollectionGroup(data.collection);
+        showToast('Collection created!');
+    } else {
+        alert('Could not create collection.');
+    }
+}
+
+function insertCollectionGroup(col) {
+    const container = document.getElementById('collections-container');
+    const div = document.createElement('div');
+    div.className = 'collection-group';
+    div.dataset.collectionId = col.id;
+    div.innerHTML = `
+        <div class="collection-header" onclick="toggleCollection(this)">
+            <div class="collection-header-left">
+                <div class="collection-name">${escHtml(col.name)}</div>
+                <span class="count-badge">0 products</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;" onclick="event.stopPropagation()">
+                <div class="collection-menu-wrap" style="position:relative;">
+                    <button class="icon-btn" onclick="toggleCollectionMenu(this, ${col.id})">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                    </button>
+                    <div class="collection-dropdown" id="col-menu-${col.id}" style="display:none;position:absolute;right:0;top:32px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:200;min-width:160px;">
+                        <button onclick="openEditCollection(${col.id}, '${escHtml(col.name)}')" style="display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border:none;background:none;font-size:13px;cursor:pointer;color:var(--text-primary);">
+                            ✎ Edit collection
+                        </button>
+                        <button onclick="confirmDeleteCollection(${col.id})" style="display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border:none;background:none;font-size:13px;cursor:pointer;color:#ef4444;">
+                            🗑 Delete collection
+                        </button>
+                    </div>
+                </div>
+                <svg class="chevron open" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" onclick="toggleCollection(this.closest('.collection-header'))"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+        </div>
+        <div class="collection-body open">
+            <div style="padding:16px;background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);">
+                <div class="empty-collection-state" style="text-align:center;padding:32px 16px;">
+                    <div style="width:48px;height:48px;border-radius:12px;background:var(--purple-pale);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    </div>
+                    <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">No products yet!</h4>
+                    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Start building your collection by adding your first product.</p>
+                    <button class="btn-primary" onclick="openNewProductScreen(${col.id})">+ Add new product</button>
+                </div>
+                <div class="product-grid" data-collection="${col.id}" style="display:none;"></div>
+            </div>
+        </div>`;
+
+    // Insert before "My Uploads" group or at end
+    const uncollected = container.querySelector('[data-collection-id="uncollected"]');
+    uncollected ? container.insertBefore(div, uncollected) : container.appendChild(div);
+
+    // Also add to collection dropdowns in forms
+    addCollectionOption(col);
+}
+
+function addCollectionOption(col) {
+    ['pf-collection', 'ep-collection'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const opt = document.createElement('option');
+        opt.value = col.id;
+        opt.textContent = col.name;
+        sel.appendChild(opt);
+    });
+}
+
+// ── EDIT COLLECTION ────────────────────────────────────────────────────────────
+function openEditCollection(colId, name) {
+    document.getElementById('edit-col-id').value = colId;
+    document.getElementById('edit-collection-name').value = name;
+    // Hide any open menus
+    document.querySelectorAll('.collection-dropdown').forEach(m => m.style.display = 'none');
+    openModal('modal-edit-collection');
+}
+
+async function submitEditCollection() {
+    const colId = document.getElementById('edit-col-id').value;
+    const name  = document.getElementById('edit-collection-name').value.trim();
+    if (!name) return;
+
+    const data = await apiRequest(`/dashboard/collections/${colId}`, 'PATCH', { name });
+    if (data.success) {
+        closeModal('modal-edit-collection');
+        // Update DOM
+        const group = document.querySelector(`.collection-group[data-collection-id="${colId}"]`);
+        if (group) {
+            group.querySelector('.collection-name').textContent = name;
+            // Update dropdown options
+            document.querySelectorAll(`option[value="${colId}"]`).forEach(o => o.textContent = name);
+        }
+        showToast('Collection updated!');
+    }
+}
+
+// ── DELETE COLLECTION ──────────────────────────────────────────────────────────
+function confirmDeleteCollection(colId) {
+    document.querySelectorAll('.collection-dropdown').forEach(m => m.style.display = 'none');
+    openConfirmDelete(
+        'Delete Collection',
+        'This will permanently delete the collection and all its products. This cannot be undone.',
+        async () => {
+            const data = await apiRequest(`/dashboard/collections/${colId}`, 'DELETE');
+            if (data.success) {
+                closeModal('modal-confirm-delete');
+                document.querySelector(`.collection-group[data-collection-id="${colId}"]`)?.remove();
+                // Remove from select options
+                document.querySelectorAll(`option[value="${colId}"]`).forEach(o => o.remove());
+                showToast('Collection deleted.');
+            }
+        }
+    );
+}
+
+// ── EDIT PRODUCT ───────────────────────────────────────────────────────────────
+function openEditProduct(card) {
+    document.getElementById('ep-product-id').value  = card.dataset.productId;
+    document.getElementById('ep-name').value         = card.dataset.name;
+    document.getElementById('ep-type').value         = card.dataset.type;
+    document.getElementById('ep-gender').value       = card.dataset.gender;
+    document.getElementById('ep-season').value       = card.dataset.season;
+    document.getElementById('ep-colorway').value     = card.dataset.colorway;
+    document.getElementById('ep-description').value  = card.dataset.description;
+    document.getElementById('ep-collection').value   = card.dataset.collection ?? '';
+    openModal('modal-edit-product');
+}
+
+async function submitEditProduct(e) {
+    e.preventDefault();
+    const productId = document.getElementById('ep-product-id').value;
+    const payload = {
+        name:          document.getElementById('ep-name').value,
+        product_type:  document.getElementById('ep-type').value,
+        gender:        document.getElementById('ep-gender').value,
+        season:        document.getElementById('ep-season').value,
+        colorway:      document.getElementById('ep-colorway').value,
+        description:   document.getElementById('ep-description').value,
+        collection_id: document.getElementById('ep-collection').value || null,
+    };
+
+    const data = await apiRequest(`/dashboard/products/${productId}`, 'PATCH', payload);
+    if (data.success) {
+        closeModal('modal-edit-product');
+        showToast('Product updated!');
+
+        const p = data.product;
+        const oldCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+        if (!oldCard) { window.location.reload(); return; }
+
+        const oldCollId = oldCard.dataset.collection || 'uncollected';
+        const newCollId = p.collection_id ?? 'uncollected';
+
+        // Update card data attributes
+        oldCard.dataset.name        = p.name;
+        oldCard.dataset.type        = p.product_type ?? '';
+        oldCard.dataset.gender      = p.gender ?? '';
+        oldCard.dataset.season      = p.season ?? '';
+        oldCard.dataset.colorway    = p.colorway ?? '';
+        oldCard.dataset.description = p.description ?? '';
+        oldCard.dataset.collection  = p.collection_id ?? '';
+
+        // Update visible card content
+        oldCard.querySelector('.product-card-name').textContent = p.name;
+        oldCard.querySelector('.product-card-type').textContent = p.product_type ?? '—';
+
+        // If collection changed, move card
+        if (String(oldCollId) !== String(newCollId)) {
+            oldCard.remove();
+            updateCollectionCount(oldCollId, -1);
+
+            let newGrid = document.querySelector(`.collection-group[data-collection-id="${newCollId}"] .product-grid`);
+            if (!newGrid) { window.location.reload(); return; }
+            const emptyState = newGrid.closest('.collection-body').querySelector('.empty-collection-state');
+            if (emptyState) emptyState.remove();
+            newGrid.style.display = '';
+            newGrid.prepend(oldCard);
+            updateCollectionCount(newCollId, 1);
+        }
+    } else {
+        const errors = data.errors ? Object.values(data.errors).flat().join('\n') : 'Update failed.';
+        alert(errors);
+    }
+}
+
+// ── DELETE PRODUCT ─────────────────────────────────────────────────────────────
+function confirmDeleteProduct(productId, name) {
+    openConfirmDelete(
+        'Delete Product',
+        `Are you sure you want to delete "${name}"? This cannot be undone.`,
+        async () => {
+            const data = await apiRequest(`/dashboard/products/${productId}`, 'DELETE');
+            if (data.success) {
+                closeModal('modal-confirm-delete');
+                const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+                if (card) {
+                    const collId = card.dataset.collection || 'uncollected';
+                    card.remove();
+                    updateCollectionCount(collId, -1);
+                }
+                showToast('Product deleted.');
+            }
+        }
+    );
+}
+
+// ── COLLECTION COUNT ───────────────────────────────────────────────────────────
+function updateCollectionCount(collId, delta) {
+    const group = document.querySelector(`.collection-group[data-collection-id="${collId}"]`);
+    if (!group) return;
+    const badge = group.querySelector('.count-badge');
+    if (!badge) return;
+    const match = badge.textContent.match(/\d+/);
+    const current = match ? parseInt(match[0]) : 0;
+    const next = Math.max(0, current + delta);
+    badge.textContent = `${next} ${next === 1 ? 'product' : 'products'}`;
+}
+
+// ── MODALS ─────────────────────────────────────────────────────────────────────
+function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'flex';
+}
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+}
+
+// Close modals on overlay click
+document.addEventListener('click', e => {
+    if (e.target.classList.contains('modal-overlay')) {
+        e.target.style.display = 'none';
+    }
+});
+
+let _deleteCallback = null;
+function openConfirmDelete(title, msg, callback) {
+    document.getElementById('confirm-delete-title').textContent = title;
+    document.getElementById('confirm-delete-msg').textContent   = msg;
+    _deleteCallback = callback;
+    document.getElementById('confirm-delete-btn').onclick = () => _deleteCallback?.();
+    openModal('modal-confirm-delete');
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+    let t = document.getElementById('app-toast');
+    if (!t) {
+        t = document.createElement('div');
+        t.id = 'app-toast';
+        t.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1e1b4b;color:#fff;padding:10px 22px;border-radius:24px;font-size:13px;font-weight:500;z-index:9999;transition:opacity .3s;pointer-events:none;';
+        document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2800);
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function escHtml(str) {
+    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Init: make sure panels start in right state
+document.addEventListener('DOMContentLoaded', () => {
+    showScreen(PANEL_PRODUCTS);
+});
+
+// Toolbar Grid/List View
+
+function setProductView(mode) {
+    document.querySelectorAll('#panel-products .product-grid').forEach(grid => {
+        grid.classList.toggle('list-view', mode === 'list');
+    });
+    document.querySelectorAll('#panel-products .view-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === mode);
+    });
+    localStorage.setItem('productsViewMode', mode);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const saved = localStorage.getItem('productsViewMode') || 'grid';
+    setProductView(saved);
+});

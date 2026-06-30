@@ -16,6 +16,7 @@ export default defineConfig({
                 'resources/css/hoodies.css',
                 'resources/css/gallery.css',
                 'resources/css/merchandise.css',
+                'resources/css/userdash.css',
                 'resources/js/nav-footer.js',
                 'resources/js/login.js',
                 'resources/js/loginotp-resend.js',
