@@ -8,6 +8,7 @@ use App\Models\Quotation;
 use App\Models\Sample;
 use App\Models\ProductionOrder;
 use Illuminate\Support\Facades\Auth;
+use App\Models\ProductCollection;
 
 class BrandDashboardController extends Controller
 {
@@ -23,6 +24,7 @@ class BrandDashboardController extends Controller
         $samplesCount = Sample::where('user_id', $userId)->count();
         $productionCount = ProductionOrder::where('user_id', $userId)->count();
 
+
         return view('userdashfull', [
             'user' => $user,
             'profile' => $profile,
@@ -32,4 +34,31 @@ class BrandDashboardController extends Controller
             'productionCount' => $productionCount,
         ]);
     }
+
+   public function products()
+{
+    $userId = Auth::id();
+
+    $collections = ProductCollection::where('user_id', $userId)
+        ->with(['products' => function ($q) {
+            $q->latest();
+        }])
+        ->latest()
+        ->get();
+
+
+    $uncollected = Product::where('user_id', $userId)
+        ->whereNull('collection_id')
+        ->latest()
+        ->get();
+
+
+    return view('userdash-partials.products', compact(
+        'collections',
+        'uncollected'
+    ));
+}
+
+   
+
 }

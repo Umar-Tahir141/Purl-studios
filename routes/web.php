@@ -115,9 +115,9 @@ Route::middleware(['auth', 'account.active'])->group(function () {
 
   
 
-     // Accessible by ANY logged-in active user
-    Route::get('/user/dashboard', [BrandDashboardController::class, 'index'])
-        ->name('brand.dashboard');
+    Route::middleware('role:user')
+    ->get('/user/dashboard', [BrandDashboardController::class, 'index'])
+    ->name('brand.dashboard');
 });
 
 /*
@@ -188,6 +188,13 @@ Route::post('/resend-existing-otp', [RegisterController::class, 'resendExistingO
     ->name('resend.existing.otp');
 
 
+// TURBO ROUTES
+Route::middleware(['auth', 'account.active'])->group(function () {
+      Route::get('/user/dashboard/products', [BrandDashboardController::class, 'products'])
+        ->name('dashboard.products');
+});
+
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // USER DASHBOARD PRODUCT ROUTES
@@ -205,6 +212,9 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
     Route::patch ('/products/{product}',    [ProductController::class, 'update'])            ->name('products.update');
     Route::delete('/products/{product}',    [ProductController::class, 'destroy'])           ->name('products.destroy');
 });
+
+
+
 
 
 

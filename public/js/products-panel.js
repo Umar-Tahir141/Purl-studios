@@ -372,73 +372,109 @@ function confirmDeleteCollection(colId) {
 }
 
 // ── EDIT PRODUCT ───────────────────────────────────────────────────────────────
+let epSelectedFile = null;
+
 function openEditProduct(card) {
-    document.getElementById('ep-product-id').value  = card.dataset.productId;
-    document.getElementById('ep-name').value         = card.dataset.name;
-    document.getElementById('ep-type').value         = card.dataset.type;
-    document.getElementById('ep-gender').value       = card.dataset.gender;
-    document.getElementById('ep-season').value       = card.dataset.season;
-    document.getElementById('ep-colorway').value     = card.dataset.colorway;
-    document.getElementById('ep-description').value  = card.dataset.description;
-    document.getElementById('ep-collection').value   = card.dataset.collection ?? '';
+    const id = card.dataset.productId;
+    epSelectedFile = null;
+    document.getElementById('ep-remove-image').value = '0';
+    document.getElementById('ep-file-input').value = '';
+    document.getElementById('ep-remove-btn').style.display = 'none';
+
+    document.getElementById('ep-product-id').value = id;
+    document.getElementById('ep-name').value = card.dataset.name || '';
+    document.getElementById('ep-type').value = card.dataset.type || '';
+    document.getElementById('ep-gender').value = card.dataset.gender || '';
+    document.getElementById('ep-collection').value = card.dataset.collection || '';
+    document.getElementById('ep-description').value = card.dataset.description || '';
+
+    // Pull existing image src from the card's grid-view thumbnail if present
+    const img = card.querySelector('.product-card-img:not(.lv-thumb) img');
+    const preview = document.getElementById('ep-image-preview');
+    const placeholder = document.getElementById('ep-image-placeholder');
+
+    if (img && img.src) {
+        preview.src = img.src;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+        document.getElementById('ep-remove-btn').style.display = 'block';
+    } else {
+        preview.src = '';
+        preview.style.display = 'none';
+        placeholder.style.display = 'flex';
+    }
+
     openModal('modal-edit-product');
 }
 
-async function submitEditProduct(e) {
-    e.preventDefault();
-    const productId = document.getElementById('ep-product-id').value;
-    const payload = {
-        name:          document.getElementById('ep-name').value,
-        product_type:  document.getElementById('ep-type').value,
-        gender:        document.getElementById('ep-gender').value,
-        season:        document.getElementById('ep-season').value,
-        colorway:      document.getElementById('ep-colorway').value,
-        description:   document.getElementById('ep-description').value,
-        collection_id: document.getElementById('ep-collection').value || null,
-    };
+function handleEditFileSelect(input) {
+    const file = input.files[0];
+    if (!file) return;
+    epSelectedFile = file;
+    document.getElementById('ep-remove-image').value = '0';
 
-    const data = await apiRequest(`/dashboard/products/${productId}`, 'PATCH', payload);
-    if (data.success) {
-        closeModal('modal-edit-product');
-        showToast('Product updated!');
-
-        const p = data.product;
-        const oldCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
-        if (!oldCard) { window.location.reload(); return; }
-
-        const oldCollId = oldCard.dataset.collection || 'uncollected';
-        const newCollId = p.collection_id ?? 'uncollected';
-
-        // Update card data attributes
-        oldCard.dataset.name        = p.name;
-        oldCard.dataset.type        = p.product_type ?? '';
-        oldCard.dataset.gender      = p.gender ?? '';
-        oldCard.dataset.season      = p.season ?? '';
-        oldCard.dataset.colorway    = p.colorway ?? '';
-        oldCard.dataset.description = p.description ?? '';
-        oldCard.dataset.collection  = p.collection_id ?? '';
-
-        // Update visible card content
-        oldCard.querySelector('.product-card-name').textContent = p.name;
-        oldCard.querySelector('.product-card-type').textContent = p.product_type ?? '—';
-
-        // If collection changed, move card
-        if (String(oldCollId) !== String(newCollId)) {
-            oldCard.remove();
-            updateCollectionCount(oldCollId, -1);
-
-            let newGrid = document.querySelector(`.collection-group[data-collection-id="${newCollId}"] .product-grid`);
-            if (!newGrid) { window.location.reload(); return; }
-            const emptyState = newGrid.closest('.collection-body').querySelector('.empty-collection-state');
-            if (emptyState) emptyState.remove();
-            newGrid.style.display = '';
-            newGrid.prepend(oldCard);
-            updateCollectionCount(newCollId, 1);
-        }
+    if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const preview = document.getElementById('ep-image-preview');
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            document.getElementById('ep-image-placeholder').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
     } else {
-        const errors = data.errors ? Object.values(data.errors).flat().join('\n') : 'Update failed.';
-        alert(errors);
+        // PDF or other — show placeholder text instead
+        document.getElementById('ep-image-preview').style.display = 'none';
+        const ph = document.getElementById('ep-image-placeholder');
+        ph.style.display = 'flex';
+        ph.querySelector('span').textContent = file.name;
     }
+    document.getElementById('ep-remove-btn').style.display = 'block';
+}
+
+function removeEditImage() {
+    epSelectedFile = null;
+    document.getElementById('ep-file-input').value = '';
+    document.getElementById('ep-remove-image').value = '1';
+    document.getElementById('ep-image-preview').style.display = 'none';
+    document.getElementById('ep-image-preview').src = '';
+    document.getElementById('ep-image-placeholder').style.display = 'flex';
+    document.getElementById('ep-remove-btn').style.display = 'none';
+}
+
+function submitEditProduct(event) {
+    event.preventDefault();
+
+    const id = document.getElementById('ep-product-id').value;
+    const formData = new FormData();
+    formData.append('_method', 'PUT');
+    formData.append('name', document.getElementById('ep-name').value);
+    formData.append('product_type', document.getElementById('ep-type').value);
+    formData.append('gender', document.getElementById('ep-gender').value);
+    formData.append('collection_id', document.getElementById('ep-collection').value);
+    formData.append('description', document.getElementById('ep-description').value);
+    formData.append('remove_image', document.getElementById('ep-remove-image').value);
+
+    if (epSelectedFile) {
+        formData.append('file', epSelectedFile);
+    }
+
+    fetch(`/products/${id}`, {
+        method: 'POST', // Laravel method-spoofing via _method=PUT above
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('#edit-product-form input[name="_token"]').value,
+        },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        closeModal('modal-edit-product');
+        location.reload(); // or do a targeted DOM update if you prefer
+    })
+    .catch(err => {
+        console.error(err);
+        alert('Failed to save changes.');
+    });
 }
 
 // ── DELETE PRODUCT ─────────────────────────────────────────────────────────────

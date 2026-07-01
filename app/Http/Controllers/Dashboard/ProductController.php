@@ -119,30 +119,36 @@ class ProductController extends Controller
     /**
      * Update an existing product.
      */
-    public function update(Request $request, Product $product)
-    {
-        $this->authorizeOwner($product);
+   public function update(Request $request, Product $product)
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'product_type' => 'required|string',
+        'gender' => 'required|string',
+        'collection_id' => 'nullable|exists:product_collections,id',
+        'description' => 'nullable|string',
+        'file' => 'nullable|file|mimes:jpg,jpeg,png,gif,pdf|max:20480',
+        'remove_image' => 'nullable|boolean',
+    ]);
 
-        $data = $request->validate([
-            'name'          => 'required|string|max:200',
-            'product_type'  => 'required|string|max:100',
-            'gender'        => 'required|string|max:50',
-            'description'   => 'nullable|string|max:2000',
-            'collection_id' => 'nullable|exists:product_collections,id',
-        ]);
+    $product->fill($validated);
 
-        if (!empty($data['collection_id'])) {
-            $this->ensureCollectionOwned($data['collection_id']);
-        }
-
-        $product->update($data);
-
-        if ($request->expectsJson()) {
-            return response()->json(['success' => true, 'product' => $product->fresh()]);
-        }
-        return back()->with('success', 'Product updated.');
+    if ($request->boolean('remove_image')) {
+        // delete old file from storage, clear path field
+        $product->file_path = null;
     }
 
+    if ($request->hasFile('file')) {
+        // delete old file from storage if exists
+        $path = $request->file('file')->store('products', 'public');
+        $product->file_path = $path;
+        $product->source_type = 'upload';
+    }
+
+    $product->save();
+
+    return response()->json(['success' => true, 'product' => $product]);
+}
     /**
      * Delete a product and its file.
      */
