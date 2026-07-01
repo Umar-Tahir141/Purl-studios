@@ -211,6 +211,9 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
     Route::post  ('/products/upload',       [ProductController::class, 'storeUpload'])       ->name('products.storeUpload');
     Route::patch ('/products/{product}',    [ProductController::class, 'update'])            ->name('products.update');
     Route::delete('/products/{product}',    [ProductController::class, 'destroy'])           ->name('products.destroy');
+    Route::get('/products/{product}/download', 
+    [BrandDashboardController::class, 'download']
+)->name('products.download');
 });
 
 

@@ -618,5 +618,31 @@ textarea.form-input { line-height:1.5; }
     text-align: center;
     width: 100%;
 }
+
+.product-action-btn.download {
+    background:#fff;
+    color:#2563eb;
+    box-shadow:0 1px 6px rgba(0,0,0,.12);
+}
+
+.badge-production {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-sampling {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-quoting {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.badge-pending {
+    background: #f3f4f6;
+    color: #6b7280;
+}
 </style>
 </turbo-frame>
