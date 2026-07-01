@@ -27,8 +27,8 @@
 
         <div class="hero-inner">
             <h1>Build the Fashion Brand You Believe In.</h1>
-            <h3>You Build the Brand we handle Your production.</h3>
-           <p>Purl Studios connects you with Pakistan's leading apparel manufacturers through one transparent production system. From sourcing and product development to sampling, manufacturing, quality control, and fulfillment, we manage the complexity so you can focus on designing great products, growing your community, and scaling your business.</p>
+            <!-- <h3>You Build the Brand we handle Your production.</h3>
+           <p>Purl Studios connects you with Pakistan's leading apparel manufacturers through one transparent production system. From sourcing and product development to sampling, manufacturing, quality control, and fulfillment, we manage the complexity so you can focus on designing great products, growing your community, and scaling your business.</p> -->
 
             <a href="#" class="button">
                 <span class="button__flair"></span>
