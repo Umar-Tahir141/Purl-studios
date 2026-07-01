@@ -710,7 +710,7 @@
     </section> -->
 
     <!-- ============ PRESS ============ -->
-    <section class="press">
+    <!-- <section class="press">
         <div class="ps-container">
             <h3>As Mentioned In</h3>
             <div class="press-logos">
@@ -720,10 +720,10 @@
                 <img src={{ asset('images/dummy-image.png') }} alt="Press logo">
             </div>
         </div>
-    </section>
+    </section> -->
 
     <!-- ============ TESTIMONIALS ============ -->
-    <section class="testimonials" id="testimonials">
+    <!-- <section class="testimonials" id="testimonials">
         <div class="ps-container">
             <h2 class="ps-h2">Testimonials</h2>
             <div class="testimonials-grid">
@@ -750,7 +750,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> -->
 
     <!-- ============ FAQ ============ -->
     <section class="faq" id="faq">
