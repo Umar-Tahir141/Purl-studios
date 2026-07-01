@@ -27,8 +27,8 @@
 
         <div class="hero-inner">
             <h1>Build the Fashion Brand You Believe In.</h1>
-            <h3>You Build the Brand we handle Your production.</h3>
-           <p>Purl Studios connects you with Pakistan's leading apparel manufacturers through one transparent production system. From sourcing and product development to sampling, manufacturing, quality control, and fulfillment, we manage the complexity so you can focus on designing great products, growing your community, and scaling your business.</p>
+            <!-- <h3>You Build the Brand we handle Your production.</h3>
+           <p>Purl Studios connects you with Pakistan's leading apparel manufacturers through one transparent production system. From sourcing and product development to sampling, manufacturing, quality control, and fulfillment, we manage the complexity so you can focus on designing great products, growing your community, and scaling your business.</p> -->
 
             <a href="#" class="button">
                 <span class="button__flair"></span>
@@ -710,7 +710,7 @@
     </section> -->
 
     <!-- ============ PRESS ============ -->
-    <section class="press">
+    <!-- <section class="press">
         <div class="ps-container">
             <h3>As Mentioned In</h3>
             <div class="press-logos">
@@ -720,10 +720,10 @@
                 <img src={{ asset('images/dummy-image.png') }} alt="Press logo">
             </div>
         </div>
-    </section>
+    </section> -->
 
     <!-- ============ TESTIMONIALS ============ -->
-    <section class="testimonials" id="testimonials">
+    <!-- <section class="testimonials" id="testimonials">
         <div class="ps-container">
             <h2 class="ps-h2">Testimonials</h2>
             <div class="testimonials-grid">
@@ -750,7 +750,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> -->
 
     <!-- ============ FAQ ============ -->
     <section class="faq" id="faq">

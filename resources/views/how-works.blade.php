@@ -531,14 +531,13 @@
     }
 
     .hiw-step-list {
-        list-style: none;
+        list-style: disc;
         padding: 0;
         margin: 5px 0;
     }
 
     .hiw-step-list li {
         position: relative;
-        padding-left: 1.75rem;
         margin-bottom: 0.75rem;
         font-size: 16px;
         line-height: 1.6;
@@ -546,7 +545,7 @@
     }
 
     .hiw-step-list li::before {
-        content: "✓";
+        content: "";
         position: absolute;
         left: 0;
         top: 0;
@@ -573,7 +572,7 @@
     .hiw-step-visual img {
         width: 100%;
         aspect-ratio: 6 / 5;
-        object-fit: cover;
+        object-fit: contain;
     }
 
     .hiw-step {
@@ -894,7 +893,7 @@
                         detail before development begins.</p>
                 </div>
                 <div class="hiw-step-visual">
-                    <img src="images/dummy-image.png" alt="Feasibility consultation preview">
+                    <img src="images/hiw-01.png" alt="Feasibility consultation preview">
                 </div>
             </div>
 
@@ -916,7 +915,7 @@
                     <p class="ps-lead hiw-goal"> <strong>Our goal:</strong> Give you complete cost clarity so you can plan your collection with confidence.</p>
                 </div>
                 <div class="hiw-step-visual">
-                    <img src="images/dummy-image.png" alt="Tech pack builder preview">
+                    <img src="images/hiw_02.png" alt="Tech pack builder preview">
                 </div>
             </div>
 
@@ -937,7 +936,7 @@
                     <p class="ps-lead hiw-goal"> <strong>Our goal:</strong> Deliver a production-ready sample that you're proud to approve.</p>
                 </div>
                 <div class="hiw-step-visual">
-                    <img src="images/dummy-image.png" alt="Tech pack file review preview">
+                    <img src="images/hiw-03.png" alt="Tech pack file review preview">
                 </div>
             </div>
 
@@ -957,7 +956,7 @@
                     <p class="ps-lead hiw-goal"> <strong>Our goal:</strong>  Produce high-quality garments that match your approved sample and delivery timeline.</p>
                 </div>
                 <div class="hiw-step-visual">
-                    <img src="images/dummy-image.png" alt="Supplier matching network preview">
+                    <img src="images/hiw-04.png" alt="Supplier matching network preview">
                 </div>
             </div>
 
@@ -977,7 +976,7 @@
                     <p class="ps-lead hiw-goal"> <strong>Our goal:</strong>  Deliver your collection safely, on schedule, and ready to impress your customers.</p>
                 </div>
                 <div class="hiw-step-visual">
-                    <img src="images/dummy-image.png" alt="Pre-production sample preview">
+                    <img src="images/hiw-05.png" alt="Pre-production sample preview">
                 </div>
             </div>
 
@@ -997,7 +996,7 @@
                     <p class="ps-lead hiw-goal"> <strong>Need to discuss something?<br> </strong> Use our <strong> Live Chat</strong> anytime to speak directly with our team. Whether you have questions about your tech pack, fabrics, pricing, sampling, manufacturing, or timelines, we're here to guide you every step of the way.</p>
                 </div>
                 <div class="hiw-step-visual">
-                    <img src="images/dummy-image.png" alt="Production tracking dashboard preview">
+                    <img src="images/hiw-06.png" alt="Production tracking dashboard preview">
                 </div>
             </div>
 
