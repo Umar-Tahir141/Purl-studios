@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="turbo-visit-control" content="reload">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>PurlStudios</title>
   
@@ -36,7 +37,7 @@
 
             {{-- ══════════════════════════════ LOGIN FORM ══ --}}
             <form action="{{ route('login.post') }}" method="POST"
-                  class="login" id="login-form">
+                  class="login" id="login-form" data-turbo="false">
                 @csrf
                 <input type="hidden" name="_tab" value="login">
 
@@ -255,7 +256,7 @@
 
                 {{-- OTP form (step 6) --}}
                 <form action="{{ route('verify.otp') }}" method="POST"
-                      id="otp-form"
+                      id="otp-form" data-turbo="false"
                       style="{{ session('verify_step') ? '' : 'display:none' }}">
                     @csrf
 

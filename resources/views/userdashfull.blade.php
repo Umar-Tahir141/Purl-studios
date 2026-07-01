@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PurlStudios – Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
      <meta name="csrf-token" content="{{ csrf_token() }}">   {{-- ADD THIS --}}
-    @vite(['resources/css/t-shirts.css'])
+    @vite([
+    'resources/css/t-shirts.css',
+    'resources/js/app.js'
+])
 
 </head>
-<body>
+<body data-turbo="false">
 
 <!-- Overlay for mobile sidebar -->
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
@@ -70,12 +74,12 @@
 </div>
 
     <div class="sidebar-user-info">
-        <div class="sidebar-user-name">
-            {{ $profile->first_name }} {{ $profile->last_name }}
+        <div class="sidebar-user-name" id="sidebarUserName">
+           {{$profile->first_name ?? ''}} {{$profile->last_name ?? ''}}
         </div>
 
-        <div class="sidebar-user-email">
-            {{ $user->email }}
+        <div class="sidebar-user-email" id="sidebarUserEmail">
+           {{$user->email}}
         </div>
     </div>
 
@@ -100,7 +104,7 @@
             <button class="icon-btn" title="Notifications">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             </button>
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+            <form action="{{ route('logout') }}" method="POST" data-turbo="false" style="display:inline;">
     @csrf
 
     <button type="submit" class="icon-btn" title="Logout">
@@ -125,7 +129,27 @@
     'productionCount' => $productionCount
 ])
        @include('userdash-partials.chat')
-       @include('userdash-partials.products')
+
+     <turbo-frame 
+    id="products-panel">
+    
+    <div class="products-loader">
+        <div class="loader-ring">
+            <div class="loader-dot"></div>
+        </div>
+
+        <div class="loader-text">
+            Loading your products
+            <span class="dots">
+                <span>.</span>
+                <span>.</span>
+                <span>.</span>
+            </span>
+        </div>
+    </div>
+
+</turbo-frame>
+
        @include('userdash-partials.library')
        @include('userdash-partials.precure')
 
@@ -221,12 +245,33 @@ const titles = {
 
 document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
+
         const tab = btn.dataset.tab;
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+
+        document.querySelectorAll('.nav-item')
+            .forEach(b => b.classList.remove('active'));
+
         btn.classList.add('active');
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        document.getElementById('panel-' + tab).classList.add('active');
+
+
+        document.querySelectorAll('.panel')
+            .forEach(p => p.classList.remove('active'));
+
+
+        const panel = document.getElementById('panel-' + tab);
+
+        if(panel){
+            panel.classList.add('active');
+        }
+
+
+        if(tab === 'products'){
+            loadProducts();
+        }
+
+
         document.getElementById('page-title').textContent = titles[tab] || tab;
+
     });
 });
 
@@ -296,8 +341,33 @@ document.querySelectorAll('.chat-item').forEach(item => {
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeSidebar();
 });
+
+function loadProducts() {
+    const frame = document.getElementById('products-panel');
+
+    frame.src = "{{ route('dashboard.products') }}";
+}
 </script>
+
  <script src="{{ asset('js/products-panel.js') }}"></script>   {{-- ADD THIS --}}
+ <script>
+    document.addEventListener("turbo:frame-load", function(event) {
+
+    if(event.target.id === "products-panel") {
+
+        const panel = document.getElementById('panel-products');
+
+        if(panel){
+            panel.classList.add('active');
+        }
+
+    }
+
+});
+ </script>
+ 
+
+
 
 </body>
 </html>

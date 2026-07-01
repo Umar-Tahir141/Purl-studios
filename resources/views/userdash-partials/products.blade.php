@@ -1,18 +1,9 @@
-@vite(['resources/css/userdash.css'])
+
 {{-- resources/views/userdash-partials/products.blade.php --}}
 
+<turbo-frame id="products-panel">
+
 @php
-    $user        = auth()->user();
-    $collections = \App\Models\ProductCollection::where('user_id', $user->id)
-                        ->with(['products' => fn($q) => $q->orderBy('created_at','desc')])
-                        ->orderBy('created_at','desc')
-                        ->get();
-
-    $uncollected = \App\Models\Product::where('user_id', $user->id)
-                        ->whereNull('collection_id')
-                        ->orderBy('created_at','desc')
-                        ->get();
-
     $allCollectionsForSelect = $collections;
 @endphp
 
@@ -124,7 +115,7 @@
 
     {{-- ── SCREEN 2: Choose creation method ── --}}
     <div id="new-product-screen" style="display:none;">
-        <div style="max-width:1100px;margin:0 auto;padding:20px 0; width:100%;">
+        <div style="max-width:1170px;margin:0 auto;padding:20px 0; width:100%;">
 
              <div class="btn-wflex" style="margin-bottom: 36px; gap:30px">
             <button onclick="closeNewProductScreen()" style="display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:50%;width:46px;height:46px;cursor:pointer;justify-content:center;color:var(--text-secondary);">
@@ -155,6 +146,10 @@
                     <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:16px;">Upload an existing design or techpack. Supports JPG, PNG and PDF up to 20MB.</p>
                     <span style="color:var(--purple-main);font-size:13px;font-weight:600;">Get started →</span>
                 </div>
+            </div>
+             <div style="margin-top: 30px; padding-left:20px">
+            <h2 style="font-size:26px;font-weight:700;">Bring your vision to life with confidence.</h2>
+            <p style="color:var(--text-secondary);font-size:14px; margin-top:10px;">Our live support team helps you refine designs, answer questions, and confirm details before sampling begins.</p>
             </div>
         </div>
     </div>{{-- /new-product-screen --}}
@@ -307,12 +302,35 @@
     </div>
 
     <div class="modal-overlay" id="modal-edit-product" style="display:none;">
-        <div class="modal-box" style="max-width:500px;">
-            <h3 class="modal-title">Edit Product</h3>
-            <form id="edit-product-form" onsubmit="submitEditProduct(event)">
-                @csrf
-                <input type="hidden" id="ep-product-id">
-                <div style="display:flex;flex-direction:column;gap:14px;">
+    <div class="modal-box modal-box-lg">
+        <h3 class="modal-title">Edit Product</h3>
+        <form id="edit-product-form" enctype="multipart/form-data" onsubmit="submitEditProduct(event)">
+            @csrf
+            <input type="hidden" id="ep-product-id">
+            <input type="hidden" id="ep-remove-image" value="0">
+
+            <div style="display:flex;gap:20px;">
+
+                {{-- Left: image preview + upload --}}
+                <div style="flex:0 0 360px;">
+                    <label class="form-label">Product Image</label>
+                    <div class="ep-image-zone" id="ep-image-zone" onclick="document.getElementById('ep-file-input').click()">
+                        <img id="ep-image-preview" src="" alt="" style="display:none;">
+                        <div id="ep-image-placeholder" class="ep-image-placeholder">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            <span>No image</span>
+                        </div>
+                        <div class="ep-image-overlay">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <span>Change image</span>
+                        </div>
+                    </div>
+                    <input type="file" id="ep-file-input" accept="image/*,.pdf" style="display:none;" onchange="handleEditFileSelect(this)">
+                    <button type="button" id="ep-remove-btn" class="ep-remove-link" onclick="removeEditImage()" style="display:none;">Remove image</button>
+                </div>
+
+                {{-- Right: fields --}}
+                <div style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0;">
                     <div>
                         <label class="form-label">Product Name <span style="color:#ef4444;">*</span></label>
                         <input type="text" id="ep-name" class="form-input" required>
@@ -334,14 +352,14 @@
                                 <option>Men</option><option>Women</option><option>Unisex</option><option>Kids</option>
                             </select>
                         </div>
-                        <div>
+                        <div style="display:none">
                             <label class="form-label">Season <span style="color:#ef4444;">*</span></label>
                             <select id="ep-season" class="form-input" required>
                                 <option>SS25</option><option>FW25</option><option>SS26</option><option>FW26</option><option>Year Round</option>
                             </select>
                         </div>
                     </div>
-                    <div>
+                    <div style="display:none">
                         <label class="form-label">Colorway <span style="color:#ef4444;">*</span></label>
                         <input type="text" id="ep-colorway" class="form-input" required>
                     </div>
@@ -359,13 +377,15 @@
                         <textarea id="ep-description" class="form-input" rows="2" style="resize:vertical;"></textarea>
                     </div>
                 </div>
-                <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
-                    <button type="button" class="btn-outline" onclick="closeModal('modal-edit-product')">Cancel</button>
-                    <button type="submit" class="btn-primary">Save Changes</button>
-                </div>
-            </form>
-        </div>
+            </div>
+
+            <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="btn-outline" onclick="closeModal('modal-edit-product')">Cancel</button>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </div>
+        </form>
     </div>
+</div>
 
     <div class="modal-overlay" id="modal-under-construction" style="display:none;">
         <div class="modal-box" style="text-align:center;">
@@ -419,7 +439,7 @@
     width: 100%; aspect-ratio: 1;
     background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
-.product-card-img img { width:100%; height:100%; object-fit:cover; }
+.product-card-img img { width:100%; height:100%; object-fit:contain; }
 .pdf-thumb, .techpack-thumb {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 6px; color: var(--text-secondary); font-size: 11px; font-weight: 500;
@@ -548,4 +568,55 @@ textarea.form-input { line-height:1.5; }
     }
     #panel-products .product-grid.list-view .lv-col:not(.lv-name):not(.lv-actions) { display: none; }
 }
+
+.modal-box-lg {
+    max-width: 860px;
+    width: 95vw;
+}
+@media (max-width: 760px) {
+    .modal-box-lg { max-width: 95vw; }
+    .modal-box-lg form > div[style*="display:flex"] { flex-direction: column; }
+}
+
+.ep-image-zone {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 1.5px dashed var(--border);
+    background: var(--bg);
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ep-image-zone img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.ep-image-placeholder {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--text-light); font-size: 13px;
+}
+.ep-image-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    font-size: 13px; font-weight: 600;
+    opacity: 0;
+    transition: opacity .18s;
+}
+.ep-image-zone:hover .ep-image-overlay { opacity: 1; }
+.ep-remove-link {
+    display: block;
+    margin-top: 10px;
+    background: none; border: none;
+    color: #ef4444;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+}
 </style>
+</turbo-frame>

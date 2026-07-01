@@ -4,19 +4,19 @@
             <div class="stat-grid">
                 <div class="stat-card">
                     <div class="stat-label">Products</div>
-                    <div class="stat-value">{{ $productsCount }}</div>
+                    <div class="stat-value" id="productsCount">{{$productsCount}}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Quoting</div>
-                    <div class="stat-value">{{ $quotationsCount }}</div>
+                    <div class="stat-value" id="quotationsCount">{{$quotationsCount}}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Sampling</div>
-                    <div class="stat-value">{{ $samplesCount }}</div>
+                    <div class="stat-value" id="samplesCount">{{$samplesCount}}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Production</div>
-                    <div class="stat-value">{{ $productionCount }}</div>
+                    <div class="stat-value" id="productionCount">{{$productionCount}}</div>
                 </div>
             </div>
 
