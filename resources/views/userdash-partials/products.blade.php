@@ -10,7 +10,7 @@
 <!-- ══════════════════════════════════════════════════
      PRODUCTS PANEL  (single wrapper — tab system controls this one div)
 ════════════════════════════════════════════════════ -->
-<div class="panel" id="panel-products">
+
 
     {{-- ── SCREEN 1: Collections list (default) ── --}}
     <div id="products-main-screen">
@@ -396,7 +396,7 @@
         </div>
     </div>
 
-</div>{{-- /panel-products --}}
+{{-- /panel-products --}}
 
 
 {{-- ══════════════════════════════════════════════════

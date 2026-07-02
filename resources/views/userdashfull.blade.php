@@ -4,13 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PurlStudios – Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
      <meta name="csrf-token" content="{{ csrf_token() }}">   {{-- ADD THIS --}}
+     <link rel="preload" href="{{ Vite::asset('resources/css/t-shirts.css') }}" as="style">
     @vite([
     'resources/css/t-shirts.css',
     'resources/js/app.js'
 ])
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    html {
+        visibility: hidden;
+        opacity: 0;
+    }
+
+    html.ready {
+        visibility: visible;
+        opacity: 1;
+        transition: opacity .15s ease;
+    }
+</style>
+
+<script>
+    window.addEventListener('load', function () {
+        document.documentElement.classList.add('ready');
+    });
+</script>
 
 </head>
 <body data-turbo="false">
@@ -130,25 +148,28 @@
 ])
        @include('userdash-partials.chat')
 
-     <turbo-frame 
-    id="products-panel">
-    
-    <div class="products-loader">
-        <div class="loader-ring">
-            <div class="loader-dot"></div>
+     <div id="panel-products" class="panel">
+
+    <turbo-frame id="products-panel">
+
+        <div class="products-loader">
+            <div class="loader-ring">
+                <div class="loader-dot"></div>
+            </div>
+
+            <div class="loader-text">
+                Loading your products
+                <span class="dots">
+                    <span>.</span>
+                    <span>.</span>
+                    <span>.</span>
+                </span>
+            </div>
         </div>
 
-        <div class="loader-text">
-            Loading your products
-            <span class="dots">
-                <span>.</span>
-                <span>.</span>
-                <span>.</span>
-            </span>
-        </div>
-    </div>
+    </turbo-frame>
 
-</turbo-frame>
+</div>
 
        @include('userdash-partials.library')
        @include('userdash-partials.precure')
@@ -350,21 +371,7 @@ function loadProducts() {
 </script>
 
  <script src="{{ asset('js/products-panel.js') }}"></script>   {{-- ADD THIS --}}
- <script>
-    document.addEventListener("turbo:frame-load", function(event) {
-
-    if(event.target.id === "products-panel") {
-
-        const panel = document.getElementById('panel-products');
-
-        if(panel){
-            panel.classList.add('active');
-        }
-
-    }
-
-});
- </script>
+ 
  
 
 
