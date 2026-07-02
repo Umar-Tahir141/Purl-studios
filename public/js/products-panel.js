@@ -577,3 +577,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const saved = localStorage.getItem('productsViewMode') || 'grid';
     setProductView(saved);
 });
+
+function downloadProduct(productId)
+{
+    window.location.href = `/dashboard/products/${productId}/download`;
+}

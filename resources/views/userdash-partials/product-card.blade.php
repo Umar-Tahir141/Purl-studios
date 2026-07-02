@@ -28,18 +28,10 @@
     <div class="lv-col">{{ auth()->user()->name }}</div>
     <div class="lv-col">{{ $product->updated_at?->diffForHumans() }}</div>
     <div class="lv-col">
-        @if($product->status === 'complete')
-            <span class="product-card-badge badge-complete">
-                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                Complete
-            </span>
-        @else
-            <span class="product-card-badge badge-draft">
-                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"/></svg>
-                Draft
-            </span>
-        @endif
-    </div>
+    <span class="product-card-badge {{ $product->lifecycle_status_class }}">
+        {{ $product->lifecycle_status }}
+    </span>
+</div>
     <div class="lv-col lv-actions" onclick="event.stopPropagation()">
         <button class="product-action-btn edit" title="Edit" onclick="openEditProduct(this.closest('.product-card'))">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -56,6 +48,18 @@
                 onclick="event.stopPropagation(); openEditProduct(this.closest('.product-card'))">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
+        <button class="product-action-btn download" 
+        title="Download"
+        onclick="event.stopPropagation(); downloadProduct({{ $product->id }})">
+
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" 
+         stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+
+</button>
         <button class="product-action-btn delete" title="Delete"
                 onclick="event.stopPropagation(); confirmDeleteProduct({{ $product->id }}, '{{ addslashes($product->name) }}')">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
@@ -91,16 +95,8 @@
     <div class="product-card-body">
         <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
         <div class="product-card-type">{{ $product->product_type ?? '—' }}</div>
-        @if($product->status === 'complete')
-            <span class="product-card-badge badge-complete">
-                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                Complete
-            </span>
-        @else
-            <span class="product-card-badge badge-draft">
-                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"/></svg>
-                Draft
-            </span>
-        @endif
+       <span class="product-card-badge {{ $product->lifecycle_status_class }}">
+    {{ $product->lifecycle_status }}
+</span>
     </div>
 </div>

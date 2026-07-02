@@ -1,6 +1,6 @@
  @vite(['resources/css/userdash.css'])
  <!-- ── DASHBOARD ── -->
-        <div class="panel active" id="panel-dashboard">
+        <div class="panel active" id="panel-dashboard" data-turbo="false">
             <div class="stat-grid">
                 <div class="stat-card">
                     <div class="stat-label">Products</div>

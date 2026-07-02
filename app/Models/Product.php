@@ -61,4 +61,33 @@ public function productionOrders(): HasMany
 {
     return $this->hasMany(ProductionOrder::class);
 }
+
+// STATUS MODEL RELATIONSHIPS
+public function getLifecycleStatusAttribute(): string
+{
+    if ($this->productionOrders()->exists()) {
+        return 'Production';
+    }
+
+    if ($this->samples()->exists()) {
+        return 'Sampling';
+    }
+
+    if ($this->quotations()->exists()) {
+        return 'Quoting';
+    }
+
+    return 'Pending';
+}
+
+
+public function getLifecycleStatusClassAttribute(): string
+{
+    return match (strtolower($this->lifecycle_status)) {
+        'production' => 'badge-production',
+        'sampling'   => 'badge-sampling',
+        'quoting'    => 'badge-quoting',
+        default      => 'badge-pending',
+    };
+}
 }

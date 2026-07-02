@@ -108,4 +108,26 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $query->whereHas('role', fn ($q) => $q->where('name', $role));
     }
+
+    // LIVE CHAT RELATIONSHIPS
+
+    public function conversationsAsCustomer()
+{
+    return $this->hasMany(Conversation::class, 'user_id');
+}
+
+public function conversationsAsAgent()
+{
+    return $this->hasMany(Conversation::class, 'agent_id');
+}
+
+public function messages()
+{
+    return $this->hasMany(Message::class, 'sender_id');
+}
+
+public function isOnline(): bool
+{
+    return $this->last_seen_at && $this->last_seen_at->gt(now()->subMinutes(2));
+}
 }

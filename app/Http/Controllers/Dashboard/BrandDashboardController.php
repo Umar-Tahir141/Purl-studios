@@ -9,6 +9,7 @@ use App\Models\Sample;
 use App\Models\ProductionOrder;
 use Illuminate\Support\Facades\Auth;
 use App\Models\ProductCollection;
+use Illuminate\Support\Facades\Storage;
 
 class BrandDashboardController extends Controller
 {
@@ -35,19 +36,28 @@ class BrandDashboardController extends Controller
         ]);
     }
 
-   public function products()
+  public function products()
 {
     $userId = Auth::id();
 
     $collections = ProductCollection::where('user_id', $userId)
         ->with(['products' => function ($q) {
-            $q->latest();
+            $q->with([
+                'quotations',
+                'samples',
+                'productionOrders'
+            ])->latest();
         }])
         ->latest()
         ->get();
 
 
     $uncollected = Product::where('user_id', $userId)
+        ->with([
+            'quotations',
+            'samples',
+            'productionOrders'
+        ])
         ->whereNull('collection_id')
         ->latest()
         ->get();
@@ -59,6 +69,19 @@ class BrandDashboardController extends Controller
     ));
 }
 
+public function download(Product $product)
+{
+    abort_if($product->user_id !== Auth::id(), 403);
+
+    if (!$product->file_path) {
+        abort(404);
+    }
+
+    return Storage::disk('public')->download(
+        $product->file_path,
+        $product->file_original_name ?? basename($product->file_path)
+    );
+}
    
 
 }
