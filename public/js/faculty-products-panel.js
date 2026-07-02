@@ -26,3 +26,6 @@ document.addEventListener('turbo:frame-load', function (event) {
     const saved = localStorage.getItem('facultyProductsViewMode') || 'grid';
     setFacultyProductView(saved);
 });
+
+
+

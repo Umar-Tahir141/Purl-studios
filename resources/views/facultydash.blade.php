@@ -104,17 +104,19 @@
 
         @include('facultydash-partials.chat')
 
-        <turbo-frame id="products-panel" data-base-url="{{ route('faculty.dashboard.products') }}">
-            <div class="products-loader">
-                <div class="loader-ring">
-                    <div class="loader-dot"></div>
-                </div>
-                <div class="loader-text">
-                    Loading all products
-                    <span class="dots"><span>.</span><span>.</span><span>.</span></span>
-                </div>
+       <div class="panel" id="panel-products">
+    <turbo-frame id="products-panel" data-turbo="true" data-base-url="{{ route('faculty.dashboard.products') }}">
+        <div class="products-loader">
+            <div class="loader-ring">
+                <div class="loader-dot"></div>
             </div>
-        </turbo-frame>
+            <div class="loader-text">
+                Loading all products
+                <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+            </div>
+        </div>
+    </turbo-frame>
+</div>
 
     </div>
 </div>

@@ -22,7 +22,14 @@
             </div>
         </div>
         <div class="lv-col">{{ $product->product_type ?? '—' }}</div>
-        <div class="lv-col">{{ $product->user->name ?? ($product->user->first_name ?? 'Unknown brand') }}</div>
+        <div class="lv-col">
+    <div style="font-size:13px;font-weight:500;color:var(--text-primary);">
+        {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
+    </div>
+    <div style="font-size:11px;color:var(--text-light);">
+        {{ $product->user->email ?? '—' }}
+    </div>
+</div>
         <div class="lv-col">{{ $product->updated_at?->diffForHumans() }}</div>
         <div class="lv-col">
             @if($product->status === 'complete')
@@ -67,9 +74,14 @@
     <div class="product-card-body">
         <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
         <div class="product-card-type">{{ $product->product_type ?? '—' }} · #{{ $product->id }}</div>
-        <div class="product-card-owner" title="{{ $product->user->name ?? '' }}">
-            {{ $product->user->name ?? ($product->user->first_name ?? 'Unknown brand') }}
-        </div>
+        <div class="product-card-owner">
+    <div style="font-size:12px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+        {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
+    </div>
+    <div style="font-size:11px;color:var(--text-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+        {{ $product->user->email ?? '—' }}
+    </div>
+</div>
         @if($product->status === 'complete')
             <span class="product-card-badge badge-complete">
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
