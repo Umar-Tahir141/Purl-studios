@@ -1,0 +1,169 @@
+{{-- resources/views/facultydash-partials/products.blade.php --}}
+<turbo-frame id="products-panel" data-base-url="{{ route('faculty.dashboard.products') }}">
+
+<div class="panel active" id="panel-products">
+
+    {{-- Filters — plain GET form; Turbo intercepts the submit and reloads
+         only this frame because it's the same target id as above. --}}
+    <form class="toolbar" method="GET" action="{{ route('faculty.dashboard.products') }}">
+
+        <div class="search-bar">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" name="name" value="{{ request('name') }}" placeholder="Search by product name">
+        </div>
+
+        <div class="search-bar" style="max-width:120px;">
+            <input type="text" name="id" value="{{ request('id') }}" placeholder="Product ID">
+        </div>
+
+        <select name="status" class="select-pill" style="padding:8px 12px;">
+            <option value="">All statuses</option>
+            <option value="draft" @selected(request('status') === 'draft')>Pending (Draft)</option>
+            <option value="complete" @selected(request('status') === 'complete')>Complete</option>
+        </select>
+
+        <select name="product_type" class="select-pill" style="padding:8px 12px;">
+            <option value="">All types</option>
+            @foreach(['T-Shirt','Hoodie','Jacket','Pants','Shorts','Dress','Skirt','Outerwear','Activewear','Accessories','Other'] as $type)
+                <option value="{{ $type }}" @selected(request('product_type') === $type)>{{ $type }}</option>
+            @endforeach
+        </select>
+
+        <div class="view-toggle">
+            <button type="button" class="view-btn" data-view="list" onclick="setFacultyProductView('list')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+            <button type="button" class="view-btn active" data-view="grid" onclick="setFacultyProductView('grid')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+        </div>
+
+        <button type="submit" class="btn-primary">Filter</button>
+
+        @if(request()->hasAny(['name', 'id', 'status', 'product_type']))
+            <a href="{{ route('faculty.dashboard.products') }}" class="btn-outline">Reset</a>
+        @endif
+    </form>
+
+    <div class="fac-results-meta">
+        Showing {{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }} of {{ $products->total() }} products
+    </div>
+
+    @if($products->isEmpty())
+        <div class="empty-state">
+            <h4>No products found</h4>
+            <p>Try adjusting or clearing your filters.</p>
+        </div>
+    @else
+        <div class="product-grid" id="facultyProductGrid">
+            @foreach($products as $product)
+                @include('facultydash-partials.product-card', ['product' => $product])
+            @endforeach
+        </div>
+    @endif
+
+    {{-- Pagination — plain <a> links inside the frame, so Turbo loads the
+         next/prev page into this same frame automatically. --}}
+    @if($products->hasPages())
+        <div class="fac-pagination">
+            @if($products->onFirstPage())
+                <span class="fac-page-btn disabled">‹ Prev</span>
+            @else
+                <a class="fac-page-btn" href="{{ $products->previousPageUrl() }}">‹ Prev</a>
+            @endif
+
+            @foreach($products->getUrlRange(max(1, $products->currentPage() - 2), min($products->lastPage(), $products->currentPage() + 2)) as $page => $url)
+                <a class="fac-page-btn {{ $page == $products->currentPage() ? 'active' : '' }}" href="{{ $url }}">{{ $page }}</a>
+            @endforeach
+
+            @if($products->hasMorePages())
+                <a class="fac-page-btn" href="{{ $products->nextPageUrl() }}">Next ›</a>
+            @else
+                <span class="fac-page-btn disabled">Next ›</span>
+            @endif
+        </div>
+    @endif
+
+</div>
+
+<style>
+#panel-products .fac-results-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: -8px 0 14px;
+}
+#panel-products .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    padding: 4px 0;
+}
+#panel-products .product-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+#panel-products .product-card-img {
+    width: 100%; aspect-ratio: 1;
+    background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+#panel-products .product-card-img img { width:100%; height:100%; object-fit:contain; }
+#panel-products .pdf-thumb, #panel-products .techpack-thumb {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; color: var(--text-secondary); font-size: 11px; font-weight: 500;
+}
+#panel-products .product-card-body { padding: 12px; }
+#panel-products .product-card-name { font-size:13px; font-weight:600; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#panel-products .product-card-type { font-size:11px; color:var(--text-secondary); margin-bottom:6px; }
+#panel-products .product-card-owner { font-size:11px; color:var(--purple-main); font-weight:600; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#panel-products .product-card-badge { display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:600; border-radius:20px; padding:2px 8px; }
+#panel-products .badge-complete { background:#dcfce7; color:#16a34a; }
+#panel-products .badge-draft    { background:var(--bg); color:var(--text-secondary); border:1px solid var(--border); }
+
+/* list view */
+#panel-products .product-card-list-meta { display: none; }
+#panel-products .product-grid.list-view { display: block; }
+#panel-products .product-grid.list-view .product-card {
+    display: flex; align-items: center; border-radius: 0;
+    border-left: none; border-right: none; border-top: none; padding: 0;
+}
+#panel-products .product-grid.list-view .product-card:first-child { border-top: 1px solid var(--border); }
+#panel-products .product-grid.list-view .product-card > .product-card-img:not(.lv-thumb),
+#panel-products .product-grid.list-view .product-card > .product-card-body { display: none; }
+#panel-products .product-grid.list-view .product-card-list-meta {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1.4fr 1.2fr 1fr;
+    align-items: center; gap: 10px; width: 100%; padding: 14px 18px;
+}
+#panel-products .product-grid.list-view .lv-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#panel-products .product-grid.list-view .lv-thumb { width: 48px; height: 48px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--border); }
+#panel-products .product-grid.list-view .lv-name-text { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel-products .product-grid.list-view .lv-sku { font-size: 11px; color: var(--text-light); }
+#panel-products .product-grid.list-view .lv-col { font-size: 13px; color: var(--text-secondary); }
+
+@media (max-width: 768px) {
+    #panel-products .product-grid.list-view .product-card-list-meta { grid-template-columns: 1fr auto; }
+    #panel-products .product-grid.list-view .lv-col:not(.lv-name) { display: none; }
+}
+
+/* pagination */
+.fac-pagination {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 22px; flex-wrap: wrap;
+}
+.fac-page-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 34px; padding: 0 10px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text-secondary);
+    font-size: 13px; font-weight: 500; text-decoration: none;
+    transition: background .15s, color .15s;
+}
+.fac-page-btn:hover:not(.disabled):not(.active) { background: var(--purple-pale); color: var(--purple-main); }
+.fac-page-btn.active { background: var(--purple-main); color: #fff; border-color: var(--purple-main); }
+.fac-page-btn.disabled { opacity: .4; cursor: default; }
+</style>
+
+</turbo-frame>

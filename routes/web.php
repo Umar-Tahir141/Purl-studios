@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Dashboard\UserDashboardController;
 use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\BrandDashboardController;
+use App\Http\Controllers\Dashboard\FacultyDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -110,8 +111,8 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->name('manufacturer.dashboard');
 
     Route::middleware('role:faculty')
-        ->get('/faculty/dashboard', fn () => view('facultydash'))
-        ->name('faculty.dashboard');
+    ->get('/faculty/dashboard', [FacultyDashboardController::class, 'index'])
+    ->name('faculty.dashboard');
 
   
 
@@ -192,6 +193,10 @@ Route::post('/resend-existing-otp', [RegisterController::class, 'resendExistingO
 Route::middleware(['auth', 'account.active'])->group(function () {
       Route::get('/user/dashboard/products', [BrandDashboardController::class, 'products'])
         ->name('dashboard.products');
+
+      Route::middleware('role:faculty,admin')
+        ->get('/faculty/dashboard/products', [FacultyDashboardController::class, 'products'])
+        ->name('faculty.dashboard.products');       
 });
 
 

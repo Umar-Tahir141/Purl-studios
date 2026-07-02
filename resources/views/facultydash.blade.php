@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PurlStudios – Faculty Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite([
+        'resources/css/userdash.css',
+        'resources/js/app.js'
+    ])
+</head>
+<body data-turbo="false">
+
+<!-- Overlay for mobile sidebar -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ════════════════════════ SIDEBAR ════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+    <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close menu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+    </button>
+
+    <div class="sidebar-logo">
+        <img src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios">
+    </div>
+
+    <nav class="nav-group">
+        <button class="nav-item active" data-tab="dashboard" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span class="nav-item-label">Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-tab="products" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>
+            <span class="nav-item-label">Products</span>
+        </button>
+
+        <button class="nav-item" data-tab="chat" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-item-label">Chat</span>
+            <span class="badge" id="facultyChatBadge" style="display:none;">0</span>
+        </button>
+    </nav>
+
+    <div class="sidebar-user">
+        <div class="avatar">
+            {{ strtoupper(substr($profile->first_name ?? 'F', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+        </div>
+        <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="sidebarUserName">
+                {{ $profile->first_name ?? '' }} {{ $profile->last_name ?? '' }}
+            </div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">
+                {{ $user->email }}
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- ════════════════════════ MAIN ════════════════════════ -->
+<div class="main">
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="hamburger" id="hamburger" onclick="openSidebar()" aria-label="Open menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="topbar-title" id="page-title">Faculty Dashboard</div>
+        </div>
+        <div class="topbar-right">
+            <div class="search-wrap">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" placeholder="Search…">
+            </div>
+            <button class="icon-btn" title="Notifications">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+            <form action="{{ route('logout') }}" method="POST" data-turbo="false" style="display:inline;">
+                @csrf
+                <button type="submit" class="icon-btn" title="Logout">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <div class="panels">
+
+        @include('facultydash-partials.dashboard', [
+            'productsCount' => $productsCount,
+            'pendingCount'  => $pendingCount,
+            'completeCount' => $completeCount,
+            'brandsCount'   => $brandsCount,
+        ])
+
+        @include('facultydash-partials.chat')
+
+        <turbo-frame id="products-panel" data-base-url="{{ route('faculty.dashboard.products') }}">
+            <div class="products-loader">
+                <div class="loader-ring">
+                    <div class="loader-dot"></div>
+                </div>
+                <div class="loader-text">
+                    Loading all products
+                    <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+                </div>
+            </div>
+        </turbo-frame>
+
+    </div>
+</div>
+
+<script>
+/* ── Tab switching ── */
+const facultyTitles = {
+    dashboard: 'Faculty Dashboard',
+    products:  'All Products',
+    chat:      'Messages',
+};
+
+document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        const panel = document.getElementById('panel-' + tab);
+        if (panel) panel.classList.add('active');
+
+        if (tab === 'products') {
+            loadFacultyProducts();
+        }
+
+        document.getElementById('page-title').textContent = facultyTitles[tab] || tab;
+    });
+});
+
+/* Lazy-load the products turbo-frame the first time (and only the first
+   time) the Products tab is opened — same pattern as the brand dashboard. */
+let _facultyProductsLoaded = false;
+function loadFacultyProducts() {
+    if (_facultyProductsLoaded) return;
+    const frame = document.getElementById('products-panel');
+    frame.src = frame.dataset.baseUrl;
+    _facultyProductsLoaded = true;
+}
+
+/* ── Sidebar (mobile + collapse) ── */
+function toggleSidebar() {
+    if (window.innerWidth <= 768) return;
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('collapsed');
+    localStorage.setItem('facultySidebarCollapsed', sidebar.classList.contains('collapsed'));
+}
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.innerWidth > 768) {
+        const collapsed = localStorage.getItem('facultySidebarCollapsed') === 'true';
+        if (collapsed) document.getElementById('sidebar').classList.add('collapsed');
+    }
+});
+function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+
+/* Re-activate the products panel wrapper whenever Turbo replaces the frame,
+   mirroring the brand dashboard's turbo:frame-load listener. */
+document.addEventListener('turbo:frame-load', function (event) {
+    if (event.target.id === 'products-panel') {
+        const panel = document.getElementById('panel-products');
+        if (panel) panel.classList.add('active');
+    }
+});
+</script>
+
+<script src="{{ asset('js/faculty-products-panel.js') }}"></script>
+
+</body>
+</html>
