@@ -30,12 +30,15 @@ async function apiRequest(url, method = 'POST', body = null, isFormData = false)
 let _pendingCollectionForProduct = null; // collection id pre-selected when coming from "Add new product" inside a collection
 
 // ── PANEL SWITCHING ───────────────────────────────────────────────────────────
-const PANEL_PRODUCTS = 'products-main-screen';   // ← changed
-const SCREEN_CHOICE  = 'new-product-screen';
-const SCREEN_FORM    = 'product-form-screen';
+const PANEL_PRODUCTS  = 'products-main-screen';
+const SCREEN_CHOICE   = 'new-product-screen';
+const SCREEN_FORM     = 'product-form-screen';
+const SCREEN_TECHPACK = 'techpack-screen';
+
+const ALL_SCREENS = [PANEL_PRODUCTS, SCREEN_CHOICE, SCREEN_FORM, SCREEN_TECHPACK];
 
 function showScreen(id) {
-    [PANEL_PRODUCTS, SCREEN_CHOICE, SCREEN_FORM].forEach(s => {
+    ALL_SCREENS.forEach(s => {
         const el = document.getElementById(s);
         if (el) el.style.display = s === id ? 'block' : 'none';
     });
@@ -64,8 +67,8 @@ function showProductForm(type) {
     const fileInput   = document.getElementById('pf-file-input');
 
     if (type === 'scratch') {
-        // Under construction — show modal instead
-        openModal('modal-under-construction');
+        // Build from scratch — open the Tech Pack Builder screen
+        goToTechPack(null);
         return;
     }
 
@@ -93,6 +96,117 @@ function showProductForm(type) {
 function resetProductForm() {
     document.getElementById('product-form').reset();
     clearFile();
+}
+
+// ── TECH PACK BUILDER ──────────────────────────────────────────────────────
+const TP_STEPS = ['bom', 'measurements', 'washes', 'construction', 'embellishments', 'labels'];
+let tpCurrentIndex = 0;
+let tpActiveProduct = null;
+
+/**
+ * Opens the Tech Pack Builder screen.
+ * Pass a product object (from a card's dataset or API response) to pre-fill
+ * the header for an existing product, or null for a brand-new "build from scratch" product.
+ */
+function goToTechPack(product = null) {
+    tpActiveProduct = product;
+
+    document.getElementById('tp-product-name').textContent =
+        product?.name || 'New Product';
+    document.getElementById('tp-product-type').textContent =
+        product?.product_type || '—';
+    document.getElementById('tp-product-gender').textContent =
+        product?.gender || '—';
+    document.getElementById('tp-product-collection').textContent =
+        product?.collection_name
+            || (_pendingCollectionForProduct ? getCollectionName(_pendingCollectionForProduct) : 'No collection');
+
+    const badge = document.getElementById('tp-status-badge');
+    if (product?.status === 'complete') {
+        badge.textContent = '✓ Complete';
+        badge.className = 'tp-status-badge badge-complete';
+    } else {
+        badge.textContent = '✎ Draft';
+        badge.className = 'tp-status-badge badge-draft';
+    }
+
+    const thumb = document.getElementById('tp-product-thumb');
+    if (product?.is_image && product?.file_url) {
+        thumb.innerHTML = `<img src="${product.file_url}" alt="">`;
+    } else {
+        thumb.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L16.5 3.5z"/></svg>`;
+    }
+
+    resetTechPackTabs();
+    showScreen(SCREEN_TECHPACK);
+}
+
+function closeTechPack() {
+    tpActiveProduct = null;
+    showScreen(PANEL_PRODUCTS);
+}
+
+function getCollectionName(collectionId) {
+    const opt = document.querySelector(`#pf-collection option[value="${collectionId}"]`);
+    return opt ? opt.textContent : 'No collection';
+}
+
+function resetTechPackTabs() {
+    tpCurrentIndex = 0;
+    document.querySelectorAll('.tp-tab').forEach((btn, i) => {
+        btn.classList.toggle('active', i === 0);
+        btn.classList.remove('completed');
+    });
+    document.querySelectorAll('.tp-panel').forEach((panel, i) => {
+        panel.classList.toggle('active', i === 0);
+    });
+    updateTechPackProgress();
+    updateTechPackFooterButtons();
+}
+
+function switchTab(tabId) {
+    const idx = TP_STEPS.indexOf(tabId);
+    if (idx === -1) return;
+    tpCurrentIndex = idx;
+    renderActiveTab();
+}
+
+function stepTab(direction) {
+    const next = tpCurrentIndex + direction;
+    if (next < 0 || next >= TP_STEPS.length) return;
+    tpCurrentIndex = next;
+    renderActiveTab();
+}
+
+function renderActiveTab() {
+    const activeId = TP_STEPS[tpCurrentIndex];
+
+    document.querySelectorAll('.tp-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeId);
+        btn.classList.toggle('completed', TP_STEPS.indexOf(btn.dataset.tab) < tpCurrentIndex);
+    });
+
+    document.querySelectorAll('.tp-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.dataset.panel === activeId);
+    });
+
+    updateTechPackProgress();
+    updateTechPackFooterButtons();
+}
+
+function updateTechPackProgress() {
+    const pct = Math.round((tpCurrentIndex / (TP_STEPS.length - 1)) * 100);
+    const fill = document.getElementById('tp-progress-fill');
+    const label = document.getElementById('tp-progress-pct');
+    if (fill) fill.style.width = `${pct}%`;
+    if (label) label.textContent = `${pct}%`;
+}
+
+function updateTechPackFooterButtons() {
+    const prevBtn = document.getElementById('tp-prev-btn');
+    const nextBtn = document.getElementById('tp-next-btn');
+    if (prevBtn) prevBtn.disabled = tpCurrentIndex === 0;
+    if (nextBtn) nextBtn.textContent = tpCurrentIndex === TP_STEPS.length - 1 ? 'Finish' : 'Next →';
 }
 
 // ── FILE HANDLING ─────────────────────────────────────────────────────────────

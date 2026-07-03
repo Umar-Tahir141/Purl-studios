@@ -129,7 +129,7 @@
             </div>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
-                <div class="qs-card" onclick="openModal('modal-under-construction')" style="background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:28px 24px;cursor:pointer;transition:border-color .18s,transform .15s;">
+                <div class="qs-card" onclick="showProductForm('scratch')" style="background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:28px 24px;cursor:pointer;transition:border-color .18s,transform .15s;">
                     <div style="width:52px;height:52px;border-radius:12px;background:var(--purple-pale);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                     </div>
@@ -260,6 +260,12 @@
         </div>
     </div>{{-- /product-form-screen --}}
 
+
+    </div>{{-- /product-form-screen --}}
+ 
++    @include('userdash-partials.techpeck')
+ 
+     {{-- ══ MODALS (inside panel but fixed-position so always visible) ══ --}}
 
     {{-- ══ MODALS (inside panel but fixed-position so always visible) ══ --}}
 
