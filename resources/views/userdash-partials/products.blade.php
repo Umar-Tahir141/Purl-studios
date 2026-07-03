@@ -685,7 +685,7 @@ textarea.form-input { line-height:1.5; }
 }
 
 .rq-btn {
-    padding: 7px 12px;
+    padding: 7.4px 12px;
     font-size: 12px;
     font-weight: 600;
     border-bottom-left-radius: 8px;
