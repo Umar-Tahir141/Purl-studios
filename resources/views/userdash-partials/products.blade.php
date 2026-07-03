@@ -187,15 +187,17 @@
                         <select name="product_type" id="pf-type" class="form-input" required>
                             <option value="">Select type…</option>
                             <option value="T-Shirt">T-Shirt</option>
-                            <option value="Hoodie">Hoodie</option>
-                            <option value="Jacket">Jacket</option>
-                            <option value="Pants">Pants</option>
-                            <option value="Shorts">Shorts</option>
-                            <option value="Dress">Dress</option>
-                            <option value="Skirt">Skirt</option>
-                            <option value="Outerwear">Outerwear</option>
-                            <option value="Activewear">Activewear</option>
-                            <option value="Accessories">Accessories</option>
+                            <option value="Hoodie">Longsleeve shirt</option>
+                            <option value="Jacket">Hoodie</option>
+                            <option value="Pants">Polo</option>
+                            <option value="Shorts">Henly</option>
+                            <option value="Dress">Zip hoodie</option>
+                            <option value="Skirt">Crew neck</option>
+                            <option value="Outerwear">Tank top</option>
+                            <option value="Activewear">Tube top</option>
+                            <option value="Accessories">Track suit</option>
+                            <option value="Accessories">Sweat shorts</option>
+                            <option value="Accessories">Sweat pants</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>

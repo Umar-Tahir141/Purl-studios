@@ -5,7 +5,7 @@
 
     {{-- Filters — plain GET form; Turbo intercepts the submit and reloads
          only this frame because it's the same target id as above. --}}
-    <form class="toolbar" method="GET" action="{{ route('faculty.dashboard.products') }}">
+    <form class="toolbar" method="GET" action="{{ route('faculty.dashboard.products') }}"  data-turbo-frame="products-panel" data-turbo="true">
 
         <div class="search-bar">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -66,22 +66,35 @@
          next/prev page into this same frame automatically. --}}
     @if($products->hasPages())
         <div class="fac-pagination">
-            @if($products->onFirstPage())
-                <span class="fac-page-btn disabled">‹ Prev</span>
-            @else
-                <a class="fac-page-btn" href="{{ $products->previousPageUrl() }}">‹ Prev</a>
-            @endif
+    @if($products->onFirstPage())
+        <span class="fac-page-btn disabled">‹ Prev</span>
+    @else
+        <a class="fac-page-btn" 
+           href="{{ $products->previousPageUrl() }}"
+           data-turbo-frame="products-panel"
+           data-turbo="true">‹ Prev</a>
+    @endif
 
-            @foreach($products->getUrlRange(max(1, $products->currentPage() - 2), min($products->lastPage(), $products->currentPage() + 2)) as $page => $url)
-                <a class="fac-page-btn {{ $page == $products->currentPage() ? 'active' : '' }}" href="{{ $url }}">{{ $page }}</a>
-            @endforeach
+    @foreach($products->getUrlRange(max(1, $products->currentPage() - 2), min($products->lastPage(), $products->currentPage() + 2)) as $page => $url)
+        @if($page == $products->currentPage())
+            <span class="fac-page-btn active">{{ $page }}</span>
+        @else
+            <a class="fac-page-btn"
+               href="{{ $url }}"
+               data-turbo-frame="products-panel"
+               data-turbo="true">{{ $page }}</a>
+        @endif
+    @endforeach
 
-            @if($products->hasMorePages())
-                <a class="fac-page-btn" href="{{ $products->nextPageUrl() }}">Next ›</a>
-            @else
-                <span class="fac-page-btn disabled">Next ›</span>
-            @endif
-        </div>
+    @if($products->hasMorePages())
+        <a class="fac-page-btn"
+           href="{{ $products->nextPageUrl() }}"
+           data-turbo-frame="products-panel"
+           data-turbo="true">Next ›</a>
+    @else
+        <span class="fac-page-btn disabled">Next ›</span>
+    @endif
+</div>
     @endif
 
 </div>

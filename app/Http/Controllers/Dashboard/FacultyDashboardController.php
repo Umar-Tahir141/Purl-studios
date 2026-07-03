@@ -37,6 +37,7 @@ class FacultyDashboardController extends Controller
         ]);
     }
 
+
     /**
      * Turbo Frame endpoint (id="products-panel") — ALL products across ALL
      * brand users, with filters + 30-per-page pagination.
@@ -48,34 +49,49 @@ class FacultyDashboardController extends Controller
      *   product_type  - T-Shirt, Hoodie, etc.
      *   user_id       - filter to a single brand/user
      */
-    public function products(Request $request)
-    {
-        $query = Product::with(['user', 'collection']);
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->string('status'));
-        }
-
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->string('name') . '%');
-        }
-
-        if ($request->filled('id')) {
-            $query->where('id', (int) $request->input('id'));
-        }
-
-        if ($request->filled('product_type')) {
-            $query->where('product_type', $request->string('product_type'));
-        }
-
-        if ($request->filled('user_id')) {
-            $query->where('user_id', (int) $request->input('user_id'));
-        }
-
-        $products = $query->latest()
-            ->paginate(30)
-            ->withQueryString();
-
-        return view('facultydash-partials.products2', compact('products'));
+   public function products(Request $request)
+{
+    if (!$request->header('Turbo-Frame') && !$request->ajax()) {
+        return redirect()->route('faculty.dashboard');
     }
+
+    $query = Product::with(['user.profile', 'collection']);
+
+    if ($request->filled('name')) {
+        $search = $request->string('name');
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', '%'.$search.'%')
+              ->orWhereHas('user', function ($uq) use ($search) {
+                  $uq->where('email', 'like', '%'.$search.'%');
+              })
+              ->orWhereHas('user.profile', function ($pq) use ($search) {
+                  $pq->where('first_name', 'like', '%'.$search.'%')
+                     ->orWhere('last_name', 'like', '%'.$search.'%');
+              });
+        });
+    }
+
+    // Separate dedicated ID field
+    if ($request->filled('id')) {
+        $query->where('id', (int) $request->input('id'));
+    }
+
+    if ($request->filled('status')) {
+        $query->where('status', $request->string('status'));
+    }
+
+    if ($request->filled('product_type')) {
+        $query->where('product_type', $request->string('product_type'));
+    }
+
+    if ($request->filled('user_id')) {
+        $query->where('user_id', (int) $request->input('user_id'));
+    }
+
+    $products = $query->latest()
+        ->paginate(30)
+        ->withQueryString();
+
+    return view('facultydash-partials.products', compact('products'));
+}
 }
