@@ -182,6 +182,7 @@
                         <input type="text" name="name" id="pf-name" class="form-input" placeholder="e.g. Classic Tee" required>
                     </div>
 
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                     <div>
                         <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
                         <select name="product_type" id="pf-type" class="form-input" required>
@@ -200,6 +201,23 @@
                             <option value="Accessories">Sweat pants</option>
                             <option value="Other">Other</option>
                         </select>
+                    </div>
+
+                    <div>
+    <label class="form-label">
+        Quantity <span style="color:#ef4444;">*</span>
+    </label>
+    <input
+        type="number"
+        name="quantity"
+        id="pf-quantity"
+        class="form-input"
+        min="50"
+        value="50"
+        placeholder="Minimum 50"
+        required>
+</div>
+                    
                     </div>
 
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
@@ -324,7 +342,7 @@
                         </div>
                         <div class="ep-image-overlay">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            <span>Change image</span>
+                            <span>Change file</span>
                         </div>
                     </div>
                     <input type="file" id="ep-file-input" accept="image/*,.pdf" style="display:none;" onchange="handleEditFileSelect(this)">
@@ -337,16 +355,35 @@
                         <label class="form-label">Product Name <span style="color:#ef4444;">*</span></label>
                         <input type="text" id="ep-name" class="form-input" required>
                     </div>
-                    <div>
-                        <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
-                        <select id="ep-type" class="form-input" required>
-                            <option value="">Select type…</option>
-                            <option>T-Shirt</option><option>Hoodie</option><option>Jacket</option>
-                            <option>Pants</option><option>Shorts</option><option>Dress</option>
-                            <option>Skirt</option><option>Outerwear</option><option>Activewear</option>
-                            <option>Accessories</option><option>Other</option>
-                        </select>
-                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div>
+        <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
+        <select id="ep-type" class="form-input" required>
+            <option value="">Select type…</option>
+            <option>T-Shirt</option>
+            <option>Hoodie</option>
+            <option>Jacket</option>
+            <option>Pants</option>
+            <option>Shorts</option>
+            <option>Dress</option>
+            <option>Skirt</option>
+            <option>Outerwear</option>
+            <option>Activewear</option>
+            <option>Accessories</option>
+            <option>Other</option>
+        </select>
+    </div>
+
+    <div>
+        <label class="form-label">Quantity <span style="color:#ef4444;">*</span></label>
+        <input
+            type="number"
+            id="ep-quantity"
+            class="form-input"
+            min="50"
+            required>
+    </div>
+</div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <div>
                             <label class="form-label">Gender <span style="color:#ef4444;">*</span></label>
@@ -645,6 +682,30 @@ textarea.form-input { line-height:1.5; }
 .badge-pending {
     background: #f3f4f6;
     color: #6b7280;
+}
+
+.rq-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    border: 1px solid var(--purple-main);
+    background: var(--purple-main);
+    color: #fff;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.rq-btn:hover {
+    opacity: 0.9;
+}
+
+.rq-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #9ca3af;
+    border-color: #9ca3af;
 }
 </style>
 </turbo-frame>

@@ -132,9 +132,17 @@ const facultyTitles = {
 document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
+        const previousActive = document.querySelector('.panel.active');
 
         document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+
+        // Reset any leftover quote-builder state before leaving Products tab
+        if (previousActive && previousActive.id === 'panel-products' && tab !== 'products') {
+            if (typeof resetFacultyProductsScreenState === 'function') {
+                resetFacultyProductsScreenState();
+            }
+        }
 
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         const panel = document.getElementById('panel-' + tab);
@@ -151,9 +159,16 @@ document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
 /* Lazy-load the products turbo-frame the first time (and only the first
    time) the Products tab is opened — same pattern as the brand dashboard. */
 let _facultyProductsLoaded = false;
+
 function loadFacultyProducts() {
-    if (_facultyProductsLoaded) return;
     const frame = document.getElementById('products-panel');
+    if (!frame) return;
+
+    // Already loaded and has real content — do nothing.
+    if (_facultyProductsLoaded && frame.innerHTML.trim().length > 0) {
+        return;
+    }
+
     frame.src = frame.dataset.baseUrl;
     _facultyProductsLoaded = true;
 }
@@ -189,7 +204,25 @@ document.addEventListener('turbo:frame-load', function (event) {
     if (event.target.id === 'products-panel') {
         const panel = document.getElementById('panel-products');
         if (panel) panel.classList.add('active');
+        _facultyProductsLoaded = true;
     }
+});
+
+document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        setTimeout(() => {
+            const panel = document.getElementById('panel-products');
+            const frame = document.getElementById('products-panel');
+            console.log('=== TAB CLICK DEBUG ===');
+            console.log('clicked tab:', btn.dataset.tab);
+            console.log('panel-products classes:', panel?.className);
+            console.log('panel-products computed display:', panel ? getComputedStyle(panel).display : 'N/A');
+            console.log('frame src:', frame?.src);
+            console.log('frame innerHTML length:', frame?.innerHTML?.length);
+            console.log('main screen exists:', !!document.getElementById('faculty-products-main-screen'));
+            console.log('main screen display:', document.getElementById('faculty-products-main-screen')?.style.display);
+        }, 100);
+    });
 });
 </script>
 

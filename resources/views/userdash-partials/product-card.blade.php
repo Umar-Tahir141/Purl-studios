@@ -28,9 +28,9 @@
     <div class="lv-col">{{ auth()->user()->name }}</div>
     <div class="lv-col">{{ $product->updated_at?->diffForHumans() }}</div>
     <div class="lv-col">
-    <span class="product-card-badge {{ $product->lifecycle_status_class }}">
-        {{ $product->lifecycle_status }}
-    </span>
+    <span class="product-card-badge js-status-badge js-status-badge--list {{ $product->status_class }}">
+    {{ $product->status_label }}
+</span>
 </div>
     <div class="lv-col lv-actions" onclick="event.stopPropagation()">
         <button class="product-action-btn edit" title="Edit" onclick="openEditProduct(this.closest('.product-card'))">
@@ -95,8 +95,23 @@
     <div class="product-card-body">
         <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
         <div class="product-card-type">{{ $product->product_type ?? '—' }}</div>
-       <span class="product-card-badge {{ $product->lifecycle_status_class }}">
-    {{ $product->lifecycle_status }}
+       <span class="product-card-badge js-status-badge js-status-badge--card {{ $product->status_class }}">
+    {{ $product->status_label }}
 </span>
     </div>
+    <div class="rq-wrapper" data-status="{{ $product->status }}"
+     style="border-bottom-left-radius: 8px;border-bottom-right-radius: 8px; border-top:1px solid var(--border); display:flex; justify-content:center;">
+
+   
+    <button style="width: 100%;"
+        class="rq-btn {{ $product->status === 'request_quote' ? 'disabled' : '' }}"
+        {{ $product->status === 'request_quote' ? 'disabled' : '' }}
+        @if($product->status !== 'request_quote')
+            onclick="requestQuote({{ $product->id }}, this)"
+        @endif
+    >
+        {{ $product->status === 'request_quote' ? 'UNDER REVIEW' : 'REQUEST QUOTE' }}
+    </button>
+
+</div>
 </div>

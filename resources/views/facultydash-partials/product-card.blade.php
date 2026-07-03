@@ -1,12 +1,12 @@
-{{-- resources/views/facultydash-partials/product-card.blade.php --}}
 <div class="product-card"
      data-product-id="{{ $product->id }}"
+     data-status="{{ $product->status }}"
      data-name="{{ $product->name }}"
      data-type="{{ $product->product_type }}"
      data-gender="{{ $product->gender }}"
-     data-user-id="{{ $product->user_id }}">
+     data-user-id="{{ $product->user_id }}"
+     data-quantity="{{ $product->quantity }}">
 
-    {{-- List-view only columns (hidden in grid view via CSS) --}}
     <div class="product-card-list-meta">
         <div class="lv-col lv-name">
             <div class="product-card-img lv-thumb">
@@ -23,30 +23,19 @@
         </div>
         <div class="lv-col">{{ $product->product_type ?? '—' }}</div>
         <div class="lv-col">
-    <div style="font-size:13px;font-weight:500;color:var(--text-primary);">
-        {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
-    </div>
-    <div style="font-size:11px;color:var(--text-light);">
-        {{ $product->user->email ?? '—' }}
-    </div>
-</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text-primary);">
+                {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
+            </div>
+            <div style="font-size:11px;color:var(--text-light);">{{ $product->user->email ?? '—' }}</div>
+        </div>
         <div class="lv-col">{{ $product->updated_at?->diffForHumans() }}</div>
         <div class="lv-col">
-            @if($product->status === 'complete')
-                <span class="product-card-badge badge-complete">
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                    Complete
-                </span>
-            @else
-                <span class="product-card-badge badge-draft">
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"/></svg>
-                    Pending
-                </span>
-            @endif
+            <span class="product-card-badge js-status-badge js-status-badge--list {{ $product->status_class }}">
+                {{ $product->status_label }}
+            </span>
         </div>
     </div>
 
-    {{-- Image area --}}
     <div class="product-card-img">
         @if($product->source_type === 'upload')
             @if($product->isImage())
@@ -70,28 +59,25 @@
         @endif
     </div>
 
-    {{-- Card body --}}
     <div class="product-card-body">
         <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
         <div class="product-card-type">{{ $product->product_type ?? '—' }} · #{{ $product->id }}</div>
         <div class="product-card-owner">
-    <div style="font-size:12px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-        {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
+            <div style="font-size:12px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
+            </div>
+            <div style="font-size:11px;color:var(--text-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                {{ $product->user->email ?? '—' }}
+            </div>
+        </div>
+        <span class="product-card-badge js-status-badge js-status-badge--card {{ $product->status_class }}">
+            {{ $product->status_label }}
+        </span>
     </div>
-    <div style="font-size:11px;color:var(--text-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-        {{ $product->user->email ?? '—' }}
-    </div>
-</div>
-        @if($product->status === 'complete')
-            <span class="product-card-badge badge-complete">
-                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                Complete
-            </span>
-        @else
-            <span class="product-card-badge badge-draft">
-                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"/></svg>
-                Pending
-            </span>
-        @endif
+
+    <div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $product->status !== 'request_quote' ? 'display:none;' : '' }}">
+        <button type="button" class="give-quote-btn" onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
+            Give Quote
+        </button>
     </div>
 </div>

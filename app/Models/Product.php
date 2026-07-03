@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Product extends Model
 {
     protected $fillable = [
-        'user_id', 'collection_id', 'name', 'product_type',
+        'user_id', 'collection_id', 'name', 'product_type','quantity',
         'gender', 'description',
         'source_type', 'file_path', 'file_original_name',
         'file_mime_type', 'status',
@@ -63,31 +63,29 @@ public function productionOrders(): HasMany
 }
 
 // STATUS MODEL RELATIONSHIPS
-public function getLifecycleStatusAttribute(): string
+public function getStatusLabelAttribute(): string
 {
-    if ($this->productionOrders()->exists()) {
-        return 'Production';
-    }
-
-    if ($this->samples()->exists()) {
-        return 'Sampling';
-    }
-
-    if ($this->quotations()->exists()) {
-        return 'Quoting';
-    }
-
-    return 'Pending';
-}
-
-
-public function getLifecycleStatusClassAttribute(): string
-{
-    return match (strtolower($this->lifecycle_status)) {
-        'production' => 'badge-production',
-        'sampling'   => 'badge-sampling',
-        'quoting'    => 'badge-quoting',
-        default      => 'badge-pending',
+    return match ($this->status) {
+        'pending' => 'Pending',
+        'request_quote' => 'Under Review',
+        'quotation' => 'Quotation Done',
+        'sampling' => 'Sampling',
+        'production' => 'Production',
+        default => 'Pending',
     };
 }
+
+public function getStatusClassAttribute(): string
+{
+    return match ($this->status) {
+        'pending' => 'badge-pending',
+        'request_quote' => 'badge-review',
+        'quotation' => 'badge-quotation',
+        'sampling' => 'badge-sampling',
+        'production' => 'badge-production',
+        default => 'badge-pending',
+    };
+}
+
+
 }
