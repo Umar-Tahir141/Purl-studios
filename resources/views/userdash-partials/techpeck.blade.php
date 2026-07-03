@@ -169,7 +169,7 @@
 
 <style>
 /* ── TECH PACK BUILDER (scoped to this include) ── */
-.techpack-page { max-width: 1100px; margin: 0 auto; padding: 20px 0 40px; }
+.techpack-page { max-width: 100%; margin: 0 auto; padding: 20px 0 40px; }
 
 .tp-header { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; }
 .tp-back-btn {
