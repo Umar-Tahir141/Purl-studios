@@ -100,7 +100,7 @@ class ProductController extends Controller
             'file_path'          => $path,
             'file_original_name' => $original,
             'file_mime_type'     => $mime,
-            'status'             => 'complete',
+            'status'             => 'pending',
         ]);
 
         if ($request->expectsJson()) {
