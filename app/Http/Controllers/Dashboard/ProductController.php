@@ -73,6 +73,7 @@ class ProductController extends Controller
         $data = $request->validate([
             'name'          => 'required|string|max:200',
             'product_type'  => 'required|string|max:100',
+            'quantity' => 'required|integer|min:50',
             'gender'        => 'required|string|max:50',
             'description'   => 'nullable|string|max:2000',
             'collection_id' => 'nullable|exists:product_collections,id',
@@ -94,6 +95,7 @@ class ProductController extends Controller
             'collection_id'      => $data['collection_id'] ?? null,
             'name'               => $data['name'],
             'product_type'       => $data['product_type'],
+            'quantity'           => $data['quantity'],
             'gender'             => $data['gender'],
             'description'        => $data['description'] ?? null,
             'source_type'        => 'upload',
@@ -124,6 +126,7 @@ class ProductController extends Controller
     $validated = $request->validate([
         'name' => 'required|string|max:255',
         'product_type' => 'required|string',
+        'quantity' => 'required|integer|min:50',
         'gender' => 'required|string',
         'collection_id' => 'nullable|exists:product_collections,id',
         'description' => 'nullable|string',
@@ -131,19 +134,24 @@ class ProductController extends Controller
         'remove_image' => 'nullable|boolean',
     ]);
 
-    $product->fill($validated);
+    $product->update($validated);
 
     if ($request->boolean('remove_image')) {
         // delete old file from storage, clear path field
         $product->file_path = null;
     }
 
-    if ($request->hasFile('file')) {
-        // delete old file from storage if exists
-        $path = $request->file('file')->store('products', 'public');
-        $product->file_path = $path;
-        $product->source_type = 'upload';
+   if ($request->hasFile('file')) {
+
+    // delete old file
+    if ($product->file_path) {
+        Storage::disk('public')->delete($product->file_path);
     }
+
+    $path = $request->file('file')->store('products', 'public');
+    $product->file_path = $path;
+    $product->source_type = 'upload';
+}
 
     $product->save();
 
@@ -187,4 +195,52 @@ class ProductController extends Controller
             Storage::disk('public')->delete($product->file_path);
         }
     }
+
+// GETTING THE STATUS OF PRODUCT AND RETURNING JSON
+
+
+   public function requestQuote(Product $product)
+{
+    $this->authorizeOwner($product);
+
+    if ($product->status !== 'pending') {
+        return response()->json([
+            'success' => false,
+            'status' => $product->status,
+        ], 409);
+    }
+
+    $product->update([
+        'status' => 'request_quote'
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'status' => $product->status,
+        'label' => $product->status_label,
+        'class' => $product->status_class,
+    ]);
+}
+
+// LIVE STATUS CHANGE
+public function updateStatus(Request $request, Product $product)
+{
+    $this->authorizeOwner($product);
+
+    $request->validate([
+        'status' => 'required|in:pending,request_quote,quotation,sampling,production'
+    ]);
+
+    $product->update([
+        'status' => $request->status
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'status' => $product->status,
+        'label' => $product->status_label,
+        'class' => $product->status_class,
+    ]);
+}
+
 }

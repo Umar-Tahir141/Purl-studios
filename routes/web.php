@@ -219,7 +219,25 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
     Route::get('/products/{product}/download', 
     [BrandDashboardController::class, 'download']
 )->name('products.download');
+
+ // ⭐ REQUEST QUOTE (ROLE PROTECTED)
+    Route::middleware('role:user')->post(
+        '/products/{product}/request-quote',
+        [ProductController::class, 'requestQuote']
+    );
+    
 });
+
+// QUOTE FACULTY DASHBOARD ROUTES
+Route::middleware(['auth', 'role:faculty'])
+    ->prefix('faculty/dashboard')
+    ->name('faculty.dashboard.')
+    ->group(function () {
+        Route::get('/products', [FacultyDashboardController::class, 'products'])->name('products');
+        Route::patch('/products/{product}/status', [FacultyDashboardController::class, 'updateProductStatus'])->name('products.status');
+        Route::get('/products/{product}/quote', [FacultyDashboardController::class, 'quoteBuilder'])->name('products.quote');
+        Route::post('/products/{product}/quote', [FacultyDashboardController::class, 'storeQuote'])->name('products.quote.store');
+    });
 
 
 

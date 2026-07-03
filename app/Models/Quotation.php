@@ -11,6 +11,10 @@ class Quotation extends Model
         'product_id',
         'user_id',
         'status',
+        'label',
+        'asset_name',
+        'price',
+        'total_price',
     ];
 
     public function product(): BelongsTo

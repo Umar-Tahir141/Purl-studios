@@ -293,6 +293,7 @@ function insertProductCard(product) {
     card.className = 'product-card';
     card.dataset.productId   = product.id;
     card.dataset.name        = product.name;
+    card.dataset.quantity = product.quantity ?? 50;
     card.dataset.type        = product.product_type ?? '';
     card.dataset.gender      = product.gender ?? '';
     card.dataset.season      = product.season ?? '';
@@ -498,6 +499,7 @@ function openEditProduct(card) {
     document.getElementById('ep-product-id').value = id;
     document.getElementById('ep-name').value = card.dataset.name || '';
     document.getElementById('ep-type').value = card.dataset.type || '';
+    document.getElementById('ep-quantity').value = card.dataset.quantity || 50;
     document.getElementById('ep-gender').value = card.dataset.gender || '';
     document.getElementById('ep-collection').value = card.dataset.collection || '';
     document.getElementById('ep-description').value = card.dataset.description || '';
@@ -564,6 +566,7 @@ function submitEditProduct(event) {
     formData.append('_method', 'PUT');
     formData.append('name', document.getElementById('ep-name').value);
     formData.append('product_type', document.getElementById('ep-type').value);
+    formData.append('quantity', document.getElementById('ep-quantity').value);
     formData.append('gender', document.getElementById('ep-gender').value);
     formData.append('collection_id', document.getElementById('ep-collection').value);
     formData.append('description', document.getElementById('ep-description').value);
@@ -695,4 +698,128 @@ document.addEventListener('DOMContentLoaded', function () {
 function downloadProduct(productId)
 {
     window.location.href = `/dashboard/products/${productId}/download`;
+}
+// USER QUOTE LOGIC
+
+function initRequestQuoteButtons() {
+    document.querySelectorAll('.rq-wrapper').forEach(wrapper => {
+        const status = wrapper.dataset.status;
+        const btn = wrapper.querySelector('.rq-btn');
+
+        if (status === 'request_quote') {
+            btn.textContent = 'UNDER REVIEW';
+            btn.classList.add('disabled');
+            btn.disabled = true;
+            btn.onclick = null;
+        }
+    });
+}
+
+// STATUS BADGE DOM LOAD LOGIC
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.product-card').forEach(card => {
+
+        const status = card.dataset.status;
+        if (!status) return;
+
+        updateProductUI(card, {
+            status,
+            label: card.querySelector('.product-card-badge')?.innerText ?? '',
+            class: card.querySelector('.product-card-badge')?.className.replace('product-card-badge','').trim()
+        });
+    });
+});
+
+// FULL UI SYNC STATUS
+function updateProductUI(card, data) {
+
+    card.dataset.status = data.status;
+
+    // LIST badge
+    const listBadge = card.querySelector('.js-status-badge--list');
+    if (listBadge) {
+        listBadge.textContent = data.label;
+        listBadge.className = `product-card-badge js-status-badge--list ${data.class}`;
+    }
+
+    // CARD badge
+    const cardBadge = card.querySelector('.js-status-badge--card');
+    if (cardBadge) {
+        cardBadge.textContent = data.label;
+        cardBadge.className = `product-card-badge js-status-badge--card ${data.class}`;
+    }
+
+    // BUTTON (your working part)
+    const btn = card.querySelector('.rq-btn');
+    if (!btn) return;
+
+    btn.disabled = false;
+    btn.style.opacity = "1";
+
+    switch (data.status) {
+
+        case 'pending':
+            btn.textContent = 'REQUEST QUOTE';
+            btn.disabled = false;
+            btn.onclick = () => requestQuote(data.id, btn);
+            break;
+
+        case 'request_quote':
+            btn.textContent = 'UNDER REVIEW';
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+            btn.onclick = null;
+            break;
+
+        case 'quotation':
+            btn.textContent = 'QUOTATION DONE';
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+            break;
+
+        case 'sampling':
+            btn.textContent = 'SAMPLING';
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+            break;
+
+        case 'production':
+            btn.textContent = 'PRODUCTION';
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+            break;
+    }
+}
+
+async function requestQuote(productId, btn) {
+
+    const card = btn.closest('.product-card');
+
+    btn.disabled = true;
+    btn.textContent = 'Processing...';
+
+    try {
+        const res = await apiRequest(
+            `/dashboard/products/${productId}/request-quote`,
+            'POST'
+        );
+
+        if (!res.success) {
+            btn.disabled = false;
+            btn.textContent = 'REQUEST QUOTE';
+            return;
+        }
+
+        updateProductUI(card, {
+            status: res.status,
+            label: res.label,
+            class: res.class
+        });
+
+        showToast('Status updated');
+
+    } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'REQUEST QUOTE';
+    }
 }
