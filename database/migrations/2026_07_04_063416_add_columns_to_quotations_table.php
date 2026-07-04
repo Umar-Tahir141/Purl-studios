@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('quotations', function (Blueprint $table) {
-            //
+            $table->string('label');
+            $table->string('asset_name');
+            $table->decimal('price', 10, 2);
+            $table->decimal('total_price', 10, 2);
         });
     }
 
@@ -22,7 +25,12 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('quotations', function (Blueprint $table) {
-            //
+            $table->dropColumn([
+                'label',
+                'asset_name',
+                'price',
+                'total_price',
+            ]);
         });
     }
 };

@@ -8,6 +8,8 @@ use App\Models\ProductCollection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Events\ProductStatusUpdated;
+
 
 class ProductController extends Controller
 {
@@ -210,9 +212,8 @@ class ProductController extends Controller
         ], 409);
     }
 
-    $product->update([
-        'status' => 'request_quote'
-    ]);
+    $product->update(['status' => 'request_quote']);
+    event(new ProductStatusUpdated($product));
 
     return response()->json([
         'success' => true,
@@ -228,18 +229,40 @@ public function updateStatus(Request $request, Product $product)
     $this->authorizeOwner($product);
 
     $request->validate([
-        'status' => 'required|in:pending,request_quote,quotation,sampling,production'
+        'status' => 'required|in:pending,request_quote,quoted,sampling,production'
     ]);
 
-    $product->update([
-        'status' => $request->status
-    ]);
+    $product->update(['status' => $request->status]);
+    event(new ProductStatusUpdated($product));
 
     return response()->json([
         'success' => true,
         'status' => $product->status,
         'label' => $product->status_label,
         'class' => $product->status_class,
+    ]);
+}
+
+// LIVE STATUS CHANGE POLLING
+
+public function statusPoll(Request $request)
+{
+    $ids = collect(explode(',', $request->query('ids', '')))
+        ->filter()
+        ->map(fn ($id) => (int) $id);
+
+    $products = Product::where('user_id', Auth::id())
+        ->whereIn('id', $ids)
+        ->get(['id', 'status']);
+
+    return response()->json([
+        'success'  => true,
+        'products' => $products->map(fn ($p) => [
+            'id'     => $p->id,
+            'status' => $p->status,
+            'label'  => $p->status_label,
+            'class'  => $p->status_class,
+        ]),
     ]);
 }
 

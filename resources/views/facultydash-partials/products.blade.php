@@ -16,7 +16,7 @@
             <option value="">All statuses</option>
             <option value="pending" @selected(request('status') === 'pending')>Pending</option>
             <option value="request_quote" @selected(request('status') === 'request_quote')>Under Review</option>
-            <option value="quotation" @selected(request('status') === 'quotation')>Quotation Done</option>
+            <option value="quotation" @selected(request('status') === 'quoted')>Quotation Done</option>
             <option value="sampling" @selected(request('status') === 'sampling')>Sampling</option>
             <option value="production" @selected(request('status') === 'production')>Production</option>
         </select>
@@ -100,6 +100,16 @@
 
     <div id="quote-builder-screen" style="display:none;"></div>
 
+    <div class="modal-overlay" id="modal-view-product" style="display:none;">
+    <div class="modal-box modal-box-lg">
+        <div class="qr-modal-head">
+            <h3 class="modal-title" style="margin:0;">Product Details</h3>
+            <button class="qr-close-btn" onclick="closeFacultyViewProduct()">✕</button>
+        </div>
+        <div id="view-product-body"></div>
+    </div>
+</div>
+
      <style>
     #panel-products .fac-results-meta {
         font-size: 12px;
@@ -138,6 +148,10 @@
     #panel-products .badge-quotation  { background:#dbeafe; color:#1d4ed8; }
     #panel-products .badge-sampling   { background:#fef3c7; color:#92400e; }
     #panel-products .badge-production { background:#dcfce7; color:#166534; }
+    .badge-quoted {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
 
     #panel-products .product-card-list-meta { display: none; }
     #panel-products .product-grid.list-view { display: block; }
@@ -187,6 +201,70 @@
         color: #fff; cursor: pointer;
         width: 100%;
     }
+
+    /* PRODUCt INFO MODAL */
+    /* ── Hover action buttons (mirrors user dashboard) ── */
+#panel-products .product-card { position: relative; }
+.product-card-actions {
+    position: absolute; top: 8px; right: 8px;
+    display: flex; gap: 6px;
+    opacity: 0; transition: opacity .18s; z-index: 10;
+}
+#panel-products .product-card:hover .product-card-actions { opacity: 1; }
+.product-action-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: none;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+}
+.product-action-btn.edit     { background: #fff; color: var(--purple-main); box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+.product-action-btn.download { background: #fff; color: #2563eb;            box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+
+/* ── Modal base (mirrors user dashboard) ── */
+.modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 500;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-box {
+    background: var(--card); border-radius: 16px; padding: 28px;
+    width: 100%; max-width: 440px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    animation: modalIn .2s ease;
+}
+@keyframes modalIn { from { transform:translateY(10px); opacity:0; } to { transform:none; opacity:1; } }
+.modal-title { font-size:18px; font-weight:700; margin-bottom:16px; }
+.modal-box-lg { max-width: 560px; width: 95vw; height:100%;  overflow-y: auto;
+
+    /* hide scrollbar (cross-browser) */
+    scrollbar-width: none;       /* Firefox */
+    -ms-overflow-style: none;    /* IE/Edge legacy */
+}
+
+/* Chrome, Safari, Edge (WebKit) */
+.modal-box-lg::-webkit-scrollbar {
+    display: none;
+}
+
+.qr-modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.qr-close-btn { background:none; border:none; font-size:16px; color:var(--text-secondary); cursor:pointer; width:30px; height:30px; border-radius:8px; }
+.qr-close-btn:hover { background:var(--bg); }
+.qr-loading, .qr-empty { text-align:center; padding:40px 10px; color:var(--text-secondary); font-size:13px; }
+
+/* ── View Product modal content ── */
+.vp-media {
+    width: 100%; max-width: 260px; aspect-ratio: 1/1; margin: 0 auto 20px;
+    border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.vp-media img { width:100%; height:100%; object-fit:contain; }
+.vp-pdf { display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--text-secondary); font-size:12px; }
+.vp-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+.vp-grid label, .vp-desc label, .vp-owner label {
+    display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--text-secondary); margin-bottom:4px;
+}
+.vp-value { font-size:13px; color:var(--text-primary); }
+.vp-desc, .vp-owner { margin-bottom:14px; padding-top:14px; border-top:1px dashed var(--border); }
     </style>
 
 </turbo-frame>

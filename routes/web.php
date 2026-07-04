@@ -11,6 +11,7 @@ use App\Http\Controllers\Dashboard\UserDashboardController;
 use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\BrandDashboardController;
 use App\Http\Controllers\Dashboard\FacultyDashboardController;
+use App\Http\Controllers\Dashboard\QuotationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -205,7 +206,7 @@ Route::middleware(['auth', 'account.active'])->group(function () {
 // USER DASHBOARD PRODUCT ROUTES
 // ─────────────────────────────────────────────────────────────────────────────
 
-Route::middleware(['auth'])->prefix('dashboard')->group(function () {
+Route::middleware(['auth', 'account.active'])->prefix('dashboard')->group(function () {
 
     // ── Collections ──────────────────────────────────────────────
     Route::post  ('/collections',           [ProductController::class, 'storeCollection'])   ->name('collections.store');
@@ -229,7 +230,7 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
 });
 
 // QUOTE FACULTY DASHBOARD ROUTES
-Route::middleware(['auth', 'role:faculty'])
+Route::middleware(['auth', 'role:faculty','account.active'])
     ->prefix('faculty/dashboard')
     ->name('faculty.dashboard.')
     ->group(function () {
@@ -237,7 +238,29 @@ Route::middleware(['auth', 'role:faculty'])
         Route::patch('/products/{product}/status', [FacultyDashboardController::class, 'updateProductStatus'])->name('products.status');
         Route::get('/products/{product}/quote', [FacultyDashboardController::class, 'quoteBuilder'])->name('products.quote');
         Route::post('/products/{product}/quote', [FacultyDashboardController::class, 'storeQuote'])->name('products.quote.store');
+        
+        // FACULTY DOWNLOAD AND VIEW ROUTES
+         Route::get('/products/{product}/download', [FacultyDashboardController::class, 'download'])
+    ->name('faculty.dashboard.products.download');
+
+Route::get('/products/{product}/view', [FacultyDashboardController::class, 'showProduct'])
+    ->name('faculty.dashboard.products.view');
     });
+
+    // USER LIVE STATUS POLLING ROUTE
+
+    Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
+    Route::get('/dashboard/products/status-poll', [ProductController::class, 'statusPoll'])
+        ->name('dashboard.products.status-poll');
+
+    Route::get('/dashboard/products/{product}/quote', [QuotationController::class, 'show'])
+        ->name('dashboard.products.quote.show');
+
+    Route::get('/dashboard/quotes', [QuotationController::class, 'index'])
+        ->name('dashboard.quotes.index');
+});
+
+
 
 
 

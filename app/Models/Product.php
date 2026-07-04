@@ -68,7 +68,7 @@ public function getStatusLabelAttribute(): string
     return match ($this->status) {
         'pending' => 'Pending',
         'request_quote' => 'Under Review',
-        'quotation' => 'Quotation Done',
+        'quoted' => 'Quotation Done',
         'sampling' => 'Sampling',
         'production' => 'Production',
         default => 'Pending',
@@ -80,7 +80,7 @@ public function getStatusClassAttribute(): string
     return match ($this->status) {
         'pending' => 'badge-pending',
         'request_quote' => 'badge-review',
-        'quotation' => 'badge-quotation',
+        'quoted' => 'badge-quoted',
         'sampling' => 'badge-sampling',
         'production' => 'badge-production',
         default => 'badge-pending',

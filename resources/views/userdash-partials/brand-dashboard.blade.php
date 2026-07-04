@@ -7,7 +7,7 @@
                     <div class="stat-value" id="productsCount">{{$productsCount}}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Quoting</div>
+                    <div class="stat-label">Under Review</div>
                     <div class="stat-value" id="quotationsCount">{{$quotationsCount}}</div>
                 </div>
                 <div class="stat-card">

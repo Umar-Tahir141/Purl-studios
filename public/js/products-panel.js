@@ -756,39 +756,40 @@ function updateProductUI(card, data) {
     btn.disabled = false;
     btn.style.opacity = "1";
 
-    switch (data.status) {
+   switch (data.status) {
 
-        case 'pending':
-            btn.textContent = 'REQUEST QUOTE';
-            btn.disabled = false;
-            btn.onclick = () => requestQuote(data.id, btn);
-            break;
+    case 'pending':
+        btn.textContent = 'REQUEST QUOTE';
+        btn.disabled = false;
+        btn.onclick = () => requestQuote(data.id ?? card.dataset.productId, btn);
+        break;
 
-        case 'request_quote':
-            btn.textContent = 'UNDER REVIEW';
-            btn.disabled = true;
-            btn.style.opacity = "0.5";
-            btn.onclick = null;
-            break;
+    case 'request_quote':
+        btn.textContent = 'UNDER REVIEW';
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        btn.onclick = null;
+        break;
 
-        case 'quotation':
-            btn.textContent = 'QUOTATION DONE';
-            btn.disabled = true;
-            btn.style.opacity = "0.5";
-            break;
+    case 'quoted':
+        btn.textContent = 'VIEW QUOTE';
+        btn.disabled = false;
+        btn.style.opacity = "1";
+        btn.onclick = () => viewQuote(data.id ?? card.dataset.productId);
+        break;
 
-        case 'sampling':
-            btn.textContent = 'SAMPLING';
-            btn.disabled = true;
-            btn.style.opacity = "0.5";
-            break;
+    case 'sampling':
+        btn.textContent = 'SAMPLING';
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        break;
 
-        case 'production':
-            btn.textContent = 'PRODUCTION';
-            btn.disabled = true;
-            btn.style.opacity = "0.5";
-            break;
-    }
+    case 'production':
+        btn.textContent = 'PRODUCTION';
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        break;
+}
 }
 
 async function requestQuote(productId, btn) {
@@ -822,4 +823,93 @@ async function requestQuote(productId, btn) {
         btn.disabled = false;
         btn.textContent = 'REQUEST QUOTE';
     }
+}
+
+
+
+// JUST FOR TESTING WILL MOVE WHOLE QUOTATION LOGIC TO PROCUREMENT TAB LATER
+
+// ── Status Web Socket ──────────────────────────────────────────────────────
+function initProductStatusChannel() {
+    if (!window.currentUserId || !window.Echo) return;
+
+    window.Echo.private(`product.${window.currentUserId}`)
+        .listen('.status.updated', (e) => {
+            const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+            if (!card || card.dataset.status === e.status) return;
+
+            const wasQuoted = card.dataset.status === 'quoted';
+            updateProductUI(card, e);
+
+            if (!wasQuoted) {
+                showToast(`"${card.dataset.name}" — ${e.label}`);
+            }
+        });
+}
+
+document.addEventListener('DOMContentLoaded', initProductStatusChannel);
+
+// ── QUOTE RECEIPT MODAL ───────────────────────────────────────────────────────
+async function viewQuote(productId) {
+    openModal('modal-quote-receipt');
+    const body = document.getElementById('quote-receipt-body');
+    body.innerHTML = `<div class="qr-loading">Loading your quote…</div>`;
+
+    try {
+        const res = await fetch(`/dashboard/products/${productId}/quote`, {
+            headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+            body.innerHTML = `<div class="qr-empty">${escHtml(data.message || 'Quote not found.')}</div>`;
+            return;
+        }
+        renderQuoteReceipt(data);
+    } catch (e) {
+        body.innerHTML = `<div class="qr-empty">Network error — please try again.</div>`;
+    }
+}
+
+function renderQuoteReceipt(data) {
+    const body = document.getElementById('quote-receipt-body');
+
+    const rows = data.items.map((item, i) => `
+        <tr>
+            <td class="qr-idx">${i + 1}</td>
+            <td>
+                <div class="qr-item-label">${escHtml(item.label)}</div>
+                <div class="qr-item-asset">${escHtml(item.asset_name)}</div>
+            </td>
+            <td class="qr-price">$${item.price.toFixed(2)}</td>
+        </tr>
+    `).join('');
+
+    body.innerHTML = `
+        <div class="qr-header">
+            <div class="qr-header-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+                <h3>${escHtml(data.product.name)}</h3>
+                <p>${escHtml(data.product.type ?? '—')} · Qty ${escHtml(String(data.product.quantity ?? '—'))}</p>
+            </div>
+        </div>
+
+        <table class="qr-table">
+            <thead><tr><th>#</th><th>Item</th><th style="text-align:right;">Price</th></tr></thead>
+            <tbody>${rows}</tbody>
+        </table>
+
+        <div class="qr-total-row">
+            <span>Total</span>
+            <strong>$${data.total.toFixed(2)}</strong>
+        </div>
+
+        <div class="qr-meta">Quoted on ${escHtml(data.quoted_at ?? '—')}</div>
+    `;
+}
+
+function closeQuoteReceipt() {
+    closeModal('modal-quote-receipt');
 }

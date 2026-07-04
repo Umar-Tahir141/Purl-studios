@@ -8,6 +8,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Quotation;
+use Illuminate\Support\Facades\Storage;
+use App\Events\ProductStatusUpdated;
+
 
 class FacultyDashboardController extends Controller
 {
@@ -29,7 +32,7 @@ class FacultyDashboardController extends Controller
         // sampling/production — 'draft' and 'complete' never existed as actual
         // statuses, so these counts were always 0. Adjusted to match reality.
         $pendingCount  = Product::where('status', 'pending')->count();
-        $completeCount = Product::whereIn('status', ['quotation', 'sampling', 'production'])->count();
+        $completeCount = Product::whereIn('status', ['quoted', 'sampling', 'production'])->count();
 
         $brandsCount   = User::whereHas('role', fn ($q) => $q->where('name', 'user'))->count();
 
@@ -105,21 +108,22 @@ class FacultyDashboardController extends Controller
      * Faculty live status change — no ownership check since faculty
      * can act on any brand's product, unlike the user-side controller.
      */
-    public function updateProductStatus(Request $request, Product $product)
-    {
-        $request->validate([
-            'status' => 'required|in:pending,request_quote,quotation,sampling,production',
-        ]);
+   public function updateProductStatus(Request $request, Product $product)
+{
+    $request->validate([
+        'status' => 'required|in:pending,request_quote,quoted,sampling,production',
+    ]);
 
-        $product->update(['status' => $request->status]);
+    $product->update(['status' => $request->status]);
+    event(new ProductStatusUpdated($product));
 
-        return response()->json([
-            'success' => true,
-            'status'  => $product->status,
-            'label'   => $product->status_label,
-            'class'   => $product->status_class,
-        ]);
-    }
+    return response()->json([
+        'success' => true,
+        'status'  => $product->status,
+        'label'   => $product->status_label,
+        'class'   => $product->status_class,
+    ]);
+}
 
     /**
      * Returns the quote-builder screen HTML for a single product.
@@ -152,7 +156,7 @@ class FacultyDashboardController extends Controller
             Quotation::create([
                 'product_id'  => $product->id,
                 'user_id'     => $product->user_id,
-                'status'      => 'sent',
+                'status'      => 'approved',
                 'label'       => $item['label'],
                 'asset_name'  => $item['asset_name'],
                 'price'       => $item['price'],
@@ -160,14 +164,58 @@ class FacultyDashboardController extends Controller
             ]);
         }
 
-        $product->update(['status' => 'quotation']);
+       $product->update(['status' => 'quoted']);
+event(new ProductStatusUpdated($product));
 
-        return response()->json([
-            'success' => true,
-            'status'  => $product->status,
-            'label'   => $product->status_label,
-            'class'   => $product->status_class,
-            'total'   => $total,
-        ]);
+return response()->json([
+    'success' => true,
+    'status'  => $product->status,
+    'label'   => $product->status_label,
+    'class'   => $product->status_class,
+    'total'   => $total,
+]);
     }
+
+    // ── Faculty file download — no ownership check, faculty can pull any brand's file ──
+public function download(Product $product)
+{
+    if (!$product->file_path || !Storage::disk('public')->exists($product->file_path)) {
+        abort(404, 'File not found.');
+    }
+
+    return Storage::disk('public')->download(
+        $product->file_path,
+        $product->file_original_name ?? basename($product->file_path)
+    );
+}
+
+// ── Read-only product details for the "View" modal ──
+public function showProduct(Product $product)
+{
+    $product->load('user.profile');
+
+    return response()->json([
+        'success' => true,
+        'product' => [
+            'id'           => $product->id,
+            'name'         => $product->name,
+            'product_type' => $product->product_type,
+            'gender'       => $product->gender,
+            'quantity'     => $product->quantity,
+            'description'  => $product->description,
+            'status'       => $product->status,
+            'status_label' => $product->status_label,
+            'status_class' => $product->status_class,
+            'source_type'  => $product->source_type,
+            'is_image'     => $product->isImage(),
+            'is_pdf'       => $product->isPdf(),
+            'file_url'     => $product->fileUrl(),
+            'file_name'    => $product->file_original_name,
+            'owner_name'   => trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown',
+            'owner_email'  => $product->user->email ?? '—',
+            'created_at'   => optional($product->created_at)->format('M d, Y'),
+        ],
+    ]);
+}
+
 }

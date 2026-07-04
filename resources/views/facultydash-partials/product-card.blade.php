@@ -6,7 +6,14 @@
      data-gender="{{ $product->gender }}"
      data-user-id="{{ $product->user_id }}"
      data-quantity="{{ $product->quantity }}">
-
+<div class="product-card-actions">
+    <button class="product-action-btn edit" title="View" onclick="event.stopPropagation(); openFacultyViewProduct({{ $product->id }})">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <button class="product-action-btn download" title="Download" onclick="event.stopPropagation(); downloadFacultyProduct({{ $product->id }})">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+</div>
     <div class="product-card-list-meta">
         <div class="lv-col lv-name">
             <div class="product-card-img lv-thumb">
@@ -75,9 +82,20 @@
         </span>
     </div>
 
-    <div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $product->status !== 'request_quote' ? 'display:none;' : '' }}">
-        <button type="button" class="give-quote-btn" onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
+    @php
+    $showActionBtn = in_array($product->status, ['request_quote', 'quoted']);
+@endphp
+<div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $showActionBtn ? '' : 'display:none;' }}">
+    @if($product->status === 'request_quote')
+        <button type="button" class="give-quote-btn"
+                onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
             Give Quote
         </button>
-    </div>
+    @elseif($product->status === 'quoted')
+        <button type="button" class="give-quote-btn"
+                onclick="event.stopPropagation(); moveFacultyProductToSampling({{ $product->id }})">
+            Move to Sampling
+        </button>
+    @endif
+</div>
 </div>

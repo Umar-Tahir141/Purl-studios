@@ -3,6 +3,7 @@
      data-product-id="{{ $product->id }}"
      data-name="{{ $product->name }}"
      data-type="{{ $product->product_type }}"
+     data-status="{{ $product->status }}"   {{-- ADD THIS --}}
      data-gender="{{ $product->gender }}"
      data-season="{{ $product->season }}"
      data-colorway="{{ $product->colorway }}"
@@ -33,7 +34,7 @@
 </span>
 </div>
     <div class="lv-col lv-actions" onclick="event.stopPropagation()">
-        <button class="product-action-btn edit" title="Edit" onclick="openEditProduct(this.closest('.product-card'))">
+        <button class="product-action-btn edit" title="Edit" onclick="openEditProduct(this.closest('.product-card'))"  @if($product->status !== 'pending') disabled style="opacity:0.4; cursor:not-allowed;" @endif>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
         <button class="product-action-btn delete" title="Delete" onclick="confirmDeleteProduct({{ $product->id }}, '{{ addslashes($product->name) }}')">
@@ -45,7 +46,8 @@
     {{-- Hover action buttons --}}
     <div class="product-card-actions">
         <button class="product-action-btn edit" title="Edit"
-                onclick="event.stopPropagation(); openEditProduct(this.closest('.product-card'))">
+                onclick="event.stopPropagation(); openEditProduct(this.closest('.product-card'))"
+                 @if($product->status !== 'pending') disabled style="opacity:0.4; cursor:not-allowed;" @endif>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
         <button class="product-action-btn download" 
@@ -99,19 +101,29 @@
     {{ $product->status_label }}
 </span>
     </div>
-    <div class="rq-wrapper" data-status="{{ $product->status }}"
+   @php
+    $rqMap = [
+        'pending'       => ['REQUEST QUOTE', false],
+        'request_quote' => ['UNDER REVIEW',  true],
+        'quoted'        => ['VIEW QUOTE',    false],
+        'sampling'      => ['SAMPLING',      true],
+        'production'    => ['PRODUCTION',    true],
+    ];
+    [$rqLabel, $rqDisabled] = $rqMap[$product->status] ?? ['REQUEST QUOTE', false];
+@endphp
+<div class="rq-wrapper" data-status="{{ $product->status }}"
      style="border-bottom-left-radius: 8px;border-bottom-right-radius: 8px; border-top:1px solid var(--border); display:flex; justify-content:center;">
-
-   
     <button style="width: 100%;"
-        class="rq-btn {{ $product->status === 'request_quote' ? 'disabled' : '' }}"
-        {{ $product->status === 'request_quote' ? 'disabled' : '' }}
-        @if($product->status !== 'request_quote')
+        class="rq-btn {{ $rqDisabled ? 'disabled' : '' }}"
+        {{ $rqDisabled ? 'disabled' : '' }}
+        @if($product->status === 'pending')
             onclick="requestQuote({{ $product->id }}, this)"
+        @elseif($product->status === 'quoted')
+            onclick="viewQuote({{ $product->id }})"
         @endif
     >
-        {{ $product->status === 'request_quote' ? 'UNDER REVIEW' : 'REQUEST QUOTE' }}
+        {{ $rqLabel }}
     </button>
-
 </div>
+
 </div>

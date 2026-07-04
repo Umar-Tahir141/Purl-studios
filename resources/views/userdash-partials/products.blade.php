@@ -272,7 +272,7 @@
 
                 <div style="margin-top:24px;display:flex;gap:10px;justify-content:flex-end;">
                     <button type="button" onclick="backToChoice()" class="btn-outline">Cancel</button>
-                    <button type="submit" id="product-form-submit" class="btn-primary">Save</button>
+                    <button type="submit" id="product-form-submit" class="btn-primary">Submit</button>
                 </div>
             </form>
         </div>
@@ -281,7 +281,7 @@
 
     </div>{{-- /product-form-screen --}}
  
-+    @include('userdash-partials.techpeck')
+   @include('userdash-partials.techpeck')
  
      {{-- ══ MODALS (inside panel but fixed-position so always visible) ══ --}}
 
@@ -432,16 +432,20 @@
     </div>
 </div>
 
-    <div class="modal-overlay" id="modal-under-construction" style="display:none;">
-        <div class="modal-box" style="text-align:center;">
-            <div style="font-size:42px;margin-bottom:12px;">🚧</div>
-            <h3 class="modal-title">Under Construction</h3>
-            <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;">The Tech Pack Builder is coming soon!</p>
-            <button class="btn-primary" onclick="closeModal('modal-under-construction')">Got it!</button>
+{{-- QUOTE RECIEPT MODAL --}}
+<div class="modal-overlay" id="modal-quote-receipt" style="display:none;">
+    <div class="modal-box qr-modal-box">
+        <div class="qr-modal-head">
+            <h3 class="modal-title" style="margin:0;">Quote Receipt</h3>
+            <button class="qr-close-btn" onclick="closeQuoteReceipt()">✕</button>
         </div>
+        <div id="quote-receipt-body"></div>
     </div>
+</div>
+
 
 {{-- /panel-products --}}
+
 
 
 {{-- ══════════════════════════════════════════════════
@@ -496,6 +500,10 @@
 .product-card-badge { display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:600; border-radius:20px; padding:2px 8px; }
 .badge-complete { background:#dcfce7; color:#16a34a; }
 .badge-draft    { background:var(--bg); color:var(--text-secondary); border:1px solid var(--border); }
+.badge-quoted {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
 
 /* Modals are fixed so they escape panel clipping */
 .modal-overlay {
@@ -713,5 +721,46 @@ textarea.form-input { line-height:1.5; }
     background: #9ca3af;
     border-color: #9ca3af;
 }
+
+/* QUOTE RECEIPT MODAL */
+.qr-modal-box {
+    max-width: 480px;
+    padding: 24px;
+    height: 100%;
+    overflow-y: auto;
+
+    /* hide scrollbar (cross-browser) */
+    scrollbar-width: none;       /* Firefox */
+    -ms-overflow-style: none;    /* IE/Edge legacy */
+}
+
+/* Chrome, Safari, Edge (WebKit) */
+.qr-modal-box::-webkit-scrollbar {
+    display: none;
+}
+.qr-modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.qr-close-btn { background:none; border:none; font-size:16px; color:var(--text-secondary); cursor:pointer; width:30px; height:30px; border-radius:8px; }
+.qr-close-btn:hover { background:var(--bg); }
+
+.qr-loading, .qr-empty { text-align:center; padding:40px 10px; color:var(--text-secondary); font-size:13px; }
+
+.qr-header { display:flex; align-items:center; gap:14px; margin-bottom:18px; padding-bottom:16px; border-bottom:1px dashed var(--border); }
+.qr-header-icon { width:44px; height:44px; border-radius:12px; background:var(--purple-pale); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.qr-header h3 { font-size:16px; font-weight:700; margin:0 0 3px; }
+.qr-header p { font-size:12px; color:var(--text-secondary); margin:0; }
+
+.qr-table { width:100%; border-collapse:collapse; margin-bottom:14px; }
+.qr-table thead th { text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-light); padding-bottom:8px; border-bottom:1px solid var(--border); }
+.qr-table td { padding:10px 0; border-bottom:1px dashed var(--border); vertical-align:top; font-size:13px; }
+.qr-idx { color:var(--text-light); width:24px; }
+.qr-item-label { font-weight:600; }
+.qr-item-asset { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+.qr-price { text-align:right; font-weight:600; white-space:nowrap; }
+
+.qr-total-row { display:flex; justify-content:space-between; align-items:center; background:var(--purple-pale); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+.qr-total-row span { font-size:13px; color:var(--text-secondary); }
+.qr-total-row strong { font-size:18px; color:var(--purple-main); }
+
+.qr-meta { text-align:center; font-size:11px; color:var(--text-light); }
 </style>
 </turbo-frame>

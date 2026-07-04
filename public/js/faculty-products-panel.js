@@ -5,34 +5,12 @@
  *
  * Filtering and pagination are handled server-side by Turbo (the filter
  * <form> and pagination <a> tags live inside the #products-panel turbo-frame,
- * so Turbo reloads just that frame automatically). This file only handles
- * the client-side grid/list view toggle, mirroring products-panel.js.
+ * so Turbo reloads just that frame automatically). This file handles the
+ * client-side grid/list view toggle, the quote-builder flow, and live status
+ * updates pushed over WebSockets (Laravel Reverb + Echo) instead of polling.
  */
 
-function setFacultyProductView(mode) {
-    document.querySelectorAll('#panel-products .product-grid').forEach(grid => {
-        grid.classList.toggle('list-view', mode === 'list');
-    });
-    document.querySelectorAll('#panel-products .view-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.view === mode);
-    });
-    localStorage.setItem('facultyProductsViewMode', mode);
-}
-
-// Re-apply the saved view mode every time Turbo swaps in a fresh copy of
-// the products frame (filter submit / pagination / first load).
-document.addEventListener('turbo:frame-load', function (event) {
-    if (event.target.id !== 'products-panel') return;
-    const saved = localStorage.getItem('facultyProductsViewMode') || 'grid';
-    setFacultyProductView(saved);
-});
-
-// QUOTATION LOGIC ADDED
-/**
- * faculty-products-panel.js
- * Place at: public/js/faculty-products-panel.js
- */
-
+// ── CSRF / API HELPER ────────────────────────────────────────────────────────
 function csrfTokenF() {
     return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 }
@@ -50,6 +28,20 @@ async function facApiRequest(url, method = 'POST', body = null) {
     return res.json();
 }
 
+// ── LIVE STATUS VIA WEBSOCKETS (replaces polling) ────────────────────────────
+function initFacultyProductStatusChannel() {
+    if (!window.Echo) return;
+
+    window.Echo.private('faculty-products')
+        .listen('.status.updated', (e) => {
+            const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+            if (!card || card.dataset.status === e.status) return;
+            updateFacultyProductCardStatus(card, e);
+        });
+}
+
+document.addEventListener('DOMContentLoaded', initFacultyProductStatusChannel);
+
 // ── GRID / LIST VIEW ─────────────────────────────────────────────────────────
 function setFacultyProductView(mode) {
     document.querySelectorAll('#panel-products .product-grid').forEach(grid => {
@@ -62,6 +54,14 @@ function setFacultyProductView(mode) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('facultyProductsViewMode') || 'grid';
+    setFacultyProductView(saved);
+});
+
+// Re-apply the saved view mode every time Turbo swaps in a fresh copy of
+// the products frame (filter submit / pagination / first load).
+document.addEventListener('turbo:frame-load', function (event) {
+    if (event.target.id !== 'products-panel') return;
     const saved = localStorage.getItem('facultyProductsViewMode') || 'grid';
     setFacultyProductView(saved);
 });
@@ -90,32 +90,8 @@ function showFacultyQuoteScreen() {
     quote.style.display = 'block';
 }
 
-
 // ── GIVE QUOTE FLOW ───────────────────────────────────────────────────────────
 let _quoteItemIndex = 0;
-
-function showFacultyMainScreen() {
-    const main = document.getElementById('faculty-products-main-screen');
-    const quote = document.getElementById('quote-builder-screen');
-    if (!main || !quote) {
-        console.error('Missing screen wrapper divs. main:', !!main, 'quote:', !!quote);
-        return;
-    }
-    main.style.display = 'block';
-    quote.style.display = 'none';
-}
-
-function showFacultyQuoteScreen() {
-    const main = document.getElementById('faculty-products-main-screen');
-    const quote = document.getElementById('quote-builder-screen');
-    if (!main || !quote) {
-        console.error('Missing screen wrapper divs. main:', !!main, 'quote:', !!quote);
-        alert('Quote builder container not found in the page — check that #quote-builder-screen exists in products.blade.php');
-        return;
-    }
-    main.style.display = 'none';
-    quote.style.display = 'block';
-}
 
 async function openGiveQuote(productId) {
     const container = document.getElementById('quote-builder-screen');
@@ -212,7 +188,6 @@ function updateQuoteTotal() {
     if (display) display.textContent = `$${total.toFixed(2)}`;
 }
 
-
 async function submitQuoteForm(event) {
     event.preventDefault();
 
@@ -265,6 +240,9 @@ async function submitQuoteForm(event) {
 }
 
 // ── LIVE STATUS UPDATE (mirrors updateProductUI on the user side) ────────────
+// Rebuilds badges AND swaps the action button (Give Quote / Move to Sampling)
+// based on the new status. Called both from our own AJAX responses and from
+// the WebSocket listener above, so every faculty tab stays in sync.
 function updateFacultyProductCardStatus(card, data) {
     card.dataset.status = data.status;
 
@@ -280,9 +258,22 @@ function updateFacultyProductCardStatus(card, data) {
         cardBadge.className = `product-card-badge js-status-badge js-status-badge--card ${data.class}`;
     }
 
-    const giveQuoteWrapper = card.querySelector('.js-give-quote-wrapper');
-    if (giveQuoteWrapper) {
-        giveQuoteWrapper.style.display = data.status === 'request_quote' ? 'flex' : 'none';
+    const wrapper = card.querySelector('.js-give-quote-wrapper');
+    if (!wrapper) return;
+
+    const productId = card.dataset.productId;
+    const productName = (card.dataset.name || '').replace(/'/g, "\\'");
+
+    if (data.status === 'request_quote') {
+        wrapper.style.display = 'flex';
+        wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+            onclick="event.stopPropagation(); openGiveQuote(${productId}, '${productName}')">Give Quote</button>`;
+    } else if (data.status === 'quoted') {
+        wrapper.style.display = 'flex';
+        wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+            onclick="event.stopPropagation(); moveFacultyProductToSampling(${productId})">Move to Sampling</button>`;
+    } else {
+        wrapper.style.display = 'none';
     }
 }
 
@@ -302,6 +293,18 @@ async function changeFacultyProductStatus(selectEl, productId) {
     if (data.success) {
         updateFacultyProductCardStatus(card, data);
         showFacultyToast('Status updated');
+    } else {
+        alert('Could not update status.');
+    }
+}
+
+async function moveFacultyProductToSampling(productId) {
+    const card = document.querySelector(`#panel-products .product-card[data-product-id="${productId}"]`);
+    const data = await facApiRequest(`/faculty/dashboard/products/${productId}/status`, 'PATCH', { status: 'sampling' });
+
+    if (data.success) {
+        updateFacultyProductCardStatus(card, data);
+        showFacultyToast('Moved to Sampling');
     } else {
         alert('Could not update status.');
     }
@@ -337,5 +340,94 @@ function resetFacultyProductsScreenState() {
     }
 }
 
+// ── MODALS ─────────────────────────────────────────────────────────────────
+function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'flex';
+}
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+}
 
+document.addEventListener('click', e => {
+    if (e.target.classList.contains('modal-overlay')) {
+        e.target.style.display = 'none';
+    }
+});
 
+// ── DOWNLOAD ───────────────────────────────────────────────────────────────
+function downloadFacultyProduct(productId) {
+    window.location.href = `/faculty/dashboard/products/${productId}/download`;
+}
+
+// ── VIEW PRODUCT (read-only) ─────────────────────────────────────────────────
+async function openFacultyViewProduct(productId) {
+    openModal('modal-view-product');
+    const body = document.getElementById('view-product-body');
+    body.innerHTML = `<div class="qr-loading">Loading product details…</div>`;
+
+    try {
+        const res = await fetch(`/faculty/dashboard/products/${productId}/view`, {
+            headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+            body.innerHTML = `<div class="qr-empty">Could not load product.</div>`;
+            return;
+        }
+        renderFacultyProductView(data.product);
+    } catch (e) {
+        body.innerHTML = `<div class="qr-empty">Network error — please try again.</div>`;
+    }
+}
+
+function renderFacultyProductView(p) {
+    const body = document.getElementById('view-product-body');
+
+    let mediaHtml;
+    if (p.source_type === 'upload' && p.is_image && p.file_url) {
+        mediaHtml = `<img src="${p.file_url}" alt="${escHtmlF(p.name)}">`;
+    } else if (p.source_type === 'upload' && p.is_pdf) {
+        mediaHtml = `<div class="vp-pdf">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+            <span>${escHtmlF(p.file_name || 'PDF File')}</span></div>`;
+    } else {
+        mediaHtml = `<div class="vp-pdf">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Tech Pack</span></div>`;
+    }
+
+    body.innerHTML = `
+        <div class="vp-media">${mediaHtml}</div>
+        <div class="vp-grid">
+            <div><label>Product Name</label><div class="vp-value">${escHtmlF(p.name)}</div></div>
+            <div><label>Type</label><div class="vp-value">${escHtmlF(p.product_type ?? '—')}</div></div>
+            <div><label>Gender</label><div class="vp-value">${escHtmlF(p.gender ?? '—')}</div></div>
+            <div><label>Quantity</label><div class="vp-value">${escHtmlF(String(p.quantity ?? '—'))}</div></div>
+            <div><label>Status</label><div class="vp-value"><span class="product-card-badge ${p.status_class}">${escHtmlF(p.status_label)}</span></div></div>
+            <div><label>Submitted</label><div class="vp-value">${escHtmlF(p.created_at ?? '—')}</div></div>
+        </div>
+        <div class="vp-desc">
+            <label>Description</label>
+            <div class="vp-value">${p.description ? escHtmlF(p.description) : '<em>No description provided.</em>'}</div>
+        </div>
+        <div class="vp-owner">
+            <label>Submitted by</label>
+            <div class="vp-value">${escHtmlF(p.owner_name)} · ${escHtmlF(p.owner_email)}</div>
+        </div>
+        ${p.file_url ? `<div style="margin-top:16px;text-align:right;">
+            <button type="button" class="btn-primary" onclick="downloadFacultyProduct(${p.id})">Download File</button>
+        </div>` : ''}
+    `;
+}
+
+function closeFacultyViewProduct() {
+    closeModal('modal-view-product');
+}
+
+// small local escape helper (faculty JS doesn't share products-panel.js's escHtml)
+function escHtmlF(str) {
+    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}

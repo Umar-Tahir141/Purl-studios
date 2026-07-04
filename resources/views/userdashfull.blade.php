@@ -367,6 +367,7 @@ function loadProducts() {
 </script>
 
  <script src="{{ asset('js/products-panel.js') }}"></script>   {{-- ADD THIS --}}
+ <script>window.currentUserId = {{ auth()->id() }};</script>  {{-- WS --}}
  
  
 
