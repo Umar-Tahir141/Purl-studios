@@ -359,12 +359,12 @@
                 <div style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0;">
                     <div>
                         <label class="form-label">Product Name <span style="color:#ef4444;">*</span></label>
-                        <input type="text" id="ep-name" class="form-input" required>
+                        <input type="text" name="name" id="ep-name" class="form-input" required>
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
     <div>
         <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
-        <select id="ep-type" class="form-input" required>
+        <select id="ep-type" name="product_type" class="form-input" required>
             <option value="">Select type…</option>
             <option>T-Shirt</option>
             <option>Hoodie</option>
@@ -385,6 +385,7 @@
         <input
             type="number"
             id="ep-quantity"
+            name="quantity"
             class="form-input"
             min="50"
             required>
@@ -393,24 +394,24 @@
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <div>
                             <label class="form-label">Gender <span style="color:#ef4444;">*</span></label>
-                            <select id="ep-gender" class="form-input" required>
+                            <select id="ep-gender" name="gender" class="form-input" required>
                                 <option>Men</option><option>Women</option><option>Unisex</option><option>Kids</option>
                             </select>
                         </div>
                         <div style="display:none">
                             <label class="form-label">Season <span style="color:#ef4444;">*</span></label>
-                            <select id="ep-season" class="form-input" required>
+                            <select id="ep-season" name="season" class="form-input">
                                 <option>SS25</option><option>FW25</option><option>SS26</option><option>FW26</option><option>Year Round</option>
                             </select>
                         </div>
                     </div>
                     <div style="display:none">
                         <label class="form-label">Colorway <span style="color:#ef4444;">*</span></label>
-                        <input type="text" id="ep-colorway" class="form-input" required>
+                        <input type="text" id="ep-colorway" name="colorway" class="form-input">
                     </div>
                     <div>
                         <label class="form-label">Collection</label>
-                        <select id="ep-collection" class="form-input">
+                        <select id="ep-collection" name="collection_id" class="form-input">
                             <option value="">No collection</option>
                             @foreach($allCollectionsForSelect as $col)
                                 <option value="{{ $col->id }}">{{ $col->name }}</option>
@@ -419,14 +420,17 @@
                     </div>
                     <div>
                         <label class="form-label">Description <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
-                        <textarea id="ep-description" class="form-input" rows="2" style="resize:vertical;"></textarea>
+                        <textarea id="ep-description" name="description" class="form-input" rows="2" style="resize:vertical;"></textarea>
                     </div>
                 </div>
             </div>
 
             <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
                 <button type="button" class="btn-outline" onclick="closeModal('modal-edit-product')">Cancel</button>
-                <button type="submit" class="btn-primary">Save Changes</button>
+                <button type="submit" id="ep-save-btn" class="btn-primary">
+    <span id="ep-save-btn-text">Save Changes</span>
+    <span id="ep-save-btn-spinner" class="btn-spinner" style="display:none;"></span>
+</button>
             </div>
         </form>
     </div>
@@ -762,5 +766,19 @@ textarea.form-input { line-height:1.5; }
 .qr-total-row strong { font-size:18px; color:var(--purple-main); }
 
 .qr-meta { text-align:center; font-size:11px; color:var(--text-light); }
+
+.btn-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: btnSpin 0.6s linear infinite;
+    vertical-align: middle;
+}
+@keyframes btnSpin {
+    to { transform: rotate(360deg); }
+}
 </style>
 </turbo-frame>

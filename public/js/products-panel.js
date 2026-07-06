@@ -552,7 +552,7 @@ function openEditProduct(card) {
         preview.src = img.src;
         preview.style.display = 'block';
         placeholder.style.display = 'none';
-        document.getElementById('ep-remove-btn').style.display = 'block';
+        document.getElementById('ep-remove-btn').style.display = 'none';
     } else {
         preview.src = '';
         preview.style.display = 'none';
@@ -584,7 +584,7 @@ function handleEditFileSelect(input) {
         ph.style.display = 'flex';
         ph.querySelector('span').textContent = file.name;
     }
-    document.getElementById('ep-remove-btn').style.display = 'block';
+    // document.getElementById('ep-remove-btn').style.display = 'block';
 }
 
 function removeEditImage() {
@@ -601,36 +601,99 @@ function submitEditProduct(event) {
     event.preventDefault();
 
     const id = document.getElementById('ep-product-id').value;
-    const formData = new FormData();
-    formData.append('_method', 'PUT');
-    formData.append('name', document.getElementById('ep-name').value);
-    formData.append('product_type', document.getElementById('ep-type').value);
-    formData.append('quantity', document.getElementById('ep-quantity').value);
-    formData.append('gender', document.getElementById('ep-gender').value);
-    formData.append('collection_id', document.getElementById('ep-collection').value);
-    formData.append('description', document.getElementById('ep-description').value);
-    formData.append('remove_image', document.getElementById('ep-remove-image').value);
+    const form = document.getElementById('edit-product-form');
+    const formData = new FormData(form);
 
-    if (epSelectedFile) {
+    formData.append('_method', 'PATCH');
+
+    if (typeof epSelectedFile !== 'undefined' && epSelectedFile) {
         formData.append('file', epSelectedFile);
     }
 
-    fetch(`/products/${id}`, {
-        method: 'POST', // Laravel method-spoofing via _method=PUT above
+    const removeImage = document.getElementById('ep-remove-image')?.value;
+    if (removeImage) {
+        formData.set('remove_image', removeImage);
+    }
+
+    const btn = document.getElementById('ep-save-btn');
+    const btnText = document.getElementById('ep-save-btn-text');
+    const btnSpinner = document.getElementById('ep-save-btn-spinner');
+
+    btn.disabled = true;
+    btnText.textContent = 'Saving…';
+    btnSpinner.style.display = 'inline-block';
+
+    fetch(`/dashboard/products/${id}`, {
+        method: 'POST',
         headers: {
-            'X-CSRF-TOKEN': document.querySelector('#edit-product-form input[name="_token"]').value,
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            'Accept': 'application/json',
         },
         body: formData
     })
-    .then(res => res.json())
-    .then(data => {
+    .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+
+        if (!res.ok) {
+            const errorText = await res.text();
+            throw new Error(errorText);
+        }
+
+        return contentType.includes('application/json') ? res.json() : {};
+    })
+    .then((data) => {
+        if (data.success && data.product) {
+            updateProductCardAfterEdit(data.product);
+        }
         closeModal('modal-edit-product');
-        location.reload(); // or do a targeted DOM update if you prefer
     })
     .catch(err => {
-        console.error(err);
-        alert('Failed to save changes.');
+        console.error('Save failed:', err);
+        alert('Failed to update product. Check console for details.');
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btnText.textContent = 'Save Changes';
+        btnSpinner.style.display = 'none';
     });
+}
+
+/** Refresh an existing card's visible fields + dataset after an edit — no page reload */
+function updateProductCardAfterEdit(product) {
+    const card = document.querySelector(`.product-card[data-product-id="${product.id}"]`);
+    if (!card) return; // card not on screen (e.g. moved to a different collection) — safe to skip
+
+    card.dataset.name        = product.name;
+    card.dataset.type        = product.product_type ?? '';
+    card.dataset.quantity    = product.quantity ?? 50;
+    card.dataset.gender      = product.gender ?? '';
+    card.dataset.description = product.description ?? '';
+    card.dataset.collection  = product.collection_id ?? '';
+
+    // Grid-view name/type/id row
+    const nameEl = card.querySelector('.product-card-body .product-card-name');
+    if (nameEl) {
+        nameEl.textContent = product.name;
+        nameEl.title = product.name;
+    }
+    const typeEl = card.querySelector('.product-card-body .product-card-type-row .product-card-type');
+    if (typeEl) typeEl.textContent = product.product_type ?? '—';
+
+    // List-view name/type columns
+    const lvNameEl = card.querySelector('.lv-name-text');
+    if (lvNameEl) lvNameEl.textContent = product.name;
+    const lvTypeCol = card.querySelectorAll('.lv-col')[1]; // 2nd lv-col is product type
+    if (lvTypeCol) lvTypeCol.textContent = product.product_type ?? '—';
+
+    // Image (grid + list thumb) — only swap if a new file was actually returned
+    if (product.is_image && product.file_url) {
+        card.querySelectorAll('.product-card-img img').forEach(img => {
+            img.src = product.file_url;
+            img.alt = product.name;
+        });
+    }
+
+    showToast('Product updated!');
 }
 
 // ── DELETE PRODUCT ─────────────────────────────────────────────────────────────

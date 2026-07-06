@@ -95,12 +95,15 @@
 
     {{-- Card body --}}
     <div class="product-card-body">
-        <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
-        <div class="product-card-type">{{ $product->product_type ?? '—' }}</div>
-       <span class="product-card-badge js-status-badge js-status-badge--card {{ $product->status_class }}">
+    <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
+    <div class="product-card-type-row">
+        <span class="product-card-type">{{ $product->product_type ?? '—' }}</span>
+        <span class="product-card-id">#{{ $product->id }}</span>
+    </div>
+   <span class="product-card-badge js-status-badge js-status-badge--card {{ $product->status_class }}">
     {{ $product->status_label }}
 </span>
-    </div>
+</div>
    @php
     $rqMap = [
         'pending'       => ['REQUEST QUOTE', false],

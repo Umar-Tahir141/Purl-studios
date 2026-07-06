@@ -157,39 +157,63 @@ return back()->with('success', 'Product saved.');
      */
    public function update(Request $request, Product $product)
 {
+    $this->authorizeOwner($product);
+
     $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'product_type' => 'required|string',
-        'quantity' => 'required|integer|min:50',
-        'gender' => 'required|string',
+        'name'          => 'required|string|max:255',
+        'product_type'  => 'required|string',
+        'quantity'      => 'required|integer|min:50',
+        'gender'        => 'required|string',
         'collection_id' => 'nullable|exists:product_collections,id',
-        'description' => 'nullable|string',
-        'file' => 'nullable|file|mimes:jpg,jpeg,png,gif,pdf|max:20480',
-        'remove_image' => 'nullable|boolean',
+        'description'   => 'nullable|string',
+        'file'          => 'nullable|file|mimes:jpg,jpeg,png,gif,pdf|max:20480',
+        'remove_image'  => 'nullable|boolean',
     ]);
+
+    // Verify the target collection (if changing) belongs to this user
+    if (!empty($validated['collection_id'])) {
+        $this->ensureCollectionOwned($validated['collection_id']);
+    }
 
     $product->update($validated);
 
     if ($request->boolean('remove_image')) {
         // delete old file from storage, clear path field
-        $product->file_path = null;
+        if ($product->file_path) {
+            Storage::disk('public')->delete($product->file_path);
+        }
+        $product->file_path          = null;
+        $product->file_original_name = null;
+        $product->file_mime_type     = null;
     }
 
-   if ($request->hasFile('file')) {
+    if ($request->hasFile('file')) {
+        // delete old file
+        if ($product->file_path) {
+            Storage::disk('public')->delete($product->file_path);
+        }
 
-    // delete old file
-    if ($product->file_path) {
-        Storage::disk('public')->delete($product->file_path);
+        $file = $request->file('file');
+        $path = $file->store('products', 'public');
+
+        $product->file_path          = $path;
+        $product->file_original_name = $file->getClientOriginalName();
+        $product->file_mime_type     = $file->getMimeType();
+        $product->source_type        = 'upload';
     }
-
-    $path = $request->file('file')->store('products', 'public');
-    $product->file_path = $path;
-    $product->source_type = 'upload';
-}
 
     $product->save();
 
-    return response()->json(['success' => true, 'product' => $product]);
+    return response()->json([
+        'success' => true,
+        'product' => array_merge($product->toArray(), [
+            'file_url' => $product->fileUrl(),
+            'is_image' => $product->isImage(),
+            'is_pdf'   => $product->isPdf(),
+            'label'    => $product->status_label,
+            'class'    => $product->status_class,
+        ]),
+    ]);
 }
     /**
      * Delete a product and its file.

@@ -1146,3 +1146,21 @@
     flex: 1 !important;
     align-items: center !important;
 }
+
+.product-card-type-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+}
+.product-card-type-row .product-card-type {
+    margin-bottom: 0; /* was on the old standalone .product-card-type */
+}
+.product-card-id {
+    font-size: 11px;
+    color: var(--text-light);
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
