@@ -143,51 +143,51 @@ class FacultyDashboardController extends Controller
      * Store the quote line items (each item = one row in the flat
      * `quotations` table), then push product to 'quotation' status.
      */
-    public function storeQuote(Request $request, Product $product)
-    {
-        $data = $request->validate([
-            'items'               => 'required|array|min:1',
-            'items.*.label'       => 'required|string|max:150',
-            'items.*.asset_name'  => 'required|string|max:150',
-            'items.*.price'       => 'required|numeric|min:0',
-        ]);
+   /**
+ * Store the quote as a single row per product (items as JSON), then
+ * push product to 'quoted' status. Replaces the old per-item-row loop —
+ * updateOrCreate also means re-quoting the same product overwrites
+ * cleanly instead of piling up duplicate rows.
+ */
+public function storeQuote(Request $request, Product $product)
+{
+    $data = $request->validate([
+        'items'               => 'required|array|min:1',
+        'items.*.label'       => 'required|string|max:150',
+        'items.*.asset_name'  => 'required|string|max:150',
+        'items.*.price'       => 'required|numeric|min:0',
+    ]);
 
-        $total = collect($data['items'])->sum('price');
+    $total = collect($data['items'])->sum('price');
 
-        foreach ($data['items'] as $item) {
-            Quotation::create([
-                'product_id'  => $product->id,
-                'user_id'     => $product->user_id,
-                'status'      => 'approved',
-                'label'       => $item['label'],
-                'asset_name'  => $item['asset_name'],
-                'price'       => $item['price'],
-                'total_price' => $total,
-            ]);
-        }
+    Quotation::updateOrCreate(
+        ['product_id' => $product->id],
+        [
+            'user_id'     => $product->user_id,
+            'items'       => $data['items'],
+            'total_price' => $total,
+        ]
+    );
 
-       $product->update(['status' => 'quoted']);
-event(new ProductStatusUpdated($product));
+    $product->update(['status' => 'quoted']);
+    event(new ProductStatusUpdated($product));
 
-NotificationService::notifyUser(
-    $product->user_id,
-    'product_quoted',
-    'Quote Ready',
-    "Your product #{$product->id} has been quoted.",
-    $product->id
-);
+    NotificationService::notifyUser(
+        $product->user_id,
+        'product_quoted',
+        'Quote Ready',
+        "Your product #{$product->id} has been quoted.",
+        $product->id
+    );
 
-
-
-
-return response()->json([
-    'success' => true,
-    'status'  => $product->status,
-    'label'   => $product->status_label,
-    'class'   => $product->status_class,
-    'total'   => $total,
-]);
-    }
+    return response()->json([
+        'success' => true,
+        'status'  => $product->status,
+        'label'   => $product->status_label,
+        'class'   => $product->status_class,
+        'total'   => $total,
+    ]);
+}
 
     // ── Faculty file download — no ownership check, faculty can pull any brand's file ──
 public function download(Product $product)

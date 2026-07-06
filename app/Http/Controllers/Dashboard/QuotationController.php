@@ -10,18 +10,17 @@ use Illuminate\Support\Facades\Auth;
 class QuotationController extends Controller
 {
     /**
-     * Line items for a single product's quote — powers the receipt modal.
+     * Single-row fetch now — no grouping, no N+1 across items.
      */
     public function show(Product $product)
     {
         abort_unless($product->user_id === Auth::id(), 403);
 
-        $items = Quotation::where('product_id', $product->id)
+        $quotation = Quotation::where('product_id', $product->id)
             ->where('user_id', Auth::id())
-            ->orderBy('id')
-            ->get();
+            ->first();
 
-        if ($items->isEmpty()) {
+        if (!$quotation) {
             return response()->json([
                 'success' => false,
                 'message' => 'No quote found for this product yet.',
@@ -36,20 +35,19 @@ class QuotationController extends Controller
                 'type'     => $product->product_type,
                 'quantity' => $product->quantity,
             ],
-            'items' => $items->map(fn ($i) => [
-                'id'         => $i->id,
-                'label'      => $i->label,
-                'asset_name' => $i->asset_name,
-                'price'      => (float) $i->price,
-            ]),
-            'total'     => (float) $items->first()->total_price,
-            'quoted_at' => optional($items->first()->created_at)->format('M d, Y \a\t h:i A'),
+            'items' => collect($quotation->items)->map(fn ($item, $i) => [
+                'id'         => $i + 1,
+                'label'      => $item['label'],
+                'asset_name' => $item['asset_name'],
+                'price'      => (float) $item['price'],
+            ])->values(),
+            'total'     => (float) $quotation->total_price,
+            'quoted_at' => optional($quotation->created_at)->format('M d, Y \a\t h:i A'),
         ]);
     }
 
     /**
-     * All quotations for the current user, one row per product —
-     * powers the "My Quotes" list modal.
+     * One row per quote already — no more groupBy() needed.
      */
     public function index()
     {
@@ -57,20 +55,15 @@ class QuotationController extends Controller
             ->with('product:id,name,product_type,quantity,status')
             ->orderByDesc('created_at')
             ->get()
-            ->groupBy('product_id')
-            ->map(function ($items, $productId) {
-                $first = $items->first();
-                return [
-                    'product_id'   => $productId,
-                    'product_name' => $first->product->name ?? 'Deleted product',
-                    'product_type' => $first->product->product_type ?? '—',
-                    'quantity'     => $first->product->quantity ?? '—',
-                    'total'        => (float) $first->total_price,
-                    'quoted_at'    => optional($first->created_at)->format('M d, Y'),
-                    'items_count'  => $items->count(),
-                ];
-            })
-            ->values();
+            ->map(fn ($q) => [
+                'product_id'   => $q->product_id,
+                'product_name' => $q->product->name ?? 'Deleted product',
+                'product_type' => $q->product->product_type ?? '—',
+                'quantity'     => $q->product->quantity ?? '—',
+                'total'        => (float) $q->total_price,
+                'quoted_at'    => optional($q->created_at)->format('M d, Y'),
+                'items_count'  => count($q->items),
+            ]);
 
         return response()->json(['success' => true, 'quotes' => $quotes]);
     }

@@ -10,11 +10,13 @@ class Quotation extends Model
     protected $fillable = [
         'product_id',
         'user_id',
-        'status',
-        'label',
-        'asset_name',
-        'price',
+        'items',
         'total_price',
+    ];
+
+    protected $casts = [
+        'items'       => 'array',
+        'total_price' => 'decimal:2',
     ];
 
     public function product(): BelongsTo
