@@ -1060,3 +1060,89 @@
 }
 .notif-item:hover .notif-delete-btn { opacity: 1; }
 .notif-delete-btn:hover { background: #fee2e2; color: #ef4444; }
+
+
+/* ═══════════════════════════════════════════════════════════════ */
+/* LIST VIEW — RQ Button Fix                                     */
+/* ═══════════════════════════════════════════════════════════════ */
+
+.list-view .product-card,
+.product-card.list-view {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 10px 16px !important;
+}
+
+/* The RQ wrapper at the bottom of the card — reposition in list view */
+.list-view .product-card > .rq-wrapper,
+.product-card.list-view > .rq-wrapper {
+    width: 130px !important;
+    min-width: 130px !important;
+    max-width: 130px !important;
+    flex-shrink: 0 !important;
+    align-self: center !important;
+    margin-left: auto !important;
+    margin-right: 4px !important;
+    
+    /* Remove the full-width bottom border look */
+    border-top: none !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+    
+    /* Move to end of flex row */
+    order: 99 !important;
+}
+
+/* The button itself */
+.list-view .product-card > .rq-wrapper .rq-btn,
+.product-card.list-view > .rq-wrapper .rq-btn {
+    /* Force single line — THIS IS THE KEY FIX */
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    
+    /* Sizing */
+    width: 100% !important;
+    height: 34px !important;
+    padding: 0 12px !important;
+    
+    /* Typography */
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px !important;
+    text-transform: uppercase !important;
+    
+    /* Your requested 6px border-radius */
+    border-radius: 6px !important;
+    
+    /* Center content properly */
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    
+    border: none !important;
+}
+
+/* Disabled state */
+.list-view .product-card > .rq-wrapper .rq-btn:disabled,
+.product-card.list-view > .rq-wrapper .rq-btn:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+
+/* Hide grid-only parts in list view */
+.list-view .product-card .product-card-img:not(.lv-thumb),
+.list-view .product-card .product-card-body,
+.product-card.list-view .product-card-img:not(.lv-thumb),
+.product-card.list-view .product-card-body {
+    display: none !important;
+}
+
+/* Show list-meta properly */
+.list-view .product-card .product-card-list-meta,
+.product-card.list-view .product-card-list-meta {
+    display: flex !important;
+    flex: 1 !important;
+    align-items: center !important;
+}
