@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Quotation;
 use Illuminate\Support\Facades\Storage;
 use App\Events\ProductStatusUpdated;
+use App\Services\NotificationService;
+
 
 
 class FacultyDashboardController extends Controller
@@ -166,6 +168,17 @@ class FacultyDashboardController extends Controller
 
        $product->update(['status' => 'quoted']);
 event(new ProductStatusUpdated($product));
+
+NotificationService::notifyUser(
+    $product->user_id,
+    'product_quoted',
+    'Quote Ready',
+    "Your product #{$product->id} has been quoted.",
+    $product->id
+);
+
+
+
 
 return response()->json([
     'success' => true,

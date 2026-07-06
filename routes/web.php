@@ -12,6 +12,8 @@ use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\BrandDashboardController;
 use App\Http\Controllers\Dashboard\FacultyDashboardController;
 use App\Http\Controllers\Dashboard\QuotationController;
+use App\Http\Controllers\Dashboard\NotificationController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -260,15 +262,12 @@ Route::get('/products/{product}/view', [FacultyDashboardController::class, 'show
         ->name('dashboard.quotes.index');
 });
 
-
-
-
-
-
-    
-
-
-
+ Route::middleware(['auth', 'account.active'])->group(function () {
+   Route::get('/notifications', [NotificationController::class, 'index']);
+Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
+Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
+});
 
 
 

@@ -77,9 +77,22 @@
             <div class="topbar-title" id="page-title">Faculty Dashboard</div>
         </div>
         <div class="topbar-right">
-            <button class="icon-btn" title="Notifications">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            </button>
+            <div class="notif-wrap" style="position:relative;">
+    <button class="icon-btn" id="notifBellBtn" title="Notifications" onclick="toggleNotifDropdown()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot" id="notifDot" style="display:none;"></span>
+    </button>
+
+    <div class="notif-dropdown" id="notifDropdown" style="display:none;">
+        <div class="notif-dropdown-head">
+            <span>Notifications</span>
+            <button type="button" class="notif-mark-all" onclick="markAllNotificationsRead()">Mark all read</button>
+        </div>
+        <div class="notif-list" id="notifList">
+            <div class="notif-empty">Loading…</div>
+        </div>
+    </div>
+</div>
             <form action="{{ route('logout') }}" method="POST" data-turbo="false" style="display:inline;">
                 @csrf
                 <button type="submit" class="icon-btn" title="Logout">
@@ -223,6 +236,8 @@ document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
 </script>
 
 <script src="{{ asset('js/faculty-products-panel.js') }}"></script>
+<script>window.currentUserId = {{ auth()->id() }};</script>
+<script src="{{ asset('js/notifications.js') }}"></script>
 
 </body>
 </html>

@@ -28,7 +28,7 @@ async function facApiRequest(url, method = 'POST', body = null) {
     return res.json();
 }
 
-// ── LIVE STATUS VIA WEBSOCKETS (replaces polling) ────────────────────────────
+// ── LIVE STATUS + LIVE CREATE VIA WEBSOCKETS ────────────────────────────────
 function initFacultyProductStatusChannel() {
     if (!window.Echo) return;
 
@@ -37,10 +37,42 @@ function initFacultyProductStatusChannel() {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
             if (!card || card.dataset.status === e.status) return;
             updateFacultyProductCardStatus(card, e);
+        })
+        .listen('.product.created', (e) => {
+            handleNewFacultyProduct(e);
         });
 }
 
 document.addEventListener('DOMContentLoaded', initFacultyProductStatusChannel);
+
+function handleNewFacultyProduct(e) {
+    // Avoid double-inserting if this tab somehow already has it
+    if (document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`)) return;
+
+    const mainScreen = document.getElementById('faculty-products-main-screen');
+    if (!mainScreen) return;
+
+    // Clear "No products found" empty state if present
+    const emptyState = mainScreen.querySelector('.empty-state');
+    if (emptyState) emptyState.remove();
+
+    // Grid may not exist yet if the list was empty
+    let grid = document.getElementById('facultyProductGrid');
+    if (!grid) {
+        grid = document.createElement('div');
+        grid.className = 'product-grid';
+        grid.id = 'facultyProductGrid';
+        mainScreen.appendChild(grid);
+    }
+
+    grid.insertAdjacentHTML('afterbegin', e.html);
+
+    // Respect the faculty member's saved grid/list preference
+    const saved = localStorage.getItem('facultyProductsViewMode') || 'grid';
+    grid.classList.toggle('list-view', saved === 'list');
+
+    showFacultyToast('New product submitted');
+}
 
 // ── GRID / LIST VIEW ─────────────────────────────────────────────────────────
 function setFacultyProductView(mode) {

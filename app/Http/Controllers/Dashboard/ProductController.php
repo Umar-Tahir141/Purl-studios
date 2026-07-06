@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Events\ProductStatusUpdated;
+use App\Events\ProductCreated;
+use App\Services\NotificationService;
 
 
 class ProductController extends Controller
@@ -92,34 +94,62 @@ class ProductController extends Controller
         $mime    = $file->getMimeType();
         $original = $file->getClientOriginalName();
 
-        $product = Product::create([
-            'user_id'            => Auth::id(),
-            'collection_id'      => $data['collection_id'] ?? null,
-            'name'               => $data['name'],
-            'product_type'       => $data['product_type'],
-            'quantity'           => $data['quantity'],
-            'gender'             => $data['gender'],
-            'description'        => $data['description'] ?? null,
-            'source_type'        => 'upload',
-            'file_path'          => $path,
-            'file_original_name' => $original,
-            'file_mime_type'     => $mime,
-            'status'             => 'pending',
-        ]);
+       $product = Product::create([
+    'user_id'            => Auth::id(),
+    'collection_id'      => $data['collection_id'] ?? null,
+    'name'               => $data['name'],
+    'product_type'       => $data['product_type'],
+    'quantity'           => $data['quantity'],
+    'gender'             => $data['gender'],
+    'description'        => $data['description'] ?? null,
+    'source_type'        => 'upload',
+    'file_path'          => $path,
+    'file_original_name' => $original,
+    'file_mime_type'     => $mime,
+    'status'             => 'pending',
+]);
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'product' => array_merge($product->toArray(), [
-                    'file_url' => $product->fileUrl(),
-                    'is_image' => $product->isImage(),
-                    'is_pdf'   => $product->isPdf(),
-                    'label'    => $product->status_label,
-                    'class'    => $product->status_class,
-                ]),
-            ]);
-        }
-        return back()->with('success', 'Product saved.');
+event(new ProductCreated($product)); // Web socket: notify faculty grid to insert card live
+
+// NOTIFICATIONS — must never break the save response, so wrap in try/catch
+try {
+    NotificationService::notifyUser(
+        Auth::id(),
+        'product_created',
+        'Product Created',
+        "Your product #{$product->id} was created successfully.",
+        $product->id
+    );
+
+    $creatorName = trim((Auth::user()->profile->first_name ?? '') . ' ' . (Auth::user()->profile->last_name ?? ''))
+        ?: Auth::user()->email;
+
+    NotificationService::notifyAllFaculty(
+        'product_created_faculty',
+        'New Product',
+        "New product #{$product->id} created by {$creatorName}.",
+        $product->id
+    );
+} catch (\Throwable $e) {
+    \Log::error('Product-created notification failed: ' . $e->getMessage(), [
+        'product_id' => $product->id,
+        'trace'      => $e->getTraceAsString(),
+    ]);
+}
+
+if ($request->expectsJson()) {
+    return response()->json([
+        'success' => true,
+        'product' => array_merge($product->toArray(), [
+            'file_url' => $product->fileUrl(),
+            'is_image' => $product->isImage(),
+            'is_pdf'   => $product->isPdf(),
+            'label'    => $product->status_label,
+            'class'    => $product->status_class,
+        ]),
+    ]);
+}
+return back()->with('success', 'Product saved.');
     }
 
     /**
@@ -234,14 +264,25 @@ public function updateStatus(Request $request, Product $product)
         'status' => 'required|in:pending,request_quote,quoted,sampling,production'
     ]);
 
+    $oldStatus = $product->status;
     $product->update(['status' => $request->status]);
     event(new ProductStatusUpdated($product));
 
+    if ($request->status === 'sampling' && $oldStatus !== 'sampling') {
+        NotificationService::notifyUser(
+            $product->user_id,
+            'product_sampling',
+            'Moved to Sampling',
+            "Your product #{$product->id} has moved to sampling.",
+            $product->id
+        );
+    }
+
     return response()->json([
         'success' => true,
-        'status' => $product->status,
-        'label' => $product->status_label,
-        'class' => $product->status_class,
+        'status'  => $product->status,
+        'label'   => $product->status_label,
+        'class'   => $product->status_class,
     ]);
 }
 
