@@ -174,9 +174,9 @@
        <!-- /main -->
 
 <!-- Floating AI Button -->
-<button class="fab" title="AI Copilot">
+<!-- <button class="fab" title="AI Copilot">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-</button>
+</button> -->
 
 
 <script>
