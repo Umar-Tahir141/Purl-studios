@@ -114,6 +114,8 @@ class ProductController extends Controller
                     'file_url' => $product->fileUrl(),
                     'is_image' => $product->isImage(),
                     'is_pdf'   => $product->isPdf(),
+                    'label'    => $product->status_label,
+                    'class'    => $product->status_class,
                 ]),
             ]);
         }

@@ -285,13 +285,15 @@ function insertProductCard(product) {
 
     // Build card HTML
     const imgHtml = buildCardImageHtml(product);
-    const statusBadge = product.status === 'complete'
-        ? `<span class="product-card-badge badge-complete">✓ Complete</span>`
-        : `<span class="product-card-badge badge-draft">✎ Draft</span>`;
+    const statusBadge = `
+    <span class="product-card-badge js-status-badge--card ${product.class ?? ''}">
+        ${product.label ?? ''}
+    </span>
+`;
 
     const card = document.createElement('div');
     card.className = 'product-card';
-    card.dataset.productId   = product.id;
+    card.dataset.productId   = String(product.id);
     card.dataset.name        = product.name;
     card.dataset.quantity = product.quantity ?? 50;
     card.dataset.type        = product.product_type ?? '';
@@ -301,25 +303,62 @@ function insertProductCard(product) {
     card.dataset.description = product.description ?? '';
     card.dataset.collection  = product.collection_id ?? '';
 
+    // NOTE: action buttons are wired up with addEventListener below (not inline
+    // onclick with interpolated product data) — inline onclick with a product
+    // name containing a quote/apostrophe silently breaks the generated HTML
+    // attribute and the button ends up doing nothing.
     card.innerHTML = `
         <div class="product-card-actions">
-            <button class="product-action-btn edit" title="Edit" onclick="event.stopPropagation(); openEditProduct(this.closest('.product-card'))">
+            <button class="product-action-btn edit" title="Edit" type="button">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
-            <button class="product-action-btn delete" title="Delete" onclick="event.stopPropagation(); confirmDeleteProduct(${product.id}, '${escHtml(product.name)}')">
+            <button class="product-action-btn download" title="Download" type="button" style="display:none;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button class="product-action-btn delete" title="Delete" type="button">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
             </button>
         </div>
         <div class="product-card-img">${imgHtml}</div>
-        <div class="product-card-body">
-            <div class="product-card-name" title="${escHtml(product.name)}">${escHtml(product.name)}</div>
-            <div class="product-card-type">${escHtml(product.product_type ?? '—')}</div>
-            ${statusBadge}
-        </div>`;
+       <div class="product-card-body">
+    <div class="product-card-name" title="${escHtml(product.name)}">
+        ${escHtml(product.name)}
+    </div>
+
+    <div class="product-card-type">
+        ${escHtml(product.product_type ?? '—')}
+    </div>
+
+    ${statusBadge}
+</div>
+
+<div class="rq-wrapper"
+     data-status="${product.status}"
+     style="border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top:1px solid var(--border);display:flex;justify-content:center;">
+    <button class="rq-btn" type="button" style="width:100%;"></button>
+</div>`;
+
+    // Wire up actions with real references — avoids any escaping issues and
+    // works immediately, no page refresh needed.
+    card.querySelector('.product-action-btn.edit').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openEditProduct(card);
+    });
+    card.querySelector('.product-action-btn.delete').addEventListener('click', (e) => {
+        e.stopPropagation();
+        confirmDeleteProduct(product.id, product.name);
+    });
+    card.querySelector('.product-action-btn.download').addEventListener('click', (e) => {
+        e.stopPropagation();
+        downloadProduct(card.dataset.productId);
+    });
 
     container.prepend(card);
+    syncProductUI(card, product);
     updateCollectionCount(collId, 1);
 }
+
+// TECH PACK OR UPLOAD OWN OPTIONS
 
 function buildCardImageHtml(product) {
     if (product.source_type === 'upload') {
@@ -679,7 +718,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Toolbar Grid/List View
-
 function setProductView(mode) {
     document.querySelectorAll('#panel-products .product-grid').forEach(grid => {
         grid.classList.toggle('list-view', mode === 'list');
@@ -695,105 +733,112 @@ document.addEventListener('DOMContentLoaded', function () {
     setProductView(saved);
 });
 
-function downloadProduct(productId)
-{
+function downloadProduct(productId) {
     window.location.href = `/dashboard/products/${productId}/download`;
 }
-// USER QUOTE LOGIC
 
-function initRequestQuoteButtons() {
-    document.querySelectorAll('.rq-wrapper').forEach(wrapper => {
-        const status = wrapper.dataset.status;
-        const btn = wrapper.querySelector('.rq-btn');
+// ── UNIFIED PRODUCT STATUS/UI SYNC ─────────────────────────────────────────────
+// Single source of truth for: dataset.status, edit/download buttons, badges
+// (both grid and list variants), and the request-quote button.
+// Used by: insertProductCard, initial page-load sync, requestQuote(), Echo updates.
+function syncProductUI(card, data) {
+    const status = data.status ?? card.dataset.status;
+    const id = String(data.id ?? card.dataset.productId ?? '');
 
-        if (status === 'request_quote') {
-            btn.textContent = 'UNDER REVIEW';
-            btn.classList.add('disabled');
-            btn.disabled = true;
-            btn.onclick = null;
-        }
+    card.dataset.status = status;
+    if (id) card.dataset.productId = id;
+
+    // ── EDIT BUTTON — only editable while pending
+    card.querySelectorAll('.product-action-btn.edit').forEach(btn => {
+        const disabled = status !== 'pending';
+        btn.disabled = disabled;
+        btn.classList.toggle('is-disabled', disabled);
+        btn.style.opacity = disabled ? '0.4' : '1';
+        btn.style.pointerEvents = disabled ? 'none' : 'auto';
     });
+
+    // ── DOWNLOAD BUTTON — visible once quoted/sampling/production
+    const downloadBtn = card.querySelector('.product-action-btn.download');
+    if (downloadBtn) {
+        const show = ['quoted', 'sampling', 'production'].includes(status);
+        downloadBtn.style.display = show ? 'inline-flex' : 'none';
+    }
+
+    // ── BADGES (grid + list variants, if present)
+    if (data.label !== undefined || data.class !== undefined) {
+        ['.js-status-badge--card', '.js-status-badge--list'].forEach(sel => {
+            const badge = card.querySelector(sel);
+            if (!badge) return;
+            if (data.label !== undefined) badge.textContent = data.label;
+            const baseClass = sel.replace('.', '').replace('js-status-badge--card', '').replace('js-status-badge--list', '').trim();
+            badge.className = `product-card-badge ${sel.slice(1)} ${data.class ?? ''}`.trim();
+        });
+    }
+
+    // ── REQUEST QUOTE BUTTON
+    const rqBtn = card.querySelector('.rq-btn');
+    if (rqBtn) {
+        rqBtn.disabled = false;
+        rqBtn.style.opacity = '1';
+
+        switch (status) {
+            case 'pending':
+                rqBtn.textContent = 'REQUEST QUOTE';
+                rqBtn.onclick = () => requestQuote(id, rqBtn);
+                break;
+
+            case 'request_quote':
+                rqBtn.textContent = 'UNDER REVIEW';
+                rqBtn.disabled = true;
+                rqBtn.style.opacity = '0.5';
+                rqBtn.onclick = null;
+                break;
+
+            case 'quoted':
+                rqBtn.textContent = 'VIEW QUOTE';
+                rqBtn.onclick = () => viewQuote(id);
+                break;
+
+            case 'sampling':
+                rqBtn.textContent = 'SAMPLING';
+                rqBtn.disabled = true;
+                rqBtn.style.opacity = '0.5';
+                rqBtn.onclick = null;
+                break;
+
+            case 'production':
+                rqBtn.textContent = 'PRODUCTION';
+                rqBtn.disabled = true;
+                rqBtn.style.opacity = '0.5';
+                rqBtn.onclick = null;
+                break;
+
+            default:
+                rqBtn.disabled = true;
+                rqBtn.onclick = null;
+        }
+    }
+
+    const rqWrapper = card.querySelector('.rq-wrapper');
+    if (rqWrapper) rqWrapper.dataset.status = status;
 }
 
-// STATUS BADGE DOM LOAD LOGIC
+// Sync every card's UI once the DOM is ready (badge text/class read from markup)
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.product-card').forEach(card => {
-
         const status = card.dataset.status;
         if (!status) return;
 
-        updateProductUI(card, {
+        const badgeEl = card.querySelector('.js-status-badge--card') || card.querySelector('.product-card-badge');
+        syncProductUI(card, {
             status,
-            label: card.querySelector('.product-card-badge')?.innerText ?? '',
-            class: card.querySelector('.product-card-badge')?.className.replace('product-card-badge','').trim()
+            label: badgeEl?.textContent?.trim() ?? '',
+            class: badgeEl?.className?.replace('product-card-badge', '').replace('js-status-badge--card', '').trim() ?? ''
         });
     });
 });
 
-// FULL UI SYNC STATUS
-function updateProductUI(card, data) {
-
-    card.dataset.status = data.status;
-
-    // LIST badge
-    const listBadge = card.querySelector('.js-status-badge--list');
-    if (listBadge) {
-        listBadge.textContent = data.label;
-        listBadge.className = `product-card-badge js-status-badge--list ${data.class}`;
-    }
-
-    // CARD badge
-    const cardBadge = card.querySelector('.js-status-badge--card');
-    if (cardBadge) {
-        cardBadge.textContent = data.label;
-        cardBadge.className = `product-card-badge js-status-badge--card ${data.class}`;
-    }
-
-    // BUTTON (your working part)
-    const btn = card.querySelector('.rq-btn');
-    if (!btn) return;
-
-    btn.disabled = false;
-    btn.style.opacity = "1";
-
-   switch (data.status) {
-
-    case 'pending':
-        btn.textContent = 'REQUEST QUOTE';
-        btn.disabled = false;
-        btn.onclick = () => requestQuote(data.id ?? card.dataset.productId, btn);
-        break;
-
-    case 'request_quote':
-        btn.textContent = 'UNDER REVIEW';
-        btn.disabled = true;
-        btn.style.opacity = "0.5";
-        btn.onclick = null;
-        break;
-
-    case 'quoted':
-        btn.textContent = 'VIEW QUOTE';
-        btn.disabled = false;
-        btn.style.opacity = "1";
-        btn.onclick = () => viewQuote(data.id ?? card.dataset.productId);
-        break;
-
-    case 'sampling':
-        btn.textContent = 'SAMPLING';
-        btn.disabled = true;
-        btn.style.opacity = "0.5";
-        break;
-
-    case 'production':
-        btn.textContent = 'PRODUCTION';
-        btn.disabled = true;
-        btn.style.opacity = "0.5";
-        break;
-}
-}
-
 async function requestQuote(productId, btn) {
-
     const card = btn.closest('.product-card');
 
     btn.disabled = true;
@@ -811,7 +856,8 @@ async function requestQuote(productId, btn) {
             return;
         }
 
-        updateProductUI(card, {
+        syncProductUI(card, {
+            id: productId,
             status: res.status,
             label: res.label,
             class: res.class
@@ -825,13 +871,12 @@ async function requestQuote(productId, btn) {
     }
 }
 
-
-
-// JUST FOR TESTING WILL MOVE WHOLE QUOTATION LOGIC TO PROCUREMENT TAB LATER
-
 // ── Status Web Socket ──────────────────────────────────────────────────────
+let _productStatusChannelInitialized = false;
 function initProductStatusChannel() {
+    if (_productStatusChannelInitialized) return; // guard against double-init
     if (!window.currentUserId || !window.Echo) return;
+    _productStatusChannelInitialized = true;
 
     window.Echo.private(`product.${window.currentUserId}`)
         .listen('.status.updated', (e) => {
@@ -839,7 +884,7 @@ function initProductStatusChannel() {
             if (!card || card.dataset.status === e.status) return;
 
             const wasQuoted = card.dataset.status === 'quoted';
-            updateProductUI(card, e);
+            syncProductUI(card, e);
 
             if (!wasQuoted) {
                 showToast(`"${card.dataset.name}" — ${e.label}`);
@@ -853,6 +898,7 @@ document.addEventListener('DOMContentLoaded', initProductStatusChannel);
 async function viewQuote(productId) {
     openModal('modal-quote-receipt');
     const body = document.getElementById('quote-receipt-body');
+    if (!body) return; // modal markup missing — nothing more we can safely do
     body.innerHTML = `<div class="qr-loading">Loading your quote…</div>`;
 
     try {
@@ -873,6 +919,7 @@ async function viewQuote(productId) {
 
 function renderQuoteReceipt(data) {
     const body = document.getElementById('quote-receipt-body');
+    if (!body) return;
 
     const rows = data.items.map((item, i) => `
         <tr>
