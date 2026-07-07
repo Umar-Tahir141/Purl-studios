@@ -133,11 +133,11 @@
         </div>
     </div>
 </div>
-            <form action="{{ route('logout') }}" method="POST" data-turbo="false" style="display:inline;">
+           <form id="logout-form" action="{{ route('logout') }}" method="POST" data-turbo="false" style="display:inline;">
     @csrf
 
     <button type="submit" class="icon-btn" title="Logout">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <polyline points="16 17 21 12 16 7"/>
@@ -379,6 +379,18 @@ function loadProducts() {
 
     frame.src = "{{ route('dashboard.products') }}";
 }
+</script>
+<script>
+  document.getElementById('logout-form')?.addEventListener('submit', function (e) {
+    const btn = document.getElementById('logout-btn');
+    if (btn.dataset.submitting === 'true') {
+        e.preventDefault();
+        return;
+    }
+    btn.dataset.submitting = 'true';
+    btn.disabled = true;
+});
+
 </script>
 
  <script src="{{ asset('js/products-panel.js') }}"></script>   {{-- ADD THIS --}}

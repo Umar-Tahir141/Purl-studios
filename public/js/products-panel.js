@@ -1016,9 +1016,47 @@ function renderQuoteReceipt(data) {
             <strong>$${data.total.toFixed(2)}</strong>
         </div>
 
-        <div class="qr-meta">Quoted on ${escHtml(data.quoted_at ?? '—')}</div>
+        <div class="qr-meta" style="margin-bottom:16px;">Quoted on ${escHtml(data.quoted_at ?? '—')}</div>
+
+        <button type="button" class="btn-primary" id="qr-proceed-btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:8px;">
+            <span id="qr-proceed-text">Proceed for Sampling — $${data.total.toFixed(2)}</span>
+            <span id="qr-proceed-spinner" class="btn-spinner" style="display:none;"></span>
+        </button>
     `;
+
+    document.getElementById('qr-proceed-btn').addEventListener('click', () => {
+        proceedForSampling(data.product.id, data.total);
+    });
 }
+
+async function proceedForSampling(productId, amount) {
+    const btn = document.getElementById('qr-proceed-btn');
+    const text = document.getElementById('qr-proceed-text');
+    const spinner = document.getElementById('qr-proceed-spinner');
+
+    btn.disabled = true;
+    text.textContent = 'Redirecting to checkout…';
+    spinner.style.display = 'inline-block';
+
+    try {
+        const res = await apiRequest(`/dashboard/products/${productId}/checkout`, 'POST', {});
+
+        if (res.success && res.checkout_url) {
+            window.location.href = res.checkout_url;
+        } else {
+            alert(res.message || 'Could not start checkout.');
+            btn.disabled = false;
+            text.textContent = `Proceed for Sampling — $${amount.toFixed(2)}`;
+            spinner.style.display = 'none';
+        }
+    } catch (e) {
+        alert('Network error — please try again.');
+        btn.disabled = false;
+        text.textContent = `Proceed for Sampling — $${amount.toFixed(2)}`;
+        spinner.style.display = 'none';
+    }
+}
+
 
 function closeQuoteReceipt() {
     closeModal('modal-quote-receipt');

@@ -14,6 +14,7 @@ class Product extends Model
         'gender', 'description',
         'source_type', 'file_path', 'file_original_name',
         'file_mime_type', 'status',
+        'stripe_checkout_session_id', 'sampling_payment_status',
     ];
 
     public function user(): BelongsTo
