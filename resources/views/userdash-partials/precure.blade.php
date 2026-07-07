@@ -15,22 +15,6 @@
             <div class="proc-section">
                 <div class="proc-header" onclick="toggleProc(this)">
                     <div class="proc-header-left">
-                        <div class="proc-name">Quoting</div>
-                        <span class="count-badge">0 orders</span>
-                    </div>
-                    <svg class="chevron open" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                </div>
-                <div class="proc-body open">
-                    <div class="empty-state">
-                        <h4>No quotes yet!</h4>
-                        <p>Start your procurement journey by creating your first order.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="proc-section">
-                <div class="proc-header" onclick="toggleProc(this)">
-                    <div class="proc-header-left">
                         <div class="proc-name">Sampling</div>
                         <span class="count-badge">0 orders</span>
                     </div>
@@ -43,6 +27,24 @@
                     </div>
                 </div>
             </div>
+
+            <div class="proc-section">
+                <div class="proc-header" onclick="toggleProc(this)">
+                    <div class="proc-header-left">
+                        <div class="proc-name">Production Quoting</div>
+                        <span class="count-badge">0 orders</span>
+                    </div>
+                    <svg class="chevron open" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="proc-body open">
+                    <div class="empty-state">
+                        <h4>No quotes yet!</h4>
+                        <p>Start your procurement journey by creating your first order.</p>
+                    </div>
+                </div>
+            </div>
+
+            
 
             <div class="proc-section">
                 <div class="proc-header" onclick="toggleProc(this)">

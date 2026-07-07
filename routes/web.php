@@ -94,6 +94,11 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
+    // routes/web.php, right after your existing POST /logout route
+Route::get('/logout', function () {
+    return redirect()->route('home');
+})->name('logout.get');
+
     
 
 /*
