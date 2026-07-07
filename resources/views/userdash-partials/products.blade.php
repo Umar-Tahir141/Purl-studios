@@ -157,7 +157,7 @@
 
     {{-- ── SCREEN 3: Product form ── --}}
     <div id="product-form-screen" style="display:none;">
-        <div style="max-width:1170px;margin:0 auto;padding:20px 0;">
+        <div style="max-width:90%);margin:0 auto;padding:20px 0;">
 
             <div class="b-wflex" style="display: flex; align-items:center; gap:30px; margin-bottom:30px">
             <button onclick="backToChoice()" style="display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:50%;width:46px;height:46px;cursor:pointer;justify-content:center;color:var(--text-secondary);">

@@ -3,7 +3,115 @@
 {{-- Included inside products.blade.php as SCREEN 4 of the products panel --}}
 
 <div id="techpack-screen" style="display:none;">
-    <div class="techpack-page">
+
+    {{-- ═══════════════════════════════════════
+       SUB-SCREEN A: INTAKE FORM (shown first)
+    ═══════════════════════════════════════ --}}
+    <div id="tp-intake-screen" class="techpack-page">
+
+        <div class="tp-intake-header">
+            <button class="tp-back-btn" onclick="cancelTechPackIntake()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div>
+                <h2 class="tp-intake-title" id="tp-intake-title">Build From Scratch</h2>
+                <p class="tp-intake-subtitle">Fill in your product details and upload your design file.</p>
+            </div>
+        </div>
+
+        <form id="tp-intake-form" onsubmit="submitTechPackIntake(event)">
+            @csrf
+            <input type="hidden" name="source_type" id="tpf-source-type" value="scratch">
+            <input type="hidden" name="collection_id" id="tpf-collection-id" value="">
+
+            <div style="display:flex;flex-direction:column;gap:16px;max-width:100%;">
+
+                <div>
+                    <label class="form-label">Product Name <span style="color:#ef4444;">*</span></label>
+                    <input type="text" name="name" id="tpf-name" class="form-input" placeholder="e.g. Classic Tee" required>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div>
+                        <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
+                        <select name="product_type" id="tpf-type" class="form-input" required>
+                            <option value="">Select type…</option>
+                            <option value="T-Shirt">T-Shirt</option>
+                            <option value="Longsleeve shirt">Longsleeve shirt</option>
+                            <option value="Hoodie">Hoodie</option>
+                            <option value="Polo">Polo</option>
+                            <option value="Henly">Henly</option>
+                            <option value="Zip hoodie">Zip hoodie</option>
+                            <option value="Crew neck">Crew neck</option>
+                            <option value="Tank top">Tank top</option>
+                            <option value="Tube top">Tube top</option>
+                            <option value="Track suit">Track suit</option>
+                            <option value="Sweat shorts">Sweat shorts</option>
+                            <option value="Sweat pants">Sweat pants</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Quantity <span style="color:#ef4444;">*</span></label>
+                        <input
+                            type="number"
+                            name="quantity"
+                            id="tpf-quantity"
+                            class="form-input"
+                            min="50"
+                            value="50"
+                            placeholder="Minimum 50"
+                            required>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div>
+                        <label class="form-label">Gender <span style="color:#ef4444;">*</span></label>
+                        <select name="gender" id="tpf-gender" class="form-input" required>
+                            <option value="">Select…</option>
+                            <option value="Men">Men</option>
+                            <option value="Women">Women</option>
+                            <option value="Unisex">Unisex</option>
+                            <option value="Kids">Kids</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Collection</label>
+                        <select name="collection_id" id="tpf-collection" class="form-input">
+                            <option value="">No collection</option>
+                            @foreach($allCollectionsForSelect as $col)
+                                <option value="{{ $col->id }}">{{ $col->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">Description <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
+                    <textarea name="description" id="tpf-description" class="form-input" rows="3" placeholder="Add any notes or description…" style="resize:vertical;"></textarea>
+                </div>
+
+            </div>
+
+            <div class="tp-footer-actions">
+                <button type="button" class="btn-outline" onclick="cancelTechPackIntake()">Cancel</button>
+                <button type="submit" class="btn-primary">Save</button>
+            </div>
+        </form>
+    </div>{{-- /tp-intake-screen --}}
+
+
+    {{-- ═══════════════════════════════════════
+       SUB-SCREEN B: TECH PACK BUILDER (shown after intake)
+    ═══════════════════════════════════════ --}}
+    <div id="tp-builder-screen" class="techpack-page" style="display:none;">
+
+        {{-- Screen title --}}
+        <div class="tp-screen-title-row">
+            <h2 class="tp-screen-title">Build From Scratch</h2>
+        </div>
 
         {{-- ═══════════════════════════════════════
            HEADER (Original structure preserved exactly)
@@ -19,7 +127,7 @@
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L16.5 3.5z"/></svg>
                 </div>
 
-                {{-- New: Front & Back images + enhanced info --}}
+                {{-- Front & Back images + enhanced info --}}
                 <div class="tp-premium-images">
                     <div class="tp-img-front" id="tp-img-front">
                         <img src="" alt="Front" id="tp-product-img-front" onerror="this.style.display='none';this.parentElement.classList.add('tp-img-placeholder')">
@@ -66,22 +174,22 @@
         ═══════════════════════════════════════ --}}
         <div class="tp-tabs" id="tp-tabs">
             <button class="tp-tab active" data-tab="bom" onclick="switchTab('bom')">
-                <span class="tp-tab-num">1</span> Bill of Material
+                <span class="tp-tab-num">1</span> Fabric
             </button>
             <button class="tp-tab" data-tab="measurements" onclick="switchTab('measurements')">
-                <span class="tp-tab-num">2</span> Measurements
+                <span class="tp-tab-num">2</span> Size Chart
             </button>
             <button class="tp-tab" data-tab="washes" onclick="switchTab('washes')">
-                <span class="tp-tab-num">3</span> Washes &amp; Finishes
+                <span class="tp-tab-num">3</span> Trims
             </button>
             <button class="tp-tab" data-tab="construction" onclick="switchTab('construction')">
-                <span class="tp-tab-num">4</span> Construction
+                <span class="tp-tab-num">4</span> Embelishtment 
             </button>
             <button class="tp-tab" data-tab="embellishments" onclick="switchTab('embellishments')">
-                <span class="tp-tab-num">5</span> Embellishments
+                <span class="tp-tab-num">5</span> Labels
             </button>
             <button class="tp-tab" data-tab="labels" onclick="switchTab('labels')">
-                <span class="tp-tab-num">6</span> Labels
+                <span class="tp-tab-num">6</span> Pack of material
             </button>
         </div>
 
@@ -188,13 +296,134 @@
 
         </div>
 
+        {{-- Footer: Cancel / Save (replaces old stepper Back/Next) --}}
         <div class="tp-footer-actions">
-            <button class="btn-outline" id="tp-prev-btn" onclick="stepTab(-1)">← Back</button>
-            <button class="btn-primary" id="tp-next-btn" onclick="stepTab(1)">Next →</button>
+            <button class="btn-outline" id="tp-cancel-btn" onclick="cancelTechPack()">Cancel</button>
+            <button class="btn-primary" id="tp-save-btn" onclick="saveTechPack()">Save</button>
         </div>
 
-    </div>
+    </div>{{-- /tp-builder-screen --}}
+
 </div>{{-- /techpack-screen --}}
+
+
+<script>
+// ═══════════════════════════════════════════════════════
+// TECH PACK FLOW CONTROL
+// intake form  →  builder screen
+// ═══════════════════════════════════════════════════════
+
+// Holds whatever data the intake form collected, so the builder
+// screen (and eventual save) has access to it.
+window._tpIntakeData = null;
+
+/**
+ * Call this to OPEN the tech pack flow from products.blade.php,
+ * e.g. instead of directly calling showProductForm('scratch').
+ * Optionally pass a collectionId to preselect it.
+ */
+function openTechPackFlow(collectionId) {
+    document.getElementById('new-product-screen').style.display = 'none';
+    document.getElementById('product-form-screen').style.display = 'none';
+    document.getElementById('products-main-screen').style.display = 'none';
+
+    document.getElementById('techpack-screen').style.display = 'block';
+    document.getElementById('tp-intake-screen').style.display = 'block';
+    document.getElementById('tp-builder-screen').style.display = 'none';
+
+    // reset intake form
+    document.getElementById('tp-intake-form').reset();
+    if (collectionId) {
+        document.getElementById('tpf-collection').value = collectionId;
+    }
+}
+
+/** Cancel from the intake form — go back to products list */
+function cancelTechPackIntake() {
+    document.getElementById('techpack-screen').style.display = 'none';
+    document.getElementById('products-main-screen').style.display = 'block';
+}
+
+/** Submit intake form → populate builder header → show builder screen */
+function submitTechPackIntake(event) {
+    event.preventDefault();
+
+    const name        = document.getElementById('tpf-name').value.trim();
+    const type         = document.getElementById('tpf-type').value;
+    const quantity     = document.getElementById('tpf-quantity').value;
+    const gender       = document.getElementById('tpf-gender').value;
+    const collectionId = document.getElementById('tpf-collection').value;
+    const collectionText = collectionId
+        ? document.getElementById('tpf-collection').selectedOptions[0].text
+        : 'No collection';
+    const description  = document.getElementById('tpf-description').value.trim();
+
+    // stash for later save
+    window._tpIntakeData = { name, type, quantity, gender, collection_id: collectionId, description };
+
+    // populate the builder header
+    document.getElementById('tp-product-name').textContent = name || 'New Product';
+    document.getElementById('tp-product-type').textContent = type || '—';
+    document.getElementById('tp-product-gender').textContent = gender || '—';
+    document.getElementById('tp-product-collection').textContent = collectionText;
+    document.getElementById('tp-product-desc').textContent =
+        description || 'Product description will appear here once details are added.';
+
+    // switch sub-screens
+    document.getElementById('tp-intake-screen').style.display = 'none';
+    document.getElementById('tp-builder-screen').style.display = 'block';
+}
+
+/** Cancel from the builder screen — go back to products list */
+function cancelTechPack() {
+    document.getElementById('techpack-screen').style.display = 'none';
+    document.getElementById('products-main-screen').style.display = 'block';
+}
+
+/**
+ * Save the full tech pack (intake data + whatever BOM / measurements /
+ * etc. fields you collect from the panels). Wire this to your real
+ * endpoint — placeholder below just logs and returns to the list.
+ */
+function saveTechPack() {
+    const payload = {
+        ...window._tpIntakeData,
+        // TODO: gather BOM / measurements / washes / construction /
+        // embellishments / labels data from the panels here
+    };
+
+    console.log('Saving tech pack:', payload);
+
+    // Example AJAX call — adjust the URL/CSRF token handling to match
+    // your existing submitProductForm()/submitEditProduct() pattern.
+    /*
+    fetch('/products/store-scratch', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('techpack-screen').style.display = 'none';
+        document.getElementById('products-main-screen').style.display = 'block';
+        // TODO: refresh collections-container / product-grid with new product
+    })
+    .catch(err => console.error('Save failed', err));
+    */
+
+    document.getElementById('techpack-screen').style.display = 'none';
+    document.getElementById('products-main-screen').style.display = 'block';
+}
+
+/** Kept for backward compatibility if closeTechPack() is called elsewhere */
+function closeTechPack() {
+    cancelTechPack();
+}
+</script>
+
 
 <style>
 /* ═══════════════════════════════════════════════════════
@@ -207,6 +436,32 @@
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px 0 40px;
+}
+
+/* ── Intake screen ── */
+.tp-intake-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+.tp-intake-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.tp-intake-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* ── Screen title (builder screen) ── */
+.tp-screen-title-row {
+    margin-bottom: 18px;
+}
+.tp-screen-title {
+    font-size: 22px;
+    font-weight: 700;
 }
 
 /* ── Header ── */
@@ -244,7 +499,6 @@
     display: flex;
     align-items: center;
     gap: 20px;
-    /* background: linear-gradient(145deg, var(--card) 0%, rgba(30,30,50,0.8) 100%); */
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -717,6 +971,7 @@
     display: flex;
     justify-content: space-between;
     margin-top: 22px;
+    gap:20px;
 }
 .tp-footer-actions button:disabled {
     opacity: 0.4;
@@ -728,19 +983,17 @@
     align-items: center;
     gap: 8px;
     padding: 10px 20px;
-    border-radius: 10px;
+    border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--purple-main);
     background: var(--card);
-    color: var(--text-secondary);
+    color: var(--purple-main);
 }
 .btn-outline:hover:not(:disabled) {
-    background: var(--bg);
-    color: var(--text-primary);
-    border-color: var(--purple-main);
+    background: var(--purple-pale, rgba(124,58,237,0.08));
     transform: translateX(-2px);
 }
 
@@ -748,8 +1001,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 20px;
-    border-radius: 10px;
+    padding: 10px 24px;
+    border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;

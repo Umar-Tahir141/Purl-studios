@@ -20,8 +20,21 @@ async function fetchNotifications() {
 
 function setNotifUnread(count) {
     _notifUnread = count;
+
     const dot = document.getElementById('notifDot');
     if (dot) dot.style.display = count > 0 ? 'block' : 'none';
+
+    const bellIcon = document.getElementById('notifBellIcon');
+    if (bellIcon) {
+        if (count > 0) {
+            // restart the ring animation even if it's already mid-play
+            bellIcon.classList.remove('notif-bell-ring');
+            void bellIcon.offsetWidth; // force reflow so animation restarts
+            bellIcon.classList.add('notif-bell-ring');
+        } else {
+            bellIcon.classList.remove('notif-bell-ring');
+        }
+    }
 }
 
 function renderNotifDropdown(items) {
