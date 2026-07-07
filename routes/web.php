@@ -13,6 +13,7 @@ use App\Http\Controllers\Dashboard\BrandDashboardController;
 use App\Http\Controllers\Dashboard\FacultyDashboardController;
 use App\Http\Controllers\Dashboard\QuotationController;
 use App\Http\Controllers\Dashboard\NotificationController;
+use App\Http\Controllers\StripeCheckoutController;
 
 
 /*
@@ -268,6 +269,22 @@ Route::post('/notifications/read-all', [NotificationController::class, 'markAllR
 Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
 Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
 });
+
+// STRIPE CHECKOUT ROUTES
+Route::middleware('auth')->group(function () {
+    Route::post('/dashboard/products/{product}/checkout', [StripeCheckoutController::class, 'createSession'])
+        ->name('products.checkout');
+
+    Route::get('/dashboard/products/checkout/success', [StripeCheckoutController::class, 'success'])
+        ->name('products.checkout.success');
+
+    Route::get('/dashboard/products/checkout/cancel', [StripeCheckoutController::class, 'cancel'])
+        ->name('products.checkout.cancel');
+});
+
+// Webhook — must be public, no auth, no CSRF
+Route::post('/stripe/webhook', [StripeCheckoutController::class, 'handleWebhook'])
+    ->name('stripe.webhook');
 
 
 
