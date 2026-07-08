@@ -372,7 +372,7 @@
                 </div>
 
                 <div class="platform-mockup">
-                    <img src={{ asset('images/dummy-image.png') }} alt="Purl Studios platform preview">
+                    <img src={{ asset('images/dashboard.png') }} alt="Purl Studios platform preview">
                 </div>
 
                 <div class="platform-col">
