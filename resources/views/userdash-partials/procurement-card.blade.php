@@ -1,7 +1,7 @@
 {{-- resources/views/userdash-partials/procurement-card.blade.php --}}
 @php
     $pqMap = [
-        'in_process'   => ['GET PROD QUOTE', true],
+        'in_process'   => ['AWAITING DISPATCH', true],
         'dispatched'   => ['GET PROD QUOTE', false],
         'under_review' => ['UNDER REVIEW',   true],
         'quoted'       => ['VIEW PROD QUOTE',true], // wired up later

@@ -62,7 +62,7 @@ function syncProcurementUI(card, data) {
 
     switch (status) {
         case 'in_process':
-            btn.textContent = 'GET PROD QUOTE';
+            btn.textContent = 'AWAITING DISPATCH';
             break;
         case 'dispatched':
             btn.textContent = 'GET PROD QUOTE';
