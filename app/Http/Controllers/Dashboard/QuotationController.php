@@ -6,12 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Quotation;
 use Illuminate\Support\Facades\Auth;
+use App\Events\ProductProcurementStatusUpdated;
+use App\Services\NotificationService;
 
 class QuotationController extends Controller
 {
-    /**
-     * Single-row fetch now — no grouping, no N+1 across items.
-     */
     public function show(Product $product)
     {
         abort_unless($product->user_id === Auth::id(), 403);
@@ -46,9 +45,6 @@ class QuotationController extends Controller
         ]);
     }
 
-    /**
-     * One row per quote already — no more groupBy() needed.
-     */
     public function index()
     {
         $quotes = Quotation::where('user_id', Auth::id())
@@ -66,5 +62,60 @@ class QuotationController extends Controller
             ]);
 
         return response()->json(['success' => true, 'quotes' => $quotes]);
+    }
+
+    /**
+     * Called when the user clicks "GET PROD QUOTE" on a Sampling-stage card
+     * in the Procurement tab. Only allowed while procurement_status === 'dispatched'.
+     * Moves it to 'under_review' — a faculty/admin action later moves it to 'quoted'.
+     */
+    public function requestProductionQuote(Product $product)
+    {
+        abort_unless($product->user_id === Auth::id(), 403);
+
+        if ($product->status !== 'sampling') {
+            return response()->json([
+                'success' => false,
+                'message' => 'This product is not in the sampling stage.',
+            ], 422);
+        }
+
+        if ($product->procurement_status !== 'dispatched') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Production quote can only be requested once the sample has been dispatched.',
+            ], 422);
+        }
+
+        $product->update(['procurement_status' => 'under_review']);
+        event(new ProductProcurementStatusUpdated($product));
+
+        try {
+            NotificationService::notifyUser(
+                $product->user_id,
+                'production_quote_requested',
+                'Production Quote Requested',
+                "Your request for a production quote on product #{$product->id} \"{$product->name}\" has been submitted and is under review.",
+                $product->id
+            );
+
+            NotificationService::notifyAllFaculty(
+                'production_quote_requested_faculty',
+                'Production Quote Requested',
+                "Product #{$product->id} \"{$product->name}\" has requested a production quote.",
+                $product->id
+            );
+        } catch (\Throwable $e) {
+            \Log::error('Production-quote-requested notification failed: ' . $e->getMessage(), [
+                'product_id' => $product->id,
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'procurement_status' => $product->procurement_status,
+            'label' => $product->procurement_status_label,
+            'class' => $product->procurement_status_class,
+        ]);
     }
 }

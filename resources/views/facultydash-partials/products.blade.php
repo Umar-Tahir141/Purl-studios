@@ -265,6 +265,7 @@
 }
 .vp-value { font-size:13px; color:var(--text-primary); }
 .vp-desc, .vp-owner { margin-bottom:14px; padding-top:14px; border-top:1px dashed var(--border); }
+#panel-products .js-procurement-badge--card { margin-left: 4px; }
     </style>
 
 </turbo-frame>

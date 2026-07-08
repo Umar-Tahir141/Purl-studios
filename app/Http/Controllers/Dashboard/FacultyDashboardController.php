@@ -11,6 +11,8 @@ use App\Models\Quotation;
 use Illuminate\Support\Facades\Storage;
 use App\Events\ProductStatusUpdated;
 use App\Services\NotificationService;
+use App\Models\ProductionQuotation;
+use App\Events\ProductProcurementStatusUpdated;
 
 
 
@@ -228,6 +230,101 @@ public function showProduct(Product $product)
             'owner_email'  => $product->user->email ?? '—',
             'created_at'   => optional($product->created_at)->format('M d, Y'),
         ],
+    ]);
+}
+
+/**
+ * Faculty clicks "DISPATCH SAMPLE" — moves procurement_status
+ * from in_process to dispatched. Only valid while status is sampling.
+ */
+public function dispatchSample(Product $product)
+{
+    if ($product->status !== 'sampling' || $product->procurement_status !== 'in_process') {
+        return response()->json([
+            'success' => false,
+            'message' => 'This product is not ready to be dispatched.',
+        ], 422);
+    }
+
+    $product->update(['procurement_status' => 'dispatched']);
+    event(new ProductProcurementStatusUpdated($product));
+
+    try {
+        NotificationService::notifyUser(
+            $product->user_id,
+            'sample_dispatched',
+            'Sample Dispatched',
+            "Your sample for product #{$product->id} \"{$product->name}\" has been dispatched. You can now request a production quote.",
+            $product->id
+        );
+    } catch (\Throwable $e) {
+        \Log::error('Sample-dispatched notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
+    }
+
+    return response()->json([
+        'success' => true,
+        'procurement_status' => $product->procurement_status,
+        'label' => $product->procurement_status_label,
+        'class' => $product->procurement_status_class,
+    ]);
+}
+
+/**
+ * Returns the production-quote-builder screen HTML for a single product.
+ * Same fetch-and-inject pattern as quoteBuilder().
+ */
+public function productionQuoteBuilder(Product $product)
+{
+    $product->load('user.profile');
+
+    return view('facultydash-partials.production-quote-builder', compact('product'));
+}
+
+/**
+ * Store the production quote (JSON items on a single row), then push
+ * procurement_status to 'quoted' — the final production-quote-ready state.
+ */
+public function storeProductionQuote(Request $request, Product $product)
+{
+    $data = $request->validate([
+        'items'              => 'required|array|min:1',
+        'items.*.label'      => 'required|string|max:150',
+        'items.*.asset_name' => 'required|string|max:150',
+        'items.*.price'      => 'required|numeric|min:0',
+    ]);
+
+    $total = collect($data['items'])->sum('price');
+
+    ProductionQuotation::updateOrCreate(
+        ['product_id' => $product->id],
+        [
+            'user_id'     => $product->user_id,
+            'items'       => $data['items'],
+            'total_price' => $total,
+        ]
+    );
+
+    $product->update(['procurement_status' => 'quoted']);
+    event(new ProductProcurementStatusUpdated($product));
+
+    try {
+        NotificationService::notifyUser(
+            $product->user_id,
+            'production_quote_ready',
+            'Production Quote Ready',
+            "Your production quote for product #{$product->id} \"{$product->name}\" is ready to view.",
+            $product->id
+        );
+    } catch (\Throwable $e) {
+        \Log::error('Production-quote-ready notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
+    }
+
+    return response()->json([
+        'success' => true,
+        'procurement_status' => $product->procurement_status,
+        'label' => $product->procurement_status_label,
+        'class' => $product->procurement_status_class,
+        'total' => $total,
     ]);
 }
 

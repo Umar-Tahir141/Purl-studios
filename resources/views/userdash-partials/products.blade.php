@@ -465,7 +465,7 @@
 #panel-products .product-card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 12px 12px 0;
     overflow: hidden;
     cursor: pointer;
     transition: box-shadow .18s, transform .15s;
@@ -492,7 +492,7 @@
     width: 100%; aspect-ratio: 1;
     background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
-.product-card-img img { width:100%; height:100%; object-fit:contain; }
+.product-card-img img { width:100%; height:100%; object-fit:cover; }
 .pdf-thumb, .techpack-thumb {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 6px; color: var(--text-secondary); font-size: 11px; font-weight: 500;
@@ -702,7 +702,7 @@ textarea.form-input { line-height:1.5; }
     color: #6b7280;
 }
 
-.rq-btn {
+/* .rq-btn {
     padding: 7.4px 12px;
     font-size: 12px;
     font-weight: 600;
@@ -713,18 +713,13 @@ textarea.form-input { line-height:1.5; }
     color: #fff;
     cursor: pointer;
     transition: 0.2s;
-}
+} */
 
-.rq-btn:hover {
+/* .rq-btn:hover {
     opacity: 0.9;
-}
+} */
 
-.rq-btn.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    background: #9ca3af;
-    border-color: #9ca3af;
-}
+
 
 /* QUOTE RECEIPT MODAL */
 .qr-modal-box {
@@ -779,6 +774,102 @@ textarea.form-input { line-height:1.5; }
 }
 @keyframes btnSpin {
     to { transform: rotate(360deg); }
+}
+
+/* ALL RQBUTTON CSS */
+
+.rq-btn {
+    position: relative;
+    color:white;
+    padding:10px 0;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    border: none !important;
+}
+.rq-btn:not(.disabled) { cursor: pointer; }
+.rq-btn:not(.disabled):hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 5px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.rq-btn:not(.disabled):active {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.2);
+}
+/* All buttons get the pseudo-element — but collapsed by default */
+.rq-btn::after {
+    content: '›';
+    margin-left: 0;
+    font-weight: 900;
+    display: inline-block;
+    vertical-align: middle;
+    max-width: 0;            /* Collapsed = no layout impact */
+    opacity: 0;
+    overflow: hidden;
+    transform: translateX(-4px);
+    transition: max-width .18s ease, opacity .18s ease, transform .18s ease, margin-left .18s ease;
+    margin-top:-5px;
+}
+
+/* Only non-disabled buttons show it on hover */
+.rq-btn:not(.disabled):hover::after {
+    max-width: 12px;         /* Expand smoothly */
+    margin-left: 6px;
+    opacity: 1;
+    transform: translateX(0);
+}
+
+
+.rq-btn.disabled::after {
+    content: '›';
+    margin-left: 6px;
+    font-weight: 900;
+    opacity: 0;
+    display: inline-block;
+    /* Same dimensions but invisible */
+}
+
+/* product statuses */
+.rq-btn--pending        { background:#5c2fd4; border-color:#5c2fd4; }
+.rq-btn--request_quote  { background:#f59e0b; border-color:#f59e0b; }
+.rq-btn--quoted          { background:#2563eb; border-color:#2563eb; }
+.rq-btn--sampling        { background:#16a34a; border-color:#16a34a; }
+.rq-btn--production      { background:#0f766e; border-color:#0f766e; }
+
+.rq-btn.disabled {
+    filter: grayscale(.35) brightness(.9);
+    opacity: .55;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* status-change pulse */
+.status-pulse { animation: statusPulseRing 1.4s ease-out, statusPulseFlash 1.4s ease-out; }
+@keyframes statusPulseRing {
+    0%   { box-shadow: 0 0 0 0 rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.12); }
+    70%  { box-shadow: 0 0 0 10px rgba(0,0,0,0), 0 2px 6px rgba(0,0,0,.12); }
+    100% { box-shadow: 0 0 0 0 rgba(0,0,0,0), 0 2px 6px rgba(0,0,0,.12); }
+}
+@keyframes statusPulseFlash {
+    0%, 100% { filter: brightness(1); }
+    30%      { filter: brightness(1.35); }
+}
+
+/* status-change pulse (triggered by JS) */
+.status-pulse {
+    animation: statusPulseRing 1.4s ease-out, statusPulseFlash 1.4s ease-out;
+}
+@keyframes statusPulseRing {
+    0%   { box-shadow: 0 0 0 0 rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.12); }
+    70%  { box-shadow: 0 0 0 10px rgba(0,0,0,0), 0 2px 6px rgba(0,0,0,.12); }
+    100% { box-shadow: 0 0 0 0 rgba(0,0,0,0), 0 2px 6px rgba(0,0,0,.12); }
+}
+@keyframes statusPulseFlash {
+    0%, 100% { filter: brightness(1); }
+    30%      { filter: brightness(1.35); }
 }
 </style>
 </turbo-frame>

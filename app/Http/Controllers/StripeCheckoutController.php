@@ -13,6 +13,8 @@ use Stripe\Webhook;
 use Stripe\Exception\SignatureVerificationException;
 use App\Models\Notification;
 use App\Events\NotificationCreated;
+use App\Services\NotificationService;
+
 
 class StripeCheckoutController extends Controller
 {
@@ -168,6 +170,7 @@ class StripeCheckoutController extends Controller
     $product->update([
         'sampling_payment_status' => 'paid',
         'status' => 'sampling',
+        'procurement_status' => 'in_process',
     ]);
 
     Log::info("Product {$product->id} payment confirmed via Stripe.");
@@ -181,6 +184,26 @@ class StripeCheckoutController extends Controller
     ]);
 
     event(new NotificationCreated($notification));
+
+    // ── Notify all faculty as well ────────────────────────────────────────
+    try {
+        $product->loadMissing('user.profile');
+
+        $payerName = trim(
+            ($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')
+        ) ?: ($product->user->email ?? 'A user');
+
+        NotificationService::notifyAllFaculty(
+            'sample_payment_received',
+            'Sample Payment Received',
+            "{$payerName} has paid the payment for product #{$product->id}.",
+            $product->id
+        );
+    } catch (\Throwable $e) {
+        Log::error('Faculty payment-notification failed: ' . $e->getMessage(), [
+            'product_id' => $product->id,
+        ]);
+    }
 }
 
    private function markExpired($session)
