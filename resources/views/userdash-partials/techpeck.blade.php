@@ -198,23 +198,128 @@
         ═══════════════════════════════════════ --}}
         <div class="tp-panels">
 
+            {{-- ═══════════════════════════════════════
+               PANEL 1 — COLOR SELECTION (fully rebuilt)
+            ═══════════════════════════════════════ --}}
             <div class="tp-panel active" data-panel="bom">
                 <div class="tp-panel-head">
-                    <h3>Bill of Material</h3>
-                    <p>List every fabric, trim, and component that goes into this product.</p>
+                    <h3>Color Selection</h3>
+                    <p>Choose the colors for this product. Pick from our standard palette, enter a TCX code, or use the color picker — you can combine all three.</p>
                 </div>
-                <div class="tp-table-wrap">
-                    <table class="tp-table">
-                        <thead>
-                            <tr><th>Component</th><th>Material</th><th>Placement</th><th>Supplier</th><th>Qty</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Main Fabric</td><td>100% Cotton Jersey, 220gsm</td><td>Body</td><td>—</td><td>1.2m</td></tr>
-                            <tr><td>Ribbing</td><td>1x1 Cotton Rib</td><td>Neck / Cuffs</td><td>—</td><td>0.3m</td></tr>
-                            <tr><td>Thread</td><td>Polyester Spun</td><td>All seams</td><td>—</td><td>—</td></tr>
-                        </tbody>
-                    </table>
-                    <div class="tp-dev-note">Sample data shown — supplier & cost fields coming soon.</div>
+
+                {{-- Method 1: Standard palette --}}
+                <div class="tp-color-section">
+                    <div class="tp-color-section-head">
+                        <h4><span class="tp-step-chip">1</span> Standard Color Palette</h4>
+                        <p>Hover a swatch for a closer look, click it to add it to your selection.</p>
+                    </div>
+                    <div class="tp-color-pills" id="tp-color-pills"></div>
+                </div>
+
+                {{-- Method 2: TCX code --}}
+                <div class="tp-color-section">
+                    <div class="tp-color-section-head">
+                        <h4><span class="tp-step-chip">2</span> Custom TCX Color Code</h4>
+                        <p class="tp-hint-line">If you want, you can give us a custom TCX color code for better accuracy and transparency.</p>
+                    </div>
+                    <div class="tp-inline-input-row">
+                        <input type="text" id="tp-tcx-input" class="form-input" placeholder="e.g. TCX 19-4052">
+                        <button type="button" class="btn-outline tp-add-btn" onclick="addTcxColor()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Color
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Method 3: Color picker --}}
+                <div class="tp-color-section">
+                    <div class="tp-color-section-head">
+                        <h4><span class="tp-step-chip">3</span> Pick a Custom Color</h4>
+                        <p>Not seeing the exact shade you need? Pick any color directly and we'll match it to the closest reference.</p>
+                    </div>
+                    <div class="tp-inline-input-row">
+                        <input type="color" id="tp-color-picker" class="tp-color-picker-input" value="#7c3aed">
+                        <button type="button" class="btn-outline tp-add-btn" onclick="addPickerColor()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Selected Color
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Selected colors summary --}}
+                <div class="tp-color-section" id="tp-selected-colors-wrap" style="display:none;">
+                    <div class="tp-color-section-head">
+                        <h4>Selected Colors</h4>
+                        <p>These will be saved with this tech pack. Click the ✕ on a chip to remove it.</p>
+                    </div>
+                    <div class="tp-selected-colors" id="tp-selected-colors"></div>
+                </div>
+
+                {{-- Comments --}}
+                <div class="tp-color-section">
+                    <div class="tp-color-section-head">
+                        <h4>Comments</h4>
+                        <p>Add any extra notes about your color choices — matching references, priority colors, etc.</p>
+                    </div>
+                    <textarea id="tp-color-comments" class="form-input" rows="3" placeholder="Add any additional notes about colors, placement, or special requirements…"></textarea>
+                </div>
+
+                {{-- Custom Material Request trigger --}}
+                <div class="tp-custom-request-toggle">
+                    <button type="button" class="btn-custom-request" id="tp-custom-request-btn" onclick="toggleCustomMaterialRequest()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        New Custom Material Request
+                    </button>
+                </div>
+
+                {{-- Custom Material Request box (hidden until toggled) --}}
+                <div class="tp-custom-request-box" id="tp-custom-request-box" style="display:none;">
+                    <div class="tp-panel-head" style="margin-bottom:16px;">
+                        <h3 style="font-size:15px;">Custom Material Request</h3>
+                        <p>Need a color or material outside our standard palette? Describe exactly what you're after and our team will source it.</p>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Details <span style="color:#ef4444;">*</span></label>
+                        <textarea id="tp-custom-details" class="form-input" rows="3" placeholder="Show us more details about the thing you want…"></textarea>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;">
+                        <div>
+                            <label class="form-label">TCX Color Code <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
+                            <input type="text" id="tp-custom-tcx" class="form-input" placeholder="e.g. TCX 19-4052">
+                        </div>
+                        <div>
+                            <label class="form-label">Placement <span style="color:#ef4444;">*</span></label>
+                            <select id="tp-custom-placement" class="form-input">
+                                <option value="">Select where this applies…</option>
+                                <option value="Body / Main Fabric">Body / Main Fabric</option>
+                                <option value="Sleeves">Sleeves</option>
+                                <option value="Collar">Collar</option>
+                                <option value="Cuffs">Cuffs</option>
+                                <option value="Collar & Cuffs">Collar &amp; Cuffs</option>
+                                <option value="Lining">Lining</option>
+                                <option value="Binding">Binding</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p class="tp-form-error" id="tp-custom-request-error" style="display:none;">Please add the details and choose a placement before submitting.</p>
+
+                    <div class="tp-footer-actions" style="margin-top:18px;">
+                        <button type="button" class="btn-outline" onclick="cancelCustomMaterialRequest()">Cancel</button>
+                        <button type="button" class="btn-primary" onclick="submitCustomMaterialRequest()">Submit Request</button>
+                    </div>
+                </div>
+
+                {{-- Submitted custom requests list --}}
+                <div class="tp-color-section" id="tp-custom-requests-wrap" style="display:none;">
+                    <div class="tp-color-section-head">
+                        <h4>Custom Material Requests</h4>
+                        <p>Requests you've submitted for this product.</p>
+                    </div>
+                    <div class="tp-custom-requests-list" id="tp-custom-requests-list"></div>
                 </div>
             </div>
 
@@ -223,18 +328,12 @@
                     <h3>Measurements</h3>
                     <p>Point-of-measure spec by size, in centimeters.</p>
                 </div>
-                <div class="tp-table-wrap">
-                    <table class="tp-table">
-                        <thead>
-                            <tr><th>POM</th><th>S</th><th>M</th><th>L</th><th>XL</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Chest width</td><td>48</td><td>51</td><td>54</td><td>57</td></tr>
-                            <tr><td>Body length</td><td>68</td><td>70</td><td>72</td><td>74</td></tr>
-                            <tr><td>Sleeve length</td><td>20</td><td>21</td><td>22</td><td>23</td></tr>
-                        </tbody>
-                    </table>
-                    <div class="tp-dev-note">Sample data shown — tolerance & grading rules coming soon.</div>
+                <div class="tp-empty-dev">
+                    <div class="tp-empty-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                    </div>
+                    <h4>In development</h4>
+                    <p>This section is being built and will be available soon.</p>
                 </div>
             </div>
 
@@ -372,6 +471,9 @@ function submitTechPackIntake(event) {
     // switch sub-screens
     document.getElementById('tp-intake-screen').style.display = 'none';
     document.getElementById('tp-builder-screen').style.display = 'block';
+
+    // fresh state for the color step every time we enter the builder
+    resetTechPackColorState();
 }
 
 /** Cancel from the builder screen — go back to products list */
@@ -388,7 +490,12 @@ function cancelTechPack() {
 function saveTechPack() {
     const payload = {
         ...window._tpIntakeData,
-        // TODO: gather BOM / measurements / washes / construction /
+        colors: window._tpSelectedColors,
+        color_comments: document.getElementById('tp-color-comments')
+            ? document.getElementById('tp-color-comments').value.trim()
+            : '',
+        custom_material_requests: window._tpCustomRequests,
+        // TODO: gather measurements / washes / construction /
         // embellishments / labels data from the panels here
     };
 
@@ -422,6 +529,345 @@ function saveTechPack() {
 function closeTechPack() {
     cancelTechPack();
 }
+
+
+// ═══════════════════════════════════════════════════════
+// STEP 1 — COLOR SELECTION
+// Standard palette + TCX code + color picker + comments
+// + "New Custom Material Request" mini-flow
+// ═══════════════════════════════════════════════════════
+
+/**
+ * Standard swatch palette. `hex` values here are visual placeholders —
+ * swap them for your real TCX → hex mapping (or load this array from
+ * the backend) once that reference table exists.
+ */
+const TP_BASIC_COLORS = [
+    { id: 'white', label: 'White', hex: '#FFFFFF' },
+    { id: '107', label: '107', hex: '#FDF6E3' },
+    { id: '53',  label: '53',  hex: '#F0E0D6' },
+    { id: '32',  label: '32',  hex: '#E8C4A0' },
+    { id: '42',  label: '42',  hex: '#D4C9A8' },
+    { id: '43',  label: '43',  hex: '#B5A876' },
+    { id: '59',  label: '59',  hex: '#8B8C5A' },
+    { id: '97',  label: '97',  hex: '#A69C8C' },
+    { id: '34',  label: '34',  hex: '#B08D57' },
+
+    { id: '118', label: '118', hex: '#7A5C3E' },
+    { id: '95',  label: '95',  hex: '#5C3D28' },
+    { id: '105', label: '105', hex: '#8C7B6B' },
+    { id: '82',  label: '82',  hex: '#9B9B9B' },
+    { id: '83',  label: '83',  hex: '#5A5A5A' },
+    { id: '62',  label: '62',  hex: '#333333' },
+    { id: '40',  label: '40',  hex: '#1A1A1A' },
+    { id: '54',  label: '54',  hex: '#F5F0C8' },
+    { id: '23',  label: '23',  hex: '#F7F3B8' },
+
+    { id: '91',  label: '91',  hex: '#EAEFA8' },
+    { id: '77',  label: '77',  hex: '#F0DE3C' },
+    { id: '115', label: '115', hex: '#D6E23C' },
+    { id: '103', label: '103', hex: '#BFC155' },
+    { id: '21',  label: '21',  hex: '#C8DFAE' },
+    { id: '58',  label: '58',  hex: '#C3DBB0' },
+    { id: '92',  label: '92',  hex: '#C9E0C0' },
+    { id: '84',  label: '84',  hex: '#B9D9AF' },
+    { id: '93',  label: '93',  hex: '#4F8F5C' },
+
+    { id: '50',  label: '50',  hex: '#3B6B4A' },
+    { id: '104', label: '104', hex: '#1F5A44' },
+    { id: '16',  label: '16',  hex: '#1FA05A' },
+    { id: '49',  label: '49',  hex: '#1D9E76' },
+    { id: '12',  label: '12',  hex: '#C7E8DE' },
+    { id: '14',  label: '14',  hex: '#3FADA0' },
+    { id: '67',  label: '67',  hex: '#2E8E8A' },
+    { id: '13',  label: '13',  hex: '#1B5C61' },
+    { id: '51',  label: '51',  hex: '#1A2A22' },
+
+    { id: '63',  label: '63',  hex: '#14161A' },
+    { id: '113', label: '113', hex: '#1B2A4A' },
+    { id: '36',  label: '36',  hex: '#16213E' },
+    { id: '45',  label: '45',  hex: '#E0B054' },
+    { id: '101', label: '101', hex: '#F6D93D' },
+    { id: '80',  label: '80',  hex: '#E58C2E' },
+    { id: '96',  label: '96',  hex: '#F5E6A8' },
+    { id: '31',  label: '31',  hex: '#F3B584' },
+    { id: '72',  label: '72',  hex: '#E0511F' },
+
+    { id: '46',  label: '46',  hex: '#E97B5C' },
+    { id: '44',  label: '44',  hex: '#C99B8E' },
+    { id: '78',  label: '78',  hex: '#F2D3C8' },
+    { id: '111', label: '111', hex: '#F5DAD3' },
+    { id: '74',  label: '74',  hex: '#B5504A' },
+    { id: '112', label: '112', hex: '#942D2C' },
+    { id: '75',  label: '75',  hex: '#DA3E63' },
+    { id: '56',  label: '56',  hex: '#E13F6C' },
+    { id: '60',  label: '60',  hex: '#D91E1E' },
+
+    { id: '47',  label: '47',  hex: '#7A3B33' },
+    { id: '99',  label: '99',  hex: '#7E1F1F' },
+    { id: '85',  label: '85',  hex: '#5A1E24' },
+    { id: '48',  label: '48',  hex: '#3C2620' },
+    { id: '81',  label: '81',  hex: '#8A5A38' },
+    { id: '33',  label: '33',  hex: '#6B4A2E' },
+    { id: '94',  label: '94',  hex: '#6E4423' },
+    { id: '100', label: '100', hex: '#241612' },
+    { id: '3',   label: '3',   hex: '#F7D9DE' },
+
+    { id: '52',  label: '52',  hex: '#E9A9BC' },
+    { id: '88',  label: '88',  hex: '#E38CAA' },
+    { id: '114', label: '114', hex: '#D6597F' },
+    { id: '87',  label: '87',  hex: '#E2D6EC' },
+    { id: '57',  label: '57',  hex: '#C8AEDD' },
+    { id: '89',  label: '89',  hex: '#9A6FB0' },
+    { id: '71',  label: '71',  hex: '#7E5A9E' },
+    { id: '6',   label: '6',   hex: '#9FA0D6' },
+    { id: '90',  label: '90',  hex: '#6E6784' },
+
+    { id: '64',  label: '64',  hex: '#4C6FB8' },
+    { id: '119', label: '119', hex: '#1E4FA0' },
+    { id: '68',  label: '68',  hex: '#C4E8DE' },
+    { id: '8',   label: '8',   hex: '#C7D3ED' },
+    { id: '66',  label: '66',  hex: '#5AABE8' },
+    { id: '65',  label: '65',  hex: '#6BB8EC' },
+    { id: '55',  label: '55',  hex: '#7C93A0' },
+    { id: '86',  label: '86',  hex: '#6C8F92' },
+    { id: '102', label: '102', hex: '#2C4A6E' },
+
+    { id: '9',   label: '9',   hex: '#1A2FE0' },
+    { id: '35',  label: '35',  hex: '#14192E' },
+    { id: '121', label: '121', hex: '#F2D9DA' },
+    { id: '122', label: '122', hex: '#111111' },
+    { id: '123', label: '123', hex: '#3A3A3A' },
+    { id: '124', label: '124', hex: '#D8D8DC' },
+    { id: '125', label: '125', hex: '#A79FA6' },
+    { id: 'black', label: 'Black', hex: '#000000' },
+];
+
+// Live state for the currently open tech pack
+window._tpSelectedColors = [];   // [{ key, type, label, hex }]
+window._tpCustomRequests = [];   // [{ details, tcx, placement }]
+
+/** Reset color-step state (call whenever a fresh tech pack is opened) */
+function resetTechPackColorState() {
+    window._tpSelectedColors = [];
+    window._tpCustomRequests = [];
+
+    const comments = document.getElementById('tp-color-comments');
+    if (comments) comments.value = '';
+
+    const tcxInput = document.getElementById('tp-tcx-input');
+    if (tcxInput) tcxInput.value = '';
+
+    const picker = document.getElementById('tp-color-picker');
+    if (picker) picker.value = '#7c3aed';
+
+    const box = document.getElementById('tp-custom-request-box');
+    if (box) box.style.display = 'none';
+
+    renderColorPills();
+    renderSelectedColors();
+    renderCustomRequests();
+}
+
+/** Render the standard palette as hoverable / clickable pills */
+function renderColorPills() {
+    const wrap = document.getElementById('tp-color-pills');
+    if (!wrap) return;
+
+    wrap.innerHTML = TP_BASIC_COLORS.map(c => {
+        const isWhite = c.hex.toUpperCase() === '#FFFFFF';
+        return `
+            <button type="button"
+                class="tp-color-pill"
+                data-color-id="${c.id}"
+                onclick="toggleBasicColor('${c.id}')"
+                title="${c.label}">
+                <span class="tp-color-zoom" style="background:${c.hex};${isWhite ? 'border-color:var(--border);' : ''}"></span>
+                <span class="tp-color-swatch" style="background:${c.hex};${isWhite ? 'border-color:var(--border);' : ''}"></span>
+                ${c.label}
+            </button>
+        `;
+    }).join('');
+}
+
+/** Toggle a standard palette color on/off */
+function toggleBasicColor(id) {
+    const swatch = TP_BASIC_COLORS.find(c => c.id === id);
+    if (!swatch) return;
+
+    const key = 'basic:' + id;
+    const existingIndex = window._tpSelectedColors.findIndex(c => c.key === key);
+
+    if (existingIndex > -1) {
+        window._tpSelectedColors.splice(existingIndex, 1);
+    } else {
+        window._tpSelectedColors.push({
+            key,
+            type: 'basic',
+            label: swatch.label,
+            hex: swatch.hex,
+        });
+    }
+
+    renderColorPills();
+    syncPillSelectedState();
+    renderSelectedColors();
+}
+
+/** Keep the pill `.selected` styling in sync with state after a re-render */
+function syncPillSelectedState() {
+    document.querySelectorAll('.tp-color-pill').forEach(pill => {
+        const id = pill.getAttribute('data-color-id');
+        const key = 'basic:' + id;
+        const isSelected = window._tpSelectedColors.some(c => c.key === key);
+        pill.classList.toggle('selected', isSelected);
+    });
+}
+
+/** Add a color from the TCX code input */
+function addTcxColor() {
+    const input = document.getElementById('tp-tcx-input');
+    const value = input.value.trim();
+
+    if (!value) {
+        input.focus();
+        return;
+    }
+
+    window._tpSelectedColors.push({
+        key: 'tcx:' + Date.now(),
+        type: 'tcx',
+        label: 'TCX ' + value.replace(/^TCX\s*/i, ''),
+        hex: null, // no visual swatch available for a raw TCX code yet
+    });
+
+    input.value = '';
+    renderSelectedColors();
+}
+
+/** Add the color currently selected in the native color picker */
+function addPickerColor() {
+    const picker = document.getElementById('tp-color-picker');
+    const hex = picker.value;
+
+    window._tpSelectedColors.push({
+        key: 'picker:' + Date.now(),
+        type: 'picker',
+        label: hex.toUpperCase(),
+        hex,
+    });
+
+    renderSelectedColors();
+}
+
+/** Remove a selected color chip by its key */
+function removeSelectedColor(key) {
+    window._tpSelectedColors = window._tpSelectedColors.filter(c => c.key !== key);
+    renderColorPills();
+    syncPillSelectedState();
+    renderSelectedColors();
+}
+
+/** Render the "Selected Colors" chip list */
+function renderSelectedColors() {
+    const section = document.getElementById('tp-selected-colors-wrap');
+    const list = document.getElementById('tp-selected-colors');
+    if (!section || !list) return;
+
+    if (window._tpSelectedColors.length === 0) {
+        section.style.display = 'none';
+        list.innerHTML = '';
+        return;
+    }
+
+    section.style.display = 'block';
+    list.innerHTML = window._tpSelectedColors.map(c => `
+        <span class="tp-selected-chip">
+            <span class="tp-color-swatch" style="background:${c.hex || 'var(--bg)'};${!c.hex ? 'border:1px dashed var(--text-light);' : ''}"></span>
+            ${c.label}
+            <span class="tp-chip-remove" onclick="removeSelectedColor('${c.key}')" title="Remove">✕</span>
+        </span>
+    `).join('');
+}
+
+
+// ── Custom Material Request mini-flow ──────────────────
+
+function toggleCustomMaterialRequest() {
+    const box = document.getElementById('tp-custom-request-box');
+    const isOpen = box.style.display !== 'none';
+    box.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) {
+        document.getElementById('tp-custom-details').focus();
+    }
+}
+
+function cancelCustomMaterialRequest() {
+    document.getElementById('tp-custom-details').value = '';
+    document.getElementById('tp-custom-tcx').value = '';
+    document.getElementById('tp-custom-placement').value = '';
+    document.getElementById('tp-custom-request-error').style.display = 'none';
+    document.getElementById('tp-custom-request-box').style.display = 'none';
+}
+
+function submitCustomMaterialRequest() {
+    const details   = document.getElementById('tp-custom-details').value.trim();
+    const tcx       = document.getElementById('tp-custom-tcx').value.trim();
+    const placement = document.getElementById('tp-custom-placement').value;
+    const errorEl   = document.getElementById('tp-custom-request-error');
+
+    if (!details || !placement) {
+        errorEl.style.display = 'block';
+        return;
+    }
+    errorEl.style.display = 'none';
+
+    window._tpCustomRequests.push({ details, tcx, placement });
+
+    // TODO: fire an AJAX request here to persist the custom material
+    // request on the backend as soon as that endpoint exists, e.g.
+    // fetch('/tech-pack/custom-material-request', { method:'POST', body: JSON.stringify({details, tcx, placement}) })
+
+    document.getElementById('tp-custom-details').value = '';
+    document.getElementById('tp-custom-tcx').value = '';
+    document.getElementById('tp-custom-placement').value = '';
+    document.getElementById('tp-custom-request-box').style.display = 'none';
+
+    renderCustomRequests();
+}
+
+function renderCustomRequests() {
+    const wrap = document.getElementById('tp-custom-requests-wrap');
+    const list = document.getElementById('tp-custom-requests-list');
+    if (!wrap || !list) return;
+
+    if (window._tpCustomRequests.length === 0) {
+        wrap.style.display = 'none';
+        list.innerHTML = '';
+        return;
+    }
+
+    wrap.style.display = 'block';
+    list.innerHTML = window._tpCustomRequests.map((r, i) => `
+        <div class="tp-custom-request-item">
+            <div class="tp-custom-request-item-top">
+                <span class="tp-placement-badge">${r.placement}</span>
+                ${r.tcx ? `<span class="tp-tcx-badge">TCX ${r.tcx.replace(/^TCX\s*/i, '')}</span>` : ''}
+                <span class="tp-chip-remove" onclick="removeCustomRequest(${i})" title="Remove">✕</span>
+            </div>
+            <p>${r.details}</p>
+        </div>
+    `).join('');
+}
+
+function removeCustomRequest(index) {
+    window._tpCustomRequests.splice(index, 1);
+    renderCustomRequests();
+}
+
+// Build the palette as soon as the script loads so it's ready
+// whenever the tech pack screen is first shown.
+document.addEventListener('DOMContentLoaded', renderColorPills);
 </script>
 
 
@@ -812,7 +1258,7 @@ function closeTechPack() {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='1.8'%3E%3Cpath d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'/%3E%3Cpolyline points='3.27 6.96 12 12.01 20.73 6.96'/%3E%3Cline x1='12' y1='22.08' x2='12' y2='12'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='1.8'%3E%3Ccircle cx='13.5' cy='6.5' r='.5'/%3E%3Ccircle cx='17.5' cy='10.5' r='.5'/%3E%3Ccircle cx='8.5' cy='7.5' r='.5'/%3E%3Ccircle cx='6.5' cy='12.5' r='.5'/%3E%3Cpath d='M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: center;
 }
@@ -843,7 +1289,263 @@ function closeTechPack() {
     margin: 0;
 }
 
-/* Table */
+/* ── Color Selection (Step 1) ── */
+.tp-color-section {
+    margin-bottom: 26px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--border);
+}
+.tp-color-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+.tp-color-section-head {
+    margin-bottom: 14px;
+}
+.tp-color-section-head h4 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+.tp-color-section-head p {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+.tp-hint-line {
+    font-style: italic;
+}
+.tp-step-chip {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(124, 58, 237, 0.1);
+    color: var(--purple-main);
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.tp-inline-input-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    max-width: 460px;
+}
+.tp-inline-input-row .form-input {
+    flex: 1;
+}
+.tp-add-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Standard palette pills */
+.tp-color-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.tp-color-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.tp-color-pill:hover {
+    border-color: var(--purple-main);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.15);
+    z-index: 2;
+}
+.tp-color-pill.selected {
+    border-color: var(--purple-main);
+    background: rgba(124, 58, 237, 0.07);
+    color: var(--purple-main);
+}
+.tp-color-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.08);
+    flex-shrink: 0;
+}
+
+/* Hover zoom preview */
+.tp-color-zoom {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translate(-50%, 6px) scale(0.7);
+    opacity: 0;
+    pointer-events: none;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 3;
+}
+.tp-color-pill:hover .tp-color-zoom {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+/* Native color picker */
+.tp-color-picker-input {
+    width: 56px;
+    height: 44px;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+}
+
+/* Selected colors */
+.tp-selected-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.tp-selected-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 6px 6px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.tp-selected-chip .tp-color-swatch {
+    width: 18px;
+    height: 18px;
+}
+.tp-chip-remove {
+    cursor: pointer;
+    color: var(--text-light);
+    font-weight: 700;
+    padding: 0 2px;
+    line-height: 1;
+    transition: color 0.2s;
+}
+.tp-chip-remove:hover {
+    color: #ef4444;
+}
+
+/* Custom Material Request trigger */
+.tp-custom-request-toggle {
+    display: flex;
+    justify-content: center;
+    margin: 4px 0 24px;
+}
+.btn-custom-request {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    border: 1.5px dashed var(--purple-main);
+    background: rgba(124, 58, 237, 0.05);
+    color: var(--purple-main);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-custom-request:hover {
+    background: var(--purple-main);
+    color: #fff;
+    border-style: solid;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+}
+
+/* Custom Material Request box */
+.tp-custom-request-box {
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    border-radius: 16px;
+    padding: 22px;
+    background: rgba(124, 58, 237, 0.03);
+    margin-bottom: 24px;
+    animation: tpPanelEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.tp-form-error {
+    font-size: 12px;
+    color: #ef4444;
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+/* Submitted custom requests list */
+.tp-custom-requests-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.tp-custom-request-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: var(--bg);
+}
+.tp-custom-request-item-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.tp-placement-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(124, 58, 237, 0.1);
+    color: var(--purple-main);
+}
+.tp-tcx-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+.tp-custom-request-item-top .tp-chip-remove {
+    margin-left: auto;
+}
+.tp-custom-request-item p {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Table (still used by future sections if needed) */
 .tp-table-wrap {
     overflow-x: auto;
     border-radius: 12px;
@@ -1057,6 +1759,10 @@ function closeTechPack() {
     .tp-img-back {
         width: 80px;
         height: 100px;
+    }
+    .tp-inline-input-row {
+        max-width: 100%;
+        flex-wrap: wrap;
     }
 }
 </style>
