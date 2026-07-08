@@ -40,6 +40,33 @@ function initFacultyProductStatusChannel() {
         })
         .listen('.product.created', (e) => {
             handleNewFacultyProduct(e);
+        })
+        .listen('.procurement.status.updated', (e) => {
+            const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+            if (!card) return;
+
+            updateFacultyProcurementBadge(card, e);
+
+            const wrapper = card.querySelector('.js-give-quote-wrapper');
+            if (wrapper) {
+                if (e.procurement_status === 'dispatched') {
+                    // Just dispatched — waiting on the user to request a
+                    // production quote. Button stays visible but disabled.
+                    wrapper.style.display = 'flex';
+                    wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
+                        GIVE PROD QUOTE
+                    </button>`;
+                } else if (e.procurement_status === 'under_review') {
+                    // User has now requested it — faculty can act
+                    wrapper.style.display = 'flex';
+                    wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+                        onclick="event.stopPropagation(); openGiveProductionQuote(${e.id})">GIVE PROD QUOTE</button>`;
+                } else if (e.procurement_status === 'quoted') {
+                    wrapper.style.display = 'none';
+                }
+            }
+
+            showFacultyToast(`"${card.dataset.name}" — ${e.label}`);
         });
 }
 
@@ -122,7 +149,7 @@ function showFacultyQuoteScreen() {
     quote.style.display = 'block';
 }
 
-// ── GIVE QUOTE FLOW ───────────────────────────────────────────────────────────
+// ── GIVE QUOTE FLOW (SAMPLING QUOTE) ─────────────────────────────────────────
 let _quoteItemIndex = 0;
 
 async function openGiveQuote(productId) {
@@ -271,10 +298,150 @@ async function submitQuoteForm(event) {
     }
 }
 
+// ── GIVE PRODUCTION QUOTE FLOW ────────────────────────────────────────────────
+// Same screen-swap pattern as openGiveQuote() / submitQuoteForm() above,
+// just pointed at the production-quote endpoints and screen partial.
+async function openGiveProductionQuote(productId) {
+    const container = document.getElementById('quote-builder-screen');
+    if (!container) {
+        alert('#quote-builder-screen div is missing from the page.');
+        return;
+    }
+
+    container.innerHTML = '<p style="padding:40px;text-align:center;color:var(--text-secondary);">Loading…</p>';
+    showFacultyQuoteScreen();
+
+    try {
+        const url = `/faculty/dashboard/products/${productId}/production-quote`;
+        const res = await fetch(url, { headers: { 'Accept': 'text/html' } });
+
+        if (!res.ok) {
+            const text = await res.text();
+            console.error(`Production quote builder fetch failed (${res.status}) for ${url}`, text);
+            container.innerHTML = `<p style="padding:40px;text-align:center;color:#ef4444;">
+                Failed to load (HTTP ${res.status}). Check console for details.
+            </p>`;
+            return;
+        }
+
+        container.innerHTML = await res.text();
+        _quoteItemIndex = 0;
+        addQuoteItemRow();
+    } catch (err) {
+        console.error('Production quote builder fetch threw:', err);
+        container.innerHTML = '<p style="padding:40px;text-align:center;color:#ef4444;">Network error — check console.</p>';
+    }
+}
+
+async function submitProductionQuoteForm(event) {
+    event.preventDefault();
+
+    const form = document.getElementById('quote-form');
+    const productId = form.dataset.productId;
+    const submitBtn = document.getElementById('quote-submit-btn');
+
+    const rows = document.querySelectorAll('#quote-items-container .quote-item-row');
+    const items = [];
+    let valid = true;
+
+    rows.forEach(row => {
+        const label = row.querySelector('.qi-label').value.trim();
+        const asset = row.querySelector('.qi-asset').value.trim();
+        const price = row.querySelector('.qi-price').value;
+
+        if (!label || !asset || price === '') {
+            valid = false;
+            return;
+        }
+        items.push({ label, asset_name: asset, price: parseFloat(price) });
+    });
+
+    if (!valid || items.length === 0) {
+        alert('Please fill in all quote item fields.');
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    try {
+        const data = await facApiRequest(`/faculty/dashboard/products/${productId}/production-quote`, 'POST', { items });
+
+        if (data.success) {
+            const card = document.querySelector(`#panel-products .product-card[data-product-id="${productId}"]`);
+            if (card) {
+                updateFacultyProcurementBadge(card, data);
+                const wrapper = card.querySelector('.js-give-quote-wrapper');
+                if (wrapper) wrapper.style.display = 'none';
+            }
+            showFacultyToast('Production quote sent!');
+            closeQuoteBuilder();
+        } else {
+            const errors = data.errors ? Object.values(data.errors).flat().join('\n') : 'Something went wrong.';
+            alert(errors);
+        }
+    } catch (err) {
+        alert('Network error. Please try again.');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Production Quote';
+    }
+}
+
+// ── DISPATCH SAMPLE ──────────────────────────────────────────────────────────
+async function dispatchSample(productId, btn) {
+    const card = btn.closest('.product-card');
+
+    btn.disabled = true;
+    btn.textContent = 'Dispatching...';
+
+    try {
+        const data = await facApiRequest(`/faculty/dashboard/products/${productId}/dispatch`, 'PATCH');
+
+        if (!data.success) {
+            alert(data.message || 'Could not dispatch sample.');
+            btn.disabled = false;
+            btn.textContent = 'DISPATCH SAMPLE';
+            return;
+        }
+
+        updateFacultyProcurementBadge(card, data);
+
+        const wrapper = card.querySelector('.js-give-quote-wrapper');
+        if (wrapper) {
+            // Dispatched — waiting on the user to request a production quote.
+            // Button stays visible but disabled until procurement_status
+            // becomes 'under_review'.
+            wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
+                GIVE PROD QUOTE
+            </button>`;
+        }
+
+        showFacultyToast('Sample dispatched');
+    } catch (e) {
+        alert('Network error — please try again.');
+        btn.disabled = false;
+        btn.textContent = 'DISPATCH SAMPLE';
+    }
+}
+
+// ── PROCUREMENT BADGE SYNC ────────────────────────────────────────────────────
+function updateFacultyProcurementBadge(card, data) {
+    card.dataset.procurementStatus = data.procurement_status;
+
+    ['.js-procurement-badge--card', '.js-procurement-badge--list'].forEach(sel => {
+        const badge = card.querySelector(sel);
+        if (badge) {
+            badge.textContent = data.label;
+            badge.className = `product-card-badge ${sel.slice(1)} ${data.class ?? ''}`.trim();
+        }
+    });
+}
+
 // ── LIVE STATUS UPDATE (mirrors updateProductUI on the user side) ────────────
-// Rebuilds badges AND swaps the action button (Give Quote / Move to Sampling)
-// based on the new status. Called both from our own AJAX responses and from
-// the WebSocket listener above, so every faculty tab stays in sync.
+// Rebuilds badges AND swaps the action button based on the new status.
+// Called both from our own AJAX responses and from the WebSocket listener
+// above, so every faculty tab stays in sync.
 function updateFacultyProductCardStatus(card, data) {
     card.dataset.status = data.status;
 
@@ -300,10 +467,27 @@ function updateFacultyProductCardStatus(card, data) {
         wrapper.style.display = 'flex';
         wrapper.innerHTML = `<button type="button" class="give-quote-btn"
             onclick="event.stopPropagation(); openGiveQuote(${productId}, '${productName}')">Give Quote</button>`;
-    } else if (data.status === 'quoted') {
-        wrapper.style.display = 'flex';
-        wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-            onclick="event.stopPropagation(); moveFacultyProductToSampling(${productId})">Move to Sampling</button>`;
+    } else if (data.status === 'sampling') {
+        // 'quoted' no longer shows a button here — payment now drives the
+        // sampling transition. Once in sampling, procurement_status decides
+        // what faculty sees (dispatch sample, wait, or give production quote).
+        const procStatus = card.dataset.procurementStatus;
+        if (procStatus === 'in_process') {
+            wrapper.style.display = 'flex';
+            wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+                onclick="event.stopPropagation(); dispatchSample(${productId}, this)">DISPATCH SAMPLE</button>`;
+        } else if (procStatus === 'dispatched') {
+            wrapper.style.display = 'flex';
+            wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
+                GIVE PROD QUOTE
+            </button>`;
+        } else if (procStatus === 'under_review') {
+            wrapper.style.display = 'flex';
+            wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+                onclick="event.stopPropagation(); openGiveProductionQuote(${productId})">GIVE PROD QUOTE</button>`;
+        } else {
+            wrapper.style.display = 'none';
+        }
     } else {
         wrapper.style.display = 'none';
     }

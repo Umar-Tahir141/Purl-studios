@@ -8,7 +8,8 @@
      <link rel="preload" href="{{ Vite::asset('resources/css/t-shirts.css') }}" as="style">
     @vite([
     'resources/css/t-shirts.css',
-    'resources/js/app.js'
+    'resources/js/app.js',
+    'resources/css/userdash.css',
 ])
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -183,7 +184,29 @@
 </div>
 
        @include('userdash-partials.library')
-       @include('userdash-partials.precure')
+
+<div id="panel-procurement" class="panel">
+
+    <turbo-frame id="procurement-panel">
+
+        <div class="products-loader">
+            <div class="loader-ring">
+                <div class="loader-dot"></div>
+            </div>
+
+            <div class="loader-text">
+                Loading procurement
+                <span class="dots">
+                    <span>.</span>
+                    <span>.</span>
+                    <span>.</span>
+                </span>
+            </div>
+        </div>
+
+    </turbo-frame>
+
+</div>
 
 
        <!-- /main -->
@@ -301,6 +324,10 @@ document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
             loadProducts();
         }
 
+        if(tab === 'procurement'){          // ← add this block
+            loadProcurement();
+        }
+
 
         document.getElementById('page-title').textContent = titles[tab] || tab;
 
@@ -374,10 +401,60 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeSidebar();
 });
 
+window._framePending = {};
+
+/** Registers a promise that resolves once `frameId`'s next load finishes. Must be called *before* setting .src / calling .reload(), so the listener is attached before the fetch fires. */
+
+
+window.beginFrameLoad = function (frameId) {
+    const frame = document.getElementById(frameId);
+    if (!frame) return;
+
+    window._framePending[frameId] = new Promise(resolve => {
+        const handler = (e) => {
+            if (e.target.id !== frameId) return;
+            frame.removeEventListener('turbo:frame-load', handler);
+            resolve();
+        };
+        frame.addEventListener('turbo:frame-load', handler);
+
+        setTimeout(() => { // safety fallback if the event never fires
+            frame.removeEventListener('turbo:frame-load', handler);
+            resolve();
+        }, 4000);
+    });
+};
+
 function loadProducts() {
     const frame = document.getElementById('products-panel');
+    const url = "{{ route('dashboard.products') }}";
 
-    frame.src = "{{ route('dashboard.products') }}";
+    window.beginFrameLoad('products-panel'); // register BEFORE triggering the fetch
+
+    if (frame.getAttribute('src') !== url) {
+        frame.src = url;
+    } else if (typeof frame.reload === 'function') {
+        frame.reload();
+    } else {
+        frame.removeAttribute('src');
+        frame.src = url;
+    }
+}
+
+function loadProcurement() {
+    const frame = document.getElementById('procurement-panel');
+    const url = "{{ route('dashboard.procurement') }}";
+
+    window.beginFrameLoad('procurement-panel'); // register BEFORE triggering the fetch
+
+    if (frame.getAttribute('src') !== url) {
+        frame.src = url;
+    } else if (typeof frame.reload === 'function') {
+        frame.reload();
+    } else {
+        frame.removeAttribute('src');
+        frame.src = url;
+    }
 }
 </script>
 <script>
@@ -394,8 +471,10 @@ function loadProducts() {
 </script>
 
  <script src="{{ asset('js/products-panel.js') }}"></script>   {{-- ADD THIS --}}
+ <script src="{{ asset('js/procurement-panel.js') }}"></script>
  <script>window.currentUserId = {{ auth()->id() }};</script>  {{-- WS --}}
 <script src="{{ asset('js/notifications.js') }}"></script>
+<script src="{{ asset('js/status-animations.js') }}"></script>  {{-- StatusAnimations --}}
  
  
 

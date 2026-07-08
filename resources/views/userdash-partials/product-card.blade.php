@@ -104,29 +104,31 @@
     {{ $product->status_label }}
 </span>
 </div>
-   @php
+  @php
     $rqMap = [
-        'pending'       => ['REQUEST QUOTE', false],
-        'request_quote' => ['UNDER REVIEW',  true],
-        'quoted'        => ['VIEW QUOTE',    false],
-        'sampling'      => ['SAMPLING',      true],
-        'production'    => ['PRODUCTION',    true],
+        'pending'       => ['REQUEST QUOTE',   false],
+        'request_quote' => ['UNDER REVIEW',    true],
+        'quoted'        => ['VIEW QUOTE',      false],
+        'sampling'      => ['IN PROCUREMENT',  false],   // ← changed from disabled
+        'production'    => ['PRODUCTION',      true],
     ];
     [$rqLabel, $rqDisabled] = $rqMap[$product->status] ?? ['REQUEST QUOTE', false];
 @endphp
 <div class="rq-wrapper" data-status="{{ $product->status }}"
      style="border-bottom-left-radius: 8px;border-bottom-right-radius: 8px; border-top:1px solid var(--border); display:flex; justify-content:center;">
-    <button style="width: 100%;"
-        class="rq-btn {{ $rqDisabled ? 'disabled' : '' }}"
-        {{ $rqDisabled ? 'disabled' : '' }}
-        @if($product->status === 'pending')
-            onclick="requestQuote({{ $product->id }}, this)"
-        @elseif($product->status === 'quoted')
-            onclick="viewQuote({{ $product->id }})"
-        @endif
-    >
-        {{ $rqLabel }}
-    </button>
+    <button style="width: 100%;border-top-right-radius:8px"
+   class="rq-btn rq-btn--{{ $product->status }} {{ $rqDisabled ? 'disabled' : '' }}"
+    {{ $rqDisabled ? 'disabled' : '' }}
+    @if($product->status === 'pending')
+        onclick="requestQuote({{ $product->id }}, this)"
+    @elseif($product->status === 'quoted')
+        onclick="viewQuote({{ $product->id }})"
+    @elseif($product->status === 'sampling')
+        onclick="goToProcurement({{ $product->id }})"
+    @endif
+>
+    {{ $rqLabel }}
+</button>
 </div>
 
 </div>

@@ -838,49 +838,59 @@ function syncProductUI(card, data) {
         });
     }
 
-    // ── REQUEST QUOTE BUTTON
-    const rqBtn = card.querySelector('.rq-btn');
-    if (rqBtn) {
-        rqBtn.disabled = false;
-        rqBtn.style.opacity = '1';
+   // ── REQUEST QUOTE BUTTON ─────────────────────────────────────────────
+const rqBtn = card.querySelector('.rq-btn');
+if (rqBtn) {
+    // Swap the status color class every time — this is the piece that
+    // was missing, which is why colors only ever "updated" on a hard refresh.
+    const STATUS_BTN_CLASSES = ['rq-btn--pending', 'rq-btn--request_quote', 'rq-btn--quoted', 'rq-btn--sampling', 'rq-btn--production'];
+    rqBtn.classList.remove(...STATUS_BTN_CLASSES);
+    rqBtn.classList.add(`rq-btn--${status}`);
 
-        switch (status) {
-            case 'pending':
-                rqBtn.textContent = 'REQUEST QUOTE';
-                rqBtn.onclick = () => requestQuote(id, rqBtn);
-                break;
+    switch (status) {
+        case 'pending':
+            rqBtn.textContent = 'REQUEST QUOTE';
+            rqBtn.classList.remove('disabled');
+            rqBtn.disabled = false;
+            rqBtn.onclick = () => requestQuote(id, rqBtn);
+            break;
 
-            case 'request_quote':
-                rqBtn.textContent = 'UNDER REVIEW';
-                rqBtn.disabled = true;
-                rqBtn.style.opacity = '0.5';
-                rqBtn.onclick = null;
-                break;
+        case 'request_quote':
+            rqBtn.textContent = 'UNDER REVIEW';
+            rqBtn.classList.add('disabled');
+            rqBtn.disabled = true;
+            rqBtn.onclick = null;
+            break;
 
-            case 'quoted':
-                rqBtn.textContent = 'VIEW QUOTE';
-                rqBtn.onclick = () => viewQuote(id);
-                break;
+        case 'quoted':
+            rqBtn.textContent = 'VIEW QUOTE';
+            rqBtn.classList.remove('disabled');
+            rqBtn.disabled = false;
+            rqBtn.onclick = () => viewQuote(id);
+            break;
 
-            case 'sampling':
-                rqBtn.textContent = 'SAMPLING';
-                rqBtn.disabled = true;
-                rqBtn.style.opacity = '0.5';
-                rqBtn.onclick = null;
-                break;
+        case 'sampling':
+            rqBtn.textContent = 'IN PROCUREMENT';
+            rqBtn.classList.remove('disabled');
+            rqBtn.disabled = false;
+            rqBtn.onclick = () => goToProcurement(id);
+            break;
 
-            case 'production':
-                rqBtn.textContent = 'PRODUCTION';
-                rqBtn.disabled = true;
-                rqBtn.style.opacity = '0.5';
-                rqBtn.onclick = null;
-                break;
+        case 'production':
+            rqBtn.textContent = 'PRODUCTION';
+            rqBtn.classList.add('disabled');
+            rqBtn.disabled = true;
+            rqBtn.onclick = null;
+            break;
 
-            default:
-                rqBtn.disabled = true;
-                rqBtn.onclick = null;
-        }
+        default:
+            rqBtn.classList.add('disabled');
+            rqBtn.disabled = true;
+            rqBtn.onclick = null;
     }
+    // no more manual rqBtn.style.opacity = ... anywhere — the .disabled
+    // class now owns all of that via CSS (see below).
+}
 
     const rqWrapper = card.querySelector('.rq-wrapper');
     if (rqWrapper) rqWrapper.dataset.status = status;
@@ -1060,4 +1070,21 @@ async function proceedForSampling(productId, amount) {
 
 function closeQuoteReceipt() {
     closeModal('modal-quote-receipt');
+}
+
+// PROCUREMENT LOGIC
+// ── Navigate to Procurement tab from a "sampling" product card ─────────────
+function goToProcurement(productId) {
+    const procTab = document.querySelector('.nav-item[data-tab="procurement"]');
+    if (procTab) procTab.click(); // triggers existing tab-switch logic + loadProcurement()
+
+    // Give the turbo-frame a moment to load, then scroll to + highlight the card
+    setTimeout(() => {
+        const card = document.querySelector(`#panel-procurement .product-card[data-product-id="${productId}"]`);
+        if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.boxShadow = '0 0 0 3px var(--purple-main)';
+            setTimeout(() => { card.style.boxShadow = ''; }, 1600);
+        }
+    }, 400);
 }

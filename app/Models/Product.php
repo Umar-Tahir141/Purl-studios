@@ -9,13 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    protected $fillable = [
-        'user_id', 'collection_id', 'name', 'product_type','quantity',
-        'gender', 'description',
-        'source_type', 'file_path', 'file_original_name',
-        'file_mime_type', 'status',
-        'stripe_checkout_session_id', 'sampling_payment_status',
-    ];
+   protected $fillable = [
+    'user_id', 'collection_id', 'name', 'product_type','quantity',
+    'gender', 'description',
+    'source_type', 'file_path', 'file_original_name',
+    'file_mime_type', 'status',
+    'stripe_checkout_session_id', 'sampling_payment_status',
+    'procurement_status', // ← add this
+];
 
     public function user(): BelongsTo
     {
@@ -85,6 +86,31 @@ public function getStatusClassAttribute(): string
         'sampling' => 'badge-sampling',
         'production' => 'badge-production',
         default => 'badge-pending',
+    };
+}
+
+// ── PROCUREMENT STATUS ──────────────────────────────────────
+public function getProcurementStatusLabelAttribute(): string
+{
+    return match ($this->procurement_status) {
+        'in_process'   => 'In Process',
+        'dispatched'   => 'Dispatched',
+        'under_review' => 'Under Review',
+        'quoted'       => 'Quoted',
+        'completed'    => 'Completed',
+        default        => 'In Process',
+    };
+}
+
+public function getProcurementStatusClassAttribute(): string
+{
+    return match ($this->procurement_status) {
+        'in_process'   => 'badge-pending',
+        'dispatched'   => 'badge-quoting',
+        'under_review' => 'badge-review',
+        'quoted'       => 'badge-quoted',
+        'completed'    => 'badge-production',
+        default        => 'badge-pending',
     };
 }
 

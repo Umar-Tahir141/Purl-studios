@@ -291,6 +291,36 @@ Route::middleware('auth')->group(function () {
 Route::post('/stripe/webhook', [StripeCheckoutController::class, 'handleWebhook'])
     ->name('stripe.webhook');
 
+// Procurement Routes
+use App\Http\Controllers\Dashboard\ProcurementController;
+
+Route::middleware(['auth', 'account.active'])->group(function () {
+    Route::get('/dashboard/procurement', [ProcurementController::class, 'index'])
+        ->name('dashboard.procurement');
+
+    Route::post('/dashboard/products/{product}/request-production-quote', [QuotationController::class, 'requestProductionQuote'])
+        ->name('dashboard.products.request-production-quote');
+});
+
+
+// faculty procurement status routes
+
+Route::middleware(['auth', 'role:faculty', 'account.active'])
+    ->prefix('faculty/dashboard')
+    ->name('faculty.dashboard.')
+    ->group(function () {
+        // ...your existing routes stay as-is
+
+        Route::patch('/products/{product}/dispatch', [FacultyDashboardController::class, 'dispatchSample'])
+            ->name('products.dispatch');
+
+        Route::get('/products/{product}/production-quote', [FacultyDashboardController::class, 'productionQuoteBuilder'])
+            ->name('products.production-quote');
+
+        Route::post('/products/{product}/production-quote', [FacultyDashboardController::class, 'storeProductionQuote'])
+            ->name('products.production-quote.store');
+    });
+
 
 
 

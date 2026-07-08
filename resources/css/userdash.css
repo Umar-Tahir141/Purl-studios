@@ -1811,3 +1811,13 @@ body {
     white-space: nowrap;
     flex-shrink: 0;
 }
+
+/* ANIMATIONS FOR NOTIF ROUTES TO PRODUCT SHOW */
+.notif-highlight { animation: notifHighlightRing 4.5s ease-out; }
+@keyframes notifHighlightRing {
+    0%   { box-shadow: 0 0 0 0 rgba(92,47,212,0.55); }
+    12%  { box-shadow: 0 0 0 14px rgba(92,47,212,0); }
+    24%  { box-shadow: 0 0 0 0 rgba(92,47,212,0.55); }
+    36%  { box-shadow: 0 0 0 14px rgba(92,47,212,0); }
+    100% { box-shadow: 0 0 0 0 rgba(92,47,212,0); }
+}
