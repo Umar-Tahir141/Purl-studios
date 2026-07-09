@@ -16,7 +16,33 @@ class Product extends Model
     'file_mime_type', 'status',
     'stripe_checkout_session_id', 'sampling_payment_status',
     'procurement_status', // ← add this
+    'shipping_address',
 ];
+
+ /**
+     * The attributes that should be cast.
+     */
+    protected $casts = [
+        'shipping_address' => 'array', // ← ADD THIS — auto JSON encode/decode
+    ];
+
+    /**
+ * Get a formatted multi-line shipping address string.
+ */
+public function getFormattedShippingAddressAttribute(): ?string
+{
+    if (!$this->shipping_address) return null;
+
+    $parts = array_filter([
+        $this->shipping_address['name'] ?? null,
+        $this->shipping_address['line1'] ?? null,
+        $this->shipping_address['line2'] ?? null,
+        ($this->shipping_address['city'] ?? null) . ', ' . ($this->shipping_address['state'] ?? null) . ' ' . ($this->shipping_address['postal_code'] ?? null),
+        $this->shipping_address['country'] ?? null,
+    ]);
+
+    return implode("\n", $parts);
+}
 
     public function user(): BelongsTo
     {

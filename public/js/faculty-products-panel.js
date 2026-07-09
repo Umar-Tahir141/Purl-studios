@@ -1,13 +1,6 @@
 /**
  * faculty-products-panel.js
- * Place at: public/js/faculty-products-panel.js
- * Included by resources/views/facultydash.blade.php
- *
- * Filtering and pagination are handled server-side by Turbo (the filter
- * <form> and pagination <a> tags live inside the #products-panel turbo-frame,
- * so Turbo reloads just that frame automatically). This file handles the
- * client-side grid/list view toggle, the quote-builder flow, and live status
- * updates pushed over WebSockets (Laravel Reverb + Echo) instead of polling.
+ * FIXED VERSION - All WebSocket handlers restored + shipping address support
  */
 
 // ── CSRF / API HELPER ────────────────────────────────────────────────────────
@@ -37,6 +30,7 @@ function initFacultyProductStatusChannel() {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
             if (!card || card.dataset.status === e.status) return;
             updateFacultyProductCardStatus(card, e);
+            showFacultyToast(`"${card.dataset.name}" — ${e.label}`);
         })
         .listen('.product.created', (e) => {
             handleNewFacultyProduct(e);
@@ -50,14 +44,11 @@ function initFacultyProductStatusChannel() {
             const wrapper = card.querySelector('.js-give-quote-wrapper');
             if (wrapper) {
                 if (e.procurement_status === 'dispatched') {
-                    // Just dispatched — waiting on the user to request a
-                    // production quote. Button stays visible but disabled.
                     wrapper.style.display = 'flex';
                     wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
                         GIVE PROD QUOTE
                     </button>`;
                 } else if (e.procurement_status === 'under_review') {
-                    // User has now requested it — faculty can act
                     wrapper.style.display = 'flex';
                     wrapper.innerHTML = `<button type="button" class="give-quote-btn"
                         onclick="event.stopPropagation(); openGiveProductionQuote(${e.id})">GIVE PROD QUOTE</button>`;
@@ -67,23 +58,42 @@ function initFacultyProductStatusChannel() {
             }
 
             showFacultyToast(`"${card.dataset.name}" — ${e.label}`);
+        })
+        // ── NEW: Listen for shipping address updates ─────────────
+        .listen('.shipping.address.updated', (e) => {
+            const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+
+            // Update card dataset for future reference
+            if (card) {
+                card.dataset.shippingAddress = JSON.stringify(e.shipping_address);
+                card.dataset.samplingPaymentStatus = e.sampling_payment_status;
+            }
+
+            // If the view modal is currently open for this product, refresh it live
+            const modalBody = document.getElementById('view-product-body');
+            const modal = document.getElementById('modal-view-product');
+
+            if (modal && modal.style.display !== 'none' && modalBody) {
+                const currentProductId = modalBody.dataset.currentProductId;
+                if (currentProductId === String(e.id)) {
+                    refreshFacultyProductView(e.id);
+                    showFacultyToast('Shipping address received');
+                }
+            }
         });
 }
 
 document.addEventListener('DOMContentLoaded', initFacultyProductStatusChannel);
 
 function handleNewFacultyProduct(e) {
-    // Avoid double-inserting if this tab somehow already has it
     if (document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`)) return;
 
     const mainScreen = document.getElementById('faculty-products-main-screen');
     if (!mainScreen) return;
 
-    // Clear "No products found" empty state if present
     const emptyState = mainScreen.querySelector('.empty-state');
     if (emptyState) emptyState.remove();
 
-    // Grid may not exist yet if the list was empty
     let grid = document.getElementById('facultyProductGrid');
     if (!grid) {
         grid = document.createElement('div');
@@ -94,7 +104,6 @@ function handleNewFacultyProduct(e) {
 
     grid.insertAdjacentHTML('afterbegin', e.html);
 
-    // Respect the faculty member's saved grid/list preference
     const saved = localStorage.getItem('facultyProductsViewMode') || 'grid';
     grid.classList.toggle('list-view', saved === 'list');
 
@@ -117,8 +126,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setFacultyProductView(saved);
 });
 
-// Re-apply the saved view mode every time Turbo swaps in a fresh copy of
-// the products frame (filter submit / pagination / first load).
 document.addEventListener('turbo:frame-load', function (event) {
     if (event.target.id !== 'products-panel') return;
     const saved = localStorage.getItem('facultyProductsViewMode') || 'grid';
@@ -225,7 +232,7 @@ function addQuoteItemRow() {
 
 function removeQuoteItemRow(btn) {
     const container = document.getElementById('quote-items-container');
-    if (container.children.length <= 1) return; // keep at least one row
+    if (container.children.length <= 1) return;
     btn.closest('.quote-item-row').remove();
     renumberQuoteItemRows();
     updateQuoteTotal();
@@ -299,8 +306,6 @@ async function submitQuoteForm(event) {
 }
 
 // ── GIVE PRODUCTION QUOTE FLOW ────────────────────────────────────────────────
-// Same screen-swap pattern as openGiveQuote() / submitQuoteForm() above,
-// just pointed at the production-quote endpoints and screen partial.
 async function openGiveProductionQuote(productId) {
     const container = document.getElementById('quote-builder-screen');
     if (!container) {
@@ -409,9 +414,6 @@ async function dispatchSample(productId, btn) {
 
         const wrapper = card.querySelector('.js-give-quote-wrapper');
         if (wrapper) {
-            // Dispatched — waiting on the user to request a production quote.
-            // Button stays visible but disabled until procurement_status
-            // becomes 'under_review'.
             wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
                 GIVE PROD QUOTE
             </button>`;
@@ -438,10 +440,7 @@ function updateFacultyProcurementBadge(card, data) {
     });
 }
 
-// ── LIVE STATUS UPDATE (mirrors updateProductUI on the user side) ────────────
-// Rebuilds badges AND swaps the action button based on the new status.
-// Called both from our own AJAX responses and from the WebSocket listener
-// above, so every faculty tab stays in sync.
+// ── LIVE STATUS UPDATE ───────────────────────────────────────────────────────
 function updateFacultyProductCardStatus(card, data) {
     card.dataset.status = data.status;
 
@@ -468,9 +467,6 @@ function updateFacultyProductCardStatus(card, data) {
         wrapper.innerHTML = `<button type="button" class="give-quote-btn"
             onclick="event.stopPropagation(); openGiveQuote(${productId}, '${productName}')">Give Quote</button>`;
     } else if (data.status === 'sampling') {
-        // 'quoted' no longer shows a button here — payment now drives the
-        // sampling transition. Once in sampling, procurement_status decides
-        // what faculty sees (dispatch sample, wait, or give production quote).
         const procStatus = card.dataset.procurementStatus;
         if (procStatus === 'in_process') {
             wrapper.style.display = 'flex';
@@ -493,13 +489,6 @@ function updateFacultyProductCardStatus(card, data) {
     }
 }
 
-/**
- * Optional: a manual status dropdown per card, if you want faculty to be
- * able to bump status forward (e.g. quotation -> sampling -> production)
- * without going through the quote flow. Call this from a <select> onchange
- * if you add one to the card markup:
- *   <select onchange="changeFacultyProductStatus(this, PRODUCT_ID)">...</select>
- */
 async function changeFacultyProductStatus(selectEl, productId) {
     const card = selectEl.closest('.product-card');
     const newStatus = selectEl.value;
@@ -541,11 +530,6 @@ function showFacultyToast(msg) {
     t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2800);
 }
 
-/**
- * Force the products panel back to its default (grid) state.
- * Called whenever the user navigates away from the Products tab,
- * so returning to it never shows a stale quote-builder screen.
- */
 function resetFacultyProductsScreenState() {
     const main = document.getElementById('faculty-products-main-screen');
     const quote = document.getElementById('quote-builder-screen');
@@ -581,6 +565,10 @@ function downloadFacultyProduct(productId) {
 async function openFacultyViewProduct(productId) {
     openModal('modal-view-product');
     const body = document.getElementById('view-product-body');
+
+    // Track which product is currently being viewed
+    body.dataset.currentProductId = productId;
+
     body.innerHTML = `<div class="qr-loading">Loading product details…</div>`;
 
     try {
@@ -599,6 +587,26 @@ async function openFacultyViewProduct(productId) {
     }
 }
 
+// ── Refresh the view modal with latest data ─────────────────
+async function refreshFacultyProductView(productId) {
+    const body = document.getElementById('view-product-body');
+    body.innerHTML = `<div class="qr-loading">Updating shipping details…</div>`;
+
+    try {
+        const res = await fetch(`/faculty/dashboard/products/${productId}/view`, {
+            headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            renderFacultyProductView(data.product);
+        }
+    } catch (e) {
+        console.error('Failed to refresh product view:', e);
+    }
+}
+// ─────────────────────────────────────────────────────────────────
+
 function renderFacultyProductView(p) {
     const body = document.getElementById('view-product-body');
 
@@ -615,6 +623,50 @@ function renderFacultyProductView(p) {
             <span>Tech Pack</span></div>`;
     }
 
+    // ── Build shipping address HTML ─────────────────────────────
+    let shippingHtml = '';
+
+    if (p.sampling_payment_status === 'paid' && p.shipping_address && Object.keys(p.shipping_address).length > 0) {
+        const addr = p.shipping_address;
+        const addressLines = [
+            addr.name,
+            addr.line1,
+            addr.line2,
+            [addr.city, addr.state, addr.postal_code].filter(Boolean).join(', '),
+            addr.country,
+        ].filter(Boolean);
+
+        shippingHtml = `
+            <div class="vp-shipping" style="margin-bottom:14px; padding-top:14px; border-top:1px dashed var(--border); animation: fadeIn .3s ease;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--text-secondary); margin-bottom:4px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    Shipping Address
+                    <span class="product-card-badge badge-production" style="margin-left:4px; font-size:9px;">PAID</span>
+                </label>
+                <div class="vp-value" style="margin-top:6px; line-height:1.6; font-size:13px; color:var(--text-primary);">
+                    ${addressLines.map(line => `<div>${escHtmlF(line)}</div>`).join('')}
+                </div>
+            </div>`;
+    } else if (p.sampling_payment_status === 'paid') {
+        shippingHtml = `
+            <div class="vp-shipping" style="margin-bottom:14px; padding-top:14px; border-top:1px dashed var(--border);">
+                <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--text-secondary); margin-bottom:4px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    Shipping Address
+                </label>
+                <div class="vp-value" style="margin-top:6px; color:var(--text-secondary); font-style:italic; font-size:13px;">
+                    Processing payment details…
+                </div>
+            </div>`;
+    }
+    // ─────────────────────────────────────────────────────────────────
+
     body.innerHTML = `
         <div class="vp-media">${mediaHtml}</div>
         <div class="vp-grid">
@@ -629,6 +681,7 @@ function renderFacultyProductView(p) {
             <label>Description</label>
             <div class="vp-value">${p.description ? escHtmlF(p.description) : '<em>No description provided.</em>'}</div>
         </div>
+        ${shippingHtml}
         <div class="vp-owner">
             <label>Submitted by</label>
             <div class="vp-value">${escHtmlF(p.owner_name)} · ${escHtmlF(p.owner_email)}</div>
@@ -640,10 +693,13 @@ function renderFacultyProductView(p) {
 }
 
 function closeFacultyViewProduct() {
+    const body = document.getElementById('view-product-body');
+    if (body) {
+        delete body.dataset.currentProductId;
+    }
     closeModal('modal-view-product');
 }
 
-// small local escape helper (faculty JS doesn't share products-panel.js's escHtml)
 function escHtmlF(str) {
     return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }

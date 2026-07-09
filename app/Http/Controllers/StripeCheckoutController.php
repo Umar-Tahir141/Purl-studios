@@ -14,6 +14,9 @@ use Stripe\Exception\SignatureVerificationException;
 use App\Models\Notification;
 use App\Events\NotificationCreated;
 use App\Services\NotificationService;
+use App\Events\ShippingAddressUpdated;
+use App\Events\ProductStatusUpdated;
+use App\Events\ProductProcurementStatusUpdated;
 
 
 class StripeCheckoutController extends Controller
@@ -23,11 +26,6 @@ class StripeCheckoutController extends Controller
         Stripe::setApiKey(config('services.stripe.secret'));
     }
 
-    /**
-     * Create a one-time payment Checkout Session for "Proceed for Sampling".
-     * Amount is derived server-side from the actual Quotation record —
-     * the client no longer sends (or is trusted for) an amount.
-     */
     public function createSession(Request $request, Product $product)
     {
         abort_unless($product->user_id === Auth::id(), 403);
@@ -62,17 +60,21 @@ class StripeCheckoutController extends Controller
 
         $session = Session::create([
             'payment_method_types' => ['card'],
-            'mode' => 'payment', // one-time payment, not subscription
+            'mode' => 'payment',
             'line_items' => [[
                 'price_data' => [
                     'currency' => 'usd',
-                    'unit_amount' => (int) round($amount * 100), // cents
+                    'unit_amount' => (int) round($amount * 100),
                     'product_data' => [
                         'name' => 'Sampling Fee — ' . $product->name,
                     ],
                 ],
                 'quantity' => 1,
             ]],
+            'shipping_address_collection' => [
+                'allowed_countries' => ['US', 'CA', 'GB', 'PK', 'BD', 'IN', 'AU', 'DE', 'FR'],
+            ],
+            'customer_email' => Auth::user()->email ?? null,
             'metadata' => [
                 'product_id'    => $product->id,
                 'quotation_id'  => $quotation->id,
@@ -81,7 +83,7 @@ class StripeCheckoutController extends Controller
             ],
             'success_url' => route('products.checkout.success') . '?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url'  => route('products.checkout.cancel') . '?product_id=' . $product->id,
-            'expires_at'  => now()->addMinutes(30)->timestamp, // Stripe minimum is 30 mins
+            'expires_at'  => now()->addMinutes(30)->timestamp,
         ]);
 
         $product->update([
@@ -97,7 +99,6 @@ class StripeCheckoutController extends Controller
 
     public function success(Request $request)
     {
-        // Real confirmation happens via webhook. This is just the browser redirect.
         return redirect('/dashboard')->with('status', 'Payment received! We\'ll begin preparing your sample shortly.');
     }
 
@@ -106,10 +107,6 @@ class StripeCheckoutController extends Controller
         return redirect('/dashboard')->with('status', 'Checkout was cancelled — no charge was made.');
     }
 
-    /**
-     * Handles: checkout.session.completed, checkout.session.expired,
-     * checkout.session.async_payment_failed (and payment_intent.payment_failed as a fallback).
-     */
     public function handleWebhook(Request $request)
     {
         $payload = $request->getContent();
@@ -127,24 +124,17 @@ class StripeCheckoutController extends Controller
         }
 
         switch ($event->type) {
-
             case 'checkout.session.completed':
                 $this->markPaid($event->data->object);
                 break;
-
             case 'checkout.session.expired':
                 $this->markExpired($event->data->object);
                 break;
-
             case 'checkout.session.async_payment_failed':
             case 'payment_intent.payment_failed':
                 $this->markFailed($event->data->object);
                 break;
-
             default:
-                // Other selected events (e.g. payment_intent.succeeded) can be
-                // safely ignored here since checkout.session.completed is the
-                // authoritative "paid" event for Checkout Sessions.
                 break;
         }
 
@@ -154,11 +144,7 @@ class StripeCheckoutController extends Controller
     private function findProductFromMetadata($object)
     {
         $productId = $object->metadata->product_id ?? null;
-
-        if (!$productId) {
-            return null;
-        }
-
+        if (!$productId) return null;
         return Product::find($productId);
     }
 
@@ -167,14 +153,50 @@ class StripeCheckoutController extends Controller
     $product = $this->findProductFromMetadata($session);
     if (!$product) return;
 
+    // ── CORRECT SHIPPING EXTRACTION ─────────────────────────────
+    // Stripe stores address in customer_details->address (StripeObject)
+    // MUST use direct property access, NOT (array) cast
+    $shippingAddress = null;
+
+    if (isset($session->customer_details) && is_object($session->customer_details)) {
+        $details = $session->customer_details;
+        $name    = $details->name ?? null;
+        $address = $details->address ?? null;
+
+        if ($address && is_object($address)) {
+            $shippingAddress = [
+                'name'        => $name,
+                'line1'       => $address->line1 ?? null,
+                'line2'       => $address->line2 ?? null,
+                'city'        => $address->city ?? null,
+                'state'       => $address->state ?? null,
+                'postal_code' => $address->postal_code ?? null,
+                'country'     => $address->country ?? null,
+            ];
+        }
+    }
+    // ─────────────────────────────────────────────────────────────
+
     $product->update([
         'sampling_payment_status' => 'paid',
-        'status' => 'sampling',
-        'procurement_status' => 'in_process',
+        'status'                  => 'sampling',
+        'procurement_status'      => 'in_process',
+        'shipping_address'        => $shippingAddress,
     ]);
 
-    Log::info("Product {$product->id} payment confirmed via Stripe.");
+    // ── BROADCAST to faculty: shipping address ──────────────────
+    event(new ShippingAddressUpdated($product));
+    // ─────────────────────────────────────────────────────────────
 
+    // ── BROADCAST to user + faculty: status changed ────────────
+    event(new ProductStatusUpdated($product));
+    // ─────────────────────────────────────────────────────────────
+
+    Log::info("Product {$product->id} payment confirmed via Stripe.", [
+        'shipping_address' => $shippingAddress,
+    ]);
+
+    // ── User notification: Payment Successful ────────────────────
     $notification = Notification::create([
         'user_id'    => $product->user_id,
         'type'       => 'payment_success',
@@ -185,10 +207,9 @@ class StripeCheckoutController extends Controller
 
     event(new NotificationCreated($notification));
 
-    // ── Notify all faculty as well ────────────────────────────────────────
+    // ── Faculty notification: Sample Payment Received ──────────
     try {
         $product->loadMissing('user.profile');
-
         $payerName = trim(
             ($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')
         ) ?: ($product->user->email ?? 'A user');
@@ -206,48 +227,47 @@ class StripeCheckoutController extends Controller
     }
 }
 
-   private function markExpired($session)
-{
-    $product = $this->findProductFromMetadata($session);
-    if (!$product) return;
+    private function markExpired($session)
+    {
+        $product = $this->findProductFromMetadata($session);
+        if (!$product) return;
 
-    // Only downgrade if it wasn't already paid by another completed event
-    if ($product->sampling_payment_status !== 'paid') {
-        $product->update(['sampling_payment_status' => 'expired']);
+        if ($product->sampling_payment_status !== 'paid') {
+            $product->update(['sampling_payment_status' => 'expired']);
 
-        Log::info("Product {$product->id} checkout session expired.");
+            Log::info("Product {$product->id} checkout session expired.");
 
-        $notification = Notification::create([
-            'user_id'    => $product->user_id,
-            'type'       => 'payment_expired',
-            'title'      => 'Checkout Session Expired',
-            'body'       => "Your checkout session for product #{$product->id} \"{$product->name}\" has expired. Please try the payment again.",
-            'product_id' => $product->id,
-        ]);
+            $notification = Notification::create([
+                'user_id'    => $product->user_id,
+                'type'       => 'payment_expired',
+                'title'      => 'Checkout Session Expired',
+                'body'       => "Your checkout session for product #{$product->id} \"{$product->name}\" has expired. Please try the payment again.",
+                'product_id' => $product->id,
+            ]);
 
-        event(new NotificationCreated($notification));
+            event(new NotificationCreated($notification));
+        }
     }
-}
 
-private function markFailed($object)
-{
-    $product = $this->findProductFromMetadata($object);
-    if (!$product) return;
+    private function markFailed($object)
+    {
+        $product = $this->findProductFromMetadata($object);
+        if (!$product) return;
 
-    if ($product->sampling_payment_status !== 'paid') {
-        $product->update(['sampling_payment_status' => 'failed']);
+        if ($product->sampling_payment_status !== 'paid') {
+            $product->update(['sampling_payment_status' => 'failed']);
 
-        Log::info("Product {$product->id} payment failed.");
+            Log::info("Product {$product->id} payment failed.");
 
-        $notification = Notification::create([
-            'user_id'    => $product->user_id,
-            'type'       => 'payment_failed',
-            'title'      => 'Payment Failed',
-            'body'       => "Your payment for product #{$product->id} \"{$product->name}\" could not be processed. Please try again.",
-            'product_id' => $product->id,
-        ]);
+            $notification = Notification::create([
+                'user_id'    => $product->user_id,
+                'type'       => 'payment_failed',
+                'title'      => 'Payment Failed',
+                'body'       => "Your payment for product #{$product->id} \"{$product->name}\" could not be processed. Please try again.",
+                'product_id' => $product->id,
+            ]);
 
-        event(new NotificationCreated($notification));
+            event(new NotificationCreated($notification));
+        }
     }
-}
 }

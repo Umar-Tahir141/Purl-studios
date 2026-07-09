@@ -229,6 +229,10 @@ public function showProduct(Product $product)
             'owner_name'   => trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown',
             'owner_email'  => $product->user->email ?? '—',
             'created_at'   => optional($product->created_at)->format('M d, Y'),
+            // ── NEW: Shipping Address ─────────────────────────
+            'shipping_address' => $product->shipping_address, // array via $casts
+            'sampling_payment_status' => $product->sampling_payment_status,
+            // ──────────────────────────────────────────────────
         ],
     ]);
 }
