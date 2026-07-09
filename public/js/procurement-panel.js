@@ -71,7 +71,7 @@ function syncProcurementUI(card, data) {
             btn.onclick = () => getProdQuote(card.dataset.productId, btn);
             break;
         case 'under_review':
-            btn.textContent = 'UNDER REVIEW';
+            btn.textContent = 'AWAITING PROD QUOTE';
             break;
         case 'quoted':
             btn.textContent = 'VIEW PROD QUOTE';

@@ -3,7 +3,7 @@
     $pqMap = [
         'in_process'   => ['AWAITING DISPATCH', true],
         'dispatched'   => ['GET PROD QUOTE', false],
-        'under_review' => ['UNDER REVIEW',   true],
+        'under_review' => ['AWAITING PROD QUOTE',   true],
         'quoted'       => ['VIEW PROD QUOTE',true], // wired up later
         'completed'    => ['COMPLETED',      true],
     ];
