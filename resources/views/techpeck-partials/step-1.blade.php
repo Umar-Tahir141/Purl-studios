@@ -1,0 +1,34 @@
+{{-- resources/views/techpeck-partials/step-1.blade.php --}}
+{{-- Tech Pack Builder — STEP 1: Fabric --}}
+{{-- Rendered/controlled entirely by resources/js/step-1.js (window.TPStep1) --}}
+
+<div class="tp-panel active" data-panel="bom">
+
+    <div class="tp-panel-head">
+        <h3>Fabric</h3>
+        <p>Add every fabric used in this product — its composition, weight, placement, and color.</p>
+    </div>
+
+    {{-- Toolbar --}}
+    <div class="tp-fabric-toolbar">
+        <button type="button" class="btn-outline" onclick="TPStep1.addFabricRow()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Another Fabric
+        </button>
+    </div>
+
+    {{-- Fabric + merged Custom Material rows render here --}}
+    <div class="tp-fabric-rows" id="tp-fabric-rows"></div>
+
+    {{-- Trigger for the Custom Material draft --}}
+    <div class="tp-custom-material-toggle">
+        <button type="button" class="btn-custom-request" onclick="TPStep1.toggleCustomMaterialDraft()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Custom Material
+        </button>
+    </div>
+
+    {{-- Custom Material draft form renders here (hidden until toggled) --}}
+    <div class="tp-custom-material-draft" id="tp-custom-material-draft" style="display:none;"></div>
+
+</div>

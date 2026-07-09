@@ -25,6 +25,7 @@ export default defineConfig({
                 'resources/js/gallery.js',
                 'resources/js/merchandise.js',
                 'resources/js/techpeck.js',
+                'resources/js/step-1.js',
             ],
             refresh: true,
         }),
