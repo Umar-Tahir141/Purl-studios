@@ -1097,3 +1097,46 @@ function goToProcurement(productId) {
         }
     }, 400);
 }
+
+// ── SEARCH (by name or ID) ───────────────────────────────────────────────────
+
+// ── SEARCH (by name or ID) ───────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', bindProductSearch);
+document.addEventListener('turbo:frame-load', (e) => {
+    if (e.target.id !== 'products-panel') return;
+    bindProductSearch();
+});
+
+function bindProductSearch() {
+    const searchInput = document.getElementById('productSearch');
+    if (!searchInput || searchInput.dataset.bound) return;
+    searchInput.dataset.bound = '1';
+    searchInput.addEventListener('input', () => filterProductCards(searchInput.value));
+}
+
+function filterProductCards(query) {
+    const q = query.trim().toLowerCase();
+
+    document.querySelectorAll('#panel-products .collection-group').forEach(group => {
+        let anyVisible = false;
+
+        group.querySelectorAll('.product-card').forEach(card => {
+            const name = (card.dataset.name || '').toLowerCase();
+            const id   = String(card.dataset.productId || '');
+            const matches = !q || name.includes(q) || id === q || id.includes(q);
+
+            card.style.display = matches ? '' : 'none';
+            if (matches) anyVisible = true;
+        });
+
+        if (q) {
+            group.style.display = anyVisible ? '' : 'none';
+            const body = group.querySelector('.collection-body');
+            if (anyVisible && body && !body.classList.contains('open')) {
+                toggleCollection(group.querySelector('.collection-header'));
+            }
+        } else {
+            group.style.display = '';
+        }
+    });
+}

@@ -300,6 +300,9 @@ Route::middleware(['auth', 'account.active'])->group(function () {
 
     Route::post('/dashboard/products/{product}/request-production-quote', [QuotationController::class, 'requestProductionQuote'])
         ->name('dashboard.products.request-production-quote');
+
+        Route::get('/dashboard/products/{product}/production-quote', [QuotationController::class, 'showProduction'])
+    ->name('dashboard.products.production-quote.show');
 });
 
 

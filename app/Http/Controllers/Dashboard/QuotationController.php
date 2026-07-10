@@ -8,6 +8,7 @@ use App\Models\Quotation;
 use Illuminate\Support\Facades\Auth;
 use App\Events\ProductProcurementStatusUpdated;
 use App\Services\NotificationService;
+use App\Models\ProductionQuotation;
 
 class QuotationController extends Controller
 {
@@ -126,4 +127,38 @@ class QuotationController extends Controller
             'class' => $product->procurement_status_class,
         ]);
     }
+
+    public function showProduction(Product $product)
+{
+    abort_unless($product->user_id === Auth::id(), 403);
+
+    $quotation = ProductionQuotation::where('product_id', $product->id)
+        ->where('user_id', Auth::id())
+        ->first();
+
+    if (!$quotation) {
+        return response()->json([
+            'success' => false,
+            'message' => 'No production quote found for this product yet.',
+        ], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'product' => [
+            'id'       => $product->id,
+            'name'     => $product->name,
+            'type'     => $product->product_type,
+            'quantity' => $product->quantity,
+        ],
+        'items' => collect($quotation->items)->map(fn ($item, $i) => [
+            'id'         => $i + 1,
+            'label'      => $item['label'],
+            'asset_name' => $item['asset_name'],
+            'price'      => (float) $item['price'],
+        ])->values(),
+        'total'     => (float) $quotation->total_price,
+        'quoted_at' => optional($quotation->created_at)->format('M d, Y \a\t h:i A'),
+    ]);
+}
 }

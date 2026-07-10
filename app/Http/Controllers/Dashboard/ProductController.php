@@ -257,7 +257,7 @@ return back()->with('success', 'Product saved.');
 // GETTING THE STATUS OF PRODUCT AND RETURNING JSON
 
 
-   public function requestQuote(Product $product)
+  public function requestQuote(Product $product)
 {
     $this->authorizeOwner($product);
 
@@ -270,6 +270,19 @@ return back()->with('success', 'Product saved.');
 
     $product->update(['status' => 'request_quote']);
     event(new ProductStatusUpdated($product));
+
+    try {
+        NotificationService::notifyAllFaculty(
+            'sample_quote_requested_faculty',
+            'Sample Quote Requested',
+            "Product #{$product->id} \"{$product->name}\" has requested a sample quote.",
+            $product->id
+        );
+    } catch (\Throwable $e) {
+        \Log::error('Sample-quote-requested notification failed: ' . $e->getMessage(), [
+            'product_id' => $product->id,
+        ]);
+    }
 
     return response()->json([
         'success' => true,

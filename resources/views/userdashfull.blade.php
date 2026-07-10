@@ -290,6 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script>
 /* ── Tab switching ── */
+/* ── Tab switching ── */
 const titles = {
     dashboard:   'Brand Dashboard',
     chat:        'Messages',
@@ -298,40 +299,47 @@ const titles = {
     procurement: 'Procurement',
 };
 
+function activateTab(tab, { persist = true } = {}) {
+    const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
+    if (!btn) return;
+
+    document.querySelectorAll('.nav-item')
+        .forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('.panel')
+        .forEach(p => p.classList.remove('active'));
+
+    const panel = document.getElementById('panel-' + tab);
+    if (panel) {
+        panel.classList.add('active');
+    }
+
+    if (tab === 'products') {
+        loadProducts();
+    }
+
+    if (tab === 'procurement') {
+        loadProcurement();
+    }
+
+    document.getElementById('page-title').textContent = titles[tab] || tab;
+
+    if (persist) {
+        localStorage.setItem('activeDashboardTab', tab);
+    }
+}
+
 document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});
 
-        const tab = btn.dataset.tab;
-
-        document.querySelectorAll('.nav-item')
-            .forEach(b => b.classList.remove('active'));
-
-        btn.classList.add('active');
-
-
-        document.querySelectorAll('.panel')
-            .forEach(p => p.classList.remove('active'));
-
-
-        const panel = document.getElementById('panel-' + tab);
-
-        if(panel){
-            panel.classList.add('active');
-        }
-
-
-        if(tab === 'products'){
-            loadProducts();
-        }
-
-        if(tab === 'procurement'){          // ← add this block
-            loadProcurement();
-        }
-
-
-        document.getElementById('page-title').textContent = titles[tab] || tab;
-
-    });
+/* ── Restore last active tab after a refresh ── */
+document.addEventListener('DOMContentLoaded', () => {
+    const savedTab = localStorage.getItem('activeDashboardTab');
+    if (savedTab && savedTab !== 'dashboard' && document.getElementById('panel-' + savedTab)) {
+        activateTab(savedTab, { persist: false });
+    }
 });
 
 /* ── Mobile sidebar ── */
