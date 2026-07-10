@@ -458,14 +458,14 @@
 <style>
 #panel-products .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 16px;
     padding: 4px 0;
 }
 #panel-products .product-card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px 12px 0;
+    border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
     transition: box-shadow .18s, transform .15s;
@@ -702,22 +702,7 @@ textarea.form-input { line-height:1.5; }
     color: #6b7280;
 }
 
-/* .rq-btn {
-    padding: 7.4px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-    border: 1px solid var(--purple-main);
-    background: var(--purple-main);
-    color: #fff;
-    cursor: pointer;
-    transition: 0.2s;
-} */
 
-/* .rq-btn:hover {
-    opacity: 0.9;
-} */
 
 
 
@@ -777,28 +762,52 @@ textarea.form-input { line-height:1.5; }
 }
 
 /* ALL RQBUTTON CSS */
-
 .rq-btn {
-    position: relative;
-    color:white;
-    padding:10px 0;
-    text-transform: uppercase;
-    letter-spacing: .6px;
-    font-weight: 700;
-    box-shadow: 0 2px 8px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.25);
-    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
-    border: none !important;
+    align-items: center;
+  appearance: none;
+  background-image: radial-gradient(100% 100% at 100% 0, #5adaff 0, #5468ff 100%);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: rgba(45, 35, 66, .4) 0 2px 4px,rgba(45, 35, 66, .3) 0 7px 13px -3px,rgba(58, 65, 111, .5) 0 -3px 0 inset !important;
+  box-sizing: border-box;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: "poppins",sans-serif;
+  height: 48px;
+  width: 95% !important;
+  justify-content: center;
+  line-height: 1;
+  letter-spacing: 1px;
+  list-style: none;
+  overflow: hidden;
+  padding-left: 16px;
+  padding-right: 16px;
+  position: relative;
+  text-align: left;
+  text-decoration: none;
+  transition: box-shadow .15s,transform .15s;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  white-space: nowrap;
+  will-change: box-shadow,transform;
+  font-size: 15px;
+  font-weight: 600;
 }
+
 .rq-btn:not(.disabled) { cursor: pointer; }
+
 .rq-btn:not(.disabled):hover {
-    transform: translateY(-1px);
-    filter: brightness(1.08);
-    box-shadow: 0 5px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.3);
+    box-shadow: rgba(45, 35, 66, .4) 0 4px 8px, rgba(45, 35, 66, .3) 0 7px 13px -3px, #3c4fe0 0 -3px 0 inset;
+  transform: translateY(-2px);
 }
+
 .rq-btn:not(.disabled):active {
-    transform: translateY(0);
-    box-shadow: 0 1px 4px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.2);
+    box-shadow: #3c4fe0 0 3px 7px inset;
+  transform: translateY(2px);
 }
+
 /* All buttons get the pseudo-element — but collapsed by default */
 .rq-btn::after {
     content: '›';
@@ -806,22 +815,21 @@ textarea.form-input { line-height:1.5; }
     font-weight: 900;
     display: inline-block;
     vertical-align: middle;
-    max-width: 0;            /* Collapsed = no layout impact */
+    max-width: 0;
     opacity: 0;
     overflow: hidden;
-    transform: translateX(-4px);
+    transform: translateX(-2px);
     transition: max-width .18s ease, opacity .18s ease, transform .18s ease, margin-left .18s ease;
-    margin-top:-5px;
+    margin-top: -3px;
 }
 
 /* Only non-disabled buttons show it on hover */
 .rq-btn:not(.disabled):hover::after {
-    max-width: 12px;         /* Expand smoothly */
+    max-width: 12px;
     margin-left: 6px;
     opacity: 1;
     transform: translateX(0);
 }
-
 
 .rq-btn.disabled::after {
     content: '›';
@@ -829,23 +837,102 @@ textarea.form-input { line-height:1.5; }
     font-weight: 900;
     opacity: 0;
     display: inline-block;
-    /* Same dimensions but invisible */
 }
 
-/* product statuses */
-.rq-btn--pending        { background:#5c2fd4; border-color:#5c2fd4; }
-.rq-btn--request_quote  { background:#f59e0b; border-color:#f59e0b; }
-.rq-btn--quoted          { background:#2563eb; border-color:#2563eb; }
-.rq-btn--sampling        { background:#16a34a; border-color:#16a34a; }
-.rq-btn--production      { background:#0f766e; border-color:#0f766e; }
+/* product statuses — your current colors with the new inset shadow style */
+.rq-btn--pending {
+    background-image: radial-gradient(100% 100% at 100% 0, #5adaff 0, #5468ff 100%);
+    box-shadow: rgba(45, 35, 66, .4) 0 2px 4px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(92, 47, 212, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--pending:not(.disabled):hover {
+    box-shadow: rgba(45, 35, 66, .4) 0 4px 8px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(92, 47, 212, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--pending:not(.disabled):active {
+    box-shadow: rgba(92, 47, 212, .5) 0 3px 7px inset;
+}
+
+.rq-btn--request_quote {
+    background: #f59e0b;
+    box-shadow: rgba(45, 35, 66, .4) 0 2px 4px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(245, 158, 11, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--request_quote:not(.disabled):hover {
+    box-shadow: rgba(45, 35, 66, .4) 0 4px 8px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(245, 158, 11, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--request_quote:not(.disabled):active {
+    box-shadow: rgba(245, 158, 11, .5) 0 3px 7px inset;
+}
+
+.rq-btn--quoted {
+    background: #2563eb;
+    box-shadow: rgba(45, 35, 66, .4) 0 2px 4px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(37, 99, 235, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--quoted:not(.disabled):hover {
+    box-shadow: rgba(45, 35, 66, .4) 0 4px 8px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(37, 99, 235, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--quoted:not(.disabled):active {
+    box-shadow: rgba(37, 99, 235, .5) 0 3px 7px inset;
+}
+
+.rq-btn--sampling {
+    background: #16a34a;
+    box-shadow: rgba(45, 35, 66, .4) 0 2px 4px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(22, 163, 74, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--sampling:not(.disabled):hover {
+    box-shadow: rgba(45, 35, 66, .4) 0 4px 8px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(22, 163, 74, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--sampling:not(.disabled):active {
+    box-shadow: rgba(22, 163, 74, .5) 0 3px 7px inset;
+}
+
+.rq-btn--production {
+    background: #0f766e;
+    box-shadow: rgba(45, 35, 66, .4) 0 2px 4px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(15, 118, 110, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--production:not(.disabled):hover {
+    box-shadow: rgba(45, 35, 66, .4) 0 4px 8px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(15, 118, 110, .5) 0 -3px 0 inset;
+}
+
+.rq-btn--production:not(.disabled):active {
+    box-shadow: rgba(15, 118, 110, .5) 0 3px 7px inset;
+}
 
 .rq-btn.disabled {
     filter: grayscale(.35) brightness(.9);
-    opacity: .55;
+    opacity: .35;
     cursor: not-allowed;
     pointer-events: none;
+    box-shadow: none !important;
+    transform: none !important;
 }
-
 /* status-change pulse */
 .status-pulse { animation: statusPulseRing 1.4s ease-out, statusPulseFlash 1.4s ease-out; }
 @keyframes statusPulseRing {

@@ -115,8 +115,8 @@
     [$rqLabel, $rqDisabled] = $rqMap[$product->status] ?? ['REQUEST QUOTE', false];
 @endphp
 <div class="rq-wrapper" data-status="{{ $product->status }}"
-     style="border-bottom-left-radius: 8px;border-bottom-right-radius: 8px; border-top:1px solid var(--border); display:flex; justify-content:center;">
-    <button style="width: 100%;border-top-right-radius:8px"
+     style="display:flex; justify-content:center; padding:15px 0px;">
+    <button style="width: 100%;border-top-right-radius:8px;"
    class="rq-btn rq-btn--{{ $product->status }} {{ $rqDisabled ? 'disabled' : '' }}"
     {{ $rqDisabled ? 'disabled' : '' }}
     @if($product->status === 'pending')
