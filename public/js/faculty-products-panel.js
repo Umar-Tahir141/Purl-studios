@@ -282,11 +282,17 @@ async function submitQuoteForm(event) {
         return;
     }
 
+    const estCostInput = document.getElementById('quote-est-cost');
+    const estCostVal = estCostInput && estCostInput.value !== '' ? parseFloat(estCostInput.value) : null;
+
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending…';
 
     try {
-        const data = await facApiRequest(`/faculty/dashboard/products/${productId}/quote`, 'POST', { items });
+        const data = await facApiRequest(`/faculty/dashboard/products/${productId}/quote`, 'POST', {
+            items,
+            est_prod_cost_per_piece: estCostVal,
+        });
 
         if (data.success) {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${productId}"]`);

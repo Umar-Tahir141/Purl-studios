@@ -12,38 +12,46 @@ use App\Services\NotificationService;
 class QuotationController extends Controller
 {
     public function show(Product $product)
-    {
-        abort_unless($product->user_id === Auth::id(), 403);
+{
+    abort_unless($product->user_id === Auth::id(), 403);
 
-        $quotation = Quotation::where('product_id', $product->id)
-            ->where('user_id', Auth::id())
-            ->first();
+    $quotation = Quotation::where('product_id', $product->id)
+        ->where('user_id', Auth::id())
+        ->first();
 
-        if (!$quotation) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No quote found for this product yet.',
-            ], 404);
-        }
-
+    if (!$quotation) {
         return response()->json([
-            'success' => true,
-            'product' => [
-                'id'       => $product->id,
-                'name'     => $product->name,
-                'type'     => $product->product_type,
-                'quantity' => $product->quantity,
-            ],
-            'items' => collect($quotation->items)->map(fn ($item, $i) => [
-                'id'         => $i + 1,
-                'label'      => $item['label'],
-                'asset_name' => $item['asset_name'],
-                'price'      => (float) $item['price'],
-            ])->values(),
-            'total'     => (float) $quotation->total_price,
-            'quoted_at' => optional($quotation->created_at)->format('M d, Y \a\t h:i A'),
-        ]);
+            'success' => false,
+            'message' => 'No quote found for this product yet.',
+        ], 404);
     }
+
+    $estCostPerPiece = $quotation->est_prod_cost_per_piece !== null
+        ? (float) $quotation->est_prod_cost_per_piece
+        : null;
+
+    return response()->json([
+        'success' => true,
+        'product' => [
+            'id'       => $product->id,
+            'name'     => $product->name,
+            'type'     => $product->product_type,
+            'quantity' => $product->quantity,
+        ],
+        'items' => collect($quotation->items)->map(fn ($item, $i) => [
+            'id'         => $i + 1,
+            'label'      => $item['label'],
+            'asset_name' => $item['asset_name'],
+            'price'      => (float) $item['price'],
+        ])->values(),
+        'total'                     => (float) $quotation->total_price,
+        'est_prod_cost_per_piece'   => $estCostPerPiece,
+        'est_prod_cost_total'       => $estCostPerPiece !== null
+            ? round($estCostPerPiece * $product->quantity, 2)
+            : null,
+        'quoted_at' => optional($quotation->created_at)->format('M d, Y \a\t h:i A'),
+    ]);
+}
 
     public function index()
     {
