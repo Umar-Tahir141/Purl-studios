@@ -1005,6 +1005,14 @@ function renderQuoteReceipt(data) {
         </tr>
     `).join('');
 
+    const estCostHtml = data.est_prod_cost_per_piece !== null && data.est_prod_cost_per_piece !== undefined
+        ? `
+        <div class="qr-estcost-row" style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-top:1px dashed var(--border);margin-top:6px;font-size:13px;color:var(--text-secondary);">
+            <span>Est. Production Cost / Piece</span>
+            <strong style="color:var(--text-primary);">$${data.est_prod_cost_per_piece.toFixed(2)} × ${data.product.quantity} = $${data.est_prod_cost_total.toFixed(2)}</strong>
+        </div>`
+        : '';
+
     body.innerHTML = `
         <div class="qr-header">
             <div class="qr-header-icon">
@@ -1025,6 +1033,7 @@ function renderQuoteReceipt(data) {
             <span>Total</span>
             <strong>$${data.total.toFixed(2)}</strong>
         </div>
+        ${estCostHtml}
 
         <div class="qr-meta" style="margin-bottom:16px;">Quoted on ${escHtml(data.quoted_at ?? '—')}</div>
 

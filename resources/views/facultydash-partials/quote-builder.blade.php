@@ -23,6 +23,14 @@
         Add Quote Item
     </button>
 
+    <div class="quote-estcost-row">
+    <label for="quote-est-cost">Estimated Production Cost / Piece <span style="font-weight:400;color:var(--text-secondary);">(optional)</span></label>
+    <div class="quote-estcost-input-wrap">
+        <span>$</span>
+        <input type="number" id="quote-est-cost" min="0" step="0.01" placeholder="0.00">
+    </div>
+</div>
+
     <div class="quote-items-total">
         Total: <strong id="quote-total-display">$0.00</strong>
     </div>
@@ -186,4 +194,49 @@
     .quote-item-index { display: none; }
     .quote-item-remove { justify-self: end; }
 }
+
+/* ESTIMATED COST CSS */
+.quote-estcost-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+.quote-estcost-row label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary, #111827);
+}
+.quote-estcost-input-wrap {
+    position: relative;
+    max-width: 200px;
+}
+.quote-estcost-input-wrap span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light, #9ca3af);
+}
+.quote-estcost-input-wrap input {
+    width: 100%;
+    padding: 10px 12px 10px 24px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--bg, #f9fafb);
+    outline: none;
+}
+.quote-estcost-input-wrap input:focus {
+    border-color: var(--purple-main, #7c3aed);
+    background: #fff;
+}
+
 </style>

@@ -154,10 +154,11 @@ class FacultyDashboardController extends Controller
 public function storeQuote(Request $request, Product $product)
 {
     $data = $request->validate([
-        'items'               => 'required|array|min:1',
-        'items.*.label'       => 'required|string|max:150',
-        'items.*.asset_name'  => 'required|string|max:150',
-        'items.*.price'       => 'required|numeric|min:0',
+        'items'                      => 'required|array|min:1',
+        'items.*.label'              => 'required|string|max:150',
+        'items.*.asset_name'         => 'required|string|max:150',
+        'items.*.price'              => 'required|numeric|min:0',
+        'est_prod_cost_per_piece'    => 'nullable|numeric|min:0',
     ]);
 
     $total = collect($data['items'])->sum('price');
@@ -165,9 +166,10 @@ public function storeQuote(Request $request, Product $product)
     Quotation::updateOrCreate(
         ['product_id' => $product->id],
         [
-            'user_id'     => $product->user_id,
-            'items'       => $data['items'],
-            'total_price' => $total,
+            'user_id'                  => $product->user_id,
+            'items'                    => $data['items'],
+            'total_price'              => $total,
+            'est_prod_cost_per_piece'  => $data['est_prod_cost_per_piece'] ?? null,
         ]
     );
 
@@ -229,6 +231,10 @@ public function showProduct(Product $product)
             'owner_name'   => trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown',
             'owner_email'  => $product->user->email ?? '—',
             'created_at'   => optional($product->created_at)->format('M d, Y'),
+            // ── NEW: Shipping Address ─────────────────────────
+            'shipping_address' => $product->shipping_address, // array via $casts
+            'sampling_payment_status' => $product->sampling_payment_status,
+            // ──────────────────────────────────────────────────
         ],
     ]);
 }

@@ -266,6 +266,30 @@
 .vp-value { font-size:13px; color:var(--text-primary); }
 .vp-desc, .vp-owner { margin-bottom:14px; padding-top:14px; border-top:1px dashed var(--border); }
 #panel-products .js-procurement-badge--card { margin-left: 4px; }
+.vp-shipping {
+    animation: fadeIn .3s ease;
+}
+.vp-shipping label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+.vp-shipping .vp-value {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
     </style>
 
 </turbo-frame>

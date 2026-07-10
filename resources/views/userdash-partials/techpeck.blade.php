@@ -800,7 +800,7 @@ function switchTab(tabName) {
 .tp-panel-head {
     margin-bottom: 18px;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 14px;
 }
 .tp-panel-head::before {
