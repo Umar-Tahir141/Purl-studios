@@ -1,5 +1,4 @@
 <?php
-// app/Events/ProductStatusUpdated.php
 
 namespace App\Events;
 
@@ -19,9 +18,7 @@ class ProductStatusUpdated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            // the brand/owner gets pushed straight to their own dashboard
             new PrivateChannel('product.' . $this->product->user_id),
-            // faculty dashboard(s) watching ALL products
             new PrivateChannel('faculty-products'),
         ];
     }
@@ -34,11 +31,13 @@ class ProductStatusUpdated implements ShouldBroadcast
     public function broadcastWith(): array
     {
         return [
-            'id'     => $this->product->id,
-            'name'   => $this->product->name,
-            'status' => $this->product->status,
-            'label'  => $this->product->status_label,
-            'class'  => $this->product->status_class,
+            'id'                      => $this->product->id,
+            'name'                    => $this->product->name,
+            'status'                  => $this->product->status,
+            'label'                   => $this->product->status_label,
+            'class'                   => $this->product->status_class,
+            'procurement_status'      => $this->product->procurement_status,
+            'production_quote_status' => $this->product->production_quote_status,
         ];
     }
 }

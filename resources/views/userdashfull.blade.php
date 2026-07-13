@@ -68,14 +68,24 @@
             <span class="nav-item-label">Products</span>
         </button>
 
-        <button class="nav-item" data-tab="library" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span class="nav-item-label">Library</span>
+        <button class="nav-item" data-tab="billing" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/></svg>
+            <span class="nav-item-label">Billing</span>
         </button>
 
-        <button class="nav-item" data-tab="procurement" onclick="closeSidebar()">
+        <button class="nav-item" data-tab="sampling" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-            <span class="nav-item-label">Procurement</span>
+            <span class="nav-item-label">Sampling</span>
+        </button>
+
+        <button class="nav-item" data-tab="production-quote" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nav-item-label">Production Quote</span>
+        </button>
+
+        <button class="nav-item" data-tab="production" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span class="nav-item-label">Production</span>
         </button>
 
 
@@ -183,11 +193,10 @@
 
 </div>
 
-       @include('userdash-partials.library')
 
-<div id="panel-procurement" class="panel">
+<div id="panel-billing" class="panel">
 
-    <turbo-frame id="procurement-panel">
+    <turbo-frame id="billing-panel">
 
         <div class="products-loader">
             <div class="loader-ring">
@@ -195,7 +204,76 @@
             </div>
 
             <div class="loader-text">
-                Loading procurement
+                Loading billing
+                <span class="dots">
+                    <span>.</span>
+                    <span>.</span>
+                    <span>.</span>
+                </span>
+            </div>
+        </div>
+
+    </turbo-frame>
+
+</div>
+
+<div id="panel-sampling" class="panel">
+
+    <turbo-frame id="sampling-panel">
+
+        <div class="products-loader">
+            <div class="loader-ring">
+                <div class="loader-dot"></div>
+            </div>
+
+            <div class="loader-text">
+                Loading sampling
+                <span class="dots">
+                    <span>.</span>
+                    <span>.</span>
+                    <span>.</span>
+                </span>
+            </div>
+        </div>
+
+    </turbo-frame>
+
+</div>
+
+<div id="panel-production-quote" class="panel">
+
+    <turbo-frame id="production-quote-panel">
+
+        <div class="products-loader">
+            <div class="loader-ring">
+                <div class="loader-dot"></div>
+            </div>
+
+            <div class="loader-text">
+                Loading production quote
+                <span class="dots">
+                    <span>.</span>
+                    <span>.</span>
+                    <span>.</span>
+                </span>
+            </div>
+        </div>
+
+    </turbo-frame>
+
+</div>
+
+<div id="panel-production" class="panel">
+
+    <turbo-frame id="production-panel">
+
+        <div class="products-loader">
+            <div class="loader-ring">
+                <div class="loader-dot"></div>
+            </div>
+
+            <div class="loader-text">
+                Loading production
                 <span class="dots">
                     <span>.</span>
                     <span>.</span>
@@ -290,13 +368,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script>
 /* ── Tab switching ── */
-/* ── Tab switching ── */
 const titles = {
     dashboard:   'Brand Dashboard',
     chat:        'Messages',
     products:    'My Products',
     library:     'Asset Library',
-    procurement: 'Procurement',
+    billing:     'Billing',
+    sampling:    'Sampling',
+    'production-quote': 'Production Quote',
+    production:  'Production',
+};
+
+const TAB_LOADERS = {
+    products: loadProducts,
+    billing: loadBilling,
+    sampling: loadSampling,
+    'production-quote': loadProductionQuote,
+    production: loadProduction,
 };
 
 function activateTab(tab, { persist = true } = {}) {
@@ -315,12 +403,8 @@ function activateTab(tab, { persist = true } = {}) {
         panel.classList.add('active');
     }
 
-    if (tab === 'products') {
-        loadProducts();
-    }
-
-    if (tab === 'procurement') {
-        loadProcurement();
+    if (TAB_LOADERS[tab]) {
+        TAB_LOADERS[tab]();
     }
 
     document.getElementById('page-title').textContent = titles[tab] || tab;
@@ -436,8 +520,29 @@ window.beginFrameLoad = function (frameId) {
 function loadProducts() {
     const frame = document.getElementById('products-panel');
     const url = "{{ route('dashboard.products') }}";
+    
+    // Prevent reload if already loaded — preserves collection open/close state
+    if (frame.getAttribute('src') === url && frame.innerHTML.includes('collection-group')) {
+        return;
+    }
+    
+    window.beginFrameLoad('products-panel');
+    
+    if (frame.getAttribute('src') !== url) {
+        frame.src = url;
+    } else if (typeof frame.reload === 'function') {
+        frame.reload();
+    } else {
+        frame.removeAttribute('src');
+        frame.src = url;
+    }
+}
 
-    window.beginFrameLoad('products-panel'); // register BEFORE triggering the fetch
+function loadBilling() {
+    const frame = document.getElementById('billing-panel');
+    const url = "{{ route('dashboard.billing') }}";
+
+    window.beginFrameLoad('billing-panel');
 
     if (frame.getAttribute('src') !== url) {
         frame.src = url;
@@ -449,11 +554,48 @@ function loadProducts() {
     }
 }
 
-function loadProcurement() {
-    const frame = document.getElementById('procurement-panel');
-    const url = "{{ route('dashboard.procurement') }}";
+function loadSampling() {
+    const frame = document.getElementById('sampling-panel');
+    const url = "{{ route('dashboard.sampling') }}";
 
-    window.beginFrameLoad('procurement-panel'); // register BEFORE triggering the fetch
+    window.beginFrameLoad('sampling-panel');
+
+    if (frame.getAttribute('src') !== url) {
+        frame.src = url;
+    } else if (typeof frame.reload === 'function') {
+        frame.reload();
+    } else {
+        frame.removeAttribute('src');
+        frame.src = url;
+    }
+}
+
+function loadProductionQuote() {
+    const frame = document.getElementById('production-quote-panel');
+    const url = "{{ route('dashboard.production-quote') }}";
+
+    window.beginFrameLoad('production-quote-panel');
+
+    if (frame.getAttribute('src') !== url) {
+        frame.src = url;
+    } else if (typeof frame.reload === 'function') {
+        frame.reload();
+    } else {
+        frame.removeAttribute('src');
+        frame.src = url;
+    }
+}
+
+function loadProduction() {
+    const frame = document.getElementById('production-panel');
+    const url = "{{ route('dashboard.production') }}";
+    
+    // Don't reload if already loaded with content
+    if (frame.getAttribute('src') === url && frame.querySelector('.product-grid')) {
+        return;
+    }
+    
+    window.beginFrameLoad('production-panel');
 
     if (frame.getAttribute('src') !== url) {
         frame.src = url;
@@ -479,10 +621,14 @@ function loadProcurement() {
 </script>
 
  <script src="{{ asset('js/products-panel.js') }}"></script>   {{-- ADD THIS --}}
- <script src="{{ asset('js/procurement-panel.js') }}"></script>
+ <script src="{{ asset('js/billing-panel.js') }}"></script>
+ <script src="{{ asset('js/sampling-panel.js') }}"></script>
+ <script src="{{ asset('js/production-quote-panel.js') }}"></script>
+ <script src="{{ asset('js/production-panel.js') }}"></script>
  <script>window.currentUserId = {{ auth()->id() }};</script>  {{-- WS --}}
 <script src="{{ asset('js/notifications.js') }}"></script>
 <script src="{{ asset('js/status-animations.js') }}"></script>  {{-- StatusAnimations --}}
+<script src="{{ asset('js/tracking.js') }}"></script>
  
  
 

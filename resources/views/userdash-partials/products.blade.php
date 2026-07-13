@@ -959,5 +959,22 @@ textarea.form-input { line-height:1.5; }
     0%, 100% { filter: brightness(1); }
     30%      { filter: brightness(1.35); }
 }
+
+/* Pending stays blue/grey as is */
+.rq-btn--pending {
+    /* keep existing */
+}
+
+/* All procurement stages = green */
+.rq-btn--request_quote,
+.rq-btn--quoted,
+.rq-btn--sampling,
+.rq-btn--production {
+    background: #16a34a !important;
+    background-image: none !important;
+    box-shadow: rgba(45, 35, 66, .4) 0 2px 4px,
+                rgba(45, 35, 66, .3) 0 7px 13px -3px,
+                rgba(22, 163, 74, .5) 0 -3px 0 inset !important;
+}
 </style>
 </turbo-frame>

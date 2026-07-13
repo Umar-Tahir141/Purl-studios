@@ -92,10 +92,8 @@
 @endif
     </div>
 
-   @php
-    // 'quoted' no longer shows a button — payment now drives the sampling
-    // transition. 'sampling' introduces the procurement sub-flow.
-    $showActionBtn = in_array($product->status, ['request_quote', 'sampling']);
+@php
+    $showActionBtn = in_array($product->status, ['request_quote', 'sampling', 'production']);
 @endphp
 <div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $showActionBtn ? '' : 'display:none;' }}">
     @if($product->status === 'request_quote')
@@ -103,20 +101,30 @@
                 onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
             Give Quote
         </button>
-    @elseif($product->status === 'sampling' && $product->procurement_status === 'in_process')
+
+    @elseif($product->status === 'sampling' && $product->procurement_status === 'sampling')
         <button type="button" class="give-quote-btn"
-                onclick="event.stopPropagation(); dispatchSample({{ $product->id }}, this)">
-            DISPATCH SAMPLE
+                onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'sampling', '{{ $product->sampling_status }}')">
+            UPDATE STATUS
         </button>
-   @elseif($product->status === 'sampling' && $product->procurement_status === 'dispatched')
-    <button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
-        GIVE PROD QUOTE
-    </button>
-@elseif($product->status === 'sampling' && $product->procurement_status === 'under_review')
-    <button type="button" class="give-quote-btn"
-            onclick="event.stopPropagation(); openGiveProductionQuote({{ $product->id }})">
-        GIVE PROD QUOTE
-    </button>
-@endif
+
+    @elseif($product->status === 'sampling' && $product->procurement_status === 'production_quote')
+        @if($product->production_quote_status === 'under_review')
+            <button type="button" class="give-quote-btn"
+                    onclick="event.stopPropagation(); openGiveProductionQuote({{ $product->id }})">
+                GIVE PROD QUOTE
+            </button>
+        @else
+            <button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
+                QUOTED
+            </button>
+        @endif
+
+    @elseif($product->status === 'production' && $product->procurement_status === 'production')
+        <button type="button" class="give-quote-btn"
+                onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'production', '{{ $product->production_status }}')">
+            UPDATE PROD STATUS
+        </button>
+    @endif
 </div>
 </div>

@@ -15,34 +15,31 @@ class Product extends Model
     'source_type', 'file_path', 'file_original_name',
     'file_mime_type', 'status',
     'stripe_checkout_session_id', 'sampling_payment_status',
-    'procurement_status', // ← add this
+    'procurement_status',
+    'sampling_status',
+    'production_quote_status',
+    'production_status',
     'shipping_address',
 ];
 
- /**
-     * The attributes that should be cast.
-     */
     protected $casts = [
-        'shipping_address' => 'array', // ← ADD THIS — auto JSON encode/decode
+        'shipping_address' => 'array',
     ];
 
-    /**
- * Get a formatted multi-line shipping address string.
- */
-public function getFormattedShippingAddressAttribute(): ?string
-{
-    if (!$this->shipping_address) return null;
+    public function getFormattedShippingAddressAttribute(): ?string
+    {
+        if (!$this->shipping_address) return null;
 
-    $parts = array_filter([
-        $this->shipping_address['name'] ?? null,
-        $this->shipping_address['line1'] ?? null,
-        $this->shipping_address['line2'] ?? null,
-        ($this->shipping_address['city'] ?? null) . ', ' . ($this->shipping_address['state'] ?? null) . ' ' . ($this->shipping_address['postal_code'] ?? null),
-        $this->shipping_address['country'] ?? null,
-    ]);
+        $parts = array_filter([
+            $this->shipping_address['name'] ?? null,
+            $this->shipping_address['line1'] ?? null,
+            $this->shipping_address['line2'] ?? null,
+            ($this->shipping_address['city'] ?? null) . ', ' . ($this->shipping_address['state'] ?? null) . ' ' . ($this->shipping_address['postal_code'] ?? null),
+            $this->shipping_address['country'] ?? null,
+        ]);
 
-    return implode("\n", $parts);
-}
+        return implode("\n", $parts);
+    }
 
     public function user(): BelongsTo
     {
@@ -54,91 +51,136 @@ public function getFormattedShippingAddressAttribute(): ?string
         return $this->belongsTo(ProductCollection::class, 'collection_id');
     }
 
-    /** Is the uploaded file an image? */
     public function isImage(): bool
     {
         return $this->file_mime_type && str_starts_with($this->file_mime_type, 'image/');
     }
 
-    /** Is the uploaded file a PDF? */
     public function isPdf(): bool
     {
         return $this->file_mime_type === 'application/pdf';
     }
 
-    /** Public URL for the uploaded file */
     public function fileUrl(): ?string
     {
         if (!$this->file_path) return null;
         return Storage::url($this->file_path);
     }
 
-    /** Relationship to other models */
-
     public function quotations(): HasMany
+    {
+        return $this->hasMany(Quotation::class);
+    }
+
+    public function samples(): HasMany
+    {
+        return $this->hasMany(Sample::class);
+    }
+
+    public function productionOrders(): HasMany
+    {
+        return $this->hasMany(ProductionOrder::class);
+    }
+
+    // ── PRODUCT STATUS ──────────────────────────────────────
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'pending' => 'Pending',
+            'request_quote' => 'Under Review',
+            'quoted' => 'Quotation Done',
+            'sampling' => 'Sampling',
+            'production' => 'Production',
+            default => 'Pending',
+        };
+    }
+
+    public function getStatusClassAttribute(): string
+    {
+        return match ($this->status) {
+            'pending' => 'badge-pending',
+            'request_quote' => 'badge-review',
+            'quoted' => 'badge-quoted',
+            'sampling' => 'badge-sampling',
+            'production' => 'badge-production',
+            default => 'badge-pending',
+        };
+    }
+
+    // ── PROCUREMENT STATUS (tab-selector only: billing/sampling/production_quote/production) ──
+    public function getProcurementStatusLabelAttribute(): string
+    {
+        return match ($this->procurement_status) {
+            'billing'           => 'Billing',
+            'sampling'          => 'Sampling',
+            'production_quote'  => 'Production Quote',
+            'production'        => 'Production',
+            default             => 'Billing',
+        };
+    }
+
+    public function getProcurementStatusClassAttribute(): string
+    {
+        return match ($this->procurement_status) {
+            'billing'           => 'badge-quoting',
+            'sampling'          => 'badge-sampling',
+            'production_quote'  => 'badge-review',
+            'production'        => 'badge-production',
+            default             => 'badge-quoting',
+        };
+    }
+
+    
+    // SAMPLING AND PRODUCTION STATUS TRACKING (6-step tracking, used while procurement_status === 'sampling' or 'production')
+    
+    public const TRACKING_STEPS = [
+    'material_procurement' => 'Material Procurement',
+    'fabric_processing'    => 'Fabric Processing (Knitting/Weaving & Dyeing)',
+    'cutting'               => 'Cutting',
+    'stitching'              => 'Stitching',
+    'finishing_inspection'   => 'Finishing & Quality Inspection',
+    'dispatched'              => 'Dispatched',
+];
+
+// ── SAMPLING SUB-STATUS (6-step tracking, used while procurement_status === 'sampling') ──
+public function getSamplingStatusLabelAttribute(): string
 {
-    return $this->hasMany(Quotation::class);
+    return self::TRACKING_STEPS[$this->sampling_status] ?? 'Material Procurement';
 }
 
-public function samples(): HasMany
+public function getSamplingStatusClassAttribute(): string
 {
-    return $this->hasMany(Sample::class);
+    return $this->sampling_status === 'dispatched' ? 'badge-production' : 'badge-sampling';
 }
 
-public function productionOrders(): HasMany
+// ── PRODUCTION SUB-STATUS (same 6-step tracking, used while procurement_status === 'production') ──
+public function getProductionStatusLabelAttribute(): string
 {
-    return $this->hasMany(ProductionOrder::class);
+    return self::TRACKING_STEPS[$this->production_status] ?? 'Material Procurement';
 }
 
-// STATUS MODEL RELATIONSHIPS
-public function getStatusLabelAttribute(): string
+public function getProductionStatusClassAttribute(): string
 {
-    return match ($this->status) {
-        'pending' => 'Pending',
-        'request_quote' => 'Under Review',
-        'quoted' => 'Quotation Done',
-        'sampling' => 'Sampling',
-        'production' => 'Production',
-        default => 'Pending',
-    };
+    return $this->production_status === 'dispatched' ? 'badge-production' : 'badge-sampling';
 }
 
-public function getStatusClassAttribute(): string
+// ── PRODUCTION QUOTE SUB-STATUS ──
+public function getProductionQuoteStatusLabelAttribute(): string
 {
-    return match ($this->status) {
-        'pending' => 'badge-pending',
-        'request_quote' => 'badge-review',
-        'quoted' => 'badge-quoted',
-        'sampling' => 'badge-sampling',
-        'production' => 'badge-production',
-        default => 'badge-pending',
-    };
-}
-
-// ── PROCUREMENT STATUS ──────────────────────────────────────
-public function getProcurementStatusLabelAttribute(): string
-{
-    return match ($this->procurement_status) {
-        'in_process'   => 'In Process',
-        'dispatched'   => 'Dispatched',
+    return match ($this->production_quote_status) {
         'under_review' => 'Under Review',
-        'quoted'       => 'Quoted',
-        'completed'    => 'Completed',
-        default        => 'In Process',
+        'quoted'        => 'Quoted',
+        default         => 'Under Review',
     };
 }
 
-public function getProcurementStatusClassAttribute(): string
+public function getProductionQuoteStatusClassAttribute(): string
 {
-    return match ($this->procurement_status) {
-        'in_process'   => 'badge-pending',
-        'dispatched'   => 'badge-quoting',
+    return match ($this->production_quote_status) {
         'under_review' => 'badge-review',
-        'quoted'       => 'badge-quoted',
-        'completed'    => 'badge-production',
-        default        => 'badge-pending',
+        'quoted'         => 'badge-quoted',
+        default          => 'badge-review',
     };
 }
-
 
 }
