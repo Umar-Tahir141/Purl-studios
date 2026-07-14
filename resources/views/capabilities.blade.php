@@ -9,59 +9,82 @@
      <div class="ps-container">
          <div class="cap-hero-inner">
              <div class="cap-hero-text">
-                 <p class="ps-eyebrow">Our Capabilities</p>
-                 <h1>Purl Studios Combines Capabilities of 30+ Factories</h1>
+                 <!-- <p class="ps-eyebrow">Our Capabilities</p> -->
+                 <h1>Capabilities of 50+ factories</h1>
              </div>
              <div class="cap-hero-illustration">
                  <!-- Factory network illustration (SVG inline) -->
-                 <svg viewBox="0 0 420 320" fill="none" xmlns="http://www.w3.org/2000/svg"
-                     style="width:100%;max-width:380px">
-                     <!-- Central hub -->
-                     <rect x="160" y="120" width="100" height="80" rx="12" fill="#550273" opacity=".1" stroke="#550273"
-                         stroke-width="1.5" />
-                     <text x="210" y="166" text-anchor="middle" font-family="Poppins,sans-serif" font-size="11"
-                         font-weight="600" fill="#550273">Purl Studios</text>
-                     <!-- Nodes -->
-                     <circle cx="60" cy="70" r="28" fill="#f3edf8" stroke="#550273" stroke-width="1.5" />
-                     <text x="60" y="75" text-anchor="middle" font-family="Inter,sans-serif" font-size="9"
-                         fill="#550273">Factory</text>
-                     <circle cx="350" cy="80" r="28" fill="#f3edf8" stroke="#550273" stroke-width="1.5" />
-                     <text x="350" y="85" text-anchor="middle" font-family="Inter,sans-serif" font-size="9"
-                         fill="#550273">Factory</text>
-                     <circle cx="60" cy="240" r="28" fill="#f3edf8" stroke="#550273" stroke-width="1.5" />
-                     <text x="60" y="245" text-anchor="middle" font-family="Inter,sans-serif" font-size="9"
-                         fill="#550273">Factory</text>
-                     <circle cx="350" cy="240" r="28" fill="#f3edf8" stroke="#550273" stroke-width="1.5" />
-                     <text x="350" y="245" text-anchor="middle" font-family="Inter,sans-serif" font-size="9"
-                         fill="#550273">Factory</text>
-                     <circle cx="210" cy="40" r="22" fill="#E9E2B1" stroke="#550273" stroke-width="1.5" />
-                     <text x="210" y="45" text-anchor="middle" font-family="Inter,sans-serif" font-size="9"
-                         fill="#550273">QC</text>
-                     <!-- Lines -->
-                     <line x1="88" y1="85" x2="160" y2="140" stroke="#550273" stroke-width="1" stroke-dasharray="5,4"
-                         opacity=".4" />
-                     <line x1="322" y1="95" x2="260" y2="140" stroke="#550273" stroke-width="1" stroke-dasharray="5,4"
-                         opacity=".4" />
-                     <line x1="88" y1="225" x2="160" y2="185" stroke="#550273" stroke-width="1" stroke-dasharray="5,4"
-                         opacity=".4" />
-                     <line x1="322" y1="225" x2="260" y2="185" stroke="#550273" stroke-width="1" stroke-dasharray="5,4"
-                         opacity=".4" />
-                     <line x1="210" y1="62" x2="210" y2="120" stroke="#550273" stroke-width="1" stroke-dasharray="5,4"
-                         opacity=".4" />
-                     <!-- Labels -->
-                     <text x="60" y="62" text-anchor="middle" font-family="Poppins,sans-serif" font-size="8"
-                         font-weight="600" fill="#550273">Cut &amp; Sew</text>
-                     <text x="350" y="72" text-anchor="middle" font-family="Poppins,sans-serif" font-size="8"
-                         font-weight="600" fill="#550273">Outerwear</text>
-                     <text x="60" y="232" text-anchor="middle" font-family="Poppins,sans-serif" font-size="8"
-                         font-weight="600" fill="#550273">Denim</text>
-                     <text x="350" y="232" text-anchor="middle" font-family="Poppins,sans-serif" font-size="8"
-                         font-weight="600" fill="#550273">Activewear</text>
-                     <!-- Pakitsan flag small badge -->
-                     <rect x="182" y="272" width="56" height="32" rx="6" fill="#01411C" />
-                     <text x="210" y="293" text-anchor="middle" font-family="Poppins,sans-serif" font-size="10"
-                         font-weight="600" fill="white">🇵🇰 PK</text>
-                 </svg>
+                 <svg viewBox="0 0 600 450" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:550px; font-family:'Poppins', 'Inter', sans-serif;">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#550273" flood-opacity="0.08" />
+    </filter>
+    
+    <linearGradient id="hubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6F0FA" />
+      <stop offset="100%" stop-color="#EFE5F7" />
+    </linearGradient>
+  </defs>
+
+  <g stroke="#550273" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6,5" opacity="0.35">
+    <line x1="130" y1="120" x2="230" y2="200" />
+    <line x1="470" y1="120" x2="370" y2="200" />
+    <line x1="130" y1="330" x2="230" y2="250" />
+    <line x1="470" y1="330" x2="370" y2="250" />
+    <line x1="300" y1="95" x2="300" y2="185" />
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="220" y="185" width="160" height="80" rx="16" fill="url(#hubGrad)" stroke="#550273" stroke-width="2" />
+    <text x="300" y="231" text-anchor="middle" font-size="15" font-weight="700" fill="#550273" letter-spacing="0.5">Purl Studios</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <circle cx="100" cy="100" r="38" fill="#FCF9FE" stroke="#550273" stroke-width="1.75" />
+    <text x="100" y="96" text-anchor="middle" font-size="10" font-weight="600" fill="#550273">
+      <tspan x="100" dy="0">Cut &amp; Sew</tspan>
+      <tspan x="100" dy="14" font-weight="400" font-size="9.5" opacity="0.8">Factory</tspan>
+    </text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <circle cx="500" cy="100" r="38" fill="#FCF9FE" stroke="#550273" stroke-width="1.75" />
+    <text x="500" y="96" text-anchor="middle" font-size="10" font-weight="600" fill="#550273">
+      <tspan x="500" dy="0">Outerwear</tspan>
+      <tspan x="500" dy="14" font-weight="400" font-size="9.5" opacity="0.8">Factory</tspan>
+    </text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <circle cx="100" cy="350" r="38" fill="#FCF9FE" stroke="#550273" stroke-width="1.75" />
+    <text x="100" y="346" text-anchor="middle" font-size="10" font-weight="600" fill="#550273">
+      <tspan x="100" dy="0">Denim</tspan>
+      <tspan x="100" dy="14" font-weight="400" font-size="9.5" opacity="0.8">Factory</tspan>
+    </text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <circle cx="500" cy="350" r="38" fill="#FCF9FE" stroke="#550273" stroke-width="1.75" />
+    <text x="500" y="346" text-anchor="middle" font-size="10" font-weight="600" fill="#550273">
+      <tspan x="500" dy="0">Activewear</tspan>
+      <tspan x="500" dy="14" font-weight="400" font-size="9.5" opacity="0.8">Factory</tspan>
+    </text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <circle cx="300" cy="65" r="30" fill="#FFFBE6" stroke="#550273" stroke-width="1.75" />
+    <text x="300" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#550273" letter-spacing="0.5">QC</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="255" y="385" width="90" height="36" rx="8" fill="#01411C" />
+    <rect x="263" y="395" width="4" height="16" fill="#FFFFFF" rx="0.5"/>
+    <circle cx="274" cy="403" r="5" fill="#FFFFFF"/>
+    <circle cx="276" cy="401" r="5" fill="#01411C"/>
+    <text x="312" y="408" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">PK</text>
+  </g>
+</svg>
+
              </div>
          </div>
      </div>
@@ -84,7 +107,12 @@
 
  <!-- ============ THREE PILLARS ============ -->
  <section class="pillars">
+   
      <div class="ps-container" style="padding-top:60px">
+         <div class="industry-head">
+             <h2>Industry Leading One-Stop Solution for Custom Garments</h2>
+             <p>At PURL Studio, every product begins with an idea and ends with a garment crafted to the highest standards. We combine skilled craftsmanship, modern production techniques, and reliable manufacturing processes to help brands create apparel that reflects their vision.</p>
+         </div>
          <div class="pillars-grid">
              <div class="pillar-card">
                  <div class="pillar-icon">
@@ -94,9 +122,8 @@
                          <path d="M18 3V33M3 10L33 26M33 10L3 26" stroke="#550273" stroke-width="1.2" opacity=".4" />
                      </svg>
                  </div>
-                 <h3>Access THE BEST Factories</h3>
-                 <p>Each product is matched to the factory that can best produce it, ensuring peak quality and
-                     craftsmanship for every garment.</p>
+                 <h3>Dedicated Manufacturing Expertise</h3>
+                 <p>Every project is handled by experienced production teams who understand the specific requirements of different garment categories, ensuring the right techniques, materials, and finishes are used from start to finish.</p>
              </div>
              <div class="pillar-card">
                  <div class="pillar-icon">
@@ -106,9 +133,8 @@
                          <path d="M10 18H26M18 10V26" stroke="#550273" stroke-width="2" stroke-linecap="round" />
                      </svg>
                  </div>
-                 <h3>Unlimited Capabilities</h3>
-                 <p>Work with a network of manufacturers each focused on specific product types and capabilities, so no
-                     brief is too complex.</p>
+                 <h3>End-to-End Production Solutions</h3>
+                 <p>From concept development and sampling to bulk production, branding, and packaging, PRUL Studio offers a complete manufacturing solution under one roof, making the process seamless and efficient.</p>
              </div>
              <div class="pillar-card">
                  <div class="pillar-icon">
@@ -121,9 +147,8 @@
                              stroke-linecap="round" opacity=".5" />
                      </svg>
                  </div>
-                 <h3>No More Searching Factories</h3>
-                 <p>Produce different products in different factories without having to manage a single new
-                     relationship.</p>
+                 <h3>Flexible Production for Growing Brands</h3>
+                 <p>Whether you're launching your first collection or expanding an established label, our production capabilities are designed to scale with your business. We support both low-volume and large-scale manufacturing while maintaining consistency, quality, and attention to detail.</p>
              </div>
          </div>
      </div>
@@ -134,7 +159,7 @@
      <div class="ps-container">
          <div class="gallery-band-head">
              <h2>Product Gallery</h2>
-             <p>Browse examples of garments we've manufactured for our clients from around the globe.</p>
+             <p>Discover a selection of garments we've proudly manufactured for brands across fashion, sportswear, streetwear, and corporate apparel. Every piece represents our commitment to quality, precision, and craftsmanship.</p>
          </div>
      </div>
      <div style="padding: 0 40px;">
@@ -183,7 +208,7 @@
      <!-- <div class="gallery-cta">
          <a href="#" class="button button-white">
              <span class="button__flair" style="background:white"></span>
-             <span class="button__label" >Open Our Gallery</span>
+             <span class="button__label" >Explore Our Work</span>
          </a>
      </div> -->
  </section>
@@ -259,8 +284,11 @@
  <section class="industry">
      <div class="ps-container">
          <div class="industry-head">
-             <p class="ps-eyebrow">What We Offer</p>
-             <h2>Industry Leading One-Stop Solution for Custom Garments</h2>
+             <h2>Our Manufacturing Capabilities</h2>
+             <h4>Fabric Sourcing</h4>
+             <p>The right fabric defines the quality of every garment. PURL Studio sources premium materials from trusted suppliers, offering a broad selection of cotton, fleece, French terry, jersey, rib, polyester blends, technical performance fabrics, and sustainable textile options.</p>
+<p>For brands seeking something unique, we also support custom fabric sourcing and development based on specific product requirements.
+</p>
          </div>
 
          <!-- 1. Image LEFT, text RIGHT -->
@@ -279,19 +307,21 @@
              </div>
              <div class="industry-text">
                  <p class="ps-eyebrow">Full Range</p>
-                 <h3>Product Categories</h3>
-                 <p>With a large vetted network of factories, Purl Studios offers a wide range of custom apparel across
-                     categories including <mark>Cut &amp; Sew, Denim, Knitwear, Activewear</mark>, Outerwear, Headwear,
-                     and Embellishments. From basics to high-end fashion, we match your product to the right production
-                     partner.</p>
+                 <h3>Dyeing, Washing & Finishing</h3>
+                 <p>From clean contemporary finishes to vintage-inspired treatments, we offer a variety of dyeing and garment finishing techniques that enhance both appearance and performance.</p>
+                 <p>Our capabilities include:</p>
                  <ul class="industry-list">
-                     <li>Cut &amp; Sew — jerseys, fleece, woven garments</li>
-                     <li>Denim — raw, washed, distressed finishes</li>
-                     <li>Activewear — performance fabrics, moisture-wicking</li>
-                     <li>Custom Caps — structured, unstructured, 5-panel</li>
+                    <li>Reactive Dyeing</li>
+                    <li>Pigment & Garment Dyeing</li>
+                    <li>Enzyme Washing</li>
+                    <li>Silicone Washing</li>
+                    <li>Acid Wash</li>
+                    <li>Stone Wash</li> 
+                    <li>Softening Treatments</li>
+                    <li>Custom Color Matching</li>
                  </ul>
-                 <a href="#" class="button"><span class="button__flair"></span><span class="button__label">Explore
-                         Categories</span></a>
+                 <p>Every finish is carefully selected to complement the garment while maintaining durability and consistency throughout production.</p>
+                 
              </div>
          </div>
 
@@ -299,18 +329,21 @@
          <div class="industry-section">
              <div class="industry-text">
                  <p class="ps-eyebrow">Raw Materials</p>
-                 <h3>Fabrics</h3>
-                 <p>Access a <mark>comprehensive fabric library</mark> ranging from cotton jersey, twill, and canvas to
-                     technical performance fabrics. Our custom sourcing in China and the world's largest fabric market,
-                     Zhungze, gives your brand a competitive edge with quality and pricing.</p>
+                 <h3>Custom Branding & Packaging</h3>
+                 <p>Strong brands are built through thoughtful details.</p>
+                 <p>PRUL Studio provides complete branding solutions including:</p>
+
                  <ul class="industry-list">
-                     <li>100% cotton, poly-cotton, recycled blends</li>
-                     <li>Performance tech fabrics (DWR, 4-way stretch)</li>
-                     <li>Woven & knit fabrics from certified mills</li>
-                     <li>Sustainable & organic certified options</li>
+                    <li>Woven Labels</li>
+                    <li>Printed Neck Labels</li>
+                    <li>Hang Tags</li>
+                    <li>Custom Packaging</li>
+                    <li>Poly Bags</li>
+                    <li>Size Stickers</li>
+                    <li>Barcode Labels</li>
+                    <li>Custom Accessories & Trims</li>
                  </ul>
-                 <a href="#" class="button"><span class="button__flair"></span><span class="button__label">View Fabric
-                         Library</span></a>
+                 <p>Every branding element is designed to create a premium customer experience from production to retail.</p>
              </div>
              <div class="industry-image">
                  <div
@@ -322,7 +355,7 @@
                              fill="none" opacity=".2" stroke-linecap="round" />
                      </svg>
                  </div>
-                 <div class="industry-image-badge">Fabrics</div>
+                 <div class="industry-image-badge">Branding</div>
              </div>
          </div>
 
@@ -340,39 +373,47 @@
                  <div class="industry-image-badge">Dyeing & Washes</div>
              </div>
              <div class="industry-text">
-                 <p class="ps-eyebrow">Finishing</p>
                  <h3>Dyeing &amp; Washes</h3>
-                 <p>Any of the <mark>2000+ dyeing options</mark> available on the Pantone TCX range for your garment at
-                     low MOQs with our guaranteed garment dyeing of fabric placed in Pakistan. We also offer different
-                     garment washes applied by specialised washing facilities to match your specifications precisely.
+                 <p>We offer a wide range of decoration techniques to help brands create products that stand out.
                  </p>
+                 <p>Our embellishment capabilities include:</p>
                  <ul class="industry-list">
-                     <li>Pantone TCX matched garment dyeing</li>
-                     <li>Enzyme wash, stonewash, sandblast finishes</li>
-                     <li>Acid wash, overdye, tie-dye effects</li>
-                     <li>Ozone, laser, and bleach treatments</li>
+                    <li>Screen Printing</li>
+                    <li>Puff Printing</li>
+                    <li>High Density Printing</li>
+                    <li>Heat Transfer</li>
+                    <li>DTF Printing</li>
+                    <li>Sublimation</li>
+                    <li>Embroidery</li>
+                    <li>Appliqué</li>
+                    <li>Silicone Badges</li>
+                    <li>Rubber Patches</li>
+                    <li>Woven Patches</li>
+                    <li>Reflective Printing</li>
                  </ul>
-                 <a href="#" class="button"><span class="button__flair"></span><span class="button__label">View Wash
-                         Options</span></a>
+                <p>Whether your design is bold, minimal, or highly detailed, we help select the most suitable technique to achieve the desired finish.</p>
              </div>
          </div>
 
          <!-- 4. Text LEFT, image RIGHT -->
          <div class="industry-section">
              <div class="industry-text">
-                 <p class="ps-eyebrow">Premium Finishing</p>
-                 <h3>Custom Metal Trims &amp; Packaging</h3>
-                 <p>Purl Studios partners with <mark>specialist trim &amp; packaging suppliers</mark> through our
-                     production network in Pakistan. We supply fully customised packaging and trim solutions to give
-                     your products a premium and distinctive finish that stands out on shelf.</p>
+                 <h3>Complete Apparel Manufacturing Under One Roof</h3>
+                 <p>PURL Studio simplifies the apparel production journey by managing every stage of manufacturing through a streamlined process.</p>
+                 <p>Our services include:</p>
                  <ul class="industry-list">
-                     <li>Custom metal hardware: buttons, rivets, buckles, zips</li>
-                     <li>Woven & printed labels, hangtags, patches</li>
-                     <li>Retail-ready polybags, boxes, tissue, and inserts</li>
-                     <li>Bespoke packaging design support available</li>
+                    <li>Product Development</li>
+                    <li>Pattern Making</li>
+                    <li>Tech Pack Support</li>
+                    <li>Sampling</li>
+                    <li>Material Sourcing</li>
+                    <li>Bulk Manufacturing</li>
+                    <li>Quality Control</li>
+                    <li>Private Label Production</li>
+                    <li>Packaging</li>
+                    <li>Global Shipping Support</li>
                  </ul>
-                 <a href="#" class="button"><span class="button__flair"></span><span class="button__label">Explore Trims
-                         & Packaging</span></a>
+                <p>By bringing every step together, we help brands reduce production challenges, improve communication, and deliver products to market with confidence.</p>
              </div>
              <div class="industry-image">
                  <div
@@ -384,7 +425,7 @@
                          <path d="M32 28V20M48 28V20" stroke="#550273" stroke-width="1.5" opacity=".2" />
                      </svg>
                  </div>
-                 <div class="industry-image-badge">Trims</div>
+                 <div class="industry-image-badge">Apparel</div>
              </div>
          </div>
 
@@ -401,23 +442,16 @@
                          <circle cx="65" cy="25" r="4" fill="#550273" opacity=".25" />
                      </svg>
                  </div>
-                 <div class="industry-image-badge">Embellishments</div>
+                 <div class="industry-image-badge">Quality</div>
              </div>
              <div class="industry-text">
-                 <p class="ps-eyebrow">Decoration</p>
-                 <h3>Embellishments</h3>
-                 <p>Purl Studios specialises in embroidery, printing, and <mark>decorative embellishments</mark> applied
-                     at our partner facilities. We offer screen printing, sublimation, heat transfer, embroidery, and
-                     direct-to-garment printing — all benchmarked to match the product category and desired finish
-                     level.</p>
-                 <ul class="industry-list">
-                     <li>Flatbed & 3D embroidery, chenille patches</li>
-                     <li>Screen print, discharge, plastisol, puff prints</li>
-                     <li>Sublimation & heat transfer for all-over prints</li>
-                     <li>Woven patches, rubber labels, silicone prints</li>
-                 </ul>
+                 <h3>Quality is Our Standard</h3>
+                 <p>Quality isn't inspected at the end—it's built into every stage of production.</p>
+                 <p>
+From sourcing premium materials to final quality inspections, every garment is carefully evaluated for construction, fit, durability, and finishing. Our commitment to precision ensures that every product leaving PURL Studio reflects the quality your customers expect.</p>
+                 
                  <a href="#" class="button"><span class="button__flair"></span><span class="button__label">See
-                         Embellishment Options</span></a>
+                         Quality Assurance</span></a>
              </div>
          </div>
 
@@ -429,9 +463,9 @@
      <div class="ps-container">
          <div class="platform-cta-inner">
              <div class="platform-cta-text">
-                 <h2>One Platform.<br>Endless Possibilities.</h2>
-                 <p>Manage every factory, fabric, trim, and production milestone from one seamless workspace — no
-                     spreadsheets, no chasing emails.</p>
+                 <h2>Manufacturing with Responsibility</h2>
+                 <p>At PURL Studio, we believe responsible manufacturing creates better products and stronger partnerships. We focus on efficient production practices, minimizing material waste, maintaining ethical working environments, and producing garments built for long-term use.</p>
+                 <p>Our goal is simple: to help brands create apparel that is not only beautifully made but responsibly produced for the future.</p>
                  <!-- <a href="#" class="button button-white">
                      <span class="button__flair" style="background:white"></span>
                      <span class="button__label">Launch OS →</span>
@@ -510,7 +544,79 @@ document.querySelectorAll(".button").forEach(button => {
     }));
 });
  </script>
+<script>
+(function() {
+    const row = document.getElementById('galleryRow');
+    if (!row) return;
 
+    // --- 1. Get measurements ---
+    const firstItem = row.querySelector('.gallery-item');
+    if (!firstItem) return;
+    
+    const itemStyle = getComputedStyle(firstItem);
+    const itemWidth = firstItem.offsetWidth;
+    const itemMarginRight = parseInt(itemStyle.marginRight) || 0;
+    const itemMarginLeft = parseInt(itemStyle.marginLeft) || 0;
+    const gap = parseInt(getComputedStyle(row).gap) || 24;
+    const itemTotalWidth = itemWidth + itemMarginLeft + itemMarginRight + gap;
+    
+    const viewportWidth = window.innerWidth;
+    
+    // --- 2. Calculate how many clones we need ---
+    // We need at least 2 full viewport widths worth of items for seamless loop
+    const minItemsNeeded = Math.ceil((viewportWidth * 2) / itemTotalWidth);
+    const originalItems = Array.from(row.children);
+    const originalCount = originalItems.length;
+    
+    // Clone enough times to fill at least 2x viewport
+    let cloneCount = 0;
+    while (row.children.length < minItemsNeeded) {
+        const source = originalItems[cloneCount % originalCount];
+        row.appendChild(source.cloneNode(true));
+        cloneCount++;
+    }
+    
+    // --- 3. Set up CSS animation for smooth infinite scroll ---
+    const totalSetWidth = itemTotalWidth * originalCount;
+    
+    // Inject keyframes dynamically
+    const styleId = 'gallery-marquee-keyframes';
+    let styleEl = document.getElementById(styleId);
+    if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = styleId;
+        document.head.appendChild(styleEl);
+    }
+    
+    // Calculate duration based on speed (pixels per second)
+    const speed = 60; // pixels per second — adjust for faster/slower
+    const duration = totalSetWidth / speed;
+    
+    styleEl.textContent = `
+        @keyframes galleryMarquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-${totalSetWidth}px); }
+        }
+        #galleryRow {
+            animation: galleryMarquee ${duration}s linear infinite;
+            will-change: transform;
+        }
+        #galleryRow:hover {
+            animation-play-state: paused;
+        }
+    `;
+    
+    // --- 4. Handle resize (debounced) ---
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            location.reload(); // Simplest way to recalculate on resize
+        }, 300);
+    });
+    
+})();
+</script>
 
  <!-- ============= Cta rows ============ -->
  @include('partials.cta-row')

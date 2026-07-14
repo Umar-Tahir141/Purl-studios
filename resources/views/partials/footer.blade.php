@@ -304,7 +304,7 @@
                     <h4>Company</h4>
                     <ul>
                         <li><a href="#">About</a></li>    
-                        <li><a href="#">Studio Articles</a></li>
+                        <li><a href="#">Blog</a></li>
                         <li><a href="#">Sustainability Report</a></li>
                         <li><a href="#faq">FAQ</a></li>
                         <li><a href="#">Legal Notice</a></li>
