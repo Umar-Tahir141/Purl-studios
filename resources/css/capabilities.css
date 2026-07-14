@@ -236,7 +236,6 @@ a {
 
 /* ============ PRODUCT GALLERY BAND ============ */
 .gallery-band {
-    display: none;
     background: var(--purple);
     padding: 60px 0 0;
     overflow: hidden;
@@ -250,16 +249,19 @@ a {
     font-size: 32px;
     color: #fff;
     margin-bottom: 8px;
+    text-align: center;
 }
 .gallery-band-head p {
     font-size: 14px;
-    color: rgba(233, 226, 177, 0.7);
-    max-width: 500px;
+    color: #fff;
+    max-width: 8500px;
+    margin: 0 auto;
+    text-align: center;
 }
 .gallery-row {
     display: flex;
     gap: 14px;
-    overflow-x: auto;
+    overflow-x: visible;
     padding-bottom: 0;
     scrollbar-width: none;
     padding: 0 0 40px;
@@ -414,10 +416,31 @@ a {
     font-weight: 700;
     font-size: 40px;
     color: var(--ink);
-    max-width: 500px;
+    max-width: 750px;
+    margin: 0 auto;
+    text-align: center;
     line-height: 1.2;
 }
-
+.industry-head h4 {
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    font-size: 25px;
+    color: var(--ink);
+    max-width: 750px;
+    margin: 10 auto;
+    text-align: center;
+    line-height: 1.2;
+}
+.industry-head p {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    color: var(--ink);
+    max-width: 850px;
+    margin: 20 auto;
+    text-align: center;
+    line-height: 1.2;
+}
 .industry-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -527,7 +550,7 @@ a {
 .platform-cta-text p {
     font-size: 15px;
     line-height: 1.75;
-    color: rgba(233, 226, 177, 0.75);
+    color: #fff;
     margin-bottom: 32px;
 }
 .platform-cta-image {

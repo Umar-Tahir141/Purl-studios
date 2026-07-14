@@ -603,3 +603,163 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
         }
+
+
+        gsap.registerPlugin(ScrollTrigger);
+
+// Set initial states
+gsap.set([
+  ".ps-eyebrow",
+  ".ps-tl-heading",
+  ".ps-tl-sub",
+  ".ps-tl-arrow-row",
+  ".ps-tl-cta"
+], {
+  opacity: 0,
+  y: 40
+});
+
+gsap.set(".ps-tl-card", {
+  opacity: 0,
+  y: 70,
+  scale: 0.96
+});
+
+gsap.set(".ps-tl-icon", {
+  scale: 0,
+  rotation: -90
+});
+
+// Master Timeline
+const tl = gsap.timeline({
+  scrollTrigger: {
+    trigger: ".ps-timeline",
+    start: "top 75%",
+    toggleActions: "play none none reverse"
+  }
+});
+
+// Heading
+tl.to(".ps-eyebrow", {
+  opacity: 1,
+  y: 0,
+  duration: 0.6,
+  ease: "power2.out"
+})
+
+.to(".ps-tl-heading", {
+  opacity: 1,
+  y: 0,
+  duration: 0.8,
+  ease: "power3.out"
+}, "-=0.3")
+
+.to(".ps-tl-sub", {
+  opacity: 1,
+  y: 0,
+  duration: 0.8,
+  ease: "power2.out"
+}, "-=0.45")
+
+// First Row
+.to(".ps-tl-row:first-child .ps-tl-card", {
+  opacity: 1,
+  y: 0,
+  scale: 1,
+  duration: 0.75,
+  stagger: 0.18,
+  ease: "back.out(1.4)"
+})
+
+// Icons
+.to(".ps-tl-row:first-child .ps-tl-icon", {
+  scale: 1,
+  rotation: 0,
+  duration: 0.5,
+  stagger: 0.18,
+  ease: "back.out(2)"
+}, "-=0.9")
+
+// Arrow
+.to(".ps-tl-arrow-row", {
+  opacity: 1,
+  y: 0,
+  duration: 0.7,
+  ease: "power2.out"
+}, "-=0.2")
+
+.from(".ps-tl-arrow", {
+  x: -40,
+  opacity: 0,
+  duration: 0.8,
+  ease: "power2.out"
+}, "-=0.4")
+
+// Second Row
+.to(".ps-tl-row:last-child .ps-tl-card", {
+  opacity: 1,
+  y: 0,
+  scale: 1,
+  duration: 0.75,
+  stagger: 0.18,
+  ease: "back.out(1.4)"
+})
+
+.to(".ps-tl-row:last-child .ps-tl-icon", {
+  scale: 1,
+  rotation: 0,
+  duration: 0.5,
+  stagger: 0.18,
+  ease: "back.out(2)"
+}, "-=0.9")
+
+// CTA
+.to(".ps-tl-cta", {
+  opacity: 1,
+  y: 0,
+  duration: 0.8,
+  ease: "power3.out"
+}, "-=0.2");
+
+
+// -------------------------
+// Premium Hover Effects
+// -------------------------
+
+gsap.utils.toArray(".ps-tl-card").forEach((card) => {
+
+  const icon = card.querySelector(".ps-tl-icon");
+
+  card.addEventListener("mouseenter", () => {
+    gsap.to(card, {
+      y: -10,
+      scale: 1.03,
+      duration: 0.35,
+      ease: "power2.out"
+    });
+
+    gsap.to(icon, {
+      rotation: 10,
+      scale: 1.12,
+      duration: 0.35,
+      ease: "power2.out"
+    });
+  });
+
+  card.addEventListener("mouseleave", () => {
+    gsap.to(card, {
+      y: 0,
+      scale: 1,
+      duration: 0.35,
+      ease: "power2.out"
+    });
+
+    gsap.to(icon, {
+      rotation: 0,
+      scale: 1,
+      duration: 0.35,
+      ease: "power2.out"
+    });
+  });
+
+});
