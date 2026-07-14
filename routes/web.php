@@ -14,6 +14,10 @@ use App\Http\Controllers\Dashboard\FacultyDashboardController;
 use App\Http\Controllers\Dashboard\QuotationController;
 use App\Http\Controllers\Dashboard\NotificationController;
 use App\Http\Controllers\StripeCheckoutController;
+use App\Http\Controllers\Dashboard\BillingController;
+use App\Http\Controllers\Dashboard\SamplingController;
+use App\Http\Controllers\Dashboard\ProductionQuoteController;
+use App\Http\Controllers\Dashboard\ProductionController;
 
 
 /*
@@ -298,8 +302,9 @@ Route::middleware(['auth', 'account.active'])->group(function () {
     Route::get('/dashboard/procurement', [ProcurementController::class, 'index'])
         ->name('dashboard.procurement');
 
-    Route::post('/dashboard/products/{product}/request-production-quote', [QuotationController::class, 'requestProductionQuote'])
-        ->name('dashboard.products.request-production-quote');
+
+        Route::get('/dashboard/products/{product}/production-quote', [QuotationController::class, 'showProduction'])
+    ->name('dashboard.products.production-quote.show');
 });
 
 
@@ -311,15 +316,29 @@ Route::middleware(['auth', 'role:faculty', 'account.active'])
     ->group(function () {
         // ...your existing routes stay as-is
 
-        Route::patch('/products/{product}/dispatch', [FacultyDashboardController::class, 'dispatchSample'])
-            ->name('products.dispatch');
-
-        Route::get('/products/{product}/production-quote', [FacultyDashboardController::class, 'productionQuoteBuilder'])
+        
+  Route::get('/products/{product}/production-quote', [FacultyDashboardController::class, 'productionQuoteBuilder'])
             ->name('products.production-quote');
 
         Route::post('/products/{product}/production-quote', [FacultyDashboardController::class, 'storeProductionQuote'])
             ->name('products.production-quote.store');
+
+        Route::patch('/products/{product}/sampling-status', [FacultyDashboardController::class, 'updateSamplingStatus'])
+            ->name('products.sampling-status');
+        Route::patch('/products/{product}/production-status', [FacultyDashboardController::class, 'updateProductionStatus'])
+            ->name('products.production-status');
     });
+
+
+    Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
+    Route::get('/dashboard/billing', [BillingController::class, 'index'])->name('dashboard.billing');
+Route::get('/dashboard/sampling', [SamplingController::class, 'index'])->name('dashboard.sampling');
+Route::get('/dashboard/production-quote', [ProductionQuoteController::class, 'index'])->name('dashboard.production-quote');
+Route::get('/dashboard/production', [ProductionController::class, 'index'])->name('dashboard.production');
+// user side
+Route::get('/dashboard/products/{product}/tracking', [\App\Http\Controllers\Dashboard\TrackingController::class, 'show'])
+    ->name('dashboard.products.tracking');
+});
 
 
 

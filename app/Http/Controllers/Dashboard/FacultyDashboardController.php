@@ -173,8 +173,13 @@ public function storeQuote(Request $request, Product $product)
         ]
     );
 
-    $product->update(['status' => 'quoted']);
+   $product->update([
+        'status'             => 'quoted',
+        'procurement_status' => 'billing',
+    ]);
     event(new ProductStatusUpdated($product));
+    event(new ProductProcurementStatusUpdated($product));
+
 
     NotificationService::notifyUser(
         $product->user_id,
@@ -243,35 +248,98 @@ public function showProduct(Product $product)
  * Faculty clicks "DISPATCH SAMPLE" — moves procurement_status
  * from in_process to dispatched. Only valid while status is sampling.
  */
-public function dispatchSample(Product $product)
+public function updateSamplingStatus(Request $request, Product $product)
 {
-    if ($product->status !== 'sampling' || $product->procurement_status !== 'in_process') {
-        return response()->json([
-            'success' => false,
-            'message' => 'This product is not ready to be dispatched.',
-        ], 422);
-    }
+    $request->validate([
+        'sampling_status' => 'required|in:material_procurement,fabric_processing,cutting,stitching,finishing_inspection,dispatched',
+    ]);
 
-    $product->update(['procurement_status' => 'dispatched']);
-    event(new ProductProcurementStatusUpdated($product));
+    $product->update(['sampling_status' => $request->sampling_status]);
+    event(new \App\Events\ProductSamplingStatusUpdated($product));
 
     try {
         NotificationService::notifyUser(
             $product->user_id,
-            'sample_dispatched',
-            'Sample Dispatched',
-            "Your sample for product #{$product->id} \"{$product->name}\" has been dispatched. You can now request a production quote.",
+            'sampling_status_updated',
+            'Sampling Update',
+            "Product #{$product->id} \"{$product->name}\" is now at: {$product->sampling_status_label}.",
             $product->id
         );
     } catch (\Throwable $e) {
-        \Log::error('Sample-dispatched notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
+        \Log::error('Sampling-status notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
+    }
+
+    if ($request->sampling_status === 'dispatched') {
+        $product->update([
+            'procurement_status'      => 'production_quote',
+            'production_quote_status' => 'under_review',
+        ]);
+        event(new ProductProcurementStatusUpdated($product));
+
+        try {
+            NotificationService::notifyUser(
+                $product->user_id,
+                'moved_to_production_quote',
+                'Sample Dispatched',
+                "Your sample for product #{$product->id} \"{$product->name}\" has been dispatched and is now awaiting a production quote.",
+                $product->id
+            );
+            NotificationService::notifyAllFaculty(
+                'production_quote_needed',
+                'Production Quote Needed',
+                "Product #{$product->id} \"{$product->name}\" is awaiting a production quote.",
+                $product->id
+            );
+        } catch (\Throwable $e) {
+            \Log::error('Sample-dispatched notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
+        }
     }
 
     return response()->json([
-        'success' => true,
-        'procurement_status' => $product->procurement_status,
-        'label' => $product->procurement_status_label,
-        'class' => $product->procurement_status_class,
+        'success'             => true,
+        'sampling_status'     => $product->sampling_status,
+        'label'               => $product->sampling_status_label,
+        'class'               => $product->sampling_status_class,
+        'procurement_status'  => $product->procurement_status,
+    ]);
+}
+
+public function updateProductionStatus(Request $request, Product $product)
+{
+    $request->validate([
+        'production_status' => 'required|in:material_procurement,fabric_processing,cutting,stitching,finishing_inspection,dispatched',
+    ]);
+
+    $product->update(['production_status' => $request->production_status]);
+    event(new \App\Events\ProductProductionStatusUpdated($product));
+
+    try {
+        NotificationService::notifyUser(
+            $product->user_id,
+            'production_status_updated',
+            'Production Update',
+            "Product #{$product->id} \"{$product->name}\" is now at: {$product->production_status_label}.",
+            $product->id
+        );
+
+        if ($request->production_status === 'dispatched') {
+            NotificationService::notifyUser(
+                $product->user_id,
+                'production_dispatched',
+                'Order Dispatched',
+                "Product #{$product->id} \"{$product->name}\" has been dispatched. Your order is complete!",
+                $product->id
+            );
+        }
+    } catch (\Throwable $e) {
+        \Log::error('Production-status notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
+    }
+
+    return response()->json([
+        'success'            => true,
+        'production_status'  => $product->production_status,
+        'label'              => $product->production_status_label,
+        'class'              => $product->production_status_class,
     ]);
 }
 
@@ -292,6 +360,13 @@ public function productionQuoteBuilder(Product $product)
  */
 public function storeProductionQuote(Request $request, Product $product)
 {
+    if ($product->procurement_status !== 'production_quote') {
+        return response()->json([
+            'success' => false,
+            'message' => 'This product is not awaiting a production quote.',
+        ], 422);
+    }
+
     $data = $request->validate([
         'items'              => 'required|array|min:1',
         'items.*.label'      => 'required|string|max:150',
@@ -310,7 +385,10 @@ public function storeProductionQuote(Request $request, Product $product)
         ]
     );
 
-    $product->update(['procurement_status' => 'quoted']);
+    $product->update([
+        'production_quote_status' => 'quoted',
+        'procurement_status'      => 'billing',
+    ]);
     event(new ProductProcurementStatusUpdated($product));
 
     try {
@@ -318,7 +396,7 @@ public function storeProductionQuote(Request $request, Product $product)
             $product->user_id,
             'production_quote_ready',
             'Production Quote Ready',
-            "Your production quote for product #{$product->id} \"{$product->name}\" is ready to view.",
+            "Your production quote for product #{$product->id} \"{$product->name}\" is ready — an invoice has been added to your Billing tab.",
             $product->id
         );
     } catch (\Throwable $e) {
@@ -326,11 +404,11 @@ public function storeProductionQuote(Request $request, Product $product)
     }
 
     return response()->json([
-        'success' => true,
-        'procurement_status' => $product->procurement_status,
-        'label' => $product->procurement_status_label,
-        'class' => $product->procurement_status_class,
-        'total' => $total,
+        'success'             => true,
+        'procurement_status'  => $product->procurement_status,
+        'label'               => $product->procurement_status_label,
+        'class'               => $product->procurement_status_class,
+        'total'               => $total,
     ]);
 }
 

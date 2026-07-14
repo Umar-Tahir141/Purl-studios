@@ -269,12 +269,12 @@ async function submitProductForm(e) {
 }
 
 /** Inject a new product card into the correct collection grid */
+// Replace this broken block in insertProductCard():
 function insertProductCard(product) {
     const collId = product.collection_id ?? 'uncollected';
     let container = document.querySelector(`.collection-group[data-collection-id="${collId}"] .product-grid`);
 
     if (!container) {
-        // collection grid doesn't exist yet — reload to be safe
         window.location.reload();
         return;
     }
@@ -283,121 +283,124 @@ function insertProductCard(product) {
     const emptyState = container.closest('.collection-body').querySelector('.empty-collection-state');
     if (emptyState) emptyState.remove();
 
-    // Build card HTML
-    const imgHtml = buildCardImageHtml(product);
-    const statusBadge = `
-    <span class="product-card-badge js-status-badge--card ${product.class ?? ''}">
-        ${product.label ?? ''}
-    </span>
-`;
+    // ── EXACTLY match Blade's $rqMap logic ──
+    const procTabMap = {
+        billing: 'billing',
+        sampling: 'sampling',
+        production_quote: 'production-quote',
+        production: 'production',
+    };
+    const procLabelMap = {
+        billing: 'IN BILLING',
+        sampling: 'IN SAMPLING',
+        production_quote: 'IN PRODUCTION QUOTE',
+        production: 'IN PRODUCTION',
+    };
 
+    const rqMap = {
+        pending:       ['REQUEST QUOTE', false],
+        request_quote: ['UNDER REVIEW', true],
+        quoted:        [procLabelMap['billing'], false],
+        sampling:      [procLabelMap[product.procurement_status] ?? 'IN SAMPLING', false],
+        production:    ['PRODUCTION', true],
+    };
+    const [rqLabel, rqDisabled] = rqMap[product.status] ?? ['REQUEST QUOTE', false];
+
+    // ── EXACTLY match Blade's $displayLabel / $displayClass logic ──
+    let displayLabel = product.label ?? 'Pending';
+    let displayClass = product.class ?? 'badge-pending';
+
+    if (product.status === 'sampling') {
+        if (product.production_quote_status === 'quoted') {
+            displayLabel = 'Prod Quoted';
+            displayClass = 'badge-quoted';
+        } else {
+            displayLabel = product.procurement_label ?? displayLabel;
+            displayClass = product.procurement_class ?? displayClass;
+        }
+    }
+
+    // Build image HTML exactly like Blade
+    let imgHtml;
+    if (product.source_type === 'upload') {
+        if (product.is_image && product.file_url) {
+            imgHtml = `<img src="${product.file_url}" alt="${escHtml(product.name)}" loading="lazy">`;
+        } else if (product.is_pdf) {
+            imgHtml = `<div class="pdf-thumb"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span>PDF File</span></div>`;
+        } else {
+            imgHtml = `<div class="pdf-thumb"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>File</span></div>`;
+        }
+    } else {
+        imgHtml = `<div class="techpack-thumb"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L16.5 3.5z"/></svg><span>Tech Pack</span></div>`;
+    }
+
+    // ── BUILD CARD HTML EXACTLY LIKE BLADE ──
     const card = document.createElement('div');
     card.className = 'product-card';
-    card.dataset.productId   = String(product.id);
-    card.dataset.name        = product.name;
-    card.dataset.quantity = product.quantity ?? 50;
-    card.dataset.type        = product.product_type ?? '';
-    card.dataset.gender      = product.gender ?? '';
-    card.dataset.season      = product.season ?? '';
-    card.dataset.colorway    = product.colorway ?? '';
+    card.dataset.productId = String(product.id);
+    card.dataset.name = product.name;
+    card.dataset.type = product.product_type ?? '';
+    card.dataset.status = product.status ?? 'pending';
+    card.dataset.gender = product.gender ?? '';
+    card.dataset.season = product.season ?? '';
+    card.dataset.colorway = product.colorway ?? '';
     card.dataset.description = product.description ?? '';
-    card.dataset.collection  = product.collection_id ?? '';
+    card.dataset.collection = product.collection_id ?? '';
+    card.dataset.productionQuoteStatus = product.production_quote_status ?? 'pending';
 
-    // NOTE: action buttons are wired up with addEventListener below (not inline
-    // onclick with interpolated product data) — inline onclick with a product
-    // name containing a quote/apostrophe silently breaks the generated HTML
-    // attribute and the button ends up doing nothing.
+    // Determine onclick handler exactly like Blade
+    let btnOnclick = '';
+    if (product.status === 'pending') {
+        btnOnclick = `onclick="requestQuote(${product.id}, this)"`;
+    } else if (product.status === 'quoted') {
+        btnOnclick = `onclick="goToProcurementTab(${product.id}, 'billing')"`;
+    } else if (product.status === 'sampling') {
+        btnOnclick = `onclick="goToProcurementTab(${product.id}, '${product.procurement_status ?? 'sampling'}')"`;
+    }
+
     card.innerHTML = `
         <div class="product-card-actions">
-            <button class="product-action-btn edit" title="Edit" type="button">
+            <button class="product-action-btn edit" title="Edit"
+                    onclick="event.stopPropagation(); openEditProduct(this.closest('.product-card'))"
+                    ${product.status !== 'pending' ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
-            <button class="product-action-btn download" title="Download" type="button" style="display:none;">
+            <button class="product-action-btn download" title="Download"
+                    onclick="event.stopPropagation(); downloadProduct(${product.id})"
+                    style="display: ${['quoted', 'sampling', 'production'].includes(product.status) ? 'inline-flex' : 'none'};">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </button>
-            <button class="product-action-btn delete" title="Delete" type="button">
+            <button class="product-action-btn delete" title="Delete"
+                    onclick="event.stopPropagation(); confirmDeleteProduct(${product.id}, '${escHtml(product.name)}')">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
             </button>
         </div>
+
         <div class="product-card-img">${imgHtml}</div>
-       <div class="product-card-body">
-    <div class="product-card-name" title="${escHtml(product.name)}">
-        ${escHtml(product.name)}
-    </div>
 
-    <div class="product-card-type">
-        ${escHtml(product.product_type ?? '—')}
-    </div>
+        <div class="product-card-body">
+            <div class="product-card-name" title="${escHtml(product.name)}">${escHtml(product.name)}</div>
+            <div class="product-card-type-row">
+                <span class="product-card-type">${escHtml(product.product_type ?? '—')}</span>
+                <span class="product-card-id">#${product.id}</span>
+            </div>
+            <span class="product-card-badge js-status-badge js-status-badge--card ${displayClass}">
+                ${displayLabel}
+            </span>
+        </div>
 
-    ${statusBadge}
-</div>
-
-<div class="rq-wrapper"
-     data-status="${product.status}"
-     style="border-bottom-left-radius:8px;border-bottom-right-radius:8px;border-top:1px solid var(--border);display:flex;justify-content:center;">
-    <button class="rq-btn" type="button" style="width:100%;"></button>
-</div>`;
-
-    // Wire up actions with real references — avoids any escaping issues and
-    // works immediately, no page refresh needed.
-    card.querySelector('.product-action-btn.edit').addEventListener('click', (e) => {
-        e.stopPropagation();
-        openEditProduct(card);
-    });
-    card.querySelector('.product-action-btn.delete').addEventListener('click', (e) => {
-        e.stopPropagation();
-        confirmDeleteProduct(product.id, product.name);
-    });
-    card.querySelector('.product-action-btn.download').addEventListener('click', (e) => {
-        e.stopPropagation();
-        downloadProduct(card.dataset.productId);
-    });
+        <div class="rq-wrapper" data-status="${product.status}"
+             style="display:flex; justify-content:center; padding:15px 0px;">
+            <button style="width: 100%; border-top-right-radius:8px;"
+                    class="rq-btn rq-btn--${product.status} ${rqDisabled ? 'disabled' : ''}"
+                    ${rqDisabled ? 'disabled' : ''}
+                    ${btnOnclick}>
+                ${rqLabel}
+            </button>
+        </div>`;
 
     container.prepend(card);
-    syncProductUI(card, product);
     updateCollectionCount(collId, 1);
-}
-
-// TECH PACK OR UPLOAD OWN OPTIONS
-
-function buildCardImageHtml(product) {
-    if (product.source_type === 'upload') {
-        if (product.is_image && product.file_url) {
-            return `<img src="${product.file_url}" alt="${escHtml(product.name)}" loading="lazy">`;
-        }
-        if (product.is_pdf) {
-            return `<div class="pdf-thumb">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
-                <span>PDF File</span></div>`;
-        }
-    }
-    return `<div class="techpack-thumb">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L16.5 3.5z"/></svg>
-        <span>Tech Pack</span></div>`;
-}
-
-// ── COLLECTIONS ────────────────────────────────────────────────────────────────
-function toggleCollection(header) {
-    const body    = header.nextElementSibling;
-    const chevron = header.querySelector('.chevron');
-    const isOpen  = body.classList.contains('open');
-    body.classList.toggle('open', !isOpen);
-    chevron?.classList.toggle('open', !isOpen);
-}
-
-function toggleCollectionMenu(btn, colId) {
-    const menu = document.getElementById(`col-menu-${colId}`);
-    const allMenus = document.querySelectorAll('.collection-dropdown');
-    allMenus.forEach(m => { if (m !== menu) m.style.display = 'none'; });
-    menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
-
-    // Close on outside click
-    setTimeout(() => {
-        document.addEventListener('click', function handler() {
-            menu.style.display = 'none';
-            document.removeEventListener('click', handler);
-        });
-    }, 10);
 }
 
 // ── ADD COLLECTION ─────────────────────────────────────────────────────────────
@@ -800,16 +803,107 @@ function downloadProduct(productId) {
     window.location.href = `/dashboard/products/${productId}/download`;
 }
 
+// ── PROCUREMENT TAB ROUTING (billing / sampling / production_quote / production) ──
+const PROC_TAB_MAP = {
+    billing: 'billing',
+    sampling: 'sampling',
+    production_quote: 'production-quote',
+    production: 'production',
+};
+const PROC_LABEL_MAP = {
+    billing: 'IN BILLING',
+    sampling: 'IN SAMPLING',
+    production_quote: 'IN PRODUCTION QUOTE',
+    production: 'IN PRODUCTION',
+};
+
+function goToProcurementTab(productId, procStatus) {
+    const tabKey = PROC_TAB_MAP[procStatus] || 'sampling';
+    const tabBtn = document.querySelector(`.nav-item[data-tab="${tabKey}"]`);
+    if (!tabBtn) return;
+    
+    // Click to switch tab
+    tabBtn.click();
+    
+    // Frame ID mapping
+    const frameMap = {
+        'billing': 'billing-panel',
+        'sampling': 'sampling-panel',
+        'production-quote': 'production-quote-panel',
+        'production': 'production-panel',
+    };
+    const frameId = frameMap[tabKey];
+    const frame = document.getElementById(frameId);
+    
+    // Poll until card is found or timeout
+    let attempts = 0;
+    const maxAttempts = 50;
+    
+    const tryHighlight = () => {
+        attempts++;
+        
+        const activePanel = document.querySelector('.panel.active');
+        if (!activePanel || activePanel.id !== 'panel-' + tabKey) {
+            if (attempts < maxAttempts) setTimeout(tryHighlight, 100);
+            return;
+        }
+        
+        const card = activePanel.querySelector(`.product-card[data-product-id="${productId}"]`);
+        if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.boxShadow = '0 0 0 3px var(--purple-main)';
+            setTimeout(() => { card.style.boxShadow = ''; }, 1600);
+            return;
+        }
+        
+        if (attempts < maxAttempts) setTimeout(tryHighlight, 100);
+    };
+    
+    tryHighlight();
+    
+    // Backup: also trigger on frame load event
+    if (frame) {
+        const onLoad = (e) => {
+            if (e.target.id !== frameId) return;
+            frame.removeEventListener('turbo:frame-load', onLoad);
+            tryHighlight();
+        };
+        frame.addEventListener('turbo:frame-load', onLoad);
+    }
+}
+
+function highlightProductCard(productId) {
+    const activePanel = document.querySelector('.panel.active');
+    if (!activePanel) return;
+    
+    const card = activePanel.querySelector(`.product-card[data-product-id="${productId}"]`);
+    if (!card) return;
+    
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.style.boxShadow = '0 0 0 3px var(--purple-main)';
+    setTimeout(() => { card.style.boxShadow = ''; }, 1600);
+}
+
 // ── UNIFIED PRODUCT STATUS/UI SYNC ─────────────────────────────────────────────
 // Single source of truth for: dataset.status, edit/download buttons, badges
 // (both grid and list variants), and the request-quote button.
 // Used by: insertProductCard, initial page-load sync, requestQuote(), Echo updates.
+// ── UNIFIED PRODUCT STATUS/UI SYNC ─────────────────────────────────────────────
+// ── UNIFIED PRODUCT STATUS/UI SYNC ─────────────────────────────────────────────
 function syncProductUI(card, data) {
     const status = data.status ?? card.dataset.status;
+    const procStatus = data.procurement_status ?? card.dataset.procurementStatus ?? 'sampling';
+    const prodQuoteStatus = data.production_quote_status ?? card.dataset.productionQuoteStatus ?? 'pending';
     const id = String(data.id ?? card.dataset.productId ?? '');
 
     card.dataset.status = status;
     if (id) card.dataset.productId = id;
+    if (data.procurement_status) {
+        card.dataset.procurementStatus = data.procurement_status;
+    }
+    if (data.production_quote_status) {
+        card.dataset.productionQuoteStatus = data.production_quote_status;
+    }
 
     // ── EDIT BUTTON — only editable while pending
     card.querySelectorAll('.product-action-btn.edit').forEach(btn => {
@@ -827,73 +921,88 @@ function syncProductUI(card, data) {
         downloadBtn.style.display = show ? 'inline-flex' : 'none';
     }
 
-    // ── BADGES (grid + list variants, if present)
-    if (data.label !== undefined || data.class !== undefined) {
-        ['.js-status-badge--card', '.js-status-badge--list'].forEach(sel => {
-            const badge = card.querySelector(sel);
-            if (!badge) return;
-            if (data.label !== undefined) badge.textContent = data.label;
-            const baseClass = sel.replace('.', '').replace('js-status-badge--card', '').replace('js-status-badge--list', '').trim();
-            badge.className = `product-card-badge ${sel.slice(1)} ${data.class ?? ''}`.trim();
-        });
+    // ── SINGLE BADGE ─────────────────────────────────────────────
+    let badgeLabel, badgeClass;
+    
+    if (status === 'sampling' && prodQuoteStatus === 'quoted') {
+        badgeLabel = 'Prod Quoted';
+        badgeClass = 'badge-quoted';
+    } else if (status === 'sampling') {
+        badgeLabel = data.procurement_label ?? card.querySelector('.js-status-badge--card')?.textContent ?? 'In Process';
+        badgeClass = data.procurement_class ?? 'badge-pending';
+    } else {
+        badgeLabel = data.label ?? card.querySelector('.js-status-badge--card')?.textContent ?? '';
+        badgeClass = data.class ?? '';
     }
 
-   // ── REQUEST QUOTE BUTTON ─────────────────────────────────────────────
-const rqBtn = card.querySelector('.rq-btn');
-if (rqBtn) {
-    // Swap the status color class every time — this is the piece that
-    // was missing, which is why colors only ever "updated" on a hard refresh.
-    const STATUS_BTN_CLASSES = ['rq-btn--pending', 'rq-btn--request_quote', 'rq-btn--quoted', 'rq-btn--sampling', 'rq-btn--production'];
-    rqBtn.classList.remove(...STATUS_BTN_CLASSES);
-    rqBtn.classList.add(`rq-btn--${status}`);
+    ['.js-status-badge--card', '.js-status-badge--list'].forEach(sel => {
+        const badge = card.querySelector(sel);
+        if (!badge) return;
+        badge.textContent = badgeLabel;
+        badge.className = `product-card-badge ${sel.slice(1)} ${badgeClass}`.trim();
+    });
 
-    switch (status) {
-        case 'pending':
-            rqBtn.textContent = 'REQUEST QUOTE';
-            rqBtn.classList.remove('disabled');
-            rqBtn.disabled = false;
-            rqBtn.onclick = () => requestQuote(id, rqBtn);
-            break;
+    // ── ACTION BUTTON ────────────────────────────────────────────
+    const rqBtn = card.querySelector('.rq-btn');
+    if (rqBtn) {
+        // REMOVE ALL status classes AND .disabled class
+        const ALL_BTN_CLASSES = ['rq-btn--pending', 'rq-btn--request_quote', 'rq-btn--quoted', 'rq-btn--sampling', 'rq-btn--production', 'disabled'];
+        rqBtn.classList.remove(...ALL_BTN_CLASSES);
+        rqBtn.classList.add(`rq-btn--${status}`);
 
-        case 'request_quote':
-            rqBtn.textContent = 'UNDER REVIEW';
-            rqBtn.classList.add('disabled');
-            rqBtn.disabled = true;
-            rqBtn.onclick = null;
-            break;
+        switch (status) {
+            case 'pending':
+                rqBtn.textContent = 'REQUEST QUOTE';
+                rqBtn.classList.remove('disabled');
+                rqBtn.disabled = false;
+                rqBtn.onclick = () => requestQuote(id, rqBtn);
+                break;
 
-        case 'quoted':
-            rqBtn.textContent = 'VIEW QUOTE';
-            rqBtn.classList.remove('disabled');
-            rqBtn.disabled = false;
-            rqBtn.onclick = () => viewQuote(id);
-            break;
+            case 'request_quote':
+                rqBtn.textContent = 'UNDER REVIEW';
+                rqBtn.classList.add('disabled');
+                rqBtn.disabled = true;
+                rqBtn.onclick = null;
+                break;
 
-        case 'sampling':
-            rqBtn.textContent = 'IN PROCUREMENT';
-            rqBtn.classList.remove('disabled');
-            rqBtn.disabled = false;
-            rqBtn.onclick = () => goToProcurement(id);
-            break;
+            case 'quoted':
+                rqBtn.textContent = 'IN BILLING';
+                rqBtn.classList.remove('disabled');
+                rqBtn.disabled = false;
+                rqBtn.onclick = () => goToProcurementTab(id, 'billing');
+                break;
 
-        case 'production':
-            rqBtn.textContent = 'PRODUCTION';
-            rqBtn.classList.add('disabled');
-            rqBtn.disabled = true;
-            rqBtn.onclick = null;
-            break;
+            case 'sampling': {
+                const label = PROC_LABEL_MAP[procStatus] || 'IN SAMPLING';
+                const target = PROC_TAB_MAP[procStatus] || 'sampling';
+                
+                rqBtn.textContent = label;
+                rqBtn.classList.remove('disabled');
+                rqBtn.disabled = false;
+                rqBtn.onclick = () => goToProcurementTab(id, target);
+                break;
+            }
 
-        default:
-            rqBtn.classList.add('disabled');
-            rqBtn.disabled = true;
-            rqBtn.onclick = null;
+            case 'production':
+                rqBtn.textContent = 'IN PRODUCTION';
+                rqBtn.classList.remove('disabled');
+                rqBtn.disabled = false;
+                rqBtn.onclick = () => goToProcurementTab(id, 'production');
+                break;
+
+            default:
+                rqBtn.classList.add('disabled');
+                rqBtn.disabled = true;
+                rqBtn.onclick = null;
+        }
     }
-    // no more manual rqBtn.style.opacity = ... anywhere — the .disabled
-    // class now owns all of that via CSS (see below).
-}
 
     const rqWrapper = card.querySelector('.rq-wrapper');
-    if (rqWrapper) rqWrapper.dataset.status = status;
+    if (rqWrapper) {
+        rqWrapper.dataset.status = status;
+        rqWrapper.dataset.procurementStatus = procStatus;
+        rqWrapper.dataset.productionQuoteStatus = prodQuoteStatus;
+    }
 }
 
 // Sync every card's UI once the DOM is ready (badge text/class read from markup)
@@ -945,6 +1054,7 @@ async function requestQuote(productId, btn) {
 }
 
 // ── Status Web Socket ──────────────────────────────────────────────────────
+// ── Status Web Socket ──────────────────────────────────────────────────────
 let _productStatusChannelInitialized = false;
 function initProductStatusChannel() {
     if (_productStatusChannelInitialized) return; // guard against double-init
@@ -956,6 +1066,15 @@ function initProductStatusChannel() {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
             if (!card || card.dataset.status === e.status) return;
 
+            // ── NEW: Update production_quote_status and procurement_status from broadcast ─
+            if (e.production_quote_status) {
+                card.dataset.productionQuoteStatus = e.production_quote_status;
+            }
+            if (e.procurement_status) {
+                card.dataset.procurementStatus = e.procurement_status;
+            }
+            // ─────────────────────────────────────────────────────────────────────────────
+
             const wasQuoted = card.dataset.status === 'quoted';
             syncProductUI(card, e);
 
@@ -966,6 +1085,43 @@ function initProductStatusChannel() {
 }
 
 document.addEventListener('DOMContentLoaded', initProductStatusChannel);
+
+// ── Procurement Status Web Socket (keeps "IN X" label current while on Products tab) ──
+let _productProcurementChannelInitialized = false;
+function initProductProcurementChannel() {
+    if (_productProcurementChannelInitialized) return;
+    if (!window.currentUserId || !window.Echo) return;
+    _productProcurementChannelInitialized = true;
+
+    window.Echo.private(`product.${window.currentUserId}`)
+        .listen('.procurement.status.updated', (e) => {
+            const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+            if (!card) return;
+            
+            card.dataset.procurementStatus = e.procurement_status;
+            
+            // If in sampling, update the SINGLE badge to show procurement state
+            if (card.dataset.status === 'sampling') {
+                // Update badge directly
+                ['.js-status-badge--card', '.js-status-badge--list'].forEach(sel => {
+                    const badge = card.querySelector(sel);
+                    if (badge) {
+                        badge.textContent = e.label;
+                        badge.className = `product-card-badge ${sel.slice(1)} ${e.class}`.trim();
+                    }
+                });
+                
+                // Update button
+                syncProductUI(card, { 
+                    status: 'sampling',
+                    procurement_status: e.procurement_status
+                });
+            }
+            
+            showToast(`"${card.dataset.name}" — ${e.label}`);
+        });
+}
+document.addEventListener('DOMContentLoaded', initProductProcurementChannel);
 
 // ── QUOTE RECEIPT MODAL ───────────────────────────────────────────────────────
 async function viewQuote(productId) {
@@ -1081,19 +1237,43 @@ function closeQuoteReceipt() {
     closeModal('modal-quote-receipt');
 }
 
-// PROCUREMENT LOGIC
-// ── Navigate to Procurement tab from a "sampling" product card ─────────────
-function goToProcurement(productId) {
-    const procTab = document.querySelector('.nav-item[data-tab="procurement"]');
-    if (procTab) procTab.click(); // triggers existing tab-switch logic + loadProcurement()
+// ── SEARCH (by name or ID) ───────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', bindProductSearch);
+document.addEventListener('turbo:frame-load', (e) => {
+    if (e.target.id !== 'products-panel') return;
+    bindProductSearch();
+});
 
-    // Give the turbo-frame a moment to load, then scroll to + highlight the card
-    setTimeout(() => {
-        const card = document.querySelector(`#panel-procurement .product-card[data-product-id="${productId}"]`);
-        if (card) {
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            card.style.boxShadow = '0 0 0 3px var(--purple-main)';
-            setTimeout(() => { card.style.boxShadow = ''; }, 1600);
+function bindProductSearch() {
+    const searchInput = document.getElementById('productSearch');
+    if (!searchInput || searchInput.dataset.bound) return;
+    searchInput.dataset.bound = '1';
+    searchInput.addEventListener('input', () => filterProductCards(searchInput.value));
+}
+
+function filterProductCards(query) {
+    const q = query.trim().toLowerCase();
+
+    document.querySelectorAll('#panel-products .collection-group').forEach(group => {
+        let anyVisible = false;
+
+        group.querySelectorAll('.product-card').forEach(card => {
+            const name = (card.dataset.name || '').toLowerCase();
+            const id   = String(card.dataset.productId || '');
+            const matches = !q || name.includes(q) || id === q || id.includes(q);
+
+            card.style.display = matches ? '' : 'none';
+            if (matches) anyVisible = true;
+        });
+
+        if (q) {
+            group.style.display = anyVisible ? '' : 'none';
+            const body = group.querySelector('.collection-body');
+            if (anyVisible && body && !body.classList.contains('open')) {
+                toggleCollection(group.querySelector('.collection-header'));
+            }
+        } else {
+            group.style.display = '';
         }
-    }, 400);
+    });
 }

@@ -1,12 +1,12 @@
 {{-- resources/views/userdash-partials/procurement-card.blade.php --}}
 @php
-    $pqMap = [
-        'in_process'   => ['AWAITING DISPATCH', true],
-        'dispatched'   => ['GET PROD QUOTE', false],
-        'under_review' => ['AWAITING PROD QUOTE',   true],
-        'quoted'       => ['VIEW PROD QUOTE',true], // wired up later
-        'completed'    => ['COMPLETED',      true],
-    ];
+   $pqMap = [
+    'in_process'   => ['AWAITING DISPATCH',    true],
+    'dispatched'   => ['GET PROD QUOTE',       false],
+    'under_review' => ['AWAITING PROD QUOTE',  true],
+    'quoted'       => ['VIEW PROD QUOTE',      false], // ← now enabled
+    'completed'    => ['COMPLETED',            true],
+];
     [$pqLabel, $pqDisabled] = $pqMap[$product->procurement_status] ?? ['GET PROD QUOTE', true];
 @endphp
 
@@ -43,13 +43,15 @@
     </div>
 
     <div class="rq-wrapper" data-procurement-status="{{ $product->procurement_status }}"
-         style="border-bottom-left-radius:8px;border-bottom-right-radius:8px;display:flex;justify-content:center;">
+         style="padding: 15px 0px; display:flex;justify-content:center;">
         <button style="width:100%; border-top-right-radius:8px"
              class="rq-btn pq-btn pq-btn--{{ $product->procurement_status }} {{ $pqDisabled ? 'disabled' : '' }}"
             {{ $pqDisabled ? 'disabled' : '' }}
             @if($product->procurement_status === 'dispatched')
                 onclick="getProdQuote({{ $product->id }}, this)"
-            @endif
+                @elseif($product->procurement_status === 'quoted')
+    onclick="viewProdQuote({{ $product->id }})"
+@endif
         >{{ $pqLabel }}</button>
     </div>
 </div>

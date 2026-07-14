@@ -17,6 +17,7 @@ use App\Services\NotificationService;
 use App\Events\ShippingAddressUpdated;
 use App\Events\ProductStatusUpdated;
 use App\Events\ProductProcurementStatusUpdated;
+use App\Models\ProductionQuotation;
 
 
 class StripeCheckoutController extends Controller
@@ -26,76 +27,93 @@ class StripeCheckoutController extends Controller
         Stripe::setApiKey(config('services.stripe.secret'));
     }
 
-    public function createSession(Request $request, Product $product)
-    {
-        abort_unless($product->user_id === Auth::id(), 403);
+   public function createSession(Request $request, Product $product)
+{
+    abort_unless($product->user_id === Auth::id(), 403);
 
-        if ($product->status !== 'quoted') {
-            return response()->json([
-                'success' => false,
-                'message' => 'This product is not ready for sampling payment.',
-            ], 422);
-        }
+    $invoiceType = null;
+    $amount      = null;
+    $productName = null;
+    $quotation   = null;
 
+    if ($product->status === 'quoted') {
+        $invoiceType = 'sampling';
         $quotation = Quotation::where('product_id', $product->id)
             ->where('user_id', Auth::id())
             ->latest()
             ->first();
 
         if (!$quotation) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No quotation found for this product.',
-            ], 422);
+            return response()->json(['success' => false, 'message' => 'No quotation found for this product.'], 422);
         }
 
         $amount = (float) $quotation->total_price;
+        $productName = 'Sampling Fee — ' . $product->name;
 
-        if ($amount < 0.5) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Quote amount is too low to process payment.',
-            ], 422);
+    } elseif ($product->status === 'sampling' && $product->procurement_status === 'billing') {
+        $invoiceType = 'production';
+        $quotation = ProductionQuotation::where('product_id', $product->id)
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->first();
+
+        if (!$quotation) {
+            return response()->json(['success' => false, 'message' => 'No production quotation found for this product.'], 422);
         }
 
-        $session = Session::create([
-            'payment_method_types' => ['card'],
-            'mode' => 'payment',
-            'line_items' => [[
-                'price_data' => [
-                    'currency' => 'usd',
-                    'unit_amount' => (int) round($amount * 100),
-                    'product_data' => [
-                        'name' => 'Sampling Fee — ' . $product->name,
-                    ],
-                ],
-                'quantity' => 1,
-            ]],
-            'shipping_address_collection' => [
-                'allowed_countries' => ['US', 'CA', 'GB', 'PK', 'BD', 'IN', 'AU', 'DE', 'FR'],
-            ],
-            'customer_email' => Auth::user()->email ?? null,
-            'metadata' => [
-                'product_id'    => $product->id,
-                'quotation_id'  => $quotation->id,
-                'product_name'  => $product->name,
-                'user_id'       => Auth::id(),
-            ],
-            'success_url' => route('products.checkout.success') . '?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url'  => route('products.checkout.cancel') . '?product_id=' . $product->id,
-            'expires_at'  => now()->addMinutes(30)->timestamp,
-        ]);
+        $amount = (float) $quotation->total_price;
+        $productName = 'Production Fee — ' . $product->name;
 
-        $product->update([
-            'stripe_checkout_session_id' => $session->id,
-            'sampling_payment_status'    => 'unpaid',
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'checkout_url' => $session->url,
-        ]);
+    } else {
+        return response()->json(['success' => false, 'message' => 'This product is not ready for payment.'], 422);
     }
+
+    if ($amount < 0.5) {
+        return response()->json(['success' => false, 'message' => 'Quote amount is too low to process payment.'], 422);
+    }
+
+    $sessionParams = [
+        'payment_method_types' => ['card'],
+        'mode' => 'payment',
+        'line_items' => [[
+            'price_data' => [
+                'currency' => 'usd',
+                'unit_amount' => (int) round($amount * 100),
+                'product_data' => ['name' => $productName],
+            ],
+            'quantity' => 1,
+        ]],
+        'customer_email' => Auth::user()->email ?? null,
+        'metadata' => [
+            'product_id'    => $product->id,
+            'quotation_id'  => $quotation->id,
+            'product_name'  => $product->name,
+            'user_id'       => Auth::id(),
+            'invoice_type'  => $invoiceType,
+        ],
+        'success_url' => route('products.checkout.success') . '?session_id={CHECKOUT_SESSION_ID}',
+        'cancel_url'  => route('products.checkout.cancel') . '?product_id=' . $product->id,
+        'expires_at'  => now()->addMinutes(30)->timestamp,
+    ];
+
+    if ($invoiceType === 'sampling') {
+        $sessionParams['shipping_address_collection'] = [
+            'allowed_countries' => ['US', 'CA', 'GB', 'PK', 'BD', 'IN', 'AU', 'DE', 'FR'],
+        ];
+    }
+
+    $session = Session::create($sessionParams);
+
+    $product->update([
+        'stripe_checkout_session_id' => $session->id,
+        'sampling_payment_status'    => 'unpaid',
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'checkout_url' => $session->url,
+    ]);
+}
 
     public function success(Request $request)
     {
@@ -153,9 +171,52 @@ class StripeCheckoutController extends Controller
     $product = $this->findProductFromMetadata($session);
     if (!$product) return;
 
-    // ── CORRECT SHIPPING EXTRACTION ─────────────────────────────
-    // Stripe stores address in customer_details->address (StripeObject)
-    // MUST use direct property access, NOT (array) cast
+    $invoiceType = $session->metadata->invoice_type ?? 'sampling';
+
+    if ($invoiceType === 'production') {
+        $product->update([
+            'sampling_payment_status' => 'paid',
+            'status'                  => 'production',
+            'procurement_status'      => 'production',
+            'production_status'       => 'material_procurement',
+        ]);
+
+        event(new ProductStatusUpdated($product));
+        event(new ProductProcurementStatusUpdated($product));
+
+        Log::info("Product {$product->id} production payment confirmed via Stripe.");
+
+        $notification = Notification::create([
+            'user_id'    => $product->user_id,
+            'type'       => 'payment_success',
+            'title'      => 'Payment Successful',
+            'body'       => "Product #{$product->id} \"{$product->name}\" production payment was successful. Your order is now in Production.",
+            'product_id' => $product->id,
+        ]);
+        event(new NotificationCreated($notification));
+
+        try {
+            $product->loadMissing('user.profile');
+            $payerName = trim(
+                ($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')
+            ) ?: ($product->user->email ?? 'A user');
+
+            NotificationService::notifyAllFaculty(
+                'production_payment_received',
+                'Production Payment Received',
+                "{$payerName} has paid the production invoice for product #{$product->id}.",
+                $product->id
+            );
+        } catch (\Throwable $e) {
+            Log::error('Faculty production-payment-notification failed: ' . $e->getMessage(), [
+                'product_id' => $product->id,
+            ]);
+        }
+
+        return;
+    }
+
+    // ── SAMPLING INVOICE (unchanged shipping-extraction logic) ──────────────
     $shippingAddress = null;
 
     if (isset($session->customer_details) && is_object($session->customer_details)) {
@@ -175,28 +236,23 @@ class StripeCheckoutController extends Controller
             ];
         }
     }
-    // ─────────────────────────────────────────────────────────────
 
     $product->update([
         'sampling_payment_status' => 'paid',
         'status'                  => 'sampling',
-        'procurement_status'      => 'in_process',
+        'procurement_status'      => 'sampling',
+        'sampling_status'         => 'material_procurement',
         'shipping_address'        => $shippingAddress,
     ]);
 
-    // ── BROADCAST to faculty: shipping address ──────────────────
     event(new ShippingAddressUpdated($product));
-    // ─────────────────────────────────────────────────────────────
-
-    // ── BROADCAST to user + faculty: status changed ────────────
     event(new ProductStatusUpdated($product));
-    // ─────────────────────────────────────────────────────────────
+    event(new ProductProcurementStatusUpdated($product));
 
     Log::info("Product {$product->id} payment confirmed via Stripe.", [
         'shipping_address' => $shippingAddress,
     ]);
 
-    // ── User notification: Payment Successful ────────────────────
     $notification = Notification::create([
         'user_id'    => $product->user_id,
         'type'       => 'payment_success',
@@ -207,7 +263,6 @@ class StripeCheckoutController extends Controller
 
     event(new NotificationCreated($notification));
 
-    // ── Faculty notification: Sample Payment Received ──────────
     try {
         $product->loadMissing('user.profile');
         $payerName = trim(

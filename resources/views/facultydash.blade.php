@@ -132,6 +132,9 @@
     </div>
 </div>
 
+@include('facultydash-partials.status-update-modal')
+
+
 <script>
 /* ── Tab switching ── */
 const facultyTitles = {
@@ -240,6 +243,7 @@ document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
 <script src="{{ asset('js/faculty-products-panel.js') }}"></script>
 <script>window.currentUserId = {{ auth()->id() }};</script>
 <script src="{{ asset('js/notifications.js') }}"></script>
+<script src="{{ asset('js/faculty-tracking.js') }}"></script>
 
 </body>
 </html>

@@ -8,6 +8,7 @@ use App\Models\Quotation;
 use Illuminate\Support\Facades\Auth;
 use App\Events\ProductProcurementStatusUpdated;
 use App\Services\NotificationService;
+use App\Models\ProductionQuotation;
 
 class QuotationController extends Controller
 {
@@ -77,53 +78,38 @@ class QuotationController extends Controller
      * in the Procurement tab. Only allowed while procurement_status === 'dispatched'.
      * Moves it to 'under_review' — a faculty/admin action later moves it to 'quoted'.
      */
-    public function requestProductionQuote(Product $product)
-    {
-        abort_unless($product->user_id === Auth::id(), 403);
 
-        if ($product->status !== 'sampling') {
-            return response()->json([
-                'success' => false,
-                'message' => 'This product is not in the sampling stage.',
-            ], 422);
-        }
+    public function showProduction(Product $product)
+{
+    abort_unless($product->user_id === Auth::id(), 403);
 
-        if ($product->procurement_status !== 'dispatched') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Production quote can only be requested once the sample has been dispatched.',
-            ], 422);
-        }
+    $quotation = ProductionQuotation::where('product_id', $product->id)
+        ->where('user_id', Auth::id())
+        ->first();
 
-        $product->update(['procurement_status' => 'under_review']);
-        event(new ProductProcurementStatusUpdated($product));
-
-        try {
-            NotificationService::notifyUser(
-                $product->user_id,
-                'production_quote_requested',
-                'Production Quote Requested',
-                "Your request for a production quote on product #{$product->id} \"{$product->name}\" has been submitted and is under review.",
-                $product->id
-            );
-
-            NotificationService::notifyAllFaculty(
-                'production_quote_requested_faculty',
-                'Production Quote Requested',
-                "Product #{$product->id} \"{$product->name}\" has requested a production quote.",
-                $product->id
-            );
-        } catch (\Throwable $e) {
-            \Log::error('Production-quote-requested notification failed: ' . $e->getMessage(), [
-                'product_id' => $product->id,
-            ]);
-        }
-
+    if (!$quotation) {
         return response()->json([
-            'success' => true,
-            'procurement_status' => $product->procurement_status,
-            'label' => $product->procurement_status_label,
-            'class' => $product->procurement_status_class,
-        ]);
+            'success' => false,
+            'message' => 'No production quote found for this product yet.',
+        ], 404);
     }
+
+    return response()->json([
+        'success' => true,
+        'product' => [
+            'id'       => $product->id,
+            'name'     => $product->name,
+            'type'     => $product->product_type,
+            'quantity' => $product->quantity,
+        ],
+        'items' => collect($quotation->items)->map(fn ($item, $i) => [
+            'id'         => $i + 1,
+            'label'      => $item['label'],
+            'asset_name' => $item['asset_name'],
+            'price'      => (float) $item['price'],
+        ])->values(),
+        'total'     => (float) $quotation->total_price,
+        'quoted_at' => optional($quotation->created_at)->format('M d, Y \a\t h:i A'),
+    ]);
+}
 }

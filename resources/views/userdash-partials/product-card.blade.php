@@ -8,7 +8,8 @@
      data-season="{{ $product->season }}"
      data-colorway="{{ $product->colorway }}"
      data-description="{{ $product->description }}"
-     data-collection="{{ $product->collection_id ?? '' }}">
+     data-collection="{{ $product->collection_id ?? '' }}"
+     data-production-quote-status="{{ $product->production_quote_status }}">
 
      {{-- List-view only columns (hidden in grid view via CSS) --}}
 <div class="product-card-list-meta">
@@ -100,31 +101,58 @@
         <span class="product-card-type">{{ $product->product_type ?? '—' }}</span>
         <span class="product-card-id">#{{ $product->id }}</span>
     </div>
-   <span class="product-card-badge js-status-badge js-status-badge--card {{ $product->status_class }}">
-    {{ $product->status_label }}
+    {{-- SINGLE BADGE: Shows status_label normally, but procurement_status_label when in sampling --}}
+    {{-- SINGLE BADGE --}}
+@php
+    $displayLabel = $product->status_label;
+    $displayClass = $product->status_class;
+    
+    // When in sampling, check procurement_status
+    if ($product->status === 'sampling') {
+
+    if ($product->production_quote_status === 'quoted') {
+        $displayLabel = 'Prod Quoted';
+        $displayClass = 'badge-quoted';
+    } else {
+        $displayLabel = $product->procurement_status_label;
+        $displayClass = $product->procurement_status_class;
+    }
+}
+@endphp
+   <span class="product-card-badge js-status-badge js-status-badge--card {{ $displayClass }}">
+    {{ $displayLabel }}
 </span>
 </div>
   @php
-    $rqMap = [
-        'pending'       => ['REQUEST QUOTE',   false],
-        'request_quote' => ['UNDER REVIEW',    true],
-        'quoted'        => ['VIEW QUOTE',      false],
-        'sampling'      => ['IN PROCUREMENT',  false],   // ← changed from disabled
-        'production'    => ['PRODUCTION',      true],
+    $procTabMap = [
+        'billing'           => 'IN BILLING',
+        'sampling'          => 'IN SAMPLING',
+        'production_quote'  => 'IN PRODUCTION QUOTE',
+        'production'        => 'IN PRODUCTION',
     ];
+
+    $rqMap = [
+    'pending'       => ['REQUEST QUOTE',   false],
+    'request_quote' => ['UNDER REVIEW',    true],
+    'quoted'        => [$procTabMap['billing'], false],
+    'sampling'      => [$procTabMap[$product->procurement_status] ?? 'IN SAMPLING', false],
+    'production'    => ['IN PRODUCTION',   false],  // ← FIXED: disabled = false, label = 'IN PRODUCTION'
+];
     [$rqLabel, $rqDisabled] = $rqMap[$product->status] ?? ['REQUEST QUOTE', false];
 @endphp
 <div class="rq-wrapper" data-status="{{ $product->status }}"
      style="display:flex; justify-content:center; padding:15px 0px;">
     <button style="width: 100%;border-top-right-radius:8px;"
    class="rq-btn rq-btn--{{ $product->status }} {{ $rqDisabled ? 'disabled' : '' }}"
-    {{ $rqDisabled ? 'disabled' : '' }}
+     {{ $rqDisabled ? 'disabled' : '' }}
     @if($product->status === 'pending')
         onclick="requestQuote({{ $product->id }}, this)"
     @elseif($product->status === 'quoted')
-        onclick="viewQuote({{ $product->id }})"
+        onclick="goToProcurementTab({{ $product->id }}, 'billing')"
     @elseif($product->status === 'sampling')
-        onclick="goToProcurement({{ $product->id }})"
+        onclick="goToProcurementTab({{ $product->id }}, '{{ $product->procurement_status ?? 'sampling' }}')"
+    @elseif($product->status === 'production')  // ← ADD THIS
+        onclick="goToProcurementTab({{ $product->id }}, 'production')"
     @endif
 >
     {{ $rqLabel }}
