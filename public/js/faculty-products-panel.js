@@ -39,37 +39,29 @@ function initFacultyProductStatusChannel() {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
             if (!card) return;
 
+            card.dataset.procurementStatus = e.procurement_status;
             updateFacultyProcurementBadge(card, e);
-
-            const wrapper = card.querySelector('.js-give-quote-wrapper');
-            if (wrapper) {
-                if (e.procurement_status === 'dispatched') {
-                    wrapper.style.display = 'flex';
-                    wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
-                        GIVE PROD QUOTE
-                    </button>`;
-                } else if (e.procurement_status === 'under_review') {
-                    wrapper.style.display = 'flex';
-                    wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-                        onclick="event.stopPropagation(); openGiveProductionQuote(${e.id})">GIVE PROD QUOTE</button>`;
-                } else if (e.procurement_status === 'quoted') {
-                    wrapper.style.display = 'none';
-                }
-            }
-
+            renderFacultyActionWrapper(card);
             showFacultyToast(`"${card.dataset.name}" — ${e.label}`);
         })
-        // ── NEW: Listen for shipping address updates ─────────────
+        .listen('.sampling.status.updated', (e) => {
+            const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+            if (!card) return;
+            card.dataset.samplingStatus = e.sampling_status;
+        })
+        .listen('.production.status.updated', (e) => {
+            const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+            if (!card) return;
+            card.dataset.productionStatus = e.production_status;
+        })
         .listen('.shipping.address.updated', (e) => {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
 
-            // Update card dataset for future reference
             if (card) {
                 card.dataset.shippingAddress = JSON.stringify(e.shipping_address);
                 card.dataset.samplingPaymentStatus = e.sampling_payment_status;
             }
 
-            // If the view modal is currently open for this product, refresh it live
             const modalBody = document.getElementById('view-product-body');
             const modal = document.getElementById('modal-view-product');
 
@@ -84,6 +76,60 @@ function initFacultyProductStatusChannel() {
 }
 
 document.addEventListener('DOMContentLoaded', initFacultyProductStatusChannel);
+
+/**
+ * Single source of truth for the action button under a Products-tab card.
+ * Reads current state off the card's own dataset — always called after that
+ * dataset has been updated, so it never renders stale.
+ */
+function renderFacultyActionWrapper(card) {
+    const wrapper = card.querySelector('.js-give-quote-wrapper');
+    if (!wrapper) return;
+
+    const status = card.dataset.status;
+    const procStatus = card.dataset.procurementStatus;
+    const productId = card.dataset.productId;
+    const productName = (card.dataset.name || '').replace(/'/g, "\\'");
+
+    if (status === 'request_quote') {
+        wrapper.style.display = 'flex';
+        wrapper.innerHTML = `<button type="button" class="give-quote-btn" onclick="event.stopPropagation(); openGiveQuote(${productId}, '${productName}')">Give Quote</button>`;
+        return;
+    }
+
+    if (status === 'sampling') {
+        if (procStatus === 'sampling') {
+            wrapper.style.display = 'flex';
+            wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+                onclick="event.stopPropagation(); openFacultyStatusModal(${productId}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
+                UPDATE STATUS
+            </button>`;
+        } else if (procStatus === 'production_quote') {
+            wrapper.style.display = 'flex';
+            wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+                onclick="event.stopPropagation(); openGiveProductionQuote(${productId})">GIVE PROD QUOTE</button>`;
+        } else if (procStatus === 'billing') {
+            wrapper.style.display = 'flex';
+            wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
+                AWAITING PAYMENT
+            </button>`;
+        } else {
+            wrapper.style.display = 'none';
+        }
+        return;
+    }
+
+    if (status === 'production' && procStatus === 'production') {
+        wrapper.style.display = 'flex';
+        wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+            onclick="event.stopPropagation(); openFacultyStatusModal(${productId}, 'production', this.closest('.product-card').dataset.productionStatus)">
+            UPDATE PROD STATUS
+        </button>`;
+        return;
+    }
+
+    wrapper.style.display = 'none';
+}
 
 function handleNewFacultyProduct(e) {
     if (document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`)) return;
@@ -399,39 +445,7 @@ async function submitProductionQuoteForm(event) {
     }
 }
 
-// ── DISPATCH SAMPLE ──────────────────────────────────────────────────────────
-async function dispatchSample(productId, btn) {
-    const card = btn.closest('.product-card');
 
-    btn.disabled = true;
-    btn.textContent = 'Dispatching...';
-
-    try {
-        const data = await facApiRequest(`/faculty/dashboard/products/${productId}/dispatch`, 'PATCH');
-
-        if (!data.success) {
-            alert(data.message || 'Could not dispatch sample.');
-            btn.disabled = false;
-            btn.textContent = 'DISPATCH SAMPLE';
-            return;
-        }
-
-        updateFacultyProcurementBadge(card, data);
-
-        const wrapper = card.querySelector('.js-give-quote-wrapper');
-        if (wrapper) {
-            wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
-                GIVE PROD QUOTE
-            </button>`;
-        }
-
-        showFacultyToast('Sample dispatched');
-    } catch (e) {
-        alert('Network error — please try again.');
-        btn.disabled = false;
-        btn.textContent = 'DISPATCH SAMPLE';
-    }
-}
 
 // ── PROCUREMENT BADGE SYNC ────────────────────────────────────────────────────
 function updateFacultyProcurementBadge(card, data) {
@@ -462,37 +476,7 @@ function updateFacultyProductCardStatus(card, data) {
         cardBadge.className = `product-card-badge js-status-badge js-status-badge--card ${data.class}`;
     }
 
-    const wrapper = card.querySelector('.js-give-quote-wrapper');
-    if (!wrapper) return;
-
-    const productId = card.dataset.productId;
-    const productName = (card.dataset.name || '').replace(/'/g, "\\'");
-
-    if (data.status === 'request_quote') {
-        wrapper.style.display = 'flex';
-        wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-            onclick="event.stopPropagation(); openGiveQuote(${productId}, '${productName}')">Give Quote</button>`;
-    } else if (data.status === 'sampling') {
-        const procStatus = card.dataset.procurementStatus;
-        if (procStatus === 'in_process') {
-            wrapper.style.display = 'flex';
-            wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-                onclick="event.stopPropagation(); dispatchSample(${productId}, this)">DISPATCH SAMPLE</button>`;
-        } else if (procStatus === 'dispatched') {
-            wrapper.style.display = 'flex';
-            wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
-                GIVE PROD QUOTE
-            </button>`;
-        } else if (procStatus === 'under_review') {
-            wrapper.style.display = 'flex';
-            wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-                onclick="event.stopPropagation(); openGiveProductionQuote(${productId})">GIVE PROD QUOTE</button>`;
-        } else {
-            wrapper.style.display = 'none';
-        }
-    } else {
-        wrapper.style.display = 'none';
-    }
+    renderFacultyActionWrapper(card);
 }
 
 async function changeFacultyProductStatus(selectEl, productId) {
