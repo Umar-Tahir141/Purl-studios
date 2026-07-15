@@ -9,7 +9,8 @@
      data-colorway="{{ $product->colorway }}"
      data-description="{{ $product->description }}"
      data-collection="{{ $product->collection_id ?? '' }}"
-     data-production-quote-status="{{ $product->production_quote_status }}">
+     data-production-quote-status="{{ $product->production_quote_status }}"
+     data-procurement-status="{{ $product->procurement_status ?? '' }}">
 
      {{-- List-view only columns (hidden in grid view via CSS) --}}
 <div class="product-card-list-meta">

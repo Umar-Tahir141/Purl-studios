@@ -1,6 +1,9 @@
 /**
  * faculty-products-panel.js
  * FIXED VERSION - All WebSocket handlers restored + shipping address support
+ * + Quote builder converted from Products-tab-only screen-swap to a shared
+ *   modal so "Give Quote" / "Give Prod Quote" work from any tab (Products,
+ *   Sampling, etc.), not just when the Products tab happens to be active.
  */
 
 // ── CSRF / API HELPER ────────────────────────────────────────────────────────
@@ -37,17 +40,29 @@ function initFacultyProductStatusChannel() {
         })
         .listen('.procurement.status.updated', (e) => {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
-            if (!card) return;
+            if (card) {
+                card.dataset.procurementStatus = e.procurement_status;
+                updateFacultyProcurementBadge(card, e);
+                renderFacultyActionWrapper(card);
+            }
 
-            card.dataset.procurementStatus = e.procurement_status;
-            updateFacultyProcurementBadge(card, e);
-            renderFacultyActionWrapper(card);
-            showFacultyToast(`"${card.dataset.name}" — ${e.label}`);
+            // Standalone Sampling tab is filtered server-side to procurement_status='sampling' —
+            // once it changes, that card no longer belongs there.
+            if (e.procurement_status !== 'sampling') {
+                const samplingTabCard = document.querySelector(`#sampling-panel .product-card[data-product-id="${e.id}"]`);
+                if (samplingTabCard) samplingTabCard.remove();
+            }
+
+            showFacultyToast(`"${(card || {}).dataset?.name || 'Product'}" — ${e.label}`);
         })
-        .listen('.sampling.status.updated', (e) => {
+       .listen('.sampling.status.updated', (e) => {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
             if (!card) return;
             card.dataset.samplingStatus = e.sampling_status;
+            renderFacultyActionWrapper(card);
+
+            // Also live-remove from the faculty Sampling tab once it's no
+            // longer relevant there is handled by the procurement listener below.
         })
         .listen('.production.status.updated', (e) => {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
@@ -99,15 +114,23 @@ function renderFacultyActionWrapper(card) {
 
     if (status === 'sampling') {
         if (procStatus === 'sampling') {
-            wrapper.style.display = 'flex';
-            wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-                onclick="event.stopPropagation(); openFacultyStatusModal(${productId}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
-                UPDATE STATUS
-            </button>`;
-        } else if (procStatus === 'production_quote') {
-            wrapper.style.display = 'flex';
-            wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-                onclick="event.stopPropagation(); openGiveProductionQuote(${productId})">GIVE PROD QUOTE</button>`;
+            const sampStatus = card.dataset.samplingStatus;
+            const prodQuoteStatus = card.dataset.productionQuoteStatus;
+
+            if (sampStatus !== 'dispatched') {
+                wrapper.style.display = 'flex';
+                wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+                    onclick="event.stopPropagation(); openFacultyStatusModal(${productId}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
+                    UPDATE STATUS
+                </button>`;
+            } else if (prodQuoteStatus === 'quoted') {
+                wrapper.style.display = 'flex';
+                wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">QUOTED</button>`;
+            } else {
+                wrapper.style.display = 'flex';
+                wrapper.innerHTML = `<button type="button" class="give-quote-btn"
+                    onclick="event.stopPropagation(); openGiveProductionQuote(${productId})">GIVE PROD QUOTE</button>`;
+            }
         } else if (procStatus === 'billing') {
             wrapper.style.display = 'flex';
             wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
@@ -178,37 +201,30 @@ document.addEventListener('turbo:frame-load', function (event) {
     setFacultyProductView(saved);
 });
 
-// ── SCREEN SWITCHING ─────────────────────────────────────────────────────────
+// ── QUOTE BUILDER MODAL (works from any tab — Products, Sampling, etc.) ─────
+// Requires this markup to exist once at the dashboard-shell level (outside
+// all turbo-frames), e.g. in facultydash.blade.php:
+//
+// <div class="modal-overlay" id="modal-quote-builder" style="display:none;">
+//     <div class="modal-box modal-box-lg">
+//         <div id="quote-builder-modal-body"></div>
+//     </div>
+// </div>
 function showFacultyMainScreen() {
-    const main = document.getElementById('faculty-products-main-screen');
-    const quote = document.getElementById('quote-builder-screen');
-    if (!main || !quote) {
-        console.error('Missing screen wrapper divs. main:', !!main, 'quote:', !!quote);
-        return;
-    }
-    main.style.display = 'block';
-    quote.style.display = 'none';
+    closeModal('modal-quote-builder');
 }
 
 function showFacultyQuoteScreen() {
-    const main = document.getElementById('faculty-products-main-screen');
-    const quote = document.getElementById('quote-builder-screen');
-    if (!main || !quote) {
-        console.error('Missing screen wrapper divs. main:', !!main, 'quote:', !!quote);
-        alert('Quote builder container not found in the page — check that #quote-builder-screen exists in products.blade.php');
-        return;
-    }
-    main.style.display = 'none';
-    quote.style.display = 'block';
+    openModal('modal-quote-builder');
 }
 
 // ── GIVE QUOTE FLOW (SAMPLING QUOTE) ─────────────────────────────────────────
 let _quoteItemIndex = 0;
 
 async function openGiveQuote(productId) {
-    const container = document.getElementById('quote-builder-screen');
+    const container = document.getElementById('quote-builder-modal-body');
     if (!container) {
-        alert('#quote-builder-screen div is missing from the page.');
+        alert('#quote-builder-modal-body div is missing from the page.');
         return;
     }
 
@@ -239,7 +255,8 @@ async function openGiveQuote(productId) {
 
 function closeQuoteBuilder() {
     showFacultyMainScreen();
-    document.getElementById('quote-builder-screen').innerHTML = '';
+    const container = document.getElementById('quote-builder-modal-body');
+    if (container) container.innerHTML = '';
 }
 
 function addQuoteItemRow() {
@@ -359,9 +376,9 @@ async function submitQuoteForm(event) {
 
 // ── GIVE PRODUCTION QUOTE FLOW ────────────────────────────────────────────────
 async function openGiveProductionQuote(productId) {
-    const container = document.getElementById('quote-builder-screen');
+    const container = document.getElementById('quote-builder-modal-body');
     if (!container) {
-        alert('#quote-builder-screen div is missing from the page.');
+        alert('#quote-builder-modal-body div is missing from the page.');
         return;
     }
 
@@ -521,13 +538,7 @@ function showFacultyToast(msg) {
 }
 
 function resetFacultyProductsScreenState() {
-    const main = document.getElementById('faculty-products-main-screen');
-    const quote = document.getElementById('quote-builder-screen');
-    if (main) main.style.display = 'block';
-    if (quote) {
-        quote.style.display = 'none';
-        quote.innerHTML = '';
-    }
+    closeModal('modal-quote-builder');
 }
 
 // ── MODALS ─────────────────────────────────────────────────────────────────

@@ -269,17 +269,16 @@ public function updateSamplingStatus(Request $request, Product $product)
         \Log::error('Sampling-status notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
     }
 
-    if ($request->sampling_status === 'dispatched') {
-        $product->update([
-            'procurement_status'      => 'production_quote',
-            'production_quote_status' => 'under_review',
-        ]);
-        event(new ProductProcurementStatusUpdated($product));
+   if ($request->sampling_status === 'dispatched') {
+        // Stays in the Sampling tab (procurement_status unchanged) — only the
+        // sub-state advances, driving the "AWAITING PROD QUOTE" / "GIVE PROD
+        // QUOTE" button swap on user/faculty side respectively.
+        $product->update(['production_quote_status' => 'under_review']);
 
         try {
             NotificationService::notifyUser(
                 $product->user_id,
-                'moved_to_production_quote',
+                'sample_dispatched',
                 'Sample Dispatched',
                 "Your sample for product #{$product->id} \"{$product->name}\" has been dispatched and is now awaiting a production quote.",
                 $product->id
@@ -360,7 +359,7 @@ public function productionQuoteBuilder(Product $product)
  */
 public function storeProductionQuote(Request $request, Product $product)
 {
-    if ($product->procurement_status !== 'production_quote') {
+   if ($product->procurement_status !== 'sampling' || $product->sampling_status !== 'dispatched') {
         return response()->json([
             'success' => false,
             'message' => 'This product is not awaiting a production quote.',

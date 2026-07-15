@@ -420,11 +420,6 @@
             <span class="nav-item-label">Sampling</span>
         </button>
 
-        <button class="nav-item" data-tab="production-quoting" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span class="nav-item-label">Production Quoting</span>
-        </button>
-
         <button class="nav-item" data-tab="production" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
             <span class="nav-item-label">Production</span>
@@ -533,14 +528,6 @@
             </turbo-frame>
         </div>
 
-        <div class="panel" id="panel-production-quoting">
-            <turbo-frame id="production-quote-panel" data-base-url="{{ route('faculty.dashboard.production-quoting') }}">
-                <div class="products-loader">
-                    <div class="loader-ring"><div class="loader-dot"></div></div>
-                    <div class="loader-text">Loading production quoting<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
-                </div>
-            </turbo-frame>
-        </div>
 
         <div class="panel" id="panel-production">
             <turbo-frame id="production-panel" data-base-url="{{ route('faculty.dashboard.production') }}">
@@ -555,6 +542,11 @@
 </div>
 
 @include('facultydash-partials.status-update-modal')
+<div class="modal-overlay" id="modal-quote-builder" style="display:none;">
+    <div class="modal-box modal-box-lg">
+        <div id="quote-builder-modal-body"></div>
+    </div>
+</div>
 
 
 <script>

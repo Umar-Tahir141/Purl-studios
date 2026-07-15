@@ -340,7 +340,6 @@ Route::get('/products/{product}/production-quote-view', [FacultyDashboardControl
     Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
     Route::get('/dashboard/billing', [BillingController::class, 'index'])->name('dashboard.billing');
 Route::get('/dashboard/sampling', [SamplingController::class, 'index'])->name('dashboard.sampling');
-Route::get('/dashboard/production-quote', [ProductionQuoteController::class, 'index'])->name('dashboard.production-quote');
 Route::get('/dashboard/production', [ProductionController::class, 'index'])->name('dashboard.production');
 // user side
 Route::get('/dashboard/products/{product}/tracking', [\App\Http\Controllers\Dashboard\TrackingController::class, 'show'])

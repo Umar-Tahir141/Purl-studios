@@ -78,10 +78,6 @@
             <span class="nav-item-label">Sampling</span>
         </button>
 
-        <button class="nav-item" data-tab="production-quote" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span class="nav-item-label">Production Quote</span>
-        </button>
 
         <button class="nav-item" data-tab="production" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
@@ -240,28 +236,6 @@
 
 </div>
 
-<div id="panel-production-quote" class="panel">
-
-    <turbo-frame id="production-quote-panel">
-
-        <div class="products-loader">
-            <div class="loader-ring">
-                <div class="loader-dot"></div>
-            </div>
-
-            <div class="loader-text">
-                Loading production quote
-                <span class="dots">
-                    <span>.</span>
-                    <span>.</span>
-                    <span>.</span>
-                </span>
-            </div>
-        </div>
-
-    </turbo-frame>
-
-</div>
 
 <div id="panel-production" class="panel">
 
@@ -383,7 +357,6 @@ const TAB_LOADERS = {
     products: loadProducts,
     billing: loadBilling,
     sampling: loadSampling,
-    'production-quote': loadProductionQuote,
     production: loadProduction,
 };
 
@@ -570,21 +543,7 @@ function loadSampling() {
     }
 }
 
-function loadProductionQuote() {
-    const frame = document.getElementById('production-quote-panel');
-    const url = "{{ route('dashboard.production-quote') }}";
 
-    window.beginFrameLoad('production-quote-panel');
-
-    if (frame.getAttribute('src') !== url) {
-        frame.src = url;
-    } else if (typeof frame.reload === 'function') {
-        frame.reload();
-    } else {
-        frame.removeAttribute('src');
-        frame.src = url;
-    }
-}
 
 function loadProduction() {
     const frame = document.getElementById('production-panel');
@@ -623,7 +582,6 @@ function loadProduction() {
  <script src="{{ asset('js/products-panel.js') }}"></script>   {{-- ADD THIS --}}
  <script src="{{ asset('js/billing-panel.js') }}"></script>
  <script src="{{ asset('js/sampling-panel.js') }}"></script>
- <script src="{{ asset('js/production-quote-panel.js') }}"></script>
  <script src="{{ asset('js/production-panel.js') }}"></script>
  <script>window.currentUserId = {{ auth()->id() }};</script>  {{-- WS --}}
 <script src="{{ asset('js/notifications.js') }}"></script>
