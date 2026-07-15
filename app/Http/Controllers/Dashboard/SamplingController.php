@@ -12,7 +12,10 @@ class SamplingController extends Controller
     public function index()
     {
         $samplingProducts = Product::where('user_id', Auth::id())
-            ->where('procurement_status', 'sampling')
+           ->where(function ($query) {
+        $query->where('procurement_status', 'sampling')
+              ->orWhere('production_quote_status', 'pending');
+    })
             ->orderByDesc('updated_at')
             ->get();
 

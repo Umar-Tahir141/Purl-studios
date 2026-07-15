@@ -269,17 +269,16 @@ public function updateSamplingStatus(Request $request, Product $product)
         \Log::error('Sampling-status notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
     }
 
-    if ($request->sampling_status === 'dispatched') {
-        $product->update([
-            'procurement_status'      => 'production_quote',
-            'production_quote_status' => 'under_review',
-        ]);
-        event(new ProductProcurementStatusUpdated($product));
+   if ($request->sampling_status === 'dispatched') {
+        // Stays in the Sampling tab (procurement_status unchanged) — only the
+        // sub-state advances, driving the "AWAITING PROD QUOTE" / "GIVE PROD
+        // QUOTE" button swap on user/faculty side respectively.
+        $product->update(['production_quote_status' => 'under_review']);
 
         try {
             NotificationService::notifyUser(
                 $product->user_id,
-                'moved_to_production_quote',
+                'sample_dispatched',
                 'Sample Dispatched',
                 "Your sample for product #{$product->id} \"{$product->name}\" has been dispatched and is now awaiting a production quote.",
                 $product->id
@@ -360,7 +359,7 @@ public function productionQuoteBuilder(Product $product)
  */
 public function storeProductionQuote(Request $request, Product $product)
 {
-    if ($product->procurement_status !== 'production_quote') {
+   if ($product->procurement_status !== 'sampling' || $product->sampling_status !== 'dispatched') {
         return response()->json([
             'success' => false,
             'message' => 'This product is not awaiting a production quote.',
@@ -409,6 +408,144 @@ public function storeProductionQuote(Request $request, Product $product)
         'label'               => $product->procurement_status_label,
         'class'               => $product->procurement_status_class,
         'total'               => $total,
+    ]);
+}
+
+public function billing()
+{
+    if (!request()->header('Turbo-Frame') && !request()->ajax()) {
+        return redirect()->route('faculty.dashboard');
+    }
+
+    $samplingInvoices = Quotation::with('product.user.profile')
+        ->whereHas('product')
+        ->latest()
+        ->get()
+        ->map(function ($q) {
+            return [
+                'product'   => $q->product,
+                'type'      => 'sampling',
+                'total'     => (float) $q->total_price,
+                'paid'      => in_array($q->product->status, ['sampling', 'production']),
+            ];
+        });
+
+    $productionInvoices = ProductionQuotation::with('product.user.profile')
+        ->whereHas('product')
+        ->latest()
+        ->get()
+        ->map(function ($q) {
+            return [
+                'product'   => $q->product,
+                'type'      => 'production',
+                'total'     => (float) $q->total_price,
+                'paid'      => $q->product->procurement_status === 'production',
+            ];
+        });
+
+    $invoices = $samplingInvoices->concat($productionInvoices)
+        ->sortByDesc(fn ($i) => $i['product']->updated_at)
+        ->values();
+
+    return view('facultydash-partials.billing', compact('invoices'));
+}
+
+public function sampling()
+{
+    if (!request()->header('Turbo-Frame') && !request()->ajax()) {
+        return redirect()->route('faculty.dashboard');
+    }
+
+    $products = Product::with('user.profile')
+        ->where('procurement_status', 'sampling')
+        ->latest('updated_at')
+        ->get();
+
+    return view('facultydash-partials.sampling', compact('products'));
+}
+
+public function productionQuoting()
+{
+    if (!request()->header('Turbo-Frame') && !request()->ajax()) {
+        return redirect()->route('faculty.dashboard');
+    }
+
+    $products = Product::with('user.profile')
+        ->where('procurement_status', 'production_quote')
+        ->latest('updated_at')
+        ->get();
+
+    return view('facultydash-partials.production-quoting', compact('products'));
+}
+
+public function production()
+{
+    if (!request()->header('Turbo-Frame') && !request()->ajax()) {
+        return redirect()->route('faculty.dashboard');
+    }
+
+    $products = Product::with('user.profile')
+        ->where('procurement_status', 'production')
+        ->latest('updated_at')
+        ->get();
+
+    return view('facultydash-partials.production', compact('products'));
+}
+
+// ── Faculty read-only invoice viewers — no ownership check, faculty can view any brand's invoice ──
+public function showQuoteForFaculty(Product $product)
+{
+    $quotation = Quotation::where('product_id', $product->id)->latest()->first();
+
+    if (!$quotation) {
+        return response()->json(['success' => false, 'message' => 'No quotation found.'], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'paid'    => in_array($product->status, ['sampling', 'production']),
+        'product' => [
+            'id'       => $product->id,
+            'name'     => $product->name,
+            'type'     => $product->product_type,
+            'quantity' => $product->quantity,
+        ],
+        'items' => collect($quotation->items)->map(fn ($item, $i) => [
+            'id'         => $i + 1,
+            'label'      => $item['label'],
+            'asset_name' => $item['asset_name'],
+            'price'      => (float) $item['price'],
+        ])->values(),
+        'total'     => (float) $quotation->total_price,
+        'quoted_at' => optional($quotation->created_at)->format('M d, Y \a\t h:i A'),
+    ]);
+}
+
+public function showProductionQuoteForFaculty(Product $product)
+{
+    $quotation = ProductionQuotation::where('product_id', $product->id)->latest()->first();
+
+    if (!$quotation) {
+        return response()->json(['success' => false, 'message' => 'No production quotation found.'], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'paid'    => $product->procurement_status === 'production',
+        'product' => [
+            'id'       => $product->id,
+            'name'     => $product->name,
+            'type'     => $product->product_type,
+            'quantity' => $product->quantity,
+        ],
+        'items' => collect($quotation->items)->map(fn ($item, $i) => [
+            'id'         => $i + 1,
+            'label'      => $item['label'],
+            'asset_name' => $item['asset_name'],
+            'price'      => (float) $item['price'],
+        ])->values(),
+        'total'     => (float) $quotation->total_price,
+        'quoted_at' => optional($quotation->created_at)->format('M d, Y \a\t h:i A'),
     ]);
 }
 

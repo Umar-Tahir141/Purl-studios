@@ -16,6 +16,7 @@ let _fsCurrentProductId = null;
 let _fsCurrentType = null; // 'sampling' | 'production'
 
 function openFacultyStatusModal(productId, type, currentStatus) {
+    currentStatus = currentStatus || 'material_procurement';
     _fsCurrentProductId = productId;
     _fsCurrentType = type;
 

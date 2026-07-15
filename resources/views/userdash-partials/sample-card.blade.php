@@ -2,7 +2,8 @@
 <div class="product-card"
      data-product-id="{{ $product->id }}"
      data-name="{{ $product->name }}"
-     data-sampling-status="{{ $product->sampling_status }}">
+     data-sampling-status="{{ $product->sampling_status }}"
+     data-production-quote-status="{{ $product->production_quote_status ?? '' }}">
 
     <div class="product-card-img">
         @if($product->source_type === 'upload' && $product->isImage())
@@ -32,7 +33,13 @@
     </div>
 
     <div class="rq-wrapper" style="padding:15px 0; display:flex; justify-content:center;">
-       <button class="rq-btn pq-btn pq-btn--sampling"
-    onclick="viewTracking({{ $product->id }}, 'sampling')">VIEW STATUS</button>
-    </div>
+    @if(($product->production_quote_status ?? '') === 'pending' || $product->sampling_status === 'dispatched')
+        <button style="width:100%; border-top-right-radius:8px"
+            class="rq-btn disabled" disabled>AWAITING PROD QUOTE</button>
+    @else
+        <button style="width:100%; border-top-right-radius:8px"
+            class="rq-btn pq-btn pq-btn--sampling"
+            onclick="viewTracking({{ $product->id }})">VIEW STATUS</button>
+    @endif
+</div>
 </div>

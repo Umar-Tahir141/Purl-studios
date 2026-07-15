@@ -284,26 +284,34 @@ function insertProductCard(product) {
     if (emptyState) emptyState.remove();
 
     // ── EXACTLY match Blade's $rqMap logic ──
-    const procTabMap = {
-        billing: 'billing',
-        sampling: 'sampling',
-        production_quote: 'production-quote',
-        production: 'production',
-    };
-    const procLabelMap = {
-        billing: 'IN BILLING',
-        sampling: 'IN SAMPLING',
-        production_quote: 'IN PRODUCTION QUOTE',
-        production: 'IN PRODUCTION',
-    };
+   const PROC_TAB_MAP = {
+    billing: 'billing',
+    sampling: 'sampling',
+    production: 'production',
+};
+    const PROC_LABEL_MAP = {
+    billing: 'IN BILLING',
+    sampling: 'IN SAMPLING',
+    production: 'IN PRODUCTION',
+};
 
-    const rqMap = {
+   const rqMap = {
         pending:       ['REQUEST QUOTE', false],
         request_quote: ['UNDER REVIEW', true],
-        quoted:        [procLabelMap['billing'], false],
-        sampling:      [procLabelMap[product.procurement_status] ?? 'IN SAMPLING', false],
-        production:    ['PRODUCTION', true],
+        quoted:        [PROC_LABEL_MAP['billing'], false],
+        sampling:      [PROC_LABEL_MAP[product.procurement_status] ?? 'IN SAMPLING', false],
+        production:    [PROC_LABEL_MAP['production'], false],
     };
+    let btnOnclick = '';
+    if (product.status === 'pending') {
+        btnOnclick = `onclick="requestQuote(${product.id}, this)"`;
+    } else if (product.status === 'quoted') {
+        btnOnclick = `onclick="goToProcurementTab(${product.id}, 'billing')"`;
+    } else if (product.status === 'sampling') {
+        btnOnclick = `onclick="goToProcurementTab(${product.id}, '${product.procurement_status ?? 'sampling'}')"`;
+    } else if (product.status === 'production') {
+        btnOnclick = `onclick="goToProcurementTab(${product.id}, 'production')"`;
+    }
     const [rqLabel, rqDisabled] = rqMap[product.status] ?? ['REQUEST QUOTE', false];
 
     // ── EXACTLY match Blade's $displayLabel / $displayClass logic ──
@@ -347,16 +355,8 @@ function insertProductCard(product) {
     card.dataset.description = product.description ?? '';
     card.dataset.collection = product.collection_id ?? '';
     card.dataset.productionQuoteStatus = product.production_quote_status ?? 'pending';
+    card.dataset.procurementStatus = product.procurement_status ?? '';
 
-    // Determine onclick handler exactly like Blade
-    let btnOnclick = '';
-    if (product.status === 'pending') {
-        btnOnclick = `onclick="requestQuote(${product.id}, this)"`;
-    } else if (product.status === 'quoted') {
-        btnOnclick = `onclick="goToProcurementTab(${product.id}, 'billing')"`;
-    } else if (product.status === 'sampling') {
-        btnOnclick = `onclick="goToProcurementTab(${product.id}, '${product.procurement_status ?? 'sampling'}')"`;
-    }
 
     card.innerHTML = `
         <div class="product-card-actions">
@@ -807,13 +807,11 @@ function downloadProduct(productId) {
 const PROC_TAB_MAP = {
     billing: 'billing',
     sampling: 'sampling',
-    production_quote: 'production-quote',
     production: 'production',
 };
 const PROC_LABEL_MAP = {
     billing: 'IN BILLING',
     sampling: 'IN SAMPLING',
-    production_quote: 'IN PRODUCTION QUOTE',
     production: 'IN PRODUCTION',
 };
 
@@ -829,7 +827,6 @@ function goToProcurementTab(productId, procStatus) {
     const frameMap = {
         'billing': 'billing-panel',
         'sampling': 'sampling-panel',
-        'production-quote': 'production-quote-panel',
         'production': 'production-panel',
     };
     const frameId = frameMap[tabKey];
@@ -892,7 +889,7 @@ function highlightProductCard(productId) {
 // ── UNIFIED PRODUCT STATUS/UI SYNC ─────────────────────────────────────────────
 function syncProductUI(card, data) {
     const status = data.status ?? card.dataset.status;
-    const procStatus = data.procurement_status ?? card.dataset.procurementStatus ?? 'sampling';
+    const procStatus = data.procurement_status ?? card.dataset.procurementStatus ?? '';
     const prodQuoteStatus = data.production_quote_status ?? card.dataset.productionQuoteStatus ?? 'pending';
     const id = String(data.id ?? card.dataset.productId ?? '');
 
