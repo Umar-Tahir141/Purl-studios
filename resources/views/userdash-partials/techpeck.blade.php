@@ -37,25 +37,38 @@
 
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                     <div>
-                        <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
-                        <select name="product_type" id="tpf-type" class="form-input" required>
-                            <option value="">Select type…</option>
-                            <option value="T-Shirt">T-Shirt</option>
-                            <option value="Longsleeve shirt">Longsleeve shirt</option>
-                            <option value="Hoodie">Hoodie</option>
-                            <option value="Polo">Polo</option>
-                            <option value="Henly">Henly</option>
-                            <option value="Zip hoodie">Zip hoodie</option>
-                            <option value="Crew neck">Crew neck</option>
-                            <option value="Tank top">Tank top</option>
-                            <option value="Tube top">Tube top</option>
-                            <option value="Track suit">Track suit</option>
-                            <option value="Sweat shorts">Sweat shorts</option>
-                            <option value="Sweat pants">Sweat pants</option>
-                            <option value="Other">Other</option>
+                        <label class="form-label">Product Category <span style="color:#ef4444;">*</span></label>
+                        <select name="product_category" id="tpf-category" class="form-input" required onchange="handleCategoryChange()">
+                            <option value="">Select category…</option>
+                            <option value="Tops">Tops</option>
+                            <option value="Bottoms">Bottoms</option>
+                            <option value="Kids" disabled>Kids (Coming Soon)</option>
                         </select>
                     </div>
 
+                    <div>
+                        <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
+                        <select name="product_type" id="tpf-type" class="form-input" required disabled>
+                            <option value="">Select category first…</option>
+                            <option value="T-Shirt" data-cat="Tops">T-Shirt</option>
+                            <option value="Longsleeve shirt" data-cat="Tops">Longsleeve shirt</option>
+                            <option value="Hoodie" data-cat="Tops">Hoodie</option>
+                            <option value="Polo" data-cat="Tops">Polo</option>
+                            <option value="Henly" data-cat="Tops">Henly</option>
+                            <option value="Zip hoodie" data-cat="Tops">Zip hoodie</option>
+                            <option value="Crew neck" data-cat="Tops">Crew neck</option>
+                            <option value="Tank top" data-cat="Tops">Tank top</option>
+                            <option value="Tube top" data-cat="Tops">Tube top</option>
+                            <option value="Track suit" data-cat="Bottoms">Track suit</option>
+                            <option value="Sweat shorts" data-cat="Bottoms">Sweat shorts</option>
+                            <option value="Sweat pants" data-cat="Bottoms">Sweat pants</option>
+                            <option value="Other" data-cat="Tops">Other</option>
+                            <option value="Other" data-cat="Bottoms">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                     <div>
                         <label class="form-label">Quantity <span style="color:#ef4444;">*</span></label>
                         <input
@@ -68,9 +81,7 @@
                             placeholder="Minimum 50"
                             required>
                     </div>
-                </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                     <div>
                         <label class="form-label">Gender <span style="color:#ef4444;">*</span></label>
                         <select name="gender" id="tpf-gender" class="form-input" required>
@@ -81,15 +92,16 @@
                             <option value="Kids">Kids</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="form-label">Collection</label>
-                        <select name="collection_id" id="tpf-collection" class="form-input">
-                            <option value="">No collection</option>
-                            @foreach($allCollectionsForSelect as $col)
-                                <option value="{{ $col->id }}">{{ $col->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">Collection</label>
+                    <select name="collection_id" id="tpf-collection" class="form-input">
+                        <option value="">No collection</option>
+                        @foreach($allCollectionsForSelect as $col)
+                            <option value="{{ $col->id }}">{{ $col->name }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div>
@@ -153,6 +165,8 @@
                     </div>
 
                     <div class="tp-product-meta">
+                        <span id="tp-product-category">—</span>
+                        <span class="tp-dot">•</span>
                         <span id="tp-product-type">—</span>
                         <span class="tp-dot">•</span>
                         <span id="tp-product-gender">—</span>
@@ -305,6 +319,46 @@
 window._tpIntakeData = null;
 
 /**
+ * Called whenever the Product Category select changes.
+ * Filters the Product Type <option>s so only the ones belonging
+ * to the selected category (data-cat attribute) are visible/selectable,
+ * resets the current type selection, and enables/disables the field.
+ */
+function handleCategoryChange() {
+    const categorySelect = document.getElementById('tpf-category');
+    const typeSelect      = document.getElementById('tpf-type');
+    const category         = categorySelect.value;
+
+    // reset the type select back to its placeholder first
+    typeSelect.value = '';
+
+    const options = typeSelect.querySelectorAll('option');
+
+    if (!category) {
+        // no category chosen yet — hide everything except the placeholder
+        options.forEach(opt => {
+            if (opt.hasAttribute('data-cat')) {
+                opt.hidden = true;
+                opt.disabled = true;
+            }
+        });
+        typeSelect.querySelector('option[value=""]').textContent = 'Select category first…';
+        typeSelect.disabled = true;
+        return;
+    }
+
+    typeSelect.disabled = false;
+    typeSelect.querySelector('option[value=""]').textContent = 'Select type…';
+
+    options.forEach(opt => {
+        if (!opt.hasAttribute('data-cat')) return; // leave the placeholder alone
+        const matches = opt.getAttribute('data-cat') === category;
+        opt.hidden = !matches;
+        opt.disabled = !matches;
+    });
+}
+
+/**
  * Call this to OPEN the tech pack flow from products.blade.php,
  * e.g. instead of directly calling showProductForm('scratch').
  * Optionally pass a collectionId to preselect it.
@@ -323,6 +377,9 @@ function openTechPackFlow(collectionId) {
     if (collectionId) {
         document.getElementById('tpf-collection').value = collectionId;
     }
+
+    // reset category → product type filter state
+    handleCategoryChange();
 }
 
 /** Cancel from the intake form — go back to products list */
@@ -336,6 +393,7 @@ function submitTechPackIntake(event) {
     event.preventDefault();
 
     const name        = document.getElementById('tpf-name').value.trim();
+    const category     = document.getElementById('tpf-category').value;
     const type         = document.getElementById('tpf-type').value;
     const quantity     = document.getElementById('tpf-quantity').value;
     const gender       = document.getElementById('tpf-gender').value;
@@ -346,10 +404,11 @@ function submitTechPackIntake(event) {
     const description  = document.getElementById('tpf-description').value.trim();
 
     // stash for later save
-    window._tpIntakeData = { name, type, quantity, gender, collection_id: collectionId, description };
+    window._tpIntakeData = { name, category, type, quantity, gender, collection_id: collectionId, description };
 
     // populate the builder header
     document.getElementById('tp-product-name').textContent = name || 'New Product';
+    document.getElementById('tp-product-category').textContent = category || '—';
     document.getElementById('tp-product-type').textContent = type || '—';
     document.getElementById('tp-product-gender').textContent = gender || '—';
     document.getElementById('tp-product-collection').textContent = collectionText;
@@ -424,6 +483,9 @@ function switchTab(tabName) {
         panel.classList.toggle('active', panel.getAttribute('data-panel') === tabName);
     });
 }
+
+// Initialize the type-select filtered/disabled state on first load
+document.addEventListener('DOMContentLoaded', handleCategoryChange);
 </script>
 
 
