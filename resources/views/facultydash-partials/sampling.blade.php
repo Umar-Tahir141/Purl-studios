@@ -42,7 +42,7 @@
     width: 100%; aspect-ratio: 1;
     background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
-#panel-sampling .product-card-img img { width:100%; height:100%; object-fit:contain; }
+#panel-sampling .product-card-img img { width:100%; height:100%; object-fit:cover; }
 #panel-sampling .pdf-thumb, #panel-sampling .techpack-thumb {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 6px; color: var(--text-secondary); font-size: 11px; font-weight: 500;
