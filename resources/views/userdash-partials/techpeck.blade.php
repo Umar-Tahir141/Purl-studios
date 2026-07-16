@@ -429,7 +429,7 @@ function cancelTechPack() {
     document.getElementById('products-main-screen').style.display = 'block';
 }
 
-/**
+/*
  * Save the full tech pack (intake data + whatever each step's panel
  * collected). Wire this to your real endpoint — placeholder below
  * just logs and returns to the list.
