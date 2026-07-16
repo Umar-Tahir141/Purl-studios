@@ -101,36 +101,36 @@
 @endphp
 <div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $showActionBtn ? '' : 'display:none;' }}">
     @if($product->status === 'request_quote')
-        <button type="button" class="give-quote-btn"
+        <button type="button" class="rq-btn rq-btn--request_quote"
                 onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
             Give Quote
         </button>
 
     @elseif($product->status === 'sampling' && $product->procurement_status === 'sampling' && $product->sampling_status !== 'dispatched')
-        <button type="button" class="give-quote-btn"
+        <button type="button" class="rq-btn rq-btn--sampling"
                 onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
             UPDATE STATUS
         </button>
 
     @elseif($product->status === 'sampling' && $product->procurement_status === 'sampling' && $product->sampling_status === 'dispatched')
         @if($product->production_quote_status === 'quoted')
-            <button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
+            <button type="button" class="rq-btn rq-btn--quoted disabled">
                 QUOTED
             </button>
         @else
-            <button type="button" class="give-quote-btn"
+            <button type="button" class="rq-btn rq-btn--quoted"
                     onclick="event.stopPropagation(); openGiveProductionQuote({{ $product->id }})">
                 GIVE PROD QUOTE
             </button>
         @endif
 
     @elseif($product->status === 'sampling' && $product->procurement_status === 'billing')
-        <button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
+        <button type="button" class="rq-btn rq-btn--quoted disabled">
             AWAITING PAYMENT
         </button>
 
     @elseif($product->status === 'production' && $product->procurement_status === 'production')
-        <button type="button" class="give-quote-btn"
+        <button type="button" class="rq-btn rq-btn--production"
                 onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'production', this.closest('.product-card').dataset.productionStatus)">
             UPDATE PROD STATUS
         </button>
