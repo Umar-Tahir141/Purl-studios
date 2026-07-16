@@ -148,7 +148,7 @@
     #panel-products .product-card-name { font-size:13px; font-weight:600; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     #panel-products .product-card-type { font-size:11px; color:var(--text-secondary); margin-bottom:6px; }
     #panel-products .product-card-owner { font-size:11px; color:var(--purple-main); font-weight:600; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    #panel-products .product-card-badge { display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:600; border-radius:20px; padding:2px 8px; }
+    #panel-products .product-card-badge { display:inline-flex; align-items:center; width: fit-content; gap:4px; font-size:10px; font-weight:600; border-radius:20px; padding:2px 8px; }
     #panel-products .badge-pending    { background:#f3f4f6; color:#6b7280; }
     #panel-products .badge-review     { background:#fef3c7; color:#92400e; }
     #panel-products .badge-quotation  { background:#dbeafe; color:#1d4ed8; }

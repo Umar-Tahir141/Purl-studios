@@ -8,7 +8,7 @@
 /* ── Grid System ── */
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 16px;
     padding: 4px 0;
 }
@@ -90,6 +90,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    width: fit-content;
     font-size: 10px;
     font-weight: 600;
     border-radius: 20px;
