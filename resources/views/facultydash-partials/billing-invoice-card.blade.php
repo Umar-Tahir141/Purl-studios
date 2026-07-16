@@ -31,9 +31,14 @@
 
     <div class="give-quote-wrapper">
         @if($paid)
-            <button type="button" class="give-quote-btn" onclick="event.stopPropagation(); viewFacultyInvoice({{ $product->id }}, '{{ $type }}')">VIEW RECEIPT</button>
+            <button type="button" class="rq-btn rq-btn--production"
+                    onclick="event.stopPropagation(); viewFacultyInvoice({{ $product->id }}, '{{ $type }}')">
+                VIEW RECEIPT
+            </button>
         @else
-            <button type="button" class="give-quote-btn" disabled style="opacity:.5;cursor:not-allowed;">PENDING PAYMENT</button>
+            <button type="button" class="rq-btn rq-btn--pending disabled">
+                PENDING PAYMENT
+            </button>
         @endif
     </div>
 </div>
