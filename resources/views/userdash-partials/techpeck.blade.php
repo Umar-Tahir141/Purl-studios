@@ -1,9 +1,14 @@
 {{-- resources/views/userdash-partials/techpeck.blade.php --}}
 {{-- Premium Tech Pack Builder — Pure CSS Shell --}}
 {{-- Included inside products.blade.php as SCREEN 4 of the products panel --}}
-{{-- Step 1 (Fabric) now lives in its own partial + JS file:
-     views:  resources/views/techpeck-partials/step-1.blade.php
-     script: resources/js/step-1.js  (window.TPStep1)
+{{--
+    Each of the 6 builder steps now lives in its own partial + JS file:
+      views:   resources/views/techpeck-partials/step-1.blade.php ... step-6.blade.php
+      scripts: resources/js/step-1.js ... step-6.js   (window.TPStep1 ... window.TPStep6)
+
+    All flow-control logic (intake form, opening/closing the builder,
+    tab switching, save) lives in resources/js/techpeck.js — it is
+    NOT inline in this file anymore.
 --}}
 
 <div id="techpack-screen" style="display:none;">
@@ -212,88 +217,27 @@
         </div>
 
         {{-- ═══════════════════════════════════════
-           PANELS
+           PANELS — each step is its own partial file.
+           See resources/views/techpeck-partials/step-1.blade.php ... step-6.blade.php
         ═══════════════════════════════════════ --}}
         <div class="tp-panels">
-
-            {{-- STEP 1 — Fabric (own partial + own JS file) --}}
             @include('techpeck-partials.step-1')
-
-            <div class="tp-panel" data-panel="measurements">
-                <div class="tp-panel-head">
-                    <h3>Measurements</h3>
-                    <p>Point-of-measure spec by size, in centimeters.</p>
-                </div>
-                <div class="tp-empty-dev">
-                    <div class="tp-empty-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                    </div>
-                    <h4>In development</h4>
-                    <p>This section is being built and will be available soon.</p>
-                </div>
-            </div>
-
-            <div class="tp-panel" data-panel="washes">
-                <div class="tp-panel-head">
-                    <h3>Washes &amp; Finishes</h3>
-                    <p>Define wash type, finish treatment, and hand-feel specs for this product.</p>
-                </div>
-                <div class="tp-empty-dev">
-                    <div class="tp-empty-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                    </div>
-                    <h4>In development</h4>
-                    <p>This section is being built and will be available soon.</p>
-                </div>
-            </div>
-
-            <div class="tp-panel" data-panel="construction">
-                <div class="tp-panel-head">
-                    <h3>Construction</h3>
-                    <p>Seam types, stitch counts, and construction callouts will live here.</p>
-                </div>
-                <div class="tp-empty-dev">
-                    <div class="tp-empty-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                    </div>
-                    <h4>In development</h4>
-                    <p>This section is being built and will be available soon.</p>
-                </div>
-            </div>
-
-            <div class="tp-panel" data-panel="embellishments">
-                <div class="tp-panel-head">
-                    <h3>Embellishments</h3>
-                    <p>Print, embroidery, and applique placement details go here.</p>
-                </div>
-                <div class="tp-empty-dev">
-                    <div class="tp-empty-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                    </div>
-                    <h4>In development</h4>
-                    <p>This section is being built and will be available soon.</p>
-                </div>
-            </div>
-
-            <div class="tp-panel" data-panel="labels">
-                <div class="tp-panel-head">
-                    <h3>Labels</h3>
-                    <p>Main label, care label, and hangtag artwork placement go here.</p>
-                </div>
-                <div class="tp-empty-dev">
-                    <div class="tp-empty-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                    </div>
-                    <h4>In development</h4>
-                    <p>This section is being built and will be available soon.</p>
-                </div>
-            </div>
-
+            @include('techpeck-partials.step-2')
+            @include('techpeck-partials.step-3')
+            @include('techpeck-partials.step-4')
+            @include('techpeck-partials.step-5')
+            @include('techpeck-partials.step-6')
         </div>
 
-        {{-- Footer: Cancel / Save (replaces old stepper Back/Next) --}}
+        {{-- Footer: Cancel · Prev/Next stepper · Save --}}
         <div class="tp-footer-actions">
             <button class="btn-outline" id="tp-cancel-btn" onclick="cancelTechPack()">Cancel</button>
+
+            <div class="tp-footer-stepper">
+                <button class="btn-outline" id="tp-prev-btn" onclick="stepTab(-1)">← Previous</button>
+                <button class="btn-primary" id="tp-next-btn" onclick="stepTab(1)">Next →</button>
+            </div>
+
             <button class="btn-primary" id="tp-save-btn" onclick="saveTechPack()">Save</button>
         </div>
 
@@ -302,191 +246,22 @@
 </div>{{-- /techpack-screen --}}
 
 
-{{-- Step 1 logic. resources/js/step-1.js is a Vite entry point (see
-     vite.config.js note below) — it must load BEFORE the inline
-     script that follows, since submitTechPackIntake() and
-     saveTechPack() call into window.TPStep1. --}}
-@vite(['resources/js/step-1.js'])
-
-<script>
-// ═══════════════════════════════════════════════════════
-// TECH PACK FLOW CONTROL
-// intake form  →  builder screen
-// ═══════════════════════════════════════════════════════
-
-// Holds whatever data the intake form collected, so the builder
-// screen (and eventual save) has access to it.
-window._tpIntakeData = null;
-
-/**
- * Called whenever the Product Category select changes.
- * Filters the Product Type <option>s so only the ones belonging
- * to the selected category (data-cat attribute) are visible/selectable,
- * resets the current type selection, and enables/disables the field.
- */
-function handleCategoryChange() {
-    const categorySelect = document.getElementById('tpf-category');
-    const typeSelect      = document.getElementById('tpf-type');
-    const category         = categorySelect.value;
-
-    // reset the type select back to its placeholder first
-    typeSelect.value = '';
-
-    const options = typeSelect.querySelectorAll('option');
-
-    if (!category) {
-        // no category chosen yet — hide everything except the placeholder
-        options.forEach(opt => {
-            if (opt.hasAttribute('data-cat')) {
-                opt.hidden = true;
-                opt.disabled = true;
-            }
-        });
-        typeSelect.querySelector('option[value=""]').textContent = 'Select category first…';
-        typeSelect.disabled = true;
-        return;
-    }
-
-    typeSelect.disabled = false;
-    typeSelect.querySelector('option[value=""]').textContent = 'Select type…';
-
-    options.forEach(opt => {
-        if (!opt.hasAttribute('data-cat')) return; // leave the placeholder alone
-        const matches = opt.getAttribute('data-cat') === category;
-        opt.hidden = !matches;
-        opt.disabled = !matches;
-    });
-}
-
-/**
- * Call this to OPEN the tech pack flow from products.blade.php,
- * e.g. instead of directly calling showProductForm('scratch').
- * Optionally pass a collectionId to preselect it.
- */
-function openTechPackFlow(collectionId) {
-    document.getElementById('new-product-screen').style.display = 'none';
-    document.getElementById('product-form-screen').style.display = 'none';
-    document.getElementById('products-main-screen').style.display = 'none';
-
-    document.getElementById('techpack-screen').style.display = 'block';
-    document.getElementById('tp-intake-screen').style.display = 'block';
-    document.getElementById('tp-builder-screen').style.display = 'none';
-
-    // reset intake form
-    document.getElementById('tp-intake-form').reset();
-    if (collectionId) {
-        document.getElementById('tpf-collection').value = collectionId;
-    }
-
-    // reset category → product type filter state
-    handleCategoryChange();
-}
-
-/** Cancel from the intake form — go back to products list */
-function cancelTechPackIntake() {
-    document.getElementById('techpack-screen').style.display = 'none';
-    document.getElementById('products-main-screen').style.display = 'block';
-}
-
-/** Submit intake form → populate builder header → show builder screen */
-function submitTechPackIntake(event) {
-    event.preventDefault();
-
-    const name        = document.getElementById('tpf-name').value.trim();
-    const category     = document.getElementById('tpf-category').value;
-    const type         = document.getElementById('tpf-type').value;
-    const quantity     = document.getElementById('tpf-quantity').value;
-    const gender       = document.getElementById('tpf-gender').value;
-    const collectionId = document.getElementById('tpf-collection').value;
-    const collectionText = collectionId
-        ? document.getElementById('tpf-collection').selectedOptions[0].text
-        : 'No collection';
-    const description  = document.getElementById('tpf-description').value.trim();
-
-    // stash for later save
-    window._tpIntakeData = { name, category, type, quantity, gender, collection_id: collectionId, description };
-
-    // populate the builder header
-    document.getElementById('tp-product-name').textContent = name || 'New Product';
-    document.getElementById('tp-product-category').textContent = category || '—';
-    document.getElementById('tp-product-type').textContent = type || '—';
-    document.getElementById('tp-product-gender').textContent = gender || '—';
-    document.getElementById('tp-product-collection').textContent = collectionText;
-    document.getElementById('tp-product-desc').textContent =
-        description || 'Product description will appear here once details are added.';
-
-    // switch sub-screens
-    document.getElementById('tp-intake-screen').style.display = 'none';
-    document.getElementById('tp-builder-screen').style.display = 'block';
-
-    // fresh state for Step 1 every time we enter the builder
-    if (window.TPStep1) window.TPStep1.reset();
-}
-
-/** Cancel from the builder screen — go back to products list */
-function cancelTechPack() {
-    document.getElementById('techpack-screen').style.display = 'none';
-    document.getElementById('products-main-screen').style.display = 'block';
-}
-
-/*
- * Save the full tech pack (intake data + whatever each step's panel
- * collected). Wire this to your real endpoint — placeholder below
- * just logs and returns to the list.
- */
-function saveTechPack() {
-    const payload = {
-        ...window._tpIntakeData,
-        fabrics: window.TPStep1 ? window.TPStep1.getPayload() : [],
-        // TODO: gather measurements / washes / construction /
-        // embellishments / labels data from their panels here, the
-        // same way Step 1 exposes TPStep1.getPayload().
-    };
-
-    console.log('Saving tech pack:', payload);
-
-    // Example AJAX call — adjust the URL/CSRF token handling to match
-    // your existing submitProductForm()/submitEditProduct() pattern.
-    /*
-    fetch('/products/store-scratch', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
-        },
-        body: JSON.stringify(payload)
-    })
-    .then(res => res.json())
-    .then(data => {
-        document.getElementById('techpack-screen').style.display = 'none';
-        document.getElementById('products-main-screen').style.display = 'block';
-        // TODO: refresh collections-container / product-grid with new product
-    })
-    .catch(err => console.error('Save failed', err));
-    */
-
-    document.getElementById('techpack-screen').style.display = 'none';
-    document.getElementById('products-main-screen').style.display = 'block';
-}
-
-/** Kept for backward compatibility if closeTechPack() is called elsewhere */
-function closeTechPack() {
-    cancelTechPack();
-}
-
-/** Tab switching for the stepper (unchanged from the original file) */
-function switchTab(tabName) {
-    document.querySelectorAll('.tp-tab').forEach(tab => {
-        tab.classList.toggle('active', tab.getAttribute('data-tab') === tabName);
-    });
-    document.querySelectorAll('.tp-panel').forEach(panel => {
-        panel.classList.toggle('active', panel.getAttribute('data-panel') === tabName);
-    });
-}
-
-// Initialize the type-select filtered/disabled state on first load
-document.addEventListener('DOMContentLoaded', handleCategoryChange);
-</script>
+{{--
+    Load every step's JS module first, then techpeck.js LAST — it
+    calls into window.TPStep1 ... window.TPStep6, so those globals
+    must already exist by the time techpeck.js's DOMContentLoaded
+    handlers run. Vite preserves this order as long as they're
+    listed in this order below.
+--}}
+@vite([
+    'resources/js/step-1.js',
+    'resources/js/step-2.js',
+    'resources/js/step-3.js',
+    'resources/js/step-4.js',
+    'resources/js/step-5.js',
+    'resources/js/step-6.js',
+    'resources/js/techpeck.js',
+])
 
 
 <style>
@@ -1311,6 +1086,12 @@ document.addEventListener('DOMContentLoaded', handleCategoryChange);
 .tp-footer-actions button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+}
+
+.tp-footer-stepper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .btn-outline {
