@@ -11,13 +11,13 @@ class SamplingController extends Controller
 {
     public function index()
     {
-        $samplingProducts = Product::where('user_id', Auth::id())
-           ->where(function ($query) {
+       $samplingProducts = Product::where('user_id', Auth::id())
+    ->where(function ($query) {
         $query->where('procurement_status', 'sampling')
-              ->orWhere('production_quote_status', 'pending');
+              ->orWhereIn('production_quote_status', ['pending', 'under_review']);
     })
-            ->orderByDesc('updated_at')
-            ->get();
+    ->orderByDesc('updated_at')
+    ->get();
 
         return view('userdash-partials.sample', [
             'samplingProducts' => $samplingProducts,

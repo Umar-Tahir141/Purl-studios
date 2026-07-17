@@ -334,6 +334,8 @@ Route::get('/production', [FacultyDashboardController::class, 'production'])->na
 
 Route::get('/products/{product}/quote-view', [FacultyDashboardController::class, 'showQuoteForFaculty'])->name('products.quote-view');
 Route::get('/products/{product}/production-quote-view', [FacultyDashboardController::class, 'showProductionQuoteForFaculty'])->name('products.production-quote-view');
+   Route::get('/billing/card/{product}', [FacultyDashboardController::class, 'billingCard'])
+            ->name('billing.card');
     });
 
 
