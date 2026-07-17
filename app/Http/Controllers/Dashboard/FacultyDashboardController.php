@@ -13,6 +13,7 @@ use App\Events\ProductStatusUpdated;
 use App\Services\NotificationService;
 use App\Models\ProductionQuotation;
 use App\Events\ProductProcurementStatusUpdated;
+use App\Events\ProductionQuoteUpdated;
 
 
 
@@ -254,7 +255,15 @@ public function updateSamplingStatus(Request $request, Product $product)
         'sampling_status' => 'required|in:material_procurement,fabric_processing,cutting,stitching,finishing_inspection,dispatched',
     ]);
 
-    $product->update(['sampling_status' => $request->sampling_status]);
+    $updates = ['sampling_status' => $request->sampling_status];
+
+    if ($request->sampling_status === 'dispatched') {
+        $updates['production_quote_status'] = 'under_review';
+    }
+
+    $product->update($updates);
+    $product->refresh(); // ensures broadcast payload has fresh data
+
     event(new \App\Events\ProductSamplingStatusUpdated($product));
 
     try {
@@ -269,12 +278,7 @@ public function updateSamplingStatus(Request $request, Product $product)
         \Log::error('Sampling-status notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
     }
 
-   if ($request->sampling_status === 'dispatched') {
-        // Stays in the Sampling tab (procurement_status unchanged) — only the
-        // sub-state advances, driving the "AWAITING PROD QUOTE" / "GIVE PROD
-        // QUOTE" button swap on user/faculty side respectively.
-        $product->update(['production_quote_status' => 'under_review']);
-
+    if ($request->sampling_status === 'dispatched') {
         try {
             NotificationService::notifyUser(
                 $product->user_id,
@@ -295,11 +299,12 @@ public function updateSamplingStatus(Request $request, Product $product)
     }
 
     return response()->json([
-        'success'             => true,
-        'sampling_status'     => $product->sampling_status,
-        'label'               => $product->sampling_status_label,
-        'class'               => $product->sampling_status_class,
-        'procurement_status'  => $product->procurement_status,
+        'success'                  => true,
+        'sampling_status'          => $product->sampling_status,
+        'label'                    => $product->sampling_status_label,
+        'class'                    => $product->sampling_status_class,
+        'procurement_status'       => $product->procurement_status,
+        'production_quote_status'  => $product->production_quote_status,
     ]);
 }
 
@@ -389,6 +394,8 @@ public function storeProductionQuote(Request $request, Product $product)
         'procurement_status'      => 'billing',
     ]);
     event(new ProductProcurementStatusUpdated($product));
+    // PRODUCTION QUOTE STATUS CHANGE NEW EVENT:
+event(new \App\Events\ProductionQuoteCreated($product));
 
     try {
         NotificationService::notifyUser(
@@ -457,9 +464,14 @@ public function sampling()
     }
 
     $products = Product::with('user.profile')
-        ->where('procurement_status', 'sampling')
-        ->latest('updated_at')
-        ->get();
+    ->where(function ($query) {
+        $query->where('procurement_status', 'sampling')
+              ->orWhere(function ($q) {
+                  $q->whereIn('production_quote_status', ['pending', 'under_review' ]);
+              });
+    })
+    ->latest('updated_at')
+    ->get();
 
     return view('facultydash-partials.sampling', compact('products'));
 }
@@ -546,6 +558,34 @@ public function showProductionQuoteForFaculty(Product $product)
         ])->values(),
         'total'     => (float) $quotation->total_price,
         'quoted_at' => optional($quotation->created_at)->format('M d, Y \a\t h:i A'),
+    ]);
+}
+
+/**
+ * Return a single billing invoice card HTML for live injection.
+ */
+public function billingCard(Request $request, Product $product)
+{
+    $type = $request->query('type', 'sampling');
+
+    if ($type === 'production') {
+        $quotation = ProductionQuotation::where('product_id', $product->id)->latest()->first();
+        $paid = $product->procurement_status === 'production';
+    } else {
+        $quotation = Quotation::where('product_id', $product->id)->latest()->first();
+        $paid = in_array($product->status, ['sampling', 'production']);
+    }
+
+    if (!$quotation) {
+        abort(404);
+    }
+
+    return view('facultydash-partials.billing-invoice-card', [
+        'product'            => $product,
+        'type'               => $type,
+        'total'              => (float) $quotation->total_price,
+        'paid'               => $paid,
+        'procurement_status' => $product->procurement_status,
     ]);
 }
 

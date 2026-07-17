@@ -28,13 +28,15 @@ class ProductSamplingStatusUpdated implements ShouldBroadcast
         return 'sampling.status.updated';
     }
 
-    public function broadcastWith()
-    {
-        return [
-            'id'              => $this->product->id,
-            'sampling_status' => $this->product->sampling_status,
-            'label'           => $this->product->sampling_status_label,
-            'class'           => $this->product->sampling_status_class,
-        ];
-    }
+   public function broadcastWith()
+{
+    return [
+        'id'                      => $this->product->id,
+        'sampling_status'          => $this->product->sampling_status,
+        'label'                    => $this->product->sampling_status_label,
+        'class'                    => $this->product->sampling_status_class,
+        'procurement_status'       => $this->product->procurement_status,
+        'production_quote_status'  => $this->product->production_quote_status, // ADD THIS
+    ];
+}
 }

@@ -1,3 +1,12 @@
+@php
+    $context = $context ?? 'products'; // 'products' | 'sampling' | 'production'
+
+    $facProcTabMap = [
+        'billing'    => 'IN BILLING',
+        'sampling'   => 'IN SAMPLING',
+        'production' => 'IN PRODUCTION',
+    ];
+@endphp
 <div class="product-card"
      data-product-id="{{ $product->id }}"
      data-status="{{ $product->status }}"
@@ -96,44 +105,57 @@
 @endif
     </div>
 
-@php
-    $showActionBtn = in_array($product->status, ['request_quote', 'sampling', 'production']);
-@endphp
-<div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $showActionBtn ? '' : 'display:none;' }}">
-    @if($product->status === 'request_quote')
-        <button type="button" class="rq-btn rq-btn--request_quote"
-                onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
-            Give Quote
-        </button>
-
-    @elseif($product->status === 'sampling' && $product->procurement_status === 'sampling' && $product->sampling_status !== 'dispatched')
-        <button type="button" class="rq-btn rq-btn--sampling"
-                onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
-            UPDATE STATUS
-        </button>
-
-    @elseif($product->status === 'sampling' && $product->procurement_status === 'sampling' && $product->sampling_status === 'dispatched')
-        @if($product->production_quote_status === 'quoted')
-            <button type="button" class="rq-btn rq-btn--quoted disabled">
-                QUOTED
+@if($context === 'products')
+    {{-- ── PRODUCTS TAB: request-quote action, or navigate to the right tab ── --}}
+    @php
+        $showActionBtn = in_array($product->status, ['request_quote', 'quoted', 'sampling', 'production']);
+    @endphp
+    <div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $showActionBtn ? '' : 'display:none;' }}">
+        @if($product->status === 'request_quote')
+            <button type="button" class="rq-btn rq-btn--request_quote"
+                    onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
+                Give Quote
             </button>
-        @else
-            <button type="button" class="rq-btn rq-btn--quoted"
+
+        @elseif(in_array($product->status, ['quoted', 'sampling', 'production']) && isset($facProcTabMap[$product->procurement_status]))
+            <button type="button" class="rq-btn rq-btn--sampling"
+                    onclick="event.stopPropagation(); goToFacultyTab({{ $product->id }}, '{{ $product->procurement_status }}')">
+                {{ $facProcTabMap[$product->procurement_status] }}
+            </button>
+        @endif
+    </div>
+
+@elseif($context === 'sampling')
+    {{-- ── SAMPLING TAB: in-place tracking / prod-quote actions ── --}}
+    <div class="give-quote-wrapper js-give-quote-wrapper">
+        @if($product->sampling_status !== 'dispatched')
+            <button type="button" class="give-quote-btn"
+                    onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
+                UPDATE STATUS
+            </button>
+        @elseif($product->production_quote_status === 'under_review')
+            <button type="button" class="give-quote-btn"
                     onclick="event.stopPropagation(); openGiveProductionQuote({{ $product->id }})">
                 GIVE PROD QUOTE
             </button>
+        @elseif($product->production_quote_status === 'quoted')
+            <button type="button" class="give-quote-btn" disabled>
+                QUOTED
+            </button>
+        @else
+            <button type="button" class="give-quote-btn" disabled>
+                AWAITING PROD QUOTE
+            </button>
         @endif
+    </div>
 
-    @elseif($product->status === 'sampling' && $product->procurement_status === 'billing')
-        <button type="button" class="rq-btn rq-btn--quoted disabled">
-            AWAITING PAYMENT
-        </button>
-
-    @elseif($product->status === 'production' && $product->procurement_status === 'production')
+@elseif($context === 'production')
+    {{-- ── PRODUCTION TAB: in-place tracking action ── --}}
+    <div class="give-quote-wrapper js-give-quote-wrapper">
         <button type="button" class="rq-btn rq-btn--production"
                 onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'production', this.closest('.product-card').dataset.productionStatus)">
             UPDATE PROD STATUS
         </button>
-    @endif
-</div>
+    </div>
+@endif
 </div>

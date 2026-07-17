@@ -13,9 +13,9 @@
         </div>
     @else
         <div class="product-grid" id="facSamplingGrid">
-            @foreach($products as $product)
-                @include('facultydash-partials.product-card', ['product' => $product])
-            @endforeach
+           @foreach($products as $product)
+    @include('facultydash-partials.product-card', ['product' => $product, 'context' => 'sampling'])
+@endforeach
         </div>
     @endif
 
@@ -89,6 +89,10 @@
 @media (max-width: 600px) {
     #panel-sampling .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 }
+
+
+
+
 </style>
 
 </turbo-frame>

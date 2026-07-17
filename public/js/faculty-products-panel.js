@@ -4,6 +4,10 @@
  * + Quote builder converted from Products-tab-only screen-swap to a shared
  *   modal so "Give Quote" / "Give Prod Quote" work from any tab (Products,
  *   Sampling, etc.), not just when the Products tab happens to be active.
+ * + Products-tab card action button now always navigates ("IN SAMPLING" /
+ *   "IN BILLING" / "IN PRODUCTION") to the tab that owns the real work for
+ *   that product's current stage, instead of trying to perform the action
+ *   in place — matching the shared product-card.blade.php $context logic.
  */
 
 // ── CSRF / API HELPER ────────────────────────────────────────────────────────
@@ -55,15 +59,98 @@ function initFacultyProductStatusChannel() {
 
             showFacultyToast(`"${(card || {}).dataset?.name || 'Product'}" — ${e.label}`);
         })
-       .listen('.sampling.status.updated', (e) => {
-            const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
-            if (!card) return;
-            card.dataset.samplingStatus = e.sampling_status;
-            renderFacultyActionWrapper(card);
+      .listen('.sampling.status.updated', (e) => {
+    // ── 1. Update Products tab card ──
+    const productsCard = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+    if (productsCard) {
+        productsCard.dataset.samplingStatus = e.sampling_status;
+        renderFacultyActionWrapper(productsCard);
+    }
 
-            // Also live-remove from the faculty Sampling tab once it's no
-            // longer relevant there is handled by the procurement listener below.
-        })
+    // ── 2. Update Sampling tab card ──
+    const samplingCard = document.querySelector(`#sampling-panel .product-card[data-product-id="${e.id}"]`);
+    if (samplingCard) {
+        samplingCard.dataset.samplingStatus = e.sampling_status;
+        
+        // If just dispatched → swap to "GIVE PROD QUOTE" button
+        if (e.sampling_status === 'dispatched' && e.production_quote_status === 'under_review') {
+            const wrapper = samplingCard.querySelector('.js-give-quote-wrapper');
+            if (wrapper) {
+                wrapper.innerHTML = `
+                    <button type="button" class="give-quote-btn"
+                            onclick="event.stopPropagation(); openGiveProductionQuote(${e.id})">
+                        GIVE PROD QUOTE
+                    </button>
+                `;
+            }
+        }
+        // If still tracking (not dispatched) → re-render with current step
+        else if (e.sampling_status !== 'dispatched') {
+            const wrapper = samplingCard.querySelector('.js-give-quote-wrapper');
+            if (wrapper) {
+                wrapper.innerHTML = `
+                    <button type="button" class="give-quote-btn"
+                            onclick="event.stopPropagation(); openFacultyStatusModal(${e.id}, 'sampling', '${e.sampling_status}')">
+                        UPDATE STATUS
+                    </button>
+                `;
+            }
+        }
+    }
+
+    showFacultyToast(`"${(productsCard || samplingCard)?.dataset?.name || 'Product'}" — ${e.label}`);
+})
+.listen('.sampling.status.updated', (e) => {
+    // ── 1. Update Products tab card ──
+    const productsCard = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
+    if (productsCard) {
+        productsCard.dataset.samplingStatus = e.sampling_status;
+        productsCard.dataset.productionQuoteStatus = e.production_quote_status;
+        renderFacultyActionWrapper(productsCard);
+    }
+
+    // ── 2. Update Sampling tab card ──
+    const samplingCard = document.querySelector(`#sampling-panel .product-card[data-product-id="${e.id}"]`);
+    if (samplingCard) {
+        samplingCard.dataset.samplingStatus = e.sampling_status;
+        samplingCard.dataset.productionQuoteStatus = e.production_quote_status;
+
+        const wrapper = samplingCard.querySelector('.js-give-quote-wrapper');
+        if (wrapper) {
+            if (e.sampling_status === 'dispatched') {
+                if (e.production_quote_status === 'under_review') {
+                    wrapper.innerHTML = `
+                        <button type="button" class="give-quote-btn"
+                                onclick="event.stopPropagation(); openGiveProductionQuote(${e.id})">
+                            GIVE PROD QUOTE
+                        </button>
+                    `;
+                } else if (e.production_quote_status === 'quoted') {
+                    wrapper.innerHTML = `
+                        <button type="button" class="give-quote-btn" disabled>
+                            QUOTED
+                        </button>
+                    `;
+                } else {
+                    wrapper.innerHTML = `
+                        <button type="button" class="give-quote-btn" disabled>
+                            AWAITING PROD QUOTE
+                        </button>
+                    `;
+                }
+            } else {
+                wrapper.innerHTML = `
+                    <button type="button" class="give-quote-btn"
+                            onclick="event.stopPropagation(); openFacultyStatusModal(${e.id}, 'sampling', '${e.sampling_status}')">
+                        UPDATE STATUS
+                    </button>
+                `;
+            }
+        }
+    }
+
+    showFacultyToast(`"${(productsCard || samplingCard)?.dataset?.name || 'Product'}" — ${e.label}`);
+})
         .listen('.production.status.updated', (e) => {
             const card = document.querySelector(`#panel-products .product-card[data-product-id="${e.id}"]`);
             if (!card) return;
@@ -92,10 +179,82 @@ function initFacultyProductStatusChannel() {
 
 document.addEventListener('DOMContentLoaded', initFacultyProductStatusChannel);
 
+// ── PRODUCTS-TAB "GO TO TAB" NAVIGATION ─────────────────────────────────────
+const FAC_PROC_TAB_MAP = {
+    billing: 'billing',
+    sampling: 'sampling',
+    production: 'production',
+};
+const FAC_PROC_LABEL_MAP = {
+    billing: 'IN BILLING',
+    sampling: 'IN SAMPLING',
+    production: 'IN PRODUCTION',
+};
+
+/**
+ * Navigates faculty to the correct tab for a product and highlights its
+ * card once it's visible there. Mirrors the user dashboard's
+ * goToProcurementTab() pattern.
+ */
+function goToFacultyTab(productId, procStatus) {
+    const tabKey = FAC_PROC_TAB_MAP[procStatus] || 'sampling';
+    const tabBtn = document.querySelector(`.nav-item[data-tab="${tabKey}"]`);
+    if (!tabBtn) return;
+
+    tabBtn.click();
+
+    const frameMap = {
+        billing: 'billing-panel',
+        sampling: 'sampling-panel',
+        production: 'production-panel',
+    };
+    const frameId = frameMap[tabKey];
+    const frame = document.getElementById(frameId);
+
+    let attempts = 0;
+    const maxAttempts = 50;
+
+    const tryHighlight = () => {
+        attempts++;
+
+        const activePanel = document.querySelector('.panel.active');
+        if (!activePanel || activePanel.id !== 'panel-' + tabKey) {
+            if (attempts < maxAttempts) setTimeout(tryHighlight, 100);
+            return;
+        }
+
+        const card = activePanel.querySelector(`.product-card[data-product-id="${productId}"]`);
+        if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.boxShadow = '0 0 0 3px var(--purple-main)';
+            setTimeout(() => { card.style.boxShadow = ''; }, 1600);
+            return;
+        }
+
+        if (attempts < maxAttempts) setTimeout(tryHighlight, 100);
+    };
+
+    tryHighlight();
+
+    if (frame) {
+        const onLoad = (e) => {
+            if (e.target.id !== frameId) return;
+            frame.removeEventListener('turbo:frame-load', onLoad);
+            tryHighlight();
+        };
+        frame.addEventListener('turbo:frame-load', onLoad);
+    }
+}
+
 /**
  * Single source of truth for the action button under a Products-tab card.
  * Reads current state off the card's own dataset — always called after that
  * dataset has been updated, so it never renders stale.
+ *
+ * Products-tab context only ever wants to route the faculty member to the
+ * tab that owns the actual work for that product's current stage — it never
+ * performs the action in place (that's what Sampling/Production tab cards
+ * do, via product-card.blade.php's $context branch).
  */
 function renderFacultyActionWrapper(card) {
     const wrapper = card.querySelector('.js-give-quote-wrapper');
@@ -108,45 +267,15 @@ function renderFacultyActionWrapper(card) {
 
     if (status === 'request_quote') {
         wrapper.style.display = 'flex';
-        wrapper.innerHTML = `<button type="button" class="give-quote-btn" onclick="event.stopPropagation(); openGiveQuote(${productId}, '${productName}')">Give Quote</button>`;
+        wrapper.innerHTML = `<button type="button" class="rq-btn rq-btn--request_quote" onclick="event.stopPropagation(); openGiveQuote(${productId}, '${productName}')">Give Quote</button>`;
         return;
     }
 
-    if (status === 'sampling') {
-        if (procStatus === 'sampling') {
-            const sampStatus = card.dataset.samplingStatus;
-            const prodQuoteStatus = card.dataset.productionQuoteStatus;
-
-            if (sampStatus !== 'dispatched') {
-                wrapper.style.display = 'flex';
-                wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-                    onclick="event.stopPropagation(); openFacultyStatusModal(${productId}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
-                    UPDATE STATUS
-                </button>`;
-            } else if (prodQuoteStatus === 'quoted') {
-                wrapper.style.display = 'flex';
-                wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">QUOTED</button>`;
-            } else {
-                wrapper.style.display = 'flex';
-                wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-                    onclick="event.stopPropagation(); openGiveProductionQuote(${productId})">GIVE PROD QUOTE</button>`;
-            }
-        } else if (procStatus === 'billing') {
-            wrapper.style.display = 'flex';
-            wrapper.innerHTML = `<button type="button" class="give-quote-btn" disabled style="opacity:0.5;cursor:not-allowed;">
-                AWAITING PAYMENT
-            </button>`;
-        } else {
-            wrapper.style.display = 'none';
-        }
-        return;
-    }
-
-    if (status === 'production' && procStatus === 'production') {
+    if (['quoted', 'sampling', 'production'].includes(status) && FAC_PROC_LABEL_MAP[procStatus]) {
         wrapper.style.display = 'flex';
-        wrapper.innerHTML = `<button type="button" class="give-quote-btn"
-            onclick="event.stopPropagation(); openFacultyStatusModal(${productId}, 'production', this.closest('.product-card').dataset.productionStatus)">
-            UPDATE PROD STATUS
+        wrapper.innerHTML = `<button type="button" class="rq-btn rq-btn--sampling"
+            onclick="event.stopPropagation(); goToFacultyTab(${productId}, '${procStatus}')">
+            ${FAC_PROC_LABEL_MAP[procStatus]}
         </button>`;
         return;
     }
@@ -704,3 +833,80 @@ function closeFacultyViewProduct() {
 function escHtmlF(str) {
     return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+
+
+
+// ── LIVE: New production quote appears in billing tab ───────────────────────
+function initFacultyBillingLiveUpdates() {
+    if (!window.Echo) return;
+
+    window.Echo.private('faculty-products')
+        .listen('.production.quote.created', (e) => {
+            // Product moved to billing — add the invoice card live
+            const grid = document.getElementById('facBillingGrid');
+            const emptyState = document.querySelector('#billing-panel .empty-state');
+
+            // Remove empty state if present
+            if (emptyState) emptyState.remove();
+
+            // Create grid if missing
+            if (!grid) {
+                const panel = document.getElementById('billing-panel');
+                if (!panel) return;
+                const newGrid = document.createElement('div');
+                newGrid.className = 'product-grid';
+                newGrid.id = 'facBillingGrid';
+                panel.appendChild(newGrid);
+            }
+
+            // Fetch the invoice card HTML from backend
+            fetch(`/faculty/dashboard/billing/card/${e.id}?type=production`, {
+                headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.text())
+            .then(html => {
+                const targetGrid = document.getElementById('facBillingGrid');
+                if (!targetGrid) return;
+
+                // Check if card already exists
+                const existing = targetGrid.querySelector(`.product-card[data-product-id="${e.id}"]`);
+                if (existing) {
+                    existing.outerHTML = html;
+                } else {
+                    targetGrid.insertAdjacentHTML('afterbegin', html);
+                }
+
+                showFacultyToast(`Production invoice for "${e.name}" added to Billing`);
+            })
+            .catch(err => console.error('Failed to load billing card:', err));
+        })
+        .listen('.procurement.status.updated', (e) => {
+            // User paid — update existing card from "Pending" to "Paid"
+            const card = document.querySelector(`#billing-panel .product-card[data-product-id="${e.id}"][data-invoice-type="production"]`);
+            if (!card) return;
+
+            const isPaid = e.procurement_status === 'production';
+
+            // Update payment badge
+            card.querySelectorAll('.product-card-badge').forEach(badge => {
+                if (badge.textContent.match(/Pending|Paid|Payment/i)) {
+                    badge.textContent = isPaid ? 'Paid' : 'Pending Payment';
+                    badge.className = `product-card-badge ${isPaid ? 'badge-production' : 'badge-review'}`;
+                }
+            });
+
+            // Update button
+            const wrapper = card.querySelector('.give-quote-wrapper');
+            if (wrapper) {
+                wrapper.innerHTML = isPaid
+                    ? `<button type="button" class="rq-btn rq-btn--production" onclick="event.stopPropagation(); viewFacultyInvoice(${e.id}, 'production')">VIEW RECEIPT</button>`
+                    : `<button type="button" class="rq-btn rq-btn--pending disabled">AWAITING PAYMENT</button>`;
+            }
+
+            if (isPaid) {
+                showFacultyToast(`Production invoice #${e.id} — Paid`);
+            }
+        });
+}
+
+document.addEventListener('DOMContentLoaded', initFacultyBillingLiveUpdates);
