@@ -47,15 +47,18 @@ function showScreen(id) {
 function openNewProductScreen(collectionId = null) {
     _pendingCollectionForProduct = collectionId;
     showScreen(SCREEN_CHOICE);
+    history.pushState({ tab: 'products', screen: 'choice' }, '', '/dashboard/products/new');
 }
 
 function closeNewProductScreen() {
     _pendingCollectionForProduct = null;
     showScreen(PANEL_PRODUCTS);
+    history.pushState({ tab: 'products' }, '', '/dashboard/tab/products');
 }
 
 function backToChoice() {
     showScreen(SCREEN_CHOICE);
+    history.pushState({ tab: 'products', screen: 'choice' }, '', '/dashboard/products/new');
 }
 
 function showProductForm(type) {
@@ -67,12 +70,11 @@ function showProductForm(type) {
     const fileInput   = document.getElementById('pf-file-input');
 
     if (type === 'scratch') {
-        // Build from scratch — open the Tech Pack Builder screen
         goToTechPack(null);
+        history.pushState({ tab: 'products', screen: 'scratch' }, '', '/dashboard/products/new/scratch');
         return;
     }
 
-    // Upload Your Own
     title.textContent    = 'Upload Your Own';
     subtitle.textContent = 'Fill in your product details and upload your design file.';
     submitBtn.textContent = 'Save';
@@ -80,10 +82,8 @@ function showProductForm(type) {
     fileInput.setAttribute('required', 'required');
     sourceInput.value = 'upload';
 
-    // Set action URL
     document.getElementById('product-form').setAttribute('data-url', '/dashboard/products/upload');
 
-    // Pre-select collection if coming from inside a collection
     if (_pendingCollectionForProduct) {
         document.getElementById('pf-collection').value = _pendingCollectionForProduct;
         document.getElementById('form-collection-id').value = _pendingCollectionForProduct;
@@ -91,6 +91,7 @@ function showProductForm(type) {
 
     resetProductForm();
     showScreen(SCREEN_FORM);
+    history.pushState({ tab: 'products', screen: 'upload' }, '', '/dashboard/products/new/upload');
 }
 
 function resetProductForm() {
@@ -144,6 +145,7 @@ function goToTechPack(product = null) {
 function closeTechPack() {
     tpActiveProduct = null;
     showScreen(PANEL_PRODUCTS);
+    history.pushState({ tab: 'products' }, '', '/dashboard/tab/products');
 }
 
 function getCollectionName(collectionId) {

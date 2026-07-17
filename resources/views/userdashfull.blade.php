@@ -268,6 +268,11 @@
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
 </button> -->
 
+<script>
+    window.__initialTab = @json($initialTab ?? 'dashboard');
+    window.__initialScreen = @json($initialScreen ?? null);
+</script>
+
 
 <script>
     /* ── Quick Start: go to Products tab ── */
@@ -360,32 +365,41 @@ const TAB_LOADERS = {
     production: loadProduction,
 };
 
-function activateTab(tab, { persist = true } = {}) {
+function activateTab(tab, { persist = true, updateUrl = true } = {}) {
     const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
     if (!btn) return;
 
-    document.querySelectorAll('.nav-item')
-        .forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
-    document.querySelectorAll('.panel')
-        .forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
 
     const panel = document.getElementById('panel-' + tab);
-    if (panel) {
-        panel.classList.add('active');
-    }
+    if (panel) panel.classList.add('active');
 
-    if (TAB_LOADERS[tab]) {
-        TAB_LOADERS[tab]();
-    }
+    if (TAB_LOADERS[tab]) TAB_LOADERS[tab]();
 
     document.getElementById('page-title').textContent = titles[tab] || tab;
 
-    if (persist) {
-        localStorage.setItem('activeDashboardTab', tab);
+    if (persist) localStorage.setItem('activeDashboardTab', tab);
+
+    if (updateUrl) {
+        const url = tab === 'dashboard' ? '/user/dashboard' : `/dashboard/tab/${tab}`;
+        history.pushState({ tab }, '', url);
     }
 }
+
+window.addEventListener('popstate', (e) => {
+    const state = e.state || { tab: 'dashboard' };
+    activateTab(state.tab, { persist: false, updateUrl: false });
+
+    if (state.tab === 'products') {
+        if (state.screen === 'choice') openNewProductScreen();
+        else if (state.screen === 'upload') showProductForm('upload');
+        else if (state.screen === 'scratch') showProductForm('scratch');
+        else showScreen(PANEL_PRODUCTS);
+    }
+});
 
 document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => activateTab(btn.dataset.tab));
@@ -396,6 +410,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedTab = localStorage.getItem('activeDashboardTab');
     if (savedTab && savedTab !== 'dashboard' && document.getElementById('panel-' + savedTab)) {
         activateTab(savedTab, { persist: false });
+    }
+});
+
+/* ── Restore state from URL first, localStorage as fallback ── */
+document.addEventListener('DOMContentLoaded', () => {
+    const urlTab = window.__initialTab;
+    const savedTab = localStorage.getItem('activeDashboardTab');
+    const tabToActivate = (urlTab && urlTab !== 'dashboard') ? urlTab : savedTab;
+
+    if (tabToActivate && tabToActivate !== 'dashboard' && document.getElementById('panel-' + tabToActivate)) {
+        activateTab(tabToActivate, { persist: false });
+    }
+
+    // If products tab + a sub-screen was requested via URL, open it once the frame loads.
+    if (urlTab === 'products' && window.__initialScreen) {
+        const openWhenReady = () => {
+            if (window.__initialScreen === 'choice') openNewProductScreen();
+            if (window.__initialScreen === 'upload') showProductForm('upload');
+            if (window.__initialScreen === 'scratch') showProductForm('scratch');
+        };
+        const frame = document.getElementById('products-panel');
+        if (frame && frame.innerHTML.includes('products-main-screen')) {
+            openWhenReady();
+        } else if (frame) {
+            frame.addEventListener('turbo:frame-load', openWhenReady, { once: true });
+        }
     }
 });
 
@@ -578,6 +618,8 @@ function loadProduction() {
 });
 
 </script>
+
+
 
  <script src="{{ asset('js/products-panel.js') }}"></script>   {{-- ADD THIS --}}
  <script src="{{ asset('js/billing-panel.js') }}"></script>

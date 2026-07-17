@@ -10,10 +10,11 @@ use App\Models\ProductionOrder;
 use Illuminate\Support\Facades\Auth;
 use App\Models\ProductCollection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
 
 class BrandDashboardController extends Controller
 {
-    public function index()
+     public function index(Request $request) // <-- ADD Request parameter
     {
         $user = Auth::user();
         $userId = $user->id;
@@ -25,7 +26,6 @@ class BrandDashboardController extends Controller
         $samplesCount = Sample::where('user_id', $userId)->count();
         $productionCount = ProductionOrder::where('user_id', $userId)->count();
 
-
         return view('userdashfull', [
             'user' => $user,
             'profile' => $profile,
@@ -33,6 +33,8 @@ class BrandDashboardController extends Controller
             'quotationsCount' => $quotationsCount,
             'samplesCount' => $samplesCount,
             'productionCount' => $productionCount,
+            'initialTab'    => $request->query('tab', 'dashboard'),   // <-- ADD THIS
+            'initialScreen' => $request->query('screen'),             // <-- ADD THIS
         ]);
     }
 
