@@ -29,6 +29,8 @@ export default defineConfig({
                 'resources/js/step-2.js',
                 'resources/js/step-3.js',
                 'resources/js/step-4.js',
+                'resources/js/step-5.js',
+                'resources/js/step-6.js',
             ],
             refresh: true,
         }),

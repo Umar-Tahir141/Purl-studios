@@ -348,22 +348,45 @@ Route::get('/dashboard/products/{product}/tracking', [\App\Http\Controllers\Dash
     ->name('dashboard.products.tracking');
 
     //user screen routes
+    // ═════════════════════════════════════════════════════════════════════════════
+// USER DASHBOARD — TAB & SCREEN SWITCHING ROUTES
+// ═════════════════════════════════════════════════════════════════════════════
+
+Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
+
+    // ── Tab Switching ─────────────────────────────────────────────────────────
+    // /dashboard/products  →  /user/dashboard?tab=products
+    // /dashboard/billing →  /user/dashboard?tab=billing
+    // etc.
     Route::get('/dashboard/{tab}', function (string $tab) {
-    return redirect()->route('brand.dashboard', ['tab' => $tab]);
-})->where('tab', 'products|billing|sampling|production|chat|dashboard')
-  ->name('dashboard.tab');
+        return redirect()->route('brand.dashboard', ['tab' => $tab]);
+    })->where('tab', 'products|billing|sampling|production|chat|dashboard')
+      ->name('dashboard.tab');
 
-Route::get('/dashboard/products/new', function () {
-    return redirect()->route('brand.dashboard', ['tab' => 'products', 'screen' => 'choice']);
-})->name('dashboard.products.new');
+    // ── New Product Screens ───────────────────────────────────────────────────
+    Route::get('/dashboard/products/new', function () {
+        return redirect()->route('brand.dashboard', [
+            'tab'    => 'products',
+            'screen' => 'choice'
+        ]);
+    })->name('dashboard.products.new');
 
-Route::get('/dashboard/products/new/upload', function () {
-    return redirect()->route('brand.dashboard', ['tab' => 'products', 'screen' => 'upload']);
-})->name('dashboard.products.new.upload');
+    Route::get('/dashboard/products/new/upload', function () {
+        return redirect()->route('brand.dashboard', [
+            'tab'    => 'products',
+            'screen' => 'upload'
+        ]);
+    })->name('dashboard.products.new.upload');
 
-Route::get('/dashboard/products/new/scratch', function () {
-    return redirect()->route('brand.dashboard', ['tab' => 'products', 'screen' => 'scratch']);
-})->name('dashboard.products.new.scratch');
+    Route::get('/dashboard/products/new/scratch', function () {
+        return redirect()->route('brand.dashboard', [
+            'tab'    => 'products',
+            'screen' => 'scratch'
+        ]);
+    })->name('dashboard.products.new.scratch');
+
+});
+
 });
 
 

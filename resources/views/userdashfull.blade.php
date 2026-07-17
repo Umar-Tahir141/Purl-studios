@@ -347,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script>
 /* ── Tab switching ── */
+/* ── Tab switching ── */
 const titles = {
     dashboard:   'Brand Dashboard',
     chat:        'Messages',
@@ -359,9 +360,9 @@ const titles = {
 };
 
 const TAB_LOADERS = {
-    products: loadProducts,
-    billing: loadBilling,
-    sampling: loadSampling,
+    products:   loadProducts,
+    billing:    loadBilling,
+    sampling:   loadSampling,
     production: loadProduction,
 };
 
@@ -384,7 +385,7 @@ function activateTab(tab, { persist = true, updateUrl = true } = {}) {
     if (persist) localStorage.setItem('activeDashboardTab', tab);
 
     if (updateUrl) {
-        const url = tab === 'dashboard' ? '/user/dashboard' : `/dashboard/tab/${tab}`;
+        const url = tab === 'dashboard' ? '/user/dashboard' : `/dashboard/${tab}`;
         history.pushState({ tab }, '', url);
     }
 }
@@ -394,10 +395,15 @@ window.addEventListener('popstate', (e) => {
     activateTab(state.tab, { persist: false, updateUrl: false });
 
     if (state.tab === 'products') {
-        if (state.screen === 'choice') openNewProductScreen();
-        else if (state.screen === 'upload') showProductForm('upload');
-        else if (state.screen === 'scratch') showProductForm('scratch');
-        else showScreen(PANEL_PRODUCTS);
+        if (state.screen === 'choice') {
+            showScreen(SCREEN_CHOICE);
+        } else if (state.screen === 'upload') {
+            showProductForm('upload');
+        } else if (state.screen === 'scratch') {
+            showProductForm('scratch');
+        } else {
+            showScreen(PANEL_PRODUCTS);
+        }
     }
 });
 
@@ -405,31 +411,26 @@ document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => activateTab(btn.dataset.tab));
 });
 
-/* ── Restore last active tab after a refresh ── */
+/* ── SINGLE DOMContentLoaded: restore state from URL first, localStorage fallback ── */
 document.addEventListener('DOMContentLoaded', () => {
-    const savedTab = localStorage.getItem('activeDashboardTab');
-    if (savedTab && savedTab !== 'dashboard' && document.getElementById('panel-' + savedTab)) {
-        activateTab(savedTab, { persist: false });
-    }
-});
-
-/* ── Restore state from URL first, localStorage as fallback ── */
-document.addEventListener('DOMContentLoaded', () => {
-    const urlTab = window.__initialTab;
-    const savedTab = localStorage.getItem('activeDashboardTab');
+    const urlTab     = window.__initialTab;
+    const urlScreen  = window.__initialScreen;
+    const savedTab   = localStorage.getItem('activeDashboardTab');
     const tabToActivate = (urlTab && urlTab !== 'dashboard') ? urlTab : savedTab;
 
+    // Activate the correct tab
     if (tabToActivate && tabToActivate !== 'dashboard' && document.getElementById('panel-' + tabToActivate)) {
         activateTab(tabToActivate, { persist: false });
     }
 
-    // If products tab + a sub-screen was requested via URL, open it once the frame loads.
-    if (urlTab === 'products' && window.__initialScreen) {
+    // If products tab + a sub-screen was requested via URL, open it
+    if (urlTab === 'products' && urlScreen) {
         const openWhenReady = () => {
-            if (window.__initialScreen === 'choice') openNewProductScreen();
-            if (window.__initialScreen === 'upload') showProductForm('upload');
-            if (window.__initialScreen === 'scratch') showProductForm('scratch');
+            if (urlScreen === 'choice')  openNewProductScreen();
+            if (urlScreen === 'upload')  showProductForm('upload');
+            if (urlScreen === 'scratch') showProductForm('scratch');
         };
+
         const frame = document.getElementById('products-panel');
         if (frame && frame.innerHTML.includes('products-main-screen')) {
             openWhenReady();
@@ -438,7 +439,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
-
 /* ── Mobile sidebar ── */
 function openSidebar() {
     document.getElementById('sidebar').classList.add('open');

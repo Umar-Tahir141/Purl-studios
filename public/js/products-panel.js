@@ -53,7 +53,7 @@ function openNewProductScreen(collectionId = null) {
 function closeNewProductScreen() {
     _pendingCollectionForProduct = null;
     showScreen(PANEL_PRODUCTS);
-    history.pushState({ tab: 'products' }, '', '/dashboard/tab/products');
+    history.pushState({ tab: 'products' }, '', '/dashboard/products');
 }
 
 function backToChoice() {
@@ -62,15 +62,25 @@ function backToChoice() {
 }
 
 function showProductForm(type) {
-    const title    = document.getElementById('product-form-title');
-    const subtitle = document.getElementById('product-form-subtitle');
-    const submitBtn = document.getElementById('product-form-submit');
-    const fileWrap  = document.getElementById('pf-file-wrap');
+    const title       = document.getElementById('product-form-title');
+    const subtitle    = document.getElementById('product-form-subtitle');
+    const submitBtn   = document.getElementById('product-form-submit');
+    const fileWrap    = document.getElementById('pf-file-wrap');
     const sourceInput = document.getElementById('product-source-type');
     const fileInput   = document.getElementById('pf-file-input');
 
-    if (type === 'scratch') {
-        goToTechPack(null);
+        if (type === 'scratch') {
+        showScreen(SCREEN_TECHPACK);
+        const intakeScreen = document.getElementById('tp-intake-screen');
+        const builderScreen = document.getElementById('tp-builder-screen');
+        if (intakeScreen) intakeScreen.style.display = 'block';
+        if (builderScreen) builderScreen.style.display = 'none';
+        const form = document.getElementById('tp-intake-form');
+        if (form) form.reset();
+        if (_pendingCollectionForProduct) {
+            const sel = document.getElementById('tpf-collection');
+            if (sel) sel.value = _pendingCollectionForProduct;
+        }
         history.pushState({ tab: 'products', screen: 'scratch' }, '', '/dashboard/products/new/scratch');
         return;
     }
@@ -138,15 +148,68 @@ function goToTechPack(product = null) {
         thumb.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L16.5 3.5z"/></svg>`;
     }
 
+    // Show builder, hide intake
+    const intakeScreen = document.getElementById('tp-intake-screen');
+    const builderScreen = document.getElementById('tp-builder-screen');
+    if (intakeScreen) intakeScreen.style.display = 'none';
+    if (builderScreen) builderScreen.style.display = 'block';
+
     resetTechPackTabs();
     showScreen(SCREEN_TECHPACK);
 }
 
 function closeTechPack() {
     tpActiveProduct = null;
+    _pendingCollectionForProduct = null;
     showScreen(PANEL_PRODUCTS);
-    history.pushState({ tab: 'products' }, '', '/dashboard/tab/products');
+    history.pushState({ tab: 'products' }, '', '/dashboard/products');
 }
+
+function cancelTechPack() {
+    closeTechPack();
+}
+
+async function submitTechPackIntake(event) {
+    event.preventDefault();
+    const form = document.getElementById('tp-intake-form');
+    const btn = form.querySelector('button[type="submit"]');
+    
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+        const fd = new FormData(form);
+        const data = await apiRequest('/dashboard/products/upload', 'POST', fd, true);
+
+        if (data.success) {
+            showToast('Product saved! Start building your tech pack.');
+            
+            const intakeScreen = document.getElementById('tp-intake-screen');
+            const builderScreen = document.getElementById('tp-builder-screen');
+            if (intakeScreen) intakeScreen.style.display = 'none';
+            if (builderScreen) builderScreen.style.display = 'block';
+            
+            if (data.product) {
+                document.getElementById('tp-product-name').textContent = data.product.name || 'New Product';
+                document.getElementById('tp-product-type').textContent = data.product.product_type || '—';
+                document.getElementById('tp-product-gender').textContent = data.product.gender || '—';
+                document.getElementById('tp-product-collection').textContent = 
+                    data.product.collection_name || 'No collection';
+            }
+            
+            resetTechPackTabs();
+        } else {
+            const errors = data.errors ? Object.values(data.errors).flat().join('\n') : 'Something went wrong.';
+            alert(errors);
+        }
+    } catch(err) {
+        alert('Network error. Please try again.');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save';
+    }
+}
+
 
 function getCollectionName(collectionId) {
     const opt = document.querySelector(`#pf-collection option[value="${collectionId}"]`);
