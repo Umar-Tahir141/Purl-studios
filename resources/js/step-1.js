@@ -4,8 +4,8 @@
  * Tech Pack Builder — Step 1: Fabric
  *
  * Exposes a single global module: window.TPStep1
- * Loaded via @vite(['resources/js/step-1.js']) in techpeck.blade.php.
- * Called from that same file:
+ * Loaded via @vite([...]) in techpeck.blade.php. Called from
+ * resources/js/techpeck.js:
  *   - TPStep1.init()               → on first page load
  *   - TPStep1.reset()               → every time a new tech pack is opened
  *   - TPStep1.getPayload()          → when saving the tech pack
@@ -470,7 +470,7 @@ window.TPStep1 = (function () {
         init();
     }
 
-    /** Data handed to saveTechPack() in techpeck.blade.php */
+    /** Data handed to saveTechPack() in techpeck.js */
     function getPayload() {
         return rows.map(r => ({
             kind: r.kind,               // 'fabric' | 'custom'
