@@ -19,7 +19,7 @@
     <div id="tp-intake-screen" class="techpack-page">
 
         <div class="tp-intake-header">
-            <button class="tp-back-btn" onclick="cancelTechPackIntake()">
+            <button class="tp-back-btn" id="tp-intake-back-btn">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
             <div>
@@ -28,10 +28,11 @@
             </div>
         </div>
 
-        <form id="tp-intake-form" onsubmit="submitTechPackIntake(event)">
+        <form id="tp-intake-form">
             @csrf
             <input type="hidden" name="source_type" id="tpf-source-type" value="scratch">
             <input type="hidden" name="collection_id" id="tpf-collection-id" value="">
+            <input type="hidden" name="selected_variant" id="tpf-selected-variant" value="">
 
             <div style="display:flex;flex-direction:column;gap:16px;max-width:100%;">
 
@@ -43,7 +44,7 @@
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                     <div>
                         <label class="form-label">Product Category <span style="color:#ef4444;">*</span></label>
-                        <select name="product_category" id="tpf-category" class="form-input" required onchange="handleCategoryChange()">
+                        <select name="product_category" id="tpf-category" class="form-input" required>
                             <option value="">Select category…</option>
                             <option value="Tops">Tops</option>
                             <option value="Bottoms">Bottoms</option>
@@ -72,6 +73,8 @@
                         </select>
                     </div>
                 </div>
+
+                
 
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                     <div>
@@ -109,6 +112,20 @@
                     </select>
                 </div>
 
+
+                {{-- ═══════════════════════════════════════
+                   PRODUCT VARIANT SELECTOR
+                   Shows when a product type is selected
+                ═══════════════════════════════════════ --}}
+                <div id="tp-variant-selector" style="display:none;">
+                    <label class="form-label">Select Style <span style="color:#ef4444;">*</span></label>
+                    <div class="tp-variant-grid" id="tp-variant-grid">
+                        {{-- Variants injected by JS based on product type --}}
+                    </div>
+                    <input type="hidden" name="product_variant" id="tpf-variant" value="" required>
+                    <div class="tp-form-error" id="tp-variant-error" style="display:none;">Please select a style.</div>
+                </div>
+
                 <div>
                     <label class="form-label">Description <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
                     <textarea name="description" id="tpf-description" class="form-input" rows="3" placeholder="Add any notes or description…" style="resize:vertical;"></textarea>
@@ -117,8 +134,8 @@
             </div>
 
             <div class="tp-footer-actions">
-                <button type="button" class="btn-outline" onclick="cancelTechPackIntake()">Cancel</button>
-                <button type="submit" class="btn-primary">Save</button>
+                <button type="button" class="btn-outline" id="tp-intake-cancel-btn">Cancel</button>
+                <button type="submit" class="btn-primary" id="tp-intake-save-btn">Save</button>
             </div>
         </form>
     </div>{{-- /tp-intake-screen --}}
@@ -138,7 +155,7 @@
            HEADER (Original structure preserved exactly)
         ═══════════════════════════════════════ --}}
         <div class="tp-header">
-            <button class="tp-back-btn" onclick="closeTechPack()">
+            <button class="tp-back-btn" id="tp-builder-back-btn">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
 
@@ -174,6 +191,8 @@
                         <span class="tp-dot">•</span>
                         <span id="tp-product-type">—</span>
                         <span class="tp-dot">•</span>
+                        <span id="tp-product-variant">—</span>
+                        <span class="tp-dot">•</span>
                         <span id="tp-product-gender">—</span>
                         <span class="tp-dot">•</span>
                         <span id="tp-product-collection">No collection</span>
@@ -196,22 +215,22 @@
            TABS (Original structure preserved exactly)
         ═══════════════════════════════════════ --}}
         <div class="tp-tabs" id="tp-tabs">
-            <button class="tp-tab active" data-tab="bom" onclick="switchTab('bom')">
+            <button class="tp-tab active" data-tab="bom" data-tab-index="0">
                 <span class="tp-tab-num">1</span> Fabric
             </button>
-            <button class="tp-tab" data-tab="measurements" onclick="switchTab('measurements')">
+            <button class="tp-tab" data-tab="measurements" data-tab-index="1">
                 <span class="tp-tab-num">2</span> Size Chart
             </button>
-            <button class="tp-tab" data-tab="washes" onclick="switchTab('washes')">
+            <button class="tp-tab" data-tab="washes" data-tab-index="2">
                 <span class="tp-tab-num">3</span> Trims
             </button>
-            <button class="tp-tab" data-tab="construction" onclick="switchTab('construction')">
+            <button class="tp-tab" data-tab="construction" data-tab-index="3">
                 <span class="tp-tab-num">4</span> Embelishtment 
             </button>
-            <button class="tp-tab" data-tab="embellishments" onclick="switchTab('embellishments')">
+            <button class="tp-tab" data-tab="embellishments" data-tab-index="4">
                 <span class="tp-tab-num">5</span> Labels
             </button>
-            <button class="tp-tab" data-tab="labels" onclick="switchTab('labels')">
+            <button class="tp-tab" data-tab="labels" data-tab-index="5">
                 <span class="tp-tab-num">6</span> Pack of material
             </button>
         </div>
@@ -231,14 +250,14 @@
 
         {{-- Footer: Cancel · Prev/Next stepper · Save --}}
         <div class="tp-footer-actions">
-            <button class="btn-outline" id="tp-cancel-btn" onclick="cancelTechPack()">Cancel</button>
+            <button class="btn-outline" id="tp-cancel-btn">Cancel</button>
 
             <div class="tp-footer-stepper">
-                <button class="btn-outline" id="tp-prev-btn" onclick="stepTab(-1)">← Previous</button>
-                <button class="btn-primary" id="tp-next-btn" onclick="stepTab(1)">Next →</button>
+                <button class="btn-outline" id="tp-prev-btn">← Previous</button>
+                <button class="btn-primary" id="tp-next-btn">Next →</button>
             </div>
 
-            <button class="btn-primary" id="tp-save-btn" onclick="saveTechPack()">Save</button>
+            <button class="btn-primary" id="tp-save-btn">Save</button>
         </div>
 
     </div>{{-- /tp-builder-screen --}}
@@ -367,8 +386,8 @@
 }
 .tp-img-front,
 .tp-img-back {
-    width: 140px;
-    height: 180px;
+    width: 270px;
+    height: auto;
     border-radius: 12px;
     background: var(--bg);
     border: 1px solid var(--border);
@@ -1133,6 +1152,99 @@
     box-shadow: 0 8px 28px rgba(124, 58, 237, 0.35);
 }
 
+/* ═══════════════════════════════════════════════════════
+   PRODUCT VARIANT SELECTOR STYLES — V2
+   Clean card: big front image + name only, no description
+   ═══════════════════════════════════════════════════════ */
+
+.tp-variant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.tp-variant-card {
+    position: relative;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 0px;
+    background: var(--card);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    text-align: center;
+}
+
+.tp-variant-card:hover {
+    border-color: rgba(124, 58, 237, 0.4);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+}
+
+.tp-variant-card.selected {
+    border-color: var(--purple-main);
+    background: rgba(124, 58, 237, 0.04);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12), 0 8px 24px rgba(124, 58, 237, 0.1);
+}
+
+.tp-variant-card.selected::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--purple-main);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px;
+}
+
+/* Big front image only */
+.tp-variant-img-wrap {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    transition: all 0.3s ease;
+}
+
+.tp-variant-card:hover .tp-variant-img-wrap {
+    border-color: rgba(124, 58, 237, 0.2);
+}
+
+.tp-variant-card.selected .tp-variant-img-wrap {
+    border-color: rgba(124, 58, 237, 0.3);
+}
+
+.tp-variant-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+}
+
+/* Variant name only */
+.tp-variant-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    letter-spacing: -0.2px;
+}
+
 /* ── Responsive ── */
 @media (max-width: 900px) {
     .tp-product-card {
@@ -1156,6 +1268,9 @@
     .tp-fabric-row-actions {
         grid-column: 1 / -1;
         justify-content: flex-end;
+    }
+    .tp-variant-grid {
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
@@ -1187,6 +1302,13 @@
     .tp-inline-input-row {
         max-width: 100%;
         flex-wrap: wrap;
+    }
+    .tp-variant-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .tp-variant-card {
+        padding: 12px 12px 10px;
     }
 }
 </style>
