@@ -11,6 +11,8 @@ async function fetchNotifications() {
         const data = await res.json();
         renderNotifDropdown(data.notifications);
         setNotifUnread(data.unread_count);
+        // NEW: Initialize tab badges on first load
+        if (data.badge_counts) updateTabBadges(data.badge_counts);
         _notifLoaded = true;
     } catch (e) {
         const list = document.getElementById('notifList');
@@ -27,9 +29,8 @@ function setNotifUnread(count) {
     const bellIcon = document.getElementById('notifBellIcon');
     if (bellIcon) {
         if (count > 0) {
-            // restart the ring animation even if it's already mid-play
             bellIcon.classList.remove('notif-bell-ring');
-            void bellIcon.offsetWidth; // force reflow so animation restarts
+            void bellIcon.offsetWidth;
             bellIcon.classList.add('notif-bell-ring');
         } else {
             bellIcon.classList.remove('notif-bell-ring');
@@ -59,7 +60,6 @@ function notifItemHtml(n) {
         </div>
     `;
 }
-
 
 function toggleNotifDropdown() {
     const dd = document.getElementById('notifDropdown');
@@ -104,8 +104,6 @@ async function handleNotifClick(id, el) {
     if (productId) navigateToProductFromNotification(productId, el.dataset.productStatus);
 }
 
-/** Statuses that live in the Procurement tab (matches procurement-panel.blade's $samplingProducts query) */
-/** Hints that should send us straight to Procurement, without a status collision on 'quoted' */
 const PROCUREMENT_STATUSES = ['sampling', 'production', 'in_process', 'dispatched', 'under_review', 'completed'];
 
 async function navigateToProductFromNotification(productId, status) {
@@ -133,7 +131,7 @@ async function navigateToProductFromNotification(productId, status) {
 async function goToTabAndFindCard(tab, productId) {
     const frameId = tab === 'procurement' ? 'procurement-panel' : 'products-panel';
     const tabBtn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
-    if (tabBtn) tabBtn.click(); // synchronously runs loadProducts()/loadProcurement(), which registers window._framePending[frameId] before this line returns
+    if (tabBtn) tabBtn.click();
 
     const pending = window._framePending && window._framePending[frameId];
     if (pending) await pending;
@@ -141,14 +139,13 @@ async function goToTabAndFindCard(tab, productId) {
     return document.querySelector(`#panel-${tab} .product-card[data-product-id="${productId}"]`);
 }
 
-/** Resolves once the given turbo-frame has finished loading (or after a safety timeout). */
 function waitForFrameReady(frameId, timeoutMs = 1500) {
     return new Promise(resolve => {
         const frame = document.getElementById(frameId);
         if (!frame) return resolve();
 
         const stillLoading = frame.querySelector('.products-loader');
-        if (!stillLoading && frame.getAttribute('src')) return resolve(); // already loaded
+        if (!stillLoading && frame.getAttribute('src')) return resolve();
 
         const handler = (e) => {
             if (e.target.id !== frameId) return;
@@ -164,15 +161,13 @@ function waitForFrameReady(frameId, timeoutMs = 1500) {
     });
 }
 
-/** Opens the collapsed collection/procurement section a card lives in, if needed. */
 function revealCardInAccordion(card) {
     const body = card.closest('.collection-body, .proc-body');
     if (!body || body.classList.contains('open')) return;
     body.classList.add('open');
-    const header = body.previousElementSibling; // .collection-header / .proc-header
+    const header = body.previousElementSibling;
     header?.querySelector('.chevron')?.classList.add('open');
 }
-
 
 async function markAllNotificationsRead() {
     document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
@@ -196,17 +191,118 @@ function escNotif(str) {
     return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   TAB BADGES  (billing / sampling / production)
+   Red dots on sidebar tabs when products enter those stages.
+   Disappear when user visits the tab.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+let _tabBadgeCounts = { billing: 0, sampling: 0, production: 0 };
+
+/**
+ * Update the visual badge dots on sidebar nav items
+ */
+function updateTabBadges(counts) {
+    _tabBadgeCounts = counts || _tabBadgeCounts;
+
+    ['billing', 'sampling', 'production'].forEach(tab => {
+        const badge = document.getElementById(`badge-${tab}`);
+        const count = _tabBadgeCounts[tab] || 0;
+
+        if (!badge) {
+            console.warn(`[TabBadge] badge-${tab} element not found in DOM`);
+            return;
+        }
+
+        if (count > 0) {
+            badge.style.display = 'inline-flex';
+            badge.style.alignItems = 'center';
+            badge.style.justifyContent = 'center';
+            
+            if (count > 1) {
+                badge.textContent = count > 99 ? '99+' : String(count);
+                badge.className = 'tab-badge-count';
+            } else {
+                badge.textContent = '';
+                badge.className = 'tab-badge';
+            }
+        } else {
+            badge.style.display = 'none';
+            badge.textContent = '';
+            badge.className = 'tab-badge';
+        }
+    });
+}
+
+/**
+ * Tell backend this tab's badges have been seen
+ */
+async function markTabSeen(tab) {
+    if (!_tabBadgeCounts[tab]) return;
+
+    try {
+        const res = await fetch('/notifications/tab-seen', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfNotifToken(),
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({ tab }),
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            updateTabBadges(data.badge_counts);
+        }
+    } catch (e) {
+        console.error('markTabSeen failed:', e);
+    }
+}
+
+/**
+ * Fetch initial badge counts on page load
+ */
+function initTabBadges() {
+    fetch('/notifications', { headers: { Accept: 'application/json' } })
+        .then(r => r.json())
+        .then(d => {
+            if (d.badge_counts) {
+                console.log('[TabBadge] Initial counts:', d.badge_counts);
+                updateTabBadges(d.badge_counts);
+            }
+        })
+        .catch(err => console.error('[TabBadge] init failed:', err));
+}
+
+/* ── Notification Channel (WebSocket) ────────────────────────────────── */
+
 function initNotificationChannel() {
-    if (!window.Echo || !window.currentUserId) return;
+    if (!window.Echo || !window.currentUserId) {
+        console.warn('[Notification] Echo or currentUserId not available');
+        return;
+    }
+    
     window.Echo.private(`notifications.${window.currentUserId}`)
         .listen('.notification.created', (e) => {
+            console.log('[Notification] Received:', e);
+            
+            // Bell icon
             setNotifUnread(e.unread_count);
             prependNotification(e.notification);
+            
+            // Tab badges (NEW)
+            if (e.badge_counts) {
+                console.log('[TabBadge] Live update:', e.badge_counts);
+                updateTabBadges(e.badge_counts);
+            }
         });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     initNotificationChannel();
+    initTabBadges();  // ← NEW: also init tab badges on load
+    
     fetch('/notifications', { headers: { Accept: 'application/json' } })
         .then(r => r.json())
         .then(d => setNotifUnread(d.unread_count))
@@ -230,6 +326,9 @@ async function deleteNotification(id, btn) {
         if (data.success) {
             item.remove();
             setNotifUnread(data.unread_count);
+            
+            // NEW: Update tab badges too
+            if (data.badge_counts) updateTabBadges(data.badge_counts);
 
             const list = document.getElementById('notifList');
             if (list && !list.children.length) {
@@ -244,3 +343,26 @@ async function deleteNotification(id, btn) {
         btn.disabled = false;
     }
 }
+
+/* ── Hook into activateTab ─────────────────────────────────────────────── */
+
+// Wait for activateTab to exist, then wrap it
+(function hookActivateTab() {
+    if (typeof activateTab !== 'function') {
+        setTimeout(hookActivateTab, 50);
+        return;
+    }
+    
+    const _orig = activateTab;
+    window.activateTab = function(tab, options = {}) {
+        const result = _orig(tab, options);
+        
+        // Auto-clear tab badge when user visits these tabs
+        if (['billing', 'sampling', 'production'].includes(tab)) {
+            markTabSeen(tab);
+        }
+        
+        return result;
+    };
+    console.log('[TabBadge] activateTab hooked');
+})();

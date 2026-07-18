@@ -14,7 +14,7 @@
     @else
         <div class="product-grid" id="facProductionGrid">
            @foreach($products as $product)
-    @include('facultydash-partials.product-card', ['product' => $product, 'context' => 'production'])
+    @include('facultydash-partials.production-card', ['product' => $product])
 @endforeach
         </div>
     @endif

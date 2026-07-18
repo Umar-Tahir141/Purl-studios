@@ -462,16 +462,19 @@
     }
 
     function cancelTechPackIntake() {
-        // Reset form
-        if (els.intakeForm) {
-            els.intakeForm.reset();
-        }
-        state.selectedVariant = null;
-        hideVariantSelector();
+    if (els.intakeForm) {
+        els.intakeForm.reset();
+    }
+    state.selectedVariant = null;
+    hideVariantSelector();
 
-        // Close techpack screen (call parent function if exists)
+    // Return to "Upload vs Build" choice screen
+    if (typeof window.backToChoice === 'function') {
+        window.backToChoice();
+    } else {
         closeTechPack();
     }
+}
 
     /* ═══════════════════════════════════════════════════════
        BUILDER HEADER POPULATION
@@ -762,11 +765,15 @@
         }
     }
 
-    function cancelTechPack() {
-        if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
+   function cancelTechPack() {
+    if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
+        if (typeof window.backToChoice === 'function') {
+            window.backToChoice();
+        } else {
             closeTechPack();
         }
     }
+}
 
     /* ═══════════════════════════════════════════════════════
        EVENT BINDING
@@ -799,9 +806,12 @@
         }
 
         // Builder back button
-        if (els.builderBackBtn) {
-            els.builderBackBtn.addEventListener('click', showIntakeScreen);
-        }
+       if (els.builderBackBtn) {
+    els.builderBackBtn.addEventListener('click', () => {
+        // From builder, back goes to intake form (not all the way to choice)
+        showIntakeScreen();
+    });
+}
 
         // Tab buttons
         els.tabButtons.forEach((btn, i) => {
@@ -834,20 +844,20 @@
         // Expose functions globally for any inline fallback or parent JS
         window.TechPeck = {
             open: openTechPack,
-            close: closeTechPack,
-            switchTab: switchTab,
-            stepTab: stepTab,
-            save: saveTechPack,
-            getState: () => ({ ...state }),
-            getSelectedVariant: () => state.selectedVariant,
-            getIntakeData: () => state.intakeData
+    close: closeTechPack,
+    switchTab: switchTab,
+    stepTab: stepTab,
+    save: saveTechPack,
+    getState: () => ({ ...state }),
+    getSelectedVariant: () => state.selectedVariant,
+    getIntakeData: () => state.intakeData
         };
 
         // Also expose individual functions for backward compatibility
         window.cancelTechPackIntake = cancelTechPackIntake;
         window.submitTechPackIntake = submitTechPackIntake;
-        window.closeTechPack = closeTechPack;
-        window.switchTab = switchTab;
+        // window.closeTechPack = closeTechPack;
+        // window.switchTab = switchTab;
         window.stepTab = stepTab;
         window.saveTechPack = saveTechPack;
         window.cancelTechPack = cancelTechPack;
@@ -863,3 +873,4 @@
         init();
     }
 })();
+

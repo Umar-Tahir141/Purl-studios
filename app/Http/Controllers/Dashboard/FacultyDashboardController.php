@@ -17,39 +17,33 @@ use App\Events\ProductionQuoteUpdated;
 
 
 
+
 class FacultyDashboardController extends Controller
 {
     /**
      * Faculty dashboard shell — Dashboard tab stats + placeholders for the
      * Products / Chat turbo-frame tabs (same pattern as BrandDashboardController::index()).
      */
-    public function index()
-    {
-        // NOTE: adjust this to however BrandDashboardController resolves $profile
-        // (e.g. Auth::user()->profile) — kept as Auth::user() here since the
-        // faculty user's profile source wasn't shown to me.
-        $profile = Auth::user();
-        $user    = Auth::user();
+   public function index(Request $request)
+{
+    $profile = Auth::user();
+    $user    = Auth::user();
 
-        $productsCount = Product::count();
+    $productsCount = Product::count();
+    $pendingCount  = Product::where('status', 'pending')->count();
+    $completeCount = Product::whereIn('status', ['quoted', 'sampling', 'production'])->count();
+    $brandsCount   = User::whereHas('role', fn ($q) => $q->where('name', 'user'))->count();
 
-        // NOTE: your Product status values are pending/request_quote/quotation/
-        // sampling/production — 'draft' and 'complete' never existed as actual
-        // statuses, so these counts were always 0. Adjusted to match reality.
-        $pendingCount  = Product::where('status', 'pending')->count();
-        $completeCount = Product::whereIn('status', ['quoted', 'sampling', 'production'])->count();
-
-        $brandsCount   = User::whereHas('role', fn ($q) => $q->where('name', 'user'))->count();
-
-        return view('facultydash', [
-            'profile'       => $profile,
-            'user'          => $user,
-            'productsCount' => $productsCount,
-            'pendingCount'  => $pendingCount,
-            'completeCount' => $completeCount,
-            'brandsCount'   => $brandsCount,
-        ]);
-    }
+    return view('facultydash', [
+        'profile'       => $profile,
+        'user'          => $user,
+        'productsCount' => $productsCount,
+        'pendingCount'  => $pendingCount,
+        'completeCount' => $completeCount,
+        'brandsCount'   => $brandsCount,
+        'initialTab'    => $request->query('tab', 'dashboard'),
+    ]);
+}
 
 
     /**
@@ -113,22 +107,71 @@ class FacultyDashboardController extends Controller
      * Faculty live status change — no ownership check since faculty
      * can act on any brand's product, unlike the user-side controller.
      */
-   public function updateProductStatus(Request $request, Product $product)
-{
-    $request->validate([
-        'status' => 'required|in:pending,request_quote,quoted,sampling,production',
-    ]);
+    /**
+     * Faculty live status change — no ownership check since faculty
+     * can act on any brand's product, unlike the user-side controller.
+     */
+    public function updateProductStatus(Request $request, Product $product)
+    {
+        $request->validate([
+            'status' => 'required|in:pending,request_quote,quoted,sampling,production',
+        ]);
 
-    $product->update(['status' => $request->status]);
-    event(new ProductStatusUpdated($product));
+        $oldStatus = $product->status;
+        $product->update(['status' => $request->status]);
+        event(new ProductStatusUpdated($product));
 
-    return response()->json([
-        'success' => true,
-        'status'  => $product->status,
-        'label'   => $product->status_label,
-        'class'   => $product->status_class,
-    ]);
-}
+        // ── NOTIFY USER WITH TAB BADGE ─────────────────────────────
+        if ($request->status !== $oldStatus) {
+            try {
+                switch ($request->status) {
+                    case 'quoted':
+                        NotificationService::notifyUser(
+                            $product->user_id,
+                            'product_billing',
+                            'Quote Ready — Payment Required',
+                            "Your product \"{$product->name}\" has been quoted. Proceed to billing to complete payment.",
+                            $product->id,
+                            'billing'
+                        );
+                        break;
+
+                    case 'sampling':
+                        NotificationService::notifyUser(
+                            $product->user_id,
+                            'product_sampling',
+                            'Moved to Sampling',
+                            "Your product \"{$product->name}\" has moved to sampling.",
+                            $product->id,
+                            'sampling'
+                        );
+                        break;
+
+                    case 'production':
+                        NotificationService::notifyUser(
+                            $product->user_id,
+                            'product_production',
+                            'In Production',
+                            "Your product \"{$product->name}\" is now in production.",
+                            $product->id,
+                            'production'
+                        );
+                        break;
+                }
+            } catch (\Throwable $e) {
+                \Log::error('Faculty status-change notification failed: ' . $e->getMessage(), [
+                    'product_id' => $product->id,
+                ]);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'status'  => $product->status,
+            'label'   => $product->status_label,
+            'class'   => $product->status_class,
+        ]);
+    }
 
     /**
      * Returns the quote-builder screen HTML for a single product.
@@ -183,12 +226,13 @@ public function storeQuote(Request $request, Product $product)
 
 
     NotificationService::notifyUser(
-        $product->user_id,
-        'product_quoted',
-        'Quote Ready',
-        "Your product #{$product->id} has been quoted.",
-        $product->id
-    );
+    $product->user_id,
+    'product_quoted',
+    'Quote Ready',
+    "Your product #{$product->id} has been quoted.",
+    $product->id,
+    'billing'  // ← ADD THIS
+);
 
     return response()->json([
         'success' => true,
@@ -267,26 +311,30 @@ public function updateSamplingStatus(Request $request, Product $product)
     event(new \App\Events\ProductSamplingStatusUpdated($product));
 
     try {
-        NotificationService::notifyUser(
-            $product->user_id,
-            'sampling_status_updated',
-            'Sampling Update',
-            "Product #{$product->id} \"{$product->name}\" is now at: {$product->sampling_status_label}.",
-            $product->id
-        );
+       // First notifyUser (status update)
+NotificationService::notifyUser(
+    $product->user_id,
+    'sampling_status_updated',
+    'Sampling Update',
+    "Product #{$product->id} \"{$product->name}\" is now at: {$product->sampling_status_label}.",
+    $product->id,
+    'sampling'  // ← ADD THIS
+);
     } catch (\Throwable $e) {
         \Log::error('Sampling-status notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
     }
 
     if ($request->sampling_status === 'dispatched') {
         try {
-            NotificationService::notifyUser(
-                $product->user_id,
-                'sample_dispatched',
-                'Sample Dispatched',
-                "Your sample for product #{$product->id} \"{$product->name}\" has been dispatched and is now awaiting a production quote.",
-                $product->id
-            );
+           // Inside the dispatched block — also add 'sampling'
+NotificationService::notifyUser(
+    $product->user_id,
+    'sample_dispatched',
+    'Sample Dispatched',
+    "Your sample for product #{$product->id} \"{$product->name}\" has been dispatched and is now awaiting a production quote.",
+    $product->id,
+    'sampling'  // ← ADD THIS
+);
             NotificationService::notifyAllFaculty(
                 'production_quote_needed',
                 'Production Quote Needed',
@@ -318,22 +366,27 @@ public function updateProductionStatus(Request $request, Product $product)
     event(new \App\Events\ProductProductionStatusUpdated($product));
 
     try {
-        NotificationService::notifyUser(
-            $product->user_id,
-            'production_status_updated',
-            'Production Update',
-            "Product #{$product->id} \"{$product->name}\" is now at: {$product->production_status_label}.",
-            $product->id
-        );
+       // First notifyUser
+NotificationService::notifyUser(
+    $product->user_id,
+    'production_status_updated',
+    'Production Update',
+    "Product #{$product->id} \"{$product->name}\" is now at: {$product->production_status_label}.",
+    $product->id,
+    'production'  // ← ADD THIS
+);
+
 
         if ($request->production_status === 'dispatched') {
-            NotificationService::notifyUser(
-                $product->user_id,
-                'production_dispatched',
-                'Order Dispatched',
-                "Product #{$product->id} \"{$product->name}\" has been dispatched. Your order is complete!",
-                $product->id
-            );
+           // Inside the dispatched block
+NotificationService::notifyUser(
+    $product->user_id,
+    'production_dispatched',
+    'Order Dispatched',
+    "Product #{$product->id} \"{$product->name}\" has been dispatched. Your order is complete!",
+    $product->id,
+    'production'  // ← ADD THIS
+);
         }
     } catch (\Throwable $e) {
         \Log::error('Production-status notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
@@ -398,13 +451,14 @@ public function storeProductionQuote(Request $request, Product $product)
 event(new \App\Events\ProductionQuoteCreated($product));
 
     try {
-        NotificationService::notifyUser(
-            $product->user_id,
-            'production_quote_ready',
-            'Production Quote Ready',
-            "Your production quote for product #{$product->id} \"{$product->name}\" is ready — an invoice has been added to your Billing tab.",
-            $product->id
-        );
+       NotificationService::notifyUser(
+    $product->user_id,
+    'production_quote_ready',
+    'Production Quote Ready',
+    "Your production quote for product #{$product->id} \"{$product->name}\" is ready — an invoice has been added to your Billing tab.",
+    $product->id,
+    'billing'  // ← ADD THIS
+);
     } catch (\Throwable $e) {
         \Log::error('Production-quote-ready notification failed: ' . $e->getMessage(), ['product_id' => $product->id]);
     }

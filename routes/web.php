@@ -277,6 +277,9 @@ Route::get('/products/{product}/view', [FacultyDashboardController::class, 'show
 Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
 Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
 Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
+// ← NEW: Mark tab badges as seen
+    Route::post('/notifications/tab-seen', [NotificationController::class, 'markTabSeen'])
+        ->name('notifications.tab.seen');
 });
 
 // STRIPE CHECKOUT ROUTES
@@ -387,6 +390,15 @@ Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
 
 });
 
+});
+
+// routes/web.php — new faculty tab-shell route (distinct path so it
+// doesn't collide with the existing turbo-frame endpoints at the same base URLs)
+Route::middleware(['auth', 'role:faculty', 'account.active'])->group(function () {
+    Route::get('/faculty/dashboard/tab/{tab}', function (string $tab) {
+        return redirect()->route('faculty.dashboard', ['tab' => $tab]);
+    })->where('tab', 'products|billing|sampling|production|chat|dashboard')
+      ->name('faculty.dashboard.tab');
 });
 
 

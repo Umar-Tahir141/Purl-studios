@@ -1,5 +1,10 @@
 {{-- resources/views/userdash-partials/sample.blade.php --}}
 <turbo-frame id="sampling-panel">
+{{-- 
+     @vite([
+    'resources/css/userdashboard-css/sharedstyles.css',
+    // 'resources/js/userdashboard-js/sampling-panel.js',
+]) --}}
 
 <div class="proc-toolbar">
     <div class="search-bar" style="min-width:160px;max-width:280px;">
@@ -22,6 +27,5 @@
 @endif
 
 @include('userdash-partials.tracking-modal', ['modalPrefix' => 'sampling'])
-@include('userdash-partials.procurement-shared-styles')
 
 </turbo-frame>
