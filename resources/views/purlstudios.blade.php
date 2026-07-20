@@ -84,7 +84,7 @@
         <p class="ps-eyebrow">The Problem</p>
         <h2 class="ps-h2">
             Every Brand Starts With an Idea.<br>
-            Then Manufacturing Gets <em>in the Way.</em>
+            Then Manufacturing Gets in the Way.
         </h2>
         <div class="prob-body">
 

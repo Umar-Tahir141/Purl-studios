@@ -1,15 +1,265 @@
 {{-- resources/views/techpeck-partials/step-2.blade.php --}}
-{{-- Tech Pack Builder — STEP 2: Size Chart --}}
-{{-- Rendered/controlled entirely by resources/js/step-2.js (window.TPStep2) --}}
+{{-- STEP 2 of 6 — Measurement Pattern (Size Chart) --}}
+{{--
+    This panel is data-driven entirely by resources/js/step-2.js
+    (window.TPStep2). It:
+      - Detects the selected variant (Boxy / Regular) from the
+        builder header (#tp-product-variant text, with an image
+        src fallback) and swaps the measurement diagram + default
+        size-chart values accordingly.
+      - Renders a size-checkbox row so the user can pick which
+        sizes appear as table columns.
+      - Renders an editable measurement table, with an inches/cm
+        toggle (inches selected by default). All values are stored
+        internally in inches and converted for display only, so
+        toggling units never loses precision.
+
+    Do NOT hardcode table rows here — they are injected by JS so
+    the same markup works for any variant/product type added later.
+--}}
 
 <div class="tp-panel" data-panel="measurements">
 
     <div class="tp-panel-head">
-        <h3>Measurements</h3>
-        <p>Point-of-measure spec by size, in centimeters.</p>
+        <div>
+            <h3>Measurement Pattern</h3>
+            <p>Review the size chart for this style, or adjust it to fit your spec.</p>
+        </div>
     </div>
 
-    {{-- step-2.js renders into this mount point --}}
-    <div id="tp-step2-content"></div>
+    {{-- Big centered measurement diagram (swaps per variant) --}}
+    <div class="tp-ms-image-wrap" id="tp-ms-image-wrap">
+        <img src="" alt="Measurement diagram" id="tp-ms-image" style="display:none;">
+        <div class="tp-ms-image-placeholder" id="tp-ms-image-placeholder">
+            <span>Measurement diagram will appear here</span>
+        </div>
+    </div>
 
-</div>
+    {{-- Controls: unit toggle + size picker --}}
+    <div class="tp-ms-controls">
+
+        <div class="tp-ms-toggle" id="tp-ms-unit-toggle">
+            <span class="tp-ms-toggle-slider" id="tp-ms-toggle-slider"></span>
+            <button type="button" class="tp-ms-toggle-btn active" data-unit="in">Inches</button>
+            <button type="button" class="tp-ms-toggle-btn" data-unit="cm">CM</button>
+        </div>
+
+        <div class="tp-ms-sizes-wrap">
+            <span class="tp-ms-sizes-label">Sizes</span>
+            <div class="tp-ms-sizes" id="tp-ms-sizes">
+                {{-- Size checkboxes injected by JS --}}
+            </div>
+        </div>
+
+    </div>
+
+    {{-- Editable measurement table --}}
+    <div class="tp-table-wrap">
+        <table class="tp-table tp-ms-table" id="tp-ms-table">
+            <thead>
+                <tr id="tp-ms-table-head">
+                    <th>Measurement</th>
+                </tr>
+            </thead>
+            <tbody id="tp-ms-table-body">
+                {{-- Rows injected by JS --}}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="tp-dev-note">
+        Values shown in <strong id="tp-ms-unit-label">inches</strong>. Switching units converts every
+        number automatically — your edits are kept.
+    </div>
+
+</div>{{-- /tp-panel[data-panel=measurements] --}}
+
+
+<style>
+/* ═══════════════════════════════════════════════════════
+   STEP 2 — Measurement Pattern
+   Scoped to tp-ms-* classes only.
+   ═══════════════════════════════════════════════════════ */
+
+.tp-ms-image-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0 22px;
+    min-height: 220px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+}
+.tp-ms-image-wrap img {
+    max-width: 600px;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+.tp-ms-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.tp-ms-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+/* Unit toggle — sliding pill switch */
+.tp-ms-toggle {
+    position: relative;
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    width: 200px;
+    flex-shrink: 0;
+}
+.tp-ms-toggle-slider {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    height: calc(100% - 8px);
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--purple-main), #8b5cf6);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tp-ms-toggle-slider.tp-ms-slider-right {
+    transform: translateX(100%);
+}
+.tp-ms-toggle-btn {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 8px 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: 999px;
+    transition: color 0.3s ease;
+}
+.tp-ms-toggle-btn.active {
+    color: #fff;
+}
+
+/* Size picker chips */
+.tp-ms-sizes-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.tp-ms-sizes-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    flex-shrink: 0;
+}
+.tp-ms-sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.tp-ms-size-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+}
+.tp-ms-size-chip:hover {
+    border-color: rgba(124, 58, 237, 0.4);
+}
+.tp-ms-size-chip.checked {
+    border-color: var(--purple-main);
+    background: rgba(124, 58, 237, 0.08);
+    color: var(--purple-main);
+}
+.tp-ms-size-chip input[type="checkbox"] {
+    accent-color: var(--purple-main);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+/* Table specifics */
+.tp-ms-row-label {
+    white-space: nowrap;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.tp-ms-row-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #c0233f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(192, 35, 63, 0.35);
+}
+.tp-ms-cell-input {
+    width: 72px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+    transition: border-color 0.2s ease;
+}
+.tp-ms-cell-input:focus {
+    outline: none;
+    border-color: var(--purple-main);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+@media (max-width: 640px) {
+    .tp-ms-controls {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .tp-ms-image-wrap img {
+        max-width: 100%;
+    }
+    .tp-ms-cell-input {
+        width: 60px;
+    }
+}
+</style>

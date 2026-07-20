@@ -46,8 +46,8 @@
                         <label class="form-label">Product Category <span style="color:#ef4444;">*</span></label>
                         <select name="product_category" id="tpf-category" class="form-input" required>
                             <option value="">Select category…</option>
-                            <option value="Tops">Tops</option>
-                            <option value="Bottoms">Bottoms</option>
+                            <option value="Tops">Top wears</option>
+                            <option value="Bottoms">Bottom wears</option>
                             <option value="Kids" disabled>Kids (Coming Soon)</option>
                         </select>
                     </div>
@@ -1183,7 +1183,7 @@
 
 .tp-variant-card.selected {
     border-color: var(--purple-main);
-    background: rgba(124, 58, 237, 0.04);
+    background: #fff;
     box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12), 0 8px 24px rgba(124, 58, 237, 0.1);
 }
 

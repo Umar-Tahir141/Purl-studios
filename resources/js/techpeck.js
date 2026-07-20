@@ -40,6 +40,12 @@
                 name: 'Boxy',
                 frontImg: '/images/boxyfit-front-techpeck.png',
                 backImg: '/images/boxyfit-back-techpeck.png'
+            },
+            {
+                key: 'raglon',
+                name: 'Raglon',
+                frontImg: '/images/raglonfit-front-teckpeck.png',
+                backImg: '/images/raglon-back-techpeck.png'
             }
         ],
         'Longsleeve shirt': [
