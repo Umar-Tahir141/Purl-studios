@@ -40,6 +40,12 @@
                 name: 'Boxy',
                 frontImg: '/images/boxyfit-front-techpeck.png',
                 backImg: '/images/boxyfit-back-techpeck.png'
+            },
+            {
+                key: 'raglon',
+                name: 'Raglon',
+                frontImg: '/images/raglonfit-front-teckpeck.png',
+                backImg: '/images/raglon-back-techpeck.png'
             }
         ],
         'Longsleeve shirt': [
@@ -72,16 +78,10 @@
         ],
         'Polo': [
             {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                key: 'polofit',
+                name: 'Polo',
+                frontImg: '/images/polo-front-techpeck.png',
+                backImg: '/images/polo-back-techpeck.png'
             }
         ],
         'Henly': [
