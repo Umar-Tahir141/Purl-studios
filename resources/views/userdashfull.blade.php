@@ -366,7 +366,7 @@ const TAB_LOADERS = {
     production: loadProduction,
 };
 
-function activateTab(tab, { persist = true, updateUrl = true } = {}) {
+function activateTab(tab, { persist = true, updateUrl = true, resetScreen = false } = {}) {
     const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
     if (!btn) return;
 
@@ -377,6 +377,11 @@ function activateTab(tab, { persist = true, updateUrl = true } = {}) {
 
     const panel = document.getElementById('panel-' + tab);
     if (panel) panel.classList.add('active');
+
+       // Reset products sub-screen when user explicitly clicks nav (not back/forward)
+    if (tab === 'products' && resetScreen && typeof showScreen === 'function') {
+        showScreen('products-main-screen');
+    }
 
     if (TAB_LOADERS[tab]) TAB_LOADERS[tab]();
 
@@ -408,7 +413,7 @@ window.addEventListener('popstate', (e) => {
 });
 
 document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab, { resetScreen: true }));
 });
 
 /* ── SINGLE DOMContentLoaded: restore state from URL first, localStorage fallback ── */
