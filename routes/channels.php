@@ -2,7 +2,39 @@
 // routes/channels.php
 
 use App\Models\Product;
+use App\Models\Conversation;
 use Illuminate\Support\Facades\Broadcast;
+
+Broadcast::channel('conversation.{id}', function ($user, $id) {
+    $conversation = Conversation::find($id);
+    if (!$conversation) return false;
+
+    $isFaculty = optional($user->role)->name === 'faculty';
+
+    return $conversation->user_id === $user->id
+        || ($isFaculty && (is_null($conversation->agent_id) || $conversation->agent_id === $user->id));
+});
+
+Broadcast::channel('presence-conversation.{id}', function ($user, $id) {
+    $conversation = Conversation::find($id);
+    if (!$conversation) return null;
+
+    $isFaculty = optional($user->role)->name === 'faculty';
+    $allowed = $conversation->user_id === $user->id
+        || ($isFaculty && (is_null($conversation->agent_id) || $conversation->agent_id === $user->id));
+
+    if (!$allowed) return null;
+
+    $name = $isFaculty
+        ? 'Support agent'
+        : (trim(($user->profile->first_name ?? '') . ' ' . ($user->profile->last_name ?? '')) ?: $user->email);
+
+    return ['id' => $user->id, 'name' => $name];
+});
+
+Broadcast::channel('faculty-chat', function ($user) {
+    return optional($user->role)->name === 'faculty';
+});
 
 Broadcast::channel('product.{userId}', function ($user, $userId) {
     return (int) $user->id === (int) $userId;

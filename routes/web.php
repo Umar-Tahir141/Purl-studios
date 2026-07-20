@@ -18,6 +18,7 @@ use App\Http\Controllers\Dashboard\BillingController;
 use App\Http\Controllers\Dashboard\SamplingController;
 use App\Http\Controllers\Dashboard\ProductionQuoteController;
 use App\Http\Controllers\Dashboard\ProductionController;
+use App\Http\Controllers\ChatController;
 
 
 /*
@@ -399,6 +400,25 @@ Route::middleware(['auth', 'role:faculty', 'account.active'])->group(function ()
         return redirect()->route('faculty.dashboard', ['tab' => $tab]);
     })->where('tab', 'products|billing|sampling|production|chat|dashboard')
       ->name('faculty.dashboard.tab');
+});
+
+
+// CHAT ROUTES
+
+Route::middleware(['auth', 'account.active'])->prefix('chat')->name('chat.')->group(function () {
+    Route::get('/conversations', [ChatController::class, 'index'])->name('index');
+    Route::get('/conversations/{conversation}', [ChatController::class, 'show'])->name('show');
+    Route::post('/start', [ChatController::class, 'start'])->name('start');
+    Route::post('/start/product/{product}', [ChatController::class, 'startForProduct'])->name('start.product');
+    Route::post('/conversations/{conversation}/messages', [ChatController::class, 'sendMessage'])->name('messages.store');
+    Route::post('/conversations/{conversation}/read', [ChatController::class, 'markRead'])->name('read');
+    Route::post('/conversations/{conversation}/close', [ChatController::class, 'close'])->name('close');
+});
+
+Route::middleware(['auth', 'role:faculty', 'account.active'])->prefix('faculty/chat')->name('faculty.chat.')->group(function () {
+    Route::get('/queue', [ChatController::class, 'queue'])->name('queue');
+    Route::get('/search', [ChatController::class, 'search'])->name('search');
+    Route::post('/conversations/{conversation}/assign', [ChatController::class, 'assign'])->name('assign');
 });
 
 

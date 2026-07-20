@@ -37,6 +37,7 @@ export default defineConfig({
                 'resources/js/step-4.js',
                 'resources/js/step-5.js',
                 'resources/js/step-6.js',
+                'resources/js/chat.js',
             ],
             refresh: true,
         }),
