@@ -78,16 +78,10 @@
         ],
         'Polo': [
             {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                key: 'polofit',
+                name: 'Polo',
+                frontImg: '/images/polo-front-techpeck.png',
+                backImg: '/images/polo-back-techpeck.png'
             }
         ],
         'Henly': [

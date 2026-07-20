@@ -73,6 +73,21 @@
                 { key: 'neck_opening', label: 'Neck Opening', values: { XS: 7.09, S: 7.09, M: 7.09, L: 7.09, XL: 7.09, XXL: 7.09 } },
                 { key: 'front_panel_width_top', label: 'Front Panel Width Top', values: { XS: 5.51, S: 5.71, M: 5.91, L: 6.10, XL: 6.30, XXL: 6.50 } }
             ]
+        },
+        polofit: {
+            label: 'Polo Fit',
+            image: '/images/polo-shirt-measurements.png',
+            rows: [
+                { key: 'total_length', label: 'Total Length', values: { XS: 25.59, S: 26.38, M: 27.17, L: 27.95, XL: 28.74, XXL: 29.53 } },
+                { key: 'chest_width', label: 'Chest Width', values: { XS: 17.72, S: 18.90, M: 20.08, L: 21.26, XL: 22.44, XXL: 23.62 } },
+                { key: 'bottom_width', label: 'Bottom Width', values: { XS: 17.72, S: 18.90, M: 20.08, L: 21.26, XL: 22.44, XXL: 23.62 } },
+                { key: 'sleeve_length', label: 'Sleeve Length', values: { XS: 11.81, S: 12.60, M: 13.39, L: 14.17, XL: 14.96, XXL: 15.75 } },
+                { key: 'armhole', label: 'Armhole', values: { XS: 11.81, S: 12.40, M: 12.99, L: 13.58, XL: 14.17, XXL: 14.76 } },
+                { key: 'sleeve_opening', label: 'Sleeve Opening', values: { XS: 7.09, S: 7.28, M: 7.48, L: 7.68, XL: 7.87, XXL: 8.07 } },
+                { key: 'neck_rib_length', label: 'Neck Rib Length', values: { XS: 0.79, S: 0.79, M: 0.79, L: 0.79, XL: 0.79, XXL: 0.79 } },
+                { key: 'neck_opening', label: 'Neck Opening', values: { XS: 7.09, S: 7.09, M: 7.09, L: 7.09, XL: 7.09, XXL: 7.09 } },
+                { key: 'front_panel_width_top', label: 'Front Panel Width Top', values: { XS: 5.51, S: 5.71, M: 5.91, L: 6.10, XL: 6.30, XXL: 6.50 } }
+            ]
         }
     };
 
@@ -165,12 +180,14 @@
         const text = variantEl ? variantEl.textContent.trim().toLowerCase() : '';
         if (text.includes('boxy')) return 'boxyfit';
         if (text.includes('raglan') || text.includes('raglon')) return 'raglonfit';
+        if (text.includes('polo')) return 'polofit';
         if (text.includes('regular')) return 'regularfit';
 
         const imgEl = document.getElementById('tp-product-img-front');
         const src = imgEl ? (imgEl.getAttribute('src') || '').toLowerCase() : '';
         if (src.includes('boxy')) return 'boxyfit';
         if (src.includes('raglan') || src.includes('raglon')) return 'raglonfit';
+        if (src.includes('polo')) return 'polofit';
         if (src.includes('regular')) return 'regularfit';
 
         return DEFAULT_VARIANT_KEY;
