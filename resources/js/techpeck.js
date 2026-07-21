@@ -462,12 +462,38 @@
     }
 
     function cancelTechPackIntake() {
-        // Reset form
+        // FULL RESET: clear all form fields
         if (els.intakeForm) {
             els.intakeForm.reset();
         }
+
+        // Reset category select to empty
+        if (els.categorySelect) {
+            els.categorySelect.value = '';
+        }
+
+        // Reset type select to empty and disable it
+        if (els.typeSelect) {
+            els.typeSelect.value = '';
+            els.typeSelect.disabled = true;
+
+            // Hide all type options again (they were shown by category filter)
+            const options = els.typeSelect.querySelectorAll('option');
+            options.forEach(opt => {
+                if (opt.value) {
+                    opt.style.display = 'none';
+                }
+            });
+        }
+
+        // Clear variant state and hide selector
         state.selectedVariant = null;
         hideVariantSelector();
+
+        // Clear any error messages
+        if (els.variantError) {
+            els.variantError.style.display = 'none';
+        }
 
         // Close techpack screen (call parent function if exists)
         closeTechPack();
@@ -611,12 +637,40 @@
         state.selectedVariant = null;
         state.intakeData = null;
 
+        // Reset form fields
         if (els.intakeForm) {
             els.intakeForm.reset();
         }
 
-        handleCategoryChange();
+        // Reset category select
+        if (els.categorySelect) {
+            els.categorySelect.value = '';
+        }
+
+        // Reset type select and re-hide all options
+        if (els.typeSelect) {
+            els.typeSelect.value = '';
+            els.typeSelect.disabled = true;
+
+            const options = els.typeSelect.querySelectorAll('option');
+            options.forEach(opt => {
+                if (opt.value) {
+                    opt.style.display = 'none';
+                }
+            });
+        }
+
+        // Hide variant selector and clear grid
         hideVariantSelector();
+        if (els.variantGrid) {
+            els.variantGrid.innerHTML = '';
+        }
+
+        // Clear error messages
+        if (els.variantError) {
+            els.variantError.style.display = 'none';
+        }
+
         updateProgress();
         updateStepperButtons();
     }
