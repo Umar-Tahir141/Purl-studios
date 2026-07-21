@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PurlStudios – Dashboard</title>
-     <meta name="csrf-token" content="{{ csrf_token() }}">   {{-- ADD THIS --}}
+     <meta name="csrf-token" content="{{ csrf_token() }}">
      <link rel="preload" href="{{ Vite::asset('resources/css/t-shirts.css') }}" as="style">
     @vite([
     'resources/css/t-shirts.css',
@@ -16,6 +16,8 @@
     'resources/js/userdashboard-js/billing-panel.js',
     'resources/js/userdashboard-js/sampling-panel.js',
     'resources/js/userdashboard-js/production-panel.js',
+    'resources/css/chat.css',
+    'resources/js/chat.js',
 ])
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,6 +37,13 @@
     window.addEventListener('load', function () {
         document.documentElement.classList.add('ready');
     });
+</script>
+
+<script>
+    window.__initialTab = @json($initialTab ?? 'dashboard');
+    window.__initialScreen = @json($initialScreen ?? null);
+    window.chatRole = 'customer';
+    window.currentUserFirstName = @json($profile->first_name ?? 'Customer');
 </script>
 
 </head>
@@ -68,41 +77,31 @@
             <span class="nav-item-label">Dashboard</span>
         </button>
 
-
         <button class="nav-item" data-tab="products" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>
             <span class="nav-item-label">Products</span>
         </button>
 
-       <button class="nav-item" data-tab="billing" onclick="closeSidebar()">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
-        <rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/>
-    </svg>
-    <span class="nav-item-label">Billing</span>
-    <span class="tab-badge" id="badge-billing" style="display:none;"></span>  <!-- ← NEW -->
-</button>
 
-<button class="nav-item" data-tab="sampling" onclick="closeSidebar()">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-    </svg>
-    <span class="nav-item-label">Sampling</span>
-    <span class="tab-badge" id="badge-sampling" style="display:none;"></span>  <!-- ← NEW -->
-</button>
+        <button class="nav-item" data-tab="billing" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/></svg>
+            <span class="nav-item-label">Billing</span>
+        </button>
 
-<button class="nav-item" data-tab="production" onclick="closeSidebar()">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
-        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>
-    </svg>
-    <span class="nav-item-label">Production</span>
-    <span class="tab-badge" id="badge-production" style="display:none;"></span>  <!-- ← NEW -->
-</button>
+        <button class="nav-item" data-tab="sampling" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span class="nav-item-label">Sampling</span>
+        </button>
 
+        <button class="nav-item" data-tab="production" onclick="closeSidebar()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span class="nav-item-label">Production</span>
+        </button>
 
         <button class="nav-item" data-tab="chat" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span class="nav-item-label">Chat</span>
-            <span class="badge">2</span>
+            <span class="badge" id="userChatBadge" style="display:none;">0</span>
         </button>
     </nav>
 
@@ -178,7 +177,6 @@
     'samplesCount' => $samplesCount,
     'productionCount' => $productionCount
 ])
-       @include('userdash-partials.chat')
 
      <div id="panel-products" class="panel">
 
@@ -203,6 +201,7 @@
 
 </div>
 
+    
 
 <div id="panel-billing" class="panel">
 
@@ -250,7 +249,6 @@
 
 </div>
 
-
 <div id="panel-production" class="panel">
 
     <turbo-frame id="production-panel">
@@ -274,6 +272,28 @@
 
 </div>
 
+<div id="panel-chat" class="panel">
+
+    <turbo-frame id="chat-panel">
+
+        <div class="products-loader">
+            <div class="loader-ring">
+                <div class="loader-dot"></div>
+            </div>
+
+            <div class="loader-text">
+                Loading chat
+                <span class="dots">
+                    <span>.</span>
+                    <span>.</span>
+                    <span>.</span>
+                </span>
+            </div>
+        </div>
+
+    </turbo-frame>
+
+</div>
 
        <!-- /main -->
 
@@ -281,11 +301,6 @@
 <!-- <button class="fab" title="AI Copilot">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
 </button> -->
-
-<script>
-    window.__initialTab = @json($initialTab ?? 'dashboard');
-    window.__initialScreen = @json($initialScreen ?? null);
-</script>
 
 
 <script>
@@ -361,7 +376,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script>
 /* ── Tab switching ── */
-/* ── Tab switching ── */
 const titles = {
     dashboard:   'Brand Dashboard',
     chat:        'Messages',
@@ -369,87 +383,95 @@ const titles = {
     library:     'Asset Library',
     billing:     'Billing',
     sampling:    'Sampling',
-    'production-quote': 'Production Quote',
     production:  'Production',
 };
 
+let _chatLoaded = false;
+function loadChat() {
+    const frame = document.getElementById('chat-panel');
+    if (!frame) return;
+    window.beginFrameLoad('chat-panel');
+    if (!_chatLoaded) {
+        frame.src = "{{ route('dashboard.chat') }}";
+        _chatLoaded = true;
+    } else if (window.ChatApp) {
+        window.ChatApp.refreshList();
+    }
+}
+
 const TAB_LOADERS = {
-    products:   loadProducts,
-    billing:    loadBilling,
-    sampling:   loadSampling,
+    products: loadProducts,
+    billing: loadBilling,
+    sampling: loadSampling,
     production: loadProduction,
+    chat: loadChat,
 };
 
-function activateTab(tab, { persist = true, updateUrl = true, resetScreen = false } = {}) {
+function activateTab(tab, { persist = true, updateUrl = true } = {}) {
     const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
     if (!btn) return;
 
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-item')
+        .forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.panel')
+        .forEach(p => p.classList.remove('active'));
 
     const panel = document.getElementById('panel-' + tab);
-    if (panel) panel.classList.add('active');
-
-       // Reset products sub-screen when user explicitly clicks nav (not back/forward)
-    if (tab === 'products' && resetScreen && typeof showScreen === 'function') {
-        showScreen('products-main-screen');
+    if (panel) {
+        panel.classList.add('active');
     }
 
-    if (TAB_LOADERS[tab]) TAB_LOADERS[tab]();
+    if (TAB_LOADERS[tab]) {
+        TAB_LOADERS[tab]();
+    }
 
     document.getElementById('page-title').textContent = titles[tab] || tab;
 
-    if (persist) localStorage.setItem('activeDashboardTab', tab);
+    if (persist) {
+        localStorage.setItem('activeDashboardTab', tab);
+    }
 
     if (updateUrl) {
-        const url = tab === 'dashboard' ? '/user/dashboard' : `/dashboard/${tab}`;
+        const url = tab === 'dashboard' ? '/user/dashboard' : `/dashboard/tab/${tab}`;
         history.pushState({ tab }, '', url);
     }
 }
+
+document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});
 
 window.addEventListener('popstate', (e) => {
     const state = e.state || { tab: 'dashboard' };
     activateTab(state.tab, { persist: false, updateUrl: false });
 
     if (state.tab === 'products') {
-        if (state.screen === 'choice') {
-            showScreen(SCREEN_CHOICE);
-        } else if (state.screen === 'upload') {
-            showProductForm('upload');
-        } else if (state.screen === 'scratch') {
-            showProductForm('scratch');
-        } else {
-            showScreen(PANEL_PRODUCTS);
-        }
+        if (state.screen === 'choice') openNewProductScreen();
+        else if (state.screen === 'upload') showProductForm('upload');
+        else if (state.screen === 'scratch') showProductForm('scratch');
+        else showScreen(PANEL_PRODUCTS);
     }
 });
 
-document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => activateTab(btn.dataset.tab, { resetScreen: true }));
-});
-
-/* ── SINGLE DOMContentLoaded: restore state from URL first, localStorage fallback ── */
+/* ── Restore state from URL first, localStorage as fallback ── */
 document.addEventListener('DOMContentLoaded', () => {
-    const urlTab     = window.__initialTab;
-    const urlScreen  = window.__initialScreen;
-    const savedTab   = localStorage.getItem('activeDashboardTab');
+    const urlTab = window.__initialTab;
+    const savedTab = localStorage.getItem('activeDashboardTab');
     const tabToActivate = (urlTab && urlTab !== 'dashboard') ? urlTab : savedTab;
 
-    // Activate the correct tab
     if (tabToActivate && tabToActivate !== 'dashboard' && document.getElementById('panel-' + tabToActivate)) {
         activateTab(tabToActivate, { persist: false });
     }
 
-    // If products tab + a sub-screen was requested via URL, open it
-    if (urlTab === 'products' && urlScreen) {
+    // If products tab + a sub-screen was requested via URL, open it once the frame loads.
+    if (urlTab === 'products' && window.__initialScreen) {
         const openWhenReady = () => {
-            if (urlScreen === 'choice')  openNewProductScreen();
-            if (urlScreen === 'upload')  showProductForm('upload');
-            if (urlScreen === 'scratch') showProductForm('scratch');
+            if (window.__initialScreen === 'choice') openNewProductScreen();
+            if (window.__initialScreen === 'upload') showProductForm('upload');
+            if (window.__initialScreen === 'scratch') showProductForm('scratch');
         };
-
         const frame = document.getElementById('products-panel');
         if (frame && frame.innerHTML.includes('products-main-screen')) {
             openWhenReady();
@@ -458,6 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
+
 /* ── Mobile sidebar ── */
 function openSidebar() {
     document.getElementById('sidebar').classList.add('open');
@@ -512,23 +535,12 @@ document.querySelectorAll('.view-toggle').forEach(wrap => {
     });
 });
 
-/* ── Chat list ── */
-document.querySelectorAll('.chat-item').forEach(item => {
-    item.addEventListener('click', () => {
-        document.querySelectorAll('.chat-item').forEach(i => i.classList.remove('active'));
-        item.classList.add('active');
-    });
-});
-
 /* ── Close sidebar on Escape ── */
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeSidebar();
 });
 
 window._framePending = {};
-
-/** Registers a promise that resolves once `frameId`'s next load finishes. Must be called *before* setting .src / calling .reload(), so the listener is attached before the fetch fires. */
-
 
 window.beginFrameLoad = function (frameId) {
     const frame = document.getElementById(frameId);
@@ -542,7 +554,7 @@ window.beginFrameLoad = function (frameId) {
         };
         frame.addEventListener('turbo:frame-load', handler);
 
-        setTimeout(() => { // safety fallback if the event never fires
+        setTimeout(() => {
             frame.removeEventListener('turbo:frame-load', handler);
             resolve();
         }, 4000);
@@ -552,14 +564,9 @@ window.beginFrameLoad = function (frameId) {
 function loadProducts() {
     const frame = document.getElementById('products-panel');
     const url = "{{ route('dashboard.products') }}";
-    
-    // Prevent reload if already loaded — preserves collection open/close state
-    if (frame.getAttribute('src') === url && frame.innerHTML.includes('collection-group')) {
-        return;
-    }
-    
+
     window.beginFrameLoad('products-panel');
-    
+
     if (frame.getAttribute('src') !== url) {
         frame.src = url;
     } else if (typeof frame.reload === 'function') {
@@ -602,17 +609,10 @@ function loadSampling() {
     }
 }
 
-
-
 function loadProduction() {
     const frame = document.getElementById('production-panel');
     const url = "{{ route('dashboard.production') }}";
-    
-    // Don't reload if already loaded with content
-    if (frame.getAttribute('src') === url && frame.querySelector('.product-grid')) {
-        return;
-    }
-    
+
     window.beginFrameLoad('production-panel');
 
     if (frame.getAttribute('src') !== url) {
@@ -638,18 +638,13 @@ function loadProduction() {
 
 </script>
 
-
-
- {{-- <script src="{{ asset('js/products-panel.js') }}"></script>   --}}
- {{-- <script src="{{ asset('js/billing-panel.js') }}"></script> --}}
- {{-- <script src="{{ asset('js/sampling-panel.js') }}"></script> --}}
- {{-- <script src="{{ asset('js/production-panel.js') }}"></script> --}}
- <script>window.currentUserId = {{ auth()->id() }};</script>  {{-- WS --}}
+ {{-- <script src="{{ asset('js/products-panel.js') }}"></script>
+ <script src="{{ asset('js/billing-panel.js') }}"></script>
+ <script src="{{ asset('js/sampling-panel.js') }}"></script>
+ <script src="{{ asset('js/production-panel.js') }}"></script> --}}
+ <script src="{{ asset('js/tracking.js') }}"></script>
+ <script>window.currentUserId = {{ auth()->id() }};</script>
 <script src="{{ asset('js/notifications.js') }}"></script>
-<script src="{{ asset('js/status-animations.js') }}"></script>  {{-- StatusAnimations --}}
-<script src="{{ asset('js/tracking.js') }}"></script>
- 
- 
 
 
 

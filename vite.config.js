@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/css/gallery.css',
                 'resources/css/merchandise.css',
                 'resources/css/userdash.css',
+                'resources/css/chat.css',
                 'resources/css/userdashboard-css/products-panel.css',
                 'resources/css/userdashboard-css/sharedstyles.css',
                 'resources/js/nav-footer.js',

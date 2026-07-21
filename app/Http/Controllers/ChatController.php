@@ -14,6 +14,9 @@ use App\Models\MessageAttachment;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Events\ConversationDeleted;
+use Illuminate\Support\Facades\Storage;
+use App\Events\ConversationUpdated;
 
 class ChatController extends Controller
 {
@@ -91,21 +94,41 @@ class ChatController extends Controller
     }
 
     // ── VIEW A CONVERSATION ────────────────────────────────────────────────
-    public function show(Conversation $conversation)
-    {
-        $this->authorizeParticipant($conversation);
+    public function show(Request $request, Conversation $conversation)
+{
+    $this->authorizeParticipant($conversation);
 
-        $messages = $conversation->messages()
-            ->with(['attachments', 'sender.profile'])
-            ->get()
-            ->map(fn ($m) => $m->toChatArray());
+    $limit = (int) $request->query('limit', 10);
+    $limit = max(1, min($limit, 50)); // sane bounds
+    $beforeId = $request->query('before_id');
 
-        return response()->json([
-            'success'      => true,
-            'conversation' => $conversation->toSummaryArray(Auth::user()),
-            'messages'     => $messages,
-        ]);
+    $query = Message::where('conversation_id', $conversation->id)
+        ->with(['attachments', 'sender.profile'])
+        ->orderByDesc('id');
+
+    if ($beforeId) {
+        $query->where('id', '<', $beforeId);
     }
+
+    // Fetch one extra row so we can tell if there's more history without a second query.
+    $messages = $query->limit($limit + 1)->get();
+    $hasMore = $messages->count() > $limit;
+    $messages = $messages->take($limit)->reverse()->values();
+
+    $payload = [
+        'success'  => true,
+        'messages' => $messages->map(fn ($m) => $m->toChatArray()),
+        'has_more' => $hasMore,
+    ];
+
+    // Only send the conversation summary on the initial load, not on
+    // "load older" pagination requests — saves a query on every scroll-fetch.
+    if (!$beforeId) {
+        $payload['conversation'] = $conversation->toSummaryArray(Auth::user());
+    }
+
+    return response()->json($payload);
+}
 
     // ── START GENERAL SUPPORT CHAT ─────────────────────────────────────────
     public function start()
@@ -135,6 +158,7 @@ class ChatController extends Controller
 
             event(new ChatMessageSent($welcome));
             event(new ConversationStarted($conversation));
+            $this->pingParticipants($conversation); // ← ADD
         }
 
         return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray(Auth::user())]);
@@ -171,6 +195,7 @@ class ChatController extends Controller
 
             event(new ChatMessageSent($welcome));
             event(new ConversationStarted($conversation));
+            $this->pingParticipants($conversation); // ← ADD
         }
 
         return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray(Auth::user())]);
@@ -213,6 +238,7 @@ class ChatController extends Controller
         event(new ChatMessageSent($systemMsg));
         event(new ChatMessageSent($introMsg));
         event(new ConversationAssigned($conversation));
+        $this->pingParticipants($conversation); // ← ADD
 
         return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray(Auth::user())]);
     }
@@ -275,6 +301,7 @@ class ChatController extends Controller
 
         $message->load('attachments', 'sender.profile');
         event(new ChatMessageSent($message));
+        $this->pingParticipants($conversation); // ← ADD
 
         return response()->json(['success' => true, 'message' => $message->toChatArray()]);
     }
@@ -315,7 +342,85 @@ class ChatController extends Controller
 
         event(new ChatMessageSent($sysMsg));
         event(new ConversationClosed($conversation));
+        $this->pingParticipants($conversation); // ← ADD
 
         return response()->json(['success' => true]);
     }
+
+    public function destroy(Conversation $conversation)
+{
+    $this->authorizeParticipant($conversation);
+
+    $conversationId = $conversation->id;
+    $userId = $conversation->user_id;
+    $agentId = $conversation->agent_id;
+
+    foreach ($conversation->messages as $message) {
+        foreach ($message->attachments as $attachment) {
+            Storage::disk($attachment->disk)->delete($attachment->path);
+            $attachment->delete();
+        }
+        $message->forceDelete();
+    }
+
+    $conversation->delete();
+
+    event(new ConversationDeleted($conversationId));
+    event(new ConversationUpdated($userId, $conversationId));
+    if ($agentId) {
+        event(new ConversationUpdated($agentId, $conversationId));
+    }
+
+    return response()->json(['success' => true]);
+}
+
+    public function reopen(Conversation $conversation)
+{
+    $user = Auth::user();
+    $isFaculty = $this->isFaculty();
+
+    $allowed = $conversation->user_id === $user->id
+        || ($isFaculty && $conversation->agent_id === $user->id);
+    abort_unless($allowed, 403);
+
+    if ($conversation->status !== 'closed') {
+        return response()->json(['success' => false, 'message' => 'Conversation is not closed.'], 422);
+    }
+
+    $updates = ['status' => 'open', 'closed_at' => null];
+    // If the customer reopens, release back to the queue — the original
+    // agent may not be available. Faculty reopening keeps their own claim.
+    if (!$isFaculty) {
+        $updates['agent_id'] = null;
+    }
+    $conversation->update($updates);
+
+    $sysMsg = Message::create([
+        'conversation_id' => $conversation->id,
+        'sender_id'       => $user->id,
+        'sender_type'     => 'system',
+        'body'            => $isFaculty
+            ? 'The agent reopened this conversation.'
+            : 'You reopened this conversation. Waiting for an available agent.',
+        'type'            => 'system',
+    ]);
+    $conversation->update(['last_message_id' => $sysMsg->id, 'last_message_at' => $sysMsg->created_at]);
+
+    event(new ChatMessageSent($sysMsg));
+    event(new ConversationAssigned($conversation));
+    $this->pingParticipants($conversation); // ← ADD
+    if (!$isFaculty) {
+        event(new ConversationStarted($conversation)); // re-enter faculty queue
+    }
+
+    return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray($user)]);
+}
+
+private function pingParticipants(Conversation $conversation): void
+{
+    event(new ConversationUpdated($conversation->user_id, $conversation->id));
+    if ($conversation->agent_id) {
+        event(new ConversationUpdated($conversation->agent_id, $conversation->id));
+    }
+}
 }

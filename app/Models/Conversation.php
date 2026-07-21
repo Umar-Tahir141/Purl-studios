@@ -65,7 +65,7 @@ class Conversation extends Model
         return $this->status === 'open';
     }
 
-    public function toSummaryArray(User $viewer): array
+   public function toSummaryArray(User $viewer): array
 {
     $isFacultyViewer = optional($viewer->role)->name === 'faculty';
 
@@ -78,17 +78,32 @@ class Conversation extends Model
         ? ($lastMsg->type === 'attachment' ? '📎 Attachment' : \Illuminate\Support\Str::limit($lastMsg->body ?? '', 60))
         : null;
 
-    return [
-        'id'                   => $this->id,
-        'subject'              => $this->subject,
-        'status'               => $this->status,
-        'agent_id'             => $this->agent_id,
-        'product'              => $this->product ? ['id' => $this->product->id, 'name' => $this->product->name] : null,
-        'unread_count'         => $this->unreadCountFor($viewer),
-        'last_message_preview' => $preview,
-        'last_message_at'      => optional($this->last_message_at)->diffForHumans(),
-        'display_name'         => $isFacultyViewer ? $customerName : 'PurlStudios Support',
-        'display_initials'     => $isFacultyViewer ? strtoupper(substr($customerName, 0, 1)) : 'CS',
+    $product = null;
+if ($this->product) {
+    $product = [
+        'id'           => $this->product->id,
+        'name'         => $this->product->name,
+        'status_label' => $this->product->status_label,
+        'image_url'    => ($this->product->source_type === 'upload' && $this->product->isImage())
+            ? $this->product->fileUrl()
+            : null,
     ];
+}
+
+return [
+    'id'                   => $this->id,
+    'subject'              => $this->subject,
+    'status'               => $this->status,
+    'agent_id'             => $this->agent_id,
+    'awaiting_agent'       => $this->status === 'open' && is_null($this->agent_id),
+    'product'              => $product,
+    'unread_count'         => $this->unreadCountFor($viewer),
+    'last_message_preview' => $preview,
+    'last_message_at'      => optional($this->last_message_at)->diffForHumans(),
+    'display_name'         => $isFacultyViewer ? $customerName : 'PurlStudios Support',
+    'display_initials'     => $isFacultyViewer ? strtoupper(substr($customerName, 0, 1)) : 'CS',
+    'customer_email'       => $isFacultyViewer ? $this->customer->email : null,
+];
+
 }
 }

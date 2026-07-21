@@ -13,7 +13,7 @@
    Loads sampling products via Turbo Frame
    ═══════════════════════════════════════════════════════════ */
 
-let _facultySamplingLoaded = false;
+
 
 function loadFacultySampling() {
     if (_facultySamplingLoaded) return;
