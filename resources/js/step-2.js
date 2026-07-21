@@ -78,7 +78,7 @@
             label: 'Polo Fit',
             image: '/images/polo-shirt-measurements.png',
             rows: [
-                { key: 'total_length', label: 'Total Length', values: { XS: 25.59, S: 26.38, M: 27.17, L: 27.95, XL: 28.74, XXL: 29.53 } },
+                { key: 'total_length', label: 'Total Length', values: { XS: 20.59, S: 26.38, M: 27.17, L: 27.95, XL: 28.74, XXL: 29.53 } },
                 { key: 'chest_width', label: 'Chest Width', values: { XS: 17.72, S: 18.90, M: 20.08, L: 21.26, XL: 22.44, XXL: 23.62 } },
                 { key: 'bottom_width', label: 'Bottom Width', values: { XS: 17.72, S: 18.90, M: 20.08, L: 21.26, XL: 22.44, XXL: 23.62 } },
                 { key: 'sleeve_length', label: 'Sleeve Length', values: { XS: 11.81, S: 12.60, M: 13.39, L: 14.17, XL: 14.96, XXL: 15.75 } },

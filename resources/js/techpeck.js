@@ -385,11 +385,39 @@
         state.selectedVariant = null;
         state.intakeData = null;
 
-        const form = getEl('tp-intake-form');
-        if (form) form.reset();
+        if (els.intakeForm) {
+            els.intakeForm.reset();
+        }
 
-        handleCategoryChange();
+        // Reset category select
+        if (els.categorySelect) {
+            els.categorySelect.value = '';
+        }
+
+        // Reset type select and re-hide all options
+        if (els.typeSelect) {
+            els.typeSelect.value = '';
+            els.typeSelect.disabled = true;
+
+            const options = els.typeSelect.querySelectorAll('option');
+            options.forEach(opt => {
+                if (opt.value) {
+                    opt.style.display = 'none';
+                }
+            });
+        }
+
+        // Hide variant selector and clear grid
         hideVariantSelector();
+        if (els.variantGrid) {
+            els.variantGrid.innerHTML = '';
+        }
+
+        // Clear error messages
+        if (els.variantError) {
+            els.variantError.style.display = 'none';
+        }
+
         updateProgress();
         updateStepperButtons();
     }
