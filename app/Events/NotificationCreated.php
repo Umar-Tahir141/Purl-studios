@@ -1,8 +1,10 @@
 <?php
+// app/Events/NotificationCreated.php
 
 namespace App\Events;
 
 use App\Models\Notification;
+use App\Services\NotificationService;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -13,11 +15,23 @@ class NotificationCreated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public Notification $notification) {}
+    public Notification $notification;
+    public int $userId;
+    public int $unreadCount;
+    public array $badgeCounts;
+
+    public function __construct(Notification $notification, ?int $userId = null)
+    {
+        $this->notification = $notification;
+        // Fallback to notification's user_id if not passed explicitly
+        $this->userId = $userId ?? $notification->user_id;
+        $this->unreadCount = Notification::where('user_id', $this->userId)->unread()->count();
+        $this->badgeCounts = NotificationService::getUnreadBadgeCounts($this->userId);
+    }
 
     public function broadcastOn()
     {
-        return new PrivateChannel('notifications.' . $this->notification->user_id);
+        return new PrivateChannel('notifications.' . $this->userId);
     }
 
     public function broadcastAs()
@@ -34,10 +48,12 @@ class NotificationCreated implements ShouldBroadcast
                 'title'            => $this->notification->title,
                 'body'             => $this->notification->body,
                 'product_id'       => $this->notification->product_id,
+                'product_status'   => $this->notification->product?->status,
+                'read'             => false,
                 'created_at_human' => $this->notification->created_at->diffForHumans(),
             ],
-            'unread_count' => Notification::where('user_id', $this->notification->user_id)
-                ->unread()->count(),
+            'unread_count' => $this->unreadCount,
+            'badge_counts' => $this->badgeCounts,
         ];
     }
 }

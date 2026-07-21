@@ -3,6 +3,32 @@
  * public/js/faculty-billing.js
  */
 
+/* ═══════════════════════════════════════════════════════════
+   FACULTY BILLING PANEL
+   Loads billing invoices via Turbo Frame
+   ═══════════════════════════════════════════════════════════ */
+
+let _facultyBillingLoaded = false;
+
+function loadFacultyBilling() {
+    if (_facultyBillingLoaded) return;
+    _facultyBillingLoaded = true;
+
+    const frame = document.getElementById('billing-panel');
+    if (!frame) return;
+
+    if (frame.querySelector('.billing-grid, .billing-list, .invoice-card')) {
+        return;
+    }
+
+    const baseUrl = frame.dataset.baseUrl || '/faculty/dashboard/billing';
+    frame.src = baseUrl;
+}
+
+window.loadFacultyBilling = loadFacultyBilling;
+
+
+
 function escHtmlFacBill(str) {
     return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -110,3 +136,61 @@ document.addEventListener('turbo:frame-load', (e) => {
     if (e.target.id === 'production-quote-panel') bindFacSearch('facProdQuoteSearch', '#production-quote-panel');
     if (e.target.id === 'production-panel') bindFacSearch('facProductionSearch', '#production-panel');
 });
+
+// ── LIVE: New production quote appears in billing tab ───────────────────────
+function initFacultyBillingLiveUpdates() {
+    if (!window.Echo) return;
+
+    window.Echo.private('faculty-products')
+        .listen('.production.quote.created', (e) => {
+            const grid = document.getElementById('facBillingGrid');
+            const emptyState = document.querySelector('#billing-panel .empty-state');
+            if (emptyState) emptyState.remove();
+
+            if (!grid) {
+                const panel = document.getElementById('billing-panel');
+                if (!panel) return;
+                const newGrid = document.createElement('div');
+                newGrid.className = 'product-grid';
+                newGrid.id = 'facBillingGrid';
+                panel.appendChild(newGrid);
+            }
+
+            fetch(`/faculty/dashboard/billing/card/${e.id}?type=production`, {
+                headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.text())
+            .then(html => {
+                const targetGrid = document.getElementById('facBillingGrid');
+                if (!targetGrid) return;
+                const existing = targetGrid.querySelector(`.product-card[data-product-id="${e.id}"]`);
+                if (existing) existing.outerHTML = html;
+                else targetGrid.insertAdjacentHTML('afterbegin', html);
+                showFacultyToast(`Production invoice for "${e.name}" added to Billing`);
+            })
+            .catch(err => console.error('Failed to load billing card:', err));
+        })
+        .listen('.procurement.status.updated', (e) => {
+            const card = document.querySelector(`#billing-panel .product-card[data-product-id="${e.id}"][data-invoice-type="production"]`);
+            if (!card) return;
+
+            const isPaid = e.procurement_status === 'production';
+
+            card.querySelectorAll('.product-card-badge').forEach(badge => {
+                if (badge.textContent.match(/Pending|Paid|Payment/i)) {
+                    badge.textContent = isPaid ? 'Paid' : 'Pending Payment';
+                    badge.className = `product-card-badge ${isPaid ? 'badge-production' : 'badge-review'}`;
+                }
+            });
+
+            const wrapper = card.querySelector('.give-quote-wrapper');
+            if (wrapper) {
+                wrapper.innerHTML = isPaid
+                    ? `<button type="button" class="rq-btn rq-btn--production" onclick="event.stopPropagation(); viewFacultyInvoice(${e.id}, 'production')">VIEW RECEIPT</button>`
+                    : `<button type="button" class="rq-btn rq-btn--pending disabled">AWAITING PAYMENT</button>`;
+            }
+
+            if (isPaid) showFacultyToast(`Production invoice #${e.id} — Paid`);
+        });
+}
+document.addEventListener('DOMContentLoaded', initFacultyBillingLiveUpdates);

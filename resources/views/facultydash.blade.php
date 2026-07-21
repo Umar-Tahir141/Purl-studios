@@ -529,9 +529,27 @@
 }
 .product-action-btn.edit     { background: #fff; color: var(--purple-main); box-shadow: 0 1px 6px rgba(0,0,0,.12); }
 .product-action-btn.download { background: #fff; color: #2563eb; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
-</style>
+    </style>
 </head>
 <body data-turbo="false">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STEP 1: Define sidebar functions BEFORE the HTML uses them
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('overlay').classList.add('show');
+}
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+}
+function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    sb.classList.contains('open') ? closeSidebar() : openSidebar();
+}
+</script>
 
 <!-- Overlay for mobile sidebar -->
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
@@ -701,156 +719,106 @@
     </div>
 </div>
 
-
 <script>
-/* ── Tab switching ── */
+    window.__initialTab = @json($initialTab ?? 'dashboard');
+</script>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STEP 2: Load ALL external JS files FIRST
+     ═══════════════════════════════════════════════════════════════ -->
+<script src="{{ asset('js/faculty-products-panel.js') }}"></script>
+<script>window.currentUserId = {{ auth()->id() }};</script>
+<script src="{{ asset('js/notifications.js') }}"></script>
+<script src="{{ asset('js/faculty-tracking.js') }}"></script>
+<script src="{{ asset('js/faculty-billing.js') }}"></script>
+<script src="{{ asset('js/faculty-production-panel.js') }}"></script>
+<script src="{{ asset('js/faculty-sampling-panel.js') }}"></script>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STEP 3: NOW define tab switching — all loader functions exist
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+/* ── Tab switching with URL sync ── */
 const facultyTitles = {
-    dashboard: 'Faculty Dashboard',
-    products:  'All Products',
-    billing:   'Billing',
-    sampling:  'Sampling',
-    'production-quoting': 'Production Quoting',
+    dashboard:  'Faculty Dashboard',
+    products:   'All Products',
+    billing:    'Billing',
+    sampling:   'Sampling',
     production: 'Production',
-    chat:      'Messages',
+    chat:       'Messages',
 };
 
 const FACULTY_TAB_LOADERS = {
-    products: loadFacultyProducts,
-    billing: loadFacultyBilling,
-    sampling: loadFacultySampling,
-    'production-quoting': loadFacultyProductionQuoting,
+    products:   loadFacultyProducts,
+    billing:    loadFacultyBilling,
+    sampling:   loadFacultySampling,
     production: loadFacultyProduction,
 };
 
+function activateFacultyTab(tab, { persist = true, updateUrl = true } = {}) {
+    const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
+    if (!btn) return;
+
+    const previousActive = document.querySelector('.panel.active');
+
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    if (previousActive && previousActive.id === 'panel-products' && tab !== 'products') {
+        if (typeof resetFacultyProductsScreenState === 'function') {
+            resetFacultyProductsScreenState();
+        }
+    }
+
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById('panel-' + tab);
+    if (panel) panel.classList.add('active');
+
+    if (FACULTY_TAB_LOADERS[tab]) FACULTY_TAB_LOADERS[tab]();
+
+    document.getElementById('page-title').textContent = facultyTitles[tab] || tab;
+
+    if (persist) localStorage.setItem('facultyActiveDashboardTab', tab);
+
+    if (updateUrl) {
+        const url = tab === 'dashboard' ? "{{ route('faculty.dashboard') }}" : `/faculty/dashboard/tab/${tab}`;
+        history.pushState({ tab }, '', url);
+    }
+}
+
 document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        const previousActive = document.querySelector('.panel.active');
-
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        // Reset any leftover quote-builder state before leaving Products tab
-        if (previousActive && previousActive.id === 'panel-products' && tab !== 'products') {
-            if (typeof resetFacultyProductsScreenState === 'function') {
-                resetFacultyProductsScreenState();
-            }
-        }
-
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        const panel = document.getElementById('panel-' + tab);
-        if (panel) panel.classList.add('active');
-
-        if (FACULTY_TAB_LOADERS[tab]) {
-            FACULTY_TAB_LOADERS[tab]();
-        }
-
-        document.getElementById('page-title').textContent = facultyTitles[tab] || tab;
-    });
+    btn.addEventListener('click', () => activateFacultyTab(btn.dataset.tab));
 });
 
-/* Lazy-load each turbo-frame the first time (and only the first time) its
-   tab is opened. */
-let _facultyProductsLoaded = false;
-let _facultyBillingLoaded = false;
-let _facultySamplingLoaded = false;
-let _facultyProductionQuotingLoaded = false;
-let _facultyProductionLoaded = false;
+window.addEventListener('popstate', (e) => {
+    const tab = (e.state && e.state.tab) || 'dashboard';
+    activateFacultyTab(tab, { persist: false, updateUrl: false });
+});
 
-function loadFacultyProducts() {
-    const frame = document.getElementById('products-panel');
-    if (!frame) return;
-    if (_facultyProductsLoaded && frame.innerHTML.trim().length > 0) return;
-    frame.src = frame.dataset.baseUrl;
-    _facultyProductsLoaded = true;
-}
-
-function loadFacultyBilling() {
-    const frame = document.getElementById('billing-panel');
-    if (!frame) return;
-    if (_facultyBillingLoaded && frame.innerHTML.trim().length > 0) return;
-    frame.src = frame.dataset.baseUrl;
-    _facultyBillingLoaded = true;
-}
-
-function loadFacultySampling() {
-    const frame = document.getElementById('sampling-panel');
-    if (!frame) return;
-    if (_facultySamplingLoaded && frame.innerHTML.trim().length > 0) return;
-    frame.src = frame.dataset.baseUrl;
-    _facultySamplingLoaded = true;
-}
-
-function loadFacultyProductionQuoting() {
-    const frame = document.getElementById('production-quote-panel');
-    if (!frame) return;
-    if (_facultyProductionQuotingLoaded && frame.innerHTML.trim().length > 0) return;
-    frame.src = frame.dataset.baseUrl;
-    _facultyProductionQuotingLoaded = true;
-}
-
-function loadFacultyProduction() {
-    const frame = document.getElementById('production-panel');
-    if (!frame) return;
-    if (_facultyProductionLoaded && frame.innerHTML.trim().length > 0) return;
-    frame.src = frame.dataset.baseUrl;
-    _facultyProductionLoaded = true;
-}
-
-/* ── Sidebar (mobile + collapse) ── */
-function toggleSidebar() {
-    if (window.innerWidth <= 768) return;
-    const sidebar = document.getElementById('sidebar');
-    sidebar.classList.toggle('collapsed');
-    localStorage.setItem('facultySidebarCollapsed', sidebar.classList.contains('collapsed'));
-}
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.innerWidth > 768) {
-        const collapsed = localStorage.getItem('facultySidebarCollapsed') === 'true';
-        if (collapsed) document.getElementById('sidebar').classList.add('collapsed');
+    const urlTab = window.__initialTab;
+    const savedTab = localStorage.getItem('facultyActiveDashboardTab');
+    const tabToActivate = (urlTab && urlTab !== 'dashboard') ? urlTab : savedTab;
+
+    if (tabToActivate && tabToActivate !== 'dashboard' && document.getElementById('panel-' + tabToActivate)) {
+        activateFacultyTab(tabToActivate, { persist: false });
     }
 });
-function openSidebar() {
-    document.getElementById('sidebar').classList.add('open');
-    document.getElementById('overlay').classList.add('show');
-    document.body.style.overflow = 'hidden';
-}
-function closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('overlay').classList.remove('show');
-    document.body.style.overflow = '';
-}
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
 
-/* Re-activate the corresponding panel wrapper whenever Turbo replaces a frame. */
+/* Re-flag lazy-load state whenever Turbo replaces a frame */
 document.addEventListener('turbo:frame-load', function (event) {
-    const frameToFlag = {
-        'products-panel': () => { _facultyProductsLoaded = true; },
-        'billing-panel': () => { _facultyBillingLoaded = true; },
-        'sampling-panel': () => { _facultySamplingLoaded = true; },
-        'production-quote-panel': () => { _facultyProductionQuotingLoaded = true; },
-        'production-panel': () => { _facultyProductionLoaded = true; },
-    };
     const panelForFrame = {
         'products-panel': 'panel-products',
         'billing-panel': 'panel-billing',
         'sampling-panel': 'panel-sampling',
-        'production-quote-panel': 'panel-production-quoting',
         'production-panel': 'panel-production',
     };
-    if (frameToFlag[event.target.id]) {
-        frameToFlag[event.target.id]();
+    if (panelForFrame[event.target.id]) {
         const panel = document.getElementById(panelForFrame[event.target.id]);
         if (panel) panel.classList.add('active');
     }
 });
 </script>
 
-<script src="{{ asset('js/faculty-products-panel.js') }}"></script>
-<script>window.currentUserId = {{ auth()->id() }};</script>
-<script src="{{ asset('js/notifications.js') }}"></script>
-<script src="{{ asset('js/faculty-tracking.js') }}"></script>
-<script src="{{ asset('js/faculty-billing.js') }}"></script>
-
 </body>
-</html>

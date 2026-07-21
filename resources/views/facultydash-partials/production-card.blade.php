@@ -1,0 +1,49 @@
+{{-- resources/views/facultydash-partials/production-card.blade.php --}}
+<div class="product-card"
+     data-product-id="{{ $product->id }}"
+     data-name="{{ $product->name }}"
+     data-production-status="{{ $product->production_status ?? 'material_procurement' }}">
+
+    <div class="product-card-actions">
+        <button class="product-action-btn edit" title="View" onclick="event.stopPropagation(); openFacultyViewProduct({{ $product->id }})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="product-action-btn download" title="Download" onclick="event.stopPropagation(); downloadFacultyProduct({{ $product->id }})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+    </div>
+
+    <div class="product-card-img">
+        @if($product->source_type === 'upload' && $product->isImage())
+            <img src="{{ $product->fileUrl() }}" alt="{{ $product->name }}" loading="lazy">
+        @elseif($product->source_type === 'upload' && $product->isPdf())
+            <div class="pdf-thumb">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                <span>PDF File</span>
+            </div>
+        @else
+            <div class="techpack-thumb">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>Tech Pack</span>
+            </div>
+        @endif
+    </div>
+
+    <div class="product-card-body">
+        <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
+        <div class="product-card-type">{{ $product->product_type ?? '—' }} · #{{ $product->id }}</div>
+        <div class="product-card-owner">
+            {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
+        </div>
+        <span class="product-card-badge js-production-badge {{ $product->production_status_class }}">
+            {{ $product->production_status_label }}
+        </span>
+    </div>
+
+    <div class="give-quote-wrapper js-give-quote-wrapper">
+        <button type="button" class="give-quote-btn"
+                onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'production', this.closest('.product-card').dataset.productionStatus)">
+            UPDATE PROD STATUS
+        </button>
+    </div>
+</div>

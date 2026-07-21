@@ -1,6 +1,6 @@
 /**
  * sampling-panel.js
- * public/js/sampling-panel.js
+ * resources/js/userdashboard-js/sampling-panel.js
  */
 
 function syncSamplingUI(card, data) {

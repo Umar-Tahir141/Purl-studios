@@ -1,5 +1,9 @@
 {{-- resources/views/userdash-partials/production.blade.php --}}
 <turbo-frame id="production-panel">
+      {{-- @vite([
+    'resources/css/userdashboard-css/sharedstyles.css',
+    // 'resources/js/userdashboard-js/production-panel.js',
+]) --}}
 
 <div class="proc-toolbar">
     <div class="search-bar" style="min-width:160px;max-width:280px;">

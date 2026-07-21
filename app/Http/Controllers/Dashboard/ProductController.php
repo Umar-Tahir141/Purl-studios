@@ -293,6 +293,9 @@ return back()->with('success', 'Product saved.');
 }
 
 // LIVE STATUS CHANGE
+// In app/Http/Controllers/Dashboard/ProductController.php
+// Replace the entire updateStatus method with this:
+
 public function updateStatus(Request $request, Product $product)
 {
     $this->authorizeOwner($product);
@@ -305,14 +308,50 @@ public function updateStatus(Request $request, Product $product)
     $product->update(['status' => $request->status]);
     event(new ProductStatusUpdated($product));
 
-    if ($request->status === 'sampling' && $oldStatus !== 'sampling') {
-        NotificationService::notifyUser(
-            $product->user_id,
-            'product_sampling',
-            'Moved to Sampling',
-            "Your product #{$product->id} has moved to sampling.",
-            $product->id
-        );
+    // ── TAB BADGE NOTIFICATIONS ─────────────────────────────────────
+    if ($request->status !== $oldStatus) {
+        try {
+            switch ($request->status) {
+                case 'quoted':
+                    // Product quoted → user needs to pay → billing tab badge
+                    NotificationService::notifyUser(
+                        $product->user_id,
+                        'product_billing',
+                        'Quote Ready — Payment Required',
+                        "Your product \"{$product->name}\" has been quoted. Proceed to billing to complete payment.",
+                        $product->id,
+                        'billing'  // ← THIS CREATES THE RED DOT ON BILLING TAB
+                    );
+                    break;
+
+                case 'sampling':
+                    NotificationService::notifyUser(
+                        $product->user_id,
+                        'product_sampling',
+                        'Moved to Sampling',
+                        "Your product \"{$product->name}\" has moved to sampling.",
+                        $product->id,
+                        'sampling'  // ← RED DOT ON SAMPLING TAB
+                    );
+                    break;
+
+                case 'production':
+                    NotificationService::notifyUser(
+                        $product->user_id,
+                        'product_production',
+                        'In Production',
+                        "Your product \"{$product->name}\" is now in production.",
+                        $product->id,
+                        'production'  // ← RED DOT ON PRODUCTION TAB
+                    );
+                    break;
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Tab badge notification failed: ' . $e->getMessage(), [
+                'product_id' => $product->id,
+                'status' => $request->status,
+            ]);
+        }
     }
 
     return response()->json([

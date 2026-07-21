@@ -13,8 +13,8 @@
         </div>
     @else
         <div class="product-grid" id="facSamplingGrid">
-           @foreach($products as $product)
-    @include('facultydash-partials.product-card', ['product' => $product, 'context' => 'sampling'])
+          @foreach($products as $product)
+    @include('facultydash-partials.sample-card', ['product' => $product])
 @endforeach
         </div>
     @endif

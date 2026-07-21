@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
+use App\Services\NotificationService;  // ← NEW
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -28,6 +29,7 @@ class NotificationController extends Controller
         return response()->json([
             'notifications' => $notifications,
             'unread_count'  => Notification::where('user_id', Auth::id())->unread()->count(),
+            'badge_counts'  => NotificationService::getUnreadBadgeCounts(Auth::id()),  // ← NEW
         ]);
     }
 
@@ -45,15 +47,34 @@ class NotificationController extends Controller
     }
 
     public function destroy(Notification $notification)
-{
-    if ($notification->user_id !== Auth::id()) abort(403);
+    {
+        if ($notification->user_id !== Auth::id()) abort(403);
 
-    $notification->delete();
+        $notification->delete();
 
-    return response()->json([
-        'success'      => true,
-        'unread_count' => Notification::where('user_id', Auth::id())->unread()->count(),
-    ]);
-}
+        return response()->json([
+            'success'      => true,
+            'unread_count' => Notification::where('user_id', Auth::id())->unread()->count(),
+            'badge_counts'  => NotificationService::getUnreadBadgeCounts(Auth::id()),  // ← NEW
+        ]);
+    }
 
+    // ── NEW: Mark tab badges as seen when user visits a tab ────────────────
+
+    /**
+     * POST /notifications/tab-seen
+     * Body: { "tab": "billing"|"sampling"|"production" }
+     */
+    public function markTabSeen(Request $request)
+    {
+        $request->validate(['tab' => 'required|in:billing,sampling,production']);
+
+        $cleared = NotificationService::markTabBadgesSeen(Auth::id(), $request->tab);
+
+        return response()->json([
+            'success'      => true,
+            'cleared'      => $cleared,
+            'badge_counts' => NotificationService::getUnreadBadgeCounts(Auth::id()),
+        ]);
+    }
 }

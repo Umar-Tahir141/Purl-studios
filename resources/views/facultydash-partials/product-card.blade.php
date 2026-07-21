@@ -1,24 +1,12 @@
-@php
-    $context = $context ?? 'products'; // 'products' | 'sampling' | 'production'
-
-    $facProcTabMap = [
-        'billing'    => 'IN BILLING',
-        'sampling'   => 'IN SAMPLING',
-        'production' => 'IN PRODUCTION',
-    ];
-@endphp
 <div class="product-card"
      data-product-id="{{ $product->id }}"
      data-status="{{ $product->status }}"
      data-procurement-status="{{ $product->procurement_status }}"
-     data-sampling-status="{{ $product->sampling_status ?? 'material_procurement' }}"
-     data-production-status="{{ $product->production_status ?? 'material_procurement' }}"
      data-name="{{ $product->name }}"
      data-type="{{ $product->product_type }}"
      data-gender="{{ $product->gender }}"
      data-user-id="{{ $product->user_id }}"
-     data-quantity="{{ $product->quantity }}"
-     data-production-quote-status="{{ $product->production_quote_status ?? '' }}">
+     data-quantity="{{ $product->quantity }}">
 <div class="product-card-actions">
     <button class="product-action-btn edit" title="View" onclick="event.stopPropagation(); openFacultyViewProduct({{ $product->id }})">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -105,57 +93,25 @@
 @endif
     </div>
 
-@if($context === 'products')
-    {{-- ── PRODUCTS TAB: request-quote action, or navigate to the right tab ── --}}
-    @php
-        $showActionBtn = in_array($product->status, ['request_quote', 'quoted', 'sampling', 'production']);
-    @endphp
-    <div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $showActionBtn ? '' : 'display:none;' }}">
-        @if($product->status === 'request_quote')
-            <button type="button" class="rq-btn rq-btn--request_quote"
-                    onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
-                Give Quote
-            </button>
-
-        @elseif(in_array($product->status, ['quoted', 'sampling', 'production']) && isset($facProcTabMap[$product->procurement_status]))
-            <button type="button" class="rq-btn rq-btn--sampling"
-                    onclick="event.stopPropagation(); goToFacultyTab({{ $product->id }}, '{{ $product->procurement_status }}')">
-                {{ $facProcTabMap[$product->procurement_status] }}
-            </button>
-        @endif
-    </div>
-
-@elseif($context === 'sampling')
-    {{-- ── SAMPLING TAB: in-place tracking / prod-quote actions ── --}}
-    <div class="give-quote-wrapper js-give-quote-wrapper">
-        @if($product->sampling_status !== 'dispatched')
-            <button type="button" class="give-quote-btn"
-                    onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
-                UPDATE STATUS
-            </button>
-        @elseif($product->production_quote_status === 'under_review')
-            <button type="button" class="give-quote-btn"
-                    onclick="event.stopPropagation(); openGiveProductionQuote({{ $product->id }})">
-                GIVE PROD QUOTE
-            </button>
-        @elseif($product->production_quote_status === 'quoted')
-            <button type="button" class="give-quote-btn" disabled>
-                QUOTED
-            </button>
-        @else
-            <button type="button" class="give-quote-btn" disabled>
-                AWAITING PROD QUOTE
-            </button>
-        @endif
-    </div>
-
-@elseif($context === 'production')
-    {{-- ── PRODUCTION TAB: in-place tracking action ── --}}
-    <div class="give-quote-wrapper js-give-quote-wrapper">
-        <button type="button" class="rq-btn rq-btn--production"
-                onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'production', this.closest('.product-card').dataset.productionStatus)">
-            UPDATE PROD STATUS
+@php
+    $facProcTabMap = [
+        'billing'    => 'IN BILLING',
+        'sampling'   => 'IN SAMPLING',
+        'production' => 'IN PRODUCTION',
+    ];
+    $showActionBtn = in_array($product->status, ['request_quote', 'quoted', 'sampling', 'production']);
+@endphp
+<div class="give-quote-wrapper js-give-quote-wrapper" style="{{ $showActionBtn ? '' : 'display:none;' }}">
+    @if($product->status === 'request_quote')
+        <button type="button" class="rq-btn rq-btn--request_quote"
+                onclick="event.stopPropagation(); openGiveQuote({{ $product->id }}, '{{ addslashes($product->name) }}')">
+            Give Quote
         </button>
-    </div>
-@endif
+    @elseif(in_array($product->status, ['quoted', 'sampling', 'production']) && isset($facProcTabMap[$product->procurement_status]))
+        <button type="button" class="rq-btn rq-btn--sampling"
+                onclick="event.stopPropagation(); goToFacultyTab({{ $product->id }}, '{{ $product->procurement_status }}')">
+            {{ $facProcTabMap[$product->procurement_status] }}
+        </button>
+    @endif
+</div>
 </div>

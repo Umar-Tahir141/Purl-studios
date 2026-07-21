@@ -462,42 +462,20 @@
     }
 
     function cancelTechPackIntake() {
-        // FULL RESET: clear all form fields
+        // Reset form
         if (els.intakeForm) {
             els.intakeForm.reset();
         }
-
-        // Reset category select to empty
-        if (els.categorySelect) {
-            els.categorySelect.value = '';
-        }
-
-        // Reset type select to empty and disable it
-        if (els.typeSelect) {
-            els.typeSelect.value = '';
-            els.typeSelect.disabled = true;
-
-            // Hide all type options again (they were shown by category filter)
-            const options = els.typeSelect.querySelectorAll('option');
-            options.forEach(opt => {
-                if (opt.value) {
-                    opt.style.display = 'none';
-                }
-            });
-        }
-
-        // Clear variant state and hide selector
         state.selectedVariant = null;
         hideVariantSelector();
 
-        // Clear any error messages
-        if (els.variantError) {
-            els.variantError.style.display = 'none';
-        }
-
-        // Close techpack screen (call parent function if exists)
+    // Return to "Upload vs Build" choice screen
+    if (typeof window.backToChoice === 'function') {
+        window.backToChoice();
+    } else {
         closeTechPack();
     }
+}
 
     /* ═══════════════════════════════════════════════════════
        BUILDER HEADER POPULATION
@@ -816,11 +794,15 @@
         }
     }
 
-    function cancelTechPack() {
-        if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
+   function cancelTechPack() {
+    if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
+        if (typeof window.backToChoice === 'function') {
+            window.backToChoice();
+        } else {
             closeTechPack();
         }
     }
+}
 
     /* ═══════════════════════════════════════════════════════
        EVENT BINDING
@@ -853,9 +835,12 @@
         }
 
         // Builder back button
-        if (els.builderBackBtn) {
-            els.builderBackBtn.addEventListener('click', showIntakeScreen);
-        }
+       if (els.builderBackBtn) {
+    els.builderBackBtn.addEventListener('click', () => {
+        // From builder, back goes to intake form (not all the way to choice)
+        showIntakeScreen();
+    });
+}
 
         // Tab buttons
         els.tabButtons.forEach((btn, i) => {
@@ -888,20 +873,20 @@
         // Expose functions globally for any inline fallback or parent JS
         window.TechPeck = {
             open: openTechPack,
-            close: closeTechPack,
-            switchTab: switchTab,
-            stepTab: stepTab,
-            save: saveTechPack,
-            getState: () => ({ ...state }),
-            getSelectedVariant: () => state.selectedVariant,
-            getIntakeData: () => state.intakeData
+    close: closeTechPack,
+    switchTab: switchTab,
+    stepTab: stepTab,
+    save: saveTechPack,
+    getState: () => ({ ...state }),
+    getSelectedVariant: () => state.selectedVariant,
+    getIntakeData: () => state.intakeData
         };
 
         // Also expose individual functions for backward compatibility
         window.cancelTechPackIntake = cancelTechPackIntake;
         window.submitTechPackIntake = submitTechPackIntake;
-        window.closeTechPack = closeTechPack;
-        window.switchTab = switchTab;
+        // window.closeTechPack = closeTechPack;
+        // window.switchTab = switchTab;
         window.stepTab = stepTab;
         window.saveTechPack = saveTechPack;
         window.cancelTechPack = cancelTechPack;
@@ -917,3 +902,4 @@
         init();
     }
 })();
+

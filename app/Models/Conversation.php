@@ -64,4 +64,31 @@ class Conversation extends Model
     {
         return $this->status === 'open';
     }
+
+    public function toSummaryArray(User $viewer): array
+{
+    $isFacultyViewer = optional($viewer->role)->name === 'faculty';
+
+    $customerName = trim(
+        ($this->customer->profile->first_name ?? '') . ' ' . ($this->customer->profile->last_name ?? '')
+    ) ?: ($this->customer->email ?? 'Customer');
+
+    $lastMsg = $this->lastMessage;
+    $preview = $lastMsg
+        ? ($lastMsg->type === 'attachment' ? '📎 Attachment' : \Illuminate\Support\Str::limit($lastMsg->body ?? '', 60))
+        : null;
+
+    return [
+        'id'                   => $this->id,
+        'subject'              => $this->subject,
+        'status'               => $this->status,
+        'agent_id'             => $this->agent_id,
+        'product'              => $this->product ? ['id' => $this->product->id, 'name' => $this->product->name] : null,
+        'unread_count'         => $this->unreadCountFor($viewer),
+        'last_message_preview' => $preview,
+        'last_message_at'      => optional($this->last_message_at)->diffForHumans(),
+        'display_name'         => $isFacultyViewer ? $customerName : 'PurlStudios Support',
+        'display_initials'     => $isFacultyViewer ? strtoupper(substr($customerName, 0, 1)) : 'CS',
+    ];
+}
 }

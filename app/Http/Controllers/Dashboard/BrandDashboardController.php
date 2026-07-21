@@ -14,11 +14,10 @@ use Illuminate\Http\Request;
 
 class BrandDashboardController extends Controller
 {
-     public function index(Request $request) // <-- ADD Request parameter
+    public function index(Request $request)
     {
         $user = Auth::user();
         $userId = $user->id;
-
         $profile = $user->profile;
 
         $productsCount = Product::where('user_id', $userId)->count();
@@ -33,57 +32,42 @@ class BrandDashboardController extends Controller
             'quotationsCount' => $quotationsCount,
             'samplesCount' => $samplesCount,
             'productionCount' => $productionCount,
-            'initialTab'    => $request->query('tab', 'dashboard'),   // <-- ADD THIS
-            'initialScreen' => $request->query('screen'),             // <-- ADD THIS
+            'initialTab'    => $request->query('tab', 'dashboard'),
+            'initialScreen' => $request->query('screen'),
         ]);
     }
 
-  public function products()
-{
-    $userId = Auth::id();
+    public function products()
+    {
+        $userId = Auth::id();
 
-    $collections = ProductCollection::where('user_id', $userId)
-        ->with(['products' => function ($q) {
-            $q->with([
-                'quotations',
-                'samples',
-                'productionOrders'
-            ])->latest();
-        }])
-        ->latest()
-        ->get();
+        $collections = ProductCollection::where('user_id', $userId)
+            ->with(['products' => function ($q) {
+                $q->with(['quotations', 'samples', 'productionOrders'])->latest();
+            }])
+            ->latest()
+            ->get();
 
+        $uncollected = Product::where('user_id', $userId)
+            ->with(['quotations', 'samples', 'productionOrders'])
+            ->whereNull('collection_id')
+            ->latest()
+            ->get();
 
-    $uncollected = Product::where('user_id', $userId)
-        ->with([
-            'quotations',
-            'samples',
-            'productionOrders'
-        ])
-        ->whereNull('collection_id')
-        ->latest()
-        ->get();
-
-
-    return view('userdash-partials.products', compact(
-        'collections',
-        'uncollected'
-    ));
-}
-
-public function download(Product $product)
-{
-    abort_if($product->user_id !== Auth::id(), 403);
-
-    if (!$product->file_path) {
-        abort(404);
+        return view('userdash-partials.products', compact('collections', 'uncollected'));
     }
 
-    return Storage::disk('public')->download(
-        $product->file_path,
-        $product->file_original_name ?? basename($product->file_path)
-    );
-}
-   
+    public function download(Product $product)
+    {
+        abort_if($product->user_id !== Auth::id(), 403);
 
+        if (!$product->file_path) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->download(
+            $product->file_path,
+            $product->file_original_name ?? basename($product->file_path)
+        );
+    }
 }

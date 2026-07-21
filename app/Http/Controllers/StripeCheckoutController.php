@@ -186,14 +186,14 @@ class StripeCheckoutController extends Controller
 
         Log::info("Product {$product->id} production payment confirmed via Stripe.");
 
-        $notification = Notification::create([
-            'user_id'    => $product->user_id,
-            'type'       => 'payment_success',
-            'title'      => 'Payment Successful',
-            'body'       => "Product #{$product->id} \"{$product->name}\" production payment was successful. Your order is now in Production.",
-            'product_id' => $product->id,
-        ]);
-        event(new NotificationCreated($notification));
+        NotificationService::notifyUser(
+    $product->user_id,
+    'payment_success',
+    'Payment Successful',
+    "Product #{$product->id} \"{$product->name}\" production payment was successful. Your order is now in Production.",
+    $product->id,
+    'production'
+);
 
         try {
             $product->loadMissing('user.profile');
@@ -253,15 +253,15 @@ class StripeCheckoutController extends Controller
         'shipping_address' => $shippingAddress,
     ]);
 
-    $notification = Notification::create([
-        'user_id'    => $product->user_id,
-        'type'       => 'payment_success',
-        'title'      => 'Payment Successful',
-        'body'       => "Product #{$product->id} \"{$product->name}\" payment was successful. Your order is now in Sampling stage.",
-        'product_id' => $product->id,
-    ]);
-
-    event(new NotificationCreated($notification));
+    NotificationService::notifyUser(
+    $product->user_id,
+    'payment_success',
+    'Payment Successful',
+    "Product #{$product->id} \"{$product->name}\" payment was successful. Your order is now in Sampling stage.",
+    $product->id,
+    'sampling'
+);
+    
 
     try {
         $product->loadMissing('user.profile');

@@ -1,4 +1,5 @@
 <turbo-frame id="procurement-panel">
+    
 
 <div class="proc-toolbar">
     <div class="search-bar" style="min-width:160px;max-width:280px;">
