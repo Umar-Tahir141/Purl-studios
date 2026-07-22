@@ -2,30 +2,23 @@
  * techpeck.js — Tech Pack Builder Flow Controller
  * Location: resources/js/techpeck.js
  *
- * All flow-control logic lives here:
- *   - Intake form handling
- *   - Product variant selection (fit/style images)
- *   - Builder open/close
- *   - Tab switching
- *   - Step navigation (prev/next)
- *   - Progress tracking
- *   - Save functionality
+ * CRITICAL: This file is loaded INSIDE a Turbo frame that gets swapped
+ * when switching dashboard tabs. Therefore we CANNOT rely on:
+ *   - Global variables (they get reset on frame swap)
+ *   - Caching DOM references (elements get destroyed/recreated)
+ *   - Direct element event binding (elements get cloned/replaced)
+ *
+ * Instead we use:
+ *   - Event delegation on document (survives frame swaps)
+ *   - Lazy DOM queries every time (fresh references)
+ *   - data-techpeck-bound attribute to prevent double-binding
  */
 
 (function () {
     'use strict';
 
     /* ═══════════════════════════════════════════════════════
-       GUARD: Only initialize once
-       ═══════════════════════════════════════════════════════ */
-    if (window.__techpeckInitialized) {
-        console.log('[TechPeck] Already initialized, skipping.');
-        return;
-    }
-    window.__techpeckInitialized = true;
-
-    /* ═══════════════════════════════════════════════════════
-       CONFIGURATION — Product Variant Definitions
+       CONFIGURATION
        ═══════════════════════════════════════════════════════ */
 
     const PRODUCT_VARIANTS = {
@@ -83,194 +76,161 @@
         ]
     };
 
-    /* ═══════════════════════════════════════════════════════
-       STATE
-       ═══════════════════════════════════════════════════════ */
-
-    const state = {
-        currentTab: 0,
-        totalTabs: 6,
-        tabIds: ['bom', 'measurements', 'washes', 'construction', 'embellishments', 'labels'],
-        tabNames: ['Fabric', 'Size Chart', 'Trims', 'Embellishment', 'Labels', 'Pack of material'],
-        completedTabs: new Set(),
-        selectedVariant: null,
-        intakeData: null,
-        isBuilderOpen: false
-    };
+    const TAB_IDS = ['bom', 'measurements', 'washes', 'construction', 'embellishments', 'labels'];
+    const TOTAL_TABS = 6;
 
     /* ═══════════════════════════════════════════════════════
-       DOM REFERENCES — lazy cache (re-fetched when needed)
+       STATE — stored on the techpack-screen element itself
+       so it survives Turbo frame swaps
        ═══════════════════════════════════════════════════════ */
 
-    function getEl(id) {
-        return document.getElementById(id);
+    function getScreen() {
+        return document.getElementById('techpack-screen');
     }
 
-    function getEls(selector) {
-        return document.querySelectorAll(selector);
+    function getState() {
+        const screen = getScreen();
+        if (!screen) return { currentTab: 0, completedTabs: new Set(), selectedVariant: null, intakeData: null };
+        return {
+            currentTab: parseInt(screen.dataset.currentTab || '0', 10),
+            completedTabs: new Set((screen.dataset.completedTabs || '').split(',').filter(Boolean).map(Number)),
+            selectedVariant: screen.dataset.selectedVariant ? JSON.parse(screen.dataset.selectedVariant) : null,
+            intakeData: screen.dataset.intakeData ? JSON.parse(screen.dataset.intakeData) : null
+        };
     }
 
-    /* ═══════════════════════════════════════════════════════
-       UTILITY
-       ═══════════════════════════════════════════════════════ */
-
-    function getImageUrl(path) {
-        return path;
+    function setState(updates) {
+        const screen = getScreen();
+        if (!screen) return;
+        if (updates.currentTab !== undefined) screen.dataset.currentTab = String(updates.currentTab);
+        if (updates.completedTabs !== undefined) screen.dataset.completedTabs = Array.from(updates.completedTabs).join(',');
+        if (updates.selectedVariant !== undefined) screen.dataset.selectedVariant = updates.selectedVariant ? JSON.stringify(updates.selectedVariant) : '';
+        if (updates.intakeData !== undefined) screen.dataset.intakeData = updates.intakeData ? JSON.stringify(updates.intakeData) : '';
     }
 
     /* ═══════════════════════════════════════════════════════
-       CATEGORY / TYPE FILTERING
+       DOM HELPERS — always query fresh
+       ═══════════════════════════════════════════════════════ */
+
+    function $(id) { return document.getElementById(id); }
+    function $$(sel) { return document.querySelectorAll(sel); }
+
+    /* ═══════════════════════════════════════════════════════
+       CATEGORY / TYPE / VARIANT
        ═══════════════════════════════════════════════════════ */
 
     function handleCategoryChange() {
-        const categorySelect = getEl('tpf-category');
-        const typeSelect = getEl('tpf-type');
-        if (!categorySelect || !typeSelect) return;
+        const cat = $('tpf-category');
+        const type = $('tpf-type');
+        if (!cat || !type) return;
 
-        const category = categorySelect.value;
-        const options = typeSelect.querySelectorAll('option');
+        const category = cat.value;
+        type.value = '';
+        type.disabled = !category;
 
-        typeSelect.value = '';
-        typeSelect.disabled = !category;
-
-        options.forEach(opt => {
+        type.querySelectorAll('option').forEach(opt => {
             if (!opt.value) return;
-            const optCat = opt.getAttribute('data-cat');
-            opt.style.display = (category && optCat === category) ? '' : 'none';
+            opt.style.display = (!category || opt.dataset.cat === category) ? '' : 'none';
         });
 
         hideVariantSelector();
     }
 
-    /* ═══════════════════════════════════════════════════════
-       VARIANT SELECTOR
-       ═══════════════════════════════════════════════════════ */
-
     function handleTypeChange() {
-        const typeSelect = getEl('tpf-type');
-        if (!typeSelect) return;
+        const type = $('tpf-type');
+        if (!type) return;
 
-        const productType = typeSelect.value;
-        if (!productType) {
-            hideVariantSelector();
-            return;
-        }
+        const productType = type.value;
+        if (!productType) { hideVariantSelector(); return; }
 
         const variants = PRODUCT_VARIANTS[productType];
-        if (!variants || variants.length === 0) {
-            hideVariantSelector();
-            return;
-        }
+        if (!variants || !variants.length) { hideVariantSelector(); return; }
 
         renderVariantCards(variants);
-        showVariantSelector();
-    }
-
-    function showVariantSelector() {
-        const el = getEl('tp-variant-selector');
-        if (el) el.style.display = 'block';
+        $('tp-variant-selector').style.display = 'block';
     }
 
     function hideVariantSelector() {
-        const sel = getEl('tp-variant-selector');
-        const input = getEl('tpf-variant');
+        const sel = $('tp-variant-selector');
+        const input = $('tpf-variant');
         if (sel) sel.style.display = 'none';
         if (input) input.value = '';
-        state.selectedVariant = null;
-        clearVariantSelection();
-    }
-
-    function clearVariantSelection() {
-        const grid = getEl('tp-variant-grid');
-        if (!grid) return;
-        grid.querySelectorAll('.tp-variant-card').forEach(c => c.classList.remove('selected'));
+        setState({ selectedVariant: null });
+        $$('.tp-variant-card').forEach(c => c.classList.remove('selected'));
     }
 
     function renderVariantCards(variants) {
-        const grid = getEl('tp-variant-grid');
+        const grid = $('tp-variant-grid');
         if (!grid) return;
-
         grid.innerHTML = '';
-        variants.forEach(variant => {
+
+        variants.forEach(v => {
             const card = document.createElement('div');
             card.className = 'tp-variant-card';
-            card.dataset.variantKey = variant.key;
-            card.setAttribute('role', 'button');
-            card.setAttribute('tabindex', '0');
-            card.setAttribute('aria-label', 'Select ' + variant.name);
-
+            card.dataset.variantKey = v.key;
             card.innerHTML = `
                 <div class="tp-variant-img-wrap">
-                    <img src="${getImageUrl(variant.frontImg)}" alt="${variant.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='var(--bg)'">
+                    <img src="${v.frontImg}" alt="${v.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='var(--bg)'">
                 </div>
-                <p class="tp-variant-name">${variant.name}</p>
+                <p class="tp-variant-name">${v.name}</p>
             `;
-
-            card.addEventListener('click', () => selectVariant(variant, card));
-            card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    selectVariant(variant, card);
-                }
-            });
-
+            card.addEventListener('click', () => selectVariant(v, card));
             grid.appendChild(card);
         });
     }
 
-    function selectVariant(variant, cardElement) {
-        clearVariantSelection();
-        cardElement.classList.add('selected');
-        state.selectedVariant = variant;
-
-        const input = getEl('tpf-variant');
+    function selectVariant(variant, card) {
+        $$('.tp-variant-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        setState({ selectedVariant: variant });
+        const input = $('tpf-variant');
         if (input) input.value = variant.key;
-
-        const error = getEl('tp-variant-error');
-        if (error) error.style.display = 'none';
+        const err = $('tp-variant-error');
+        if (err) err.style.display = 'none';
     }
 
     /* ═══════════════════════════════════════════════════════
        INTAKE FORM
        ═══════════════════════════════════════════════════════ */
 
-    function submitTechPackIntake(event) {
-        event.preventDefault();
+    function submitTechPackIntake(e) {
+        e.preventDefault();
+        const st = getState();
 
-        if (!state.selectedVariant) {
-            const error = getEl('tp-variant-error');
-            const selector = getEl('tp-variant-selector');
-            if (error) error.style.display = 'block';
-            if (selector) selector.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (!st.selectedVariant) {
+            const err = $('tp-variant-error');
+            const sel = $('tp-variant-selector');
+            if (err) err.style.display = 'block';
+            if (sel) sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 
-        const form = getEl('tp-intake-form');
+        const form = $('tp-intake-form');
         if (!form) return;
 
-        const formData = new FormData(form);
-        const data = Object.fromEntries(formData.entries());
-        data.variant = state.selectedVariant;
-        state.intakeData = data;
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.variant = st.selectedVariant;
+        setState({ intakeData: data });
 
         populateBuilderHeader(data);
         showBuilderScreen();
     }
 
     function cancelTechPackIntake() {
-        const form = getEl('tp-intake-form');
+        const form = $('tp-intake-form');
         if (form) form.reset();
-        state.selectedVariant = null;
+        setState({ selectedVariant: null, intakeData: null });
         hideVariantSelector();
 
-        // Use products-panel.js's backToChoice — DON'T redefine it
+        // ALWAYS route back to choice screen
         if (typeof window.backToChoice === 'function') {
             window.backToChoice();
-        } else {
-            // Fallback: manually navigate
-            showScreen('products-main-screen');
-            showScreen('new-product-screen');
+        } else if (typeof window.showScreen === 'function') {
+            window.showScreen('new-product-screen');
             history.pushState({ tab: 'products', screen: 'choice' }, '', '/dashboard/products/new');
+        } else {
+            // Nuclear fallback
+            window.location.href = '/dashboard/products/new';
         }
     }
 
@@ -280,24 +240,20 @@
 
     function populateBuilderHeader(data) {
         if (!data) return;
+        const set = (id, val) => { const el = $(id); if (el) el.textContent = val || '—'; };
 
-        const setText = (id, text) => {
-            const el = getEl(id);
-            if (el) el.textContent = text || '—';
-        };
+        set('tp-product-name', data.name);
+        set('tp-product-desc', data.description || 'Product description will appear here once details are added.');
+        set('tp-product-category', data.product_category);
+        set('tp-product-type', data.product_type);
+        set('tp-product-variant', data.variant?.name);
+        set('tp-product-gender', data.gender);
 
-        setText('tp-product-name', data.name);
-        setText('tp-product-desc', data.description || 'Product description will appear here once details are added.');
-        setText('tp-product-category', data.product_category);
-        setText('tp-product-type', data.product_type);
-        setText('tp-product-variant', data.variant?.name);
-        setText('tp-product-gender', data.gender);
-
-        const collectionSelect = getEl('tpf-collection');
-        const collectionEl = getEl('tp-product-collection');
-        if (collectionEl && collectionSelect) {
-            const collectionText = collectionSelect.options[collectionSelect.selectedIndex]?.text;
-            collectionEl.textContent = (collectionText && collectionText !== 'No collection') ? collectionText : 'No collection';
+        const colSel = $('tpf-collection');
+        const colEl = $('tp-product-collection');
+        if (colEl && colSel) {
+            const txt = colSel.options[colSel.selectedIndex]?.text;
+            colEl.textContent = (txt && txt !== 'No collection') ? txt : 'No collection';
         }
 
         if (data.variant) {
@@ -305,31 +261,16 @@
         }
     }
 
-    function updateBuilderImages(frontSrc, backSrc) {
-        const imgFront = getEl('tp-product-img-front');
-        const imgBack = getEl('tp-product-img-back');
-        const wrapFront = getEl('tp-img-front');
-        const wrapBack = getEl('tp-img-back');
+    function updateBuilderImages(front, back) {
+        const imgF = $('tp-product-img-front');
+        const imgB = $('tp-product-img-back');
+        const wrapF = $('tp-img-front');
+        const wrapB = $('tp-img-back');
 
-        if (imgFront) {
-            imgFront.src = getImageUrl(frontSrc);
-            imgFront.style.display = '';
-            imgFront.onerror = function () {
-                this.style.display = 'none';
-                if (wrapFront) wrapFront.classList.add('tp-img-placeholder');
-            };
-        }
-        if (wrapFront) wrapFront.classList.remove('tp-img-placeholder');
-
-        if (imgBack) {
-            imgBack.src = getImageUrl(backSrc);
-            imgBack.style.display = '';
-            imgBack.onerror = function () {
-                this.style.display = 'none';
-                if (wrapBack) wrapBack.classList.add('tp-img-placeholder');
-            };
-        }
-        if (wrapBack) wrapBack.classList.remove('tp-img-placeholder');
+        if (imgF) { imgF.src = front; imgF.style.display = ''; imgF.onerror = function() { this.style.display = 'none'; wrapF?.classList.add('tp-img-placeholder'); }; }
+        if (wrapF) wrapF.classList.remove('tp-img-placeholder');
+        if (imgB) { imgB.src = back; imgB.style.display = ''; imgB.onerror = function() { this.style.display = 'none'; wrapB?.classList.add('tp-img-placeholder'); }; }
+        if (wrapB) wrapB.classList.remove('tp-img-placeholder');
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -337,89 +278,36 @@
        ═══════════════════════════════════════════════════════ */
 
     function showBuilderScreen() {
-        const intake = getEl('tp-intake-screen');
-        const builder = getEl('tp-builder-screen');
+        const intake = $('tp-intake-screen');
+        const builder = $('tp-builder-screen');
         if (intake) intake.style.display = 'none';
         if (builder) builder.style.display = 'block';
-        state.isBuilderOpen = true;
+        setState({ currentTab: 0, completedTabs: new Set() });
         switchTab(0);
-        updateProgress();
-        updateStepperButtons();
     }
 
     function showIntakeScreen() {
-        const builder = getEl('tp-builder-screen');
-        const intake = getEl('tp-intake-screen');
+        const builder = $('tp-builder-screen');
+        const intake = $('tp-intake-screen');
         if (builder) builder.style.display = 'none';
         if (intake) intake.style.display = 'block';
-        state.isBuilderOpen = false;
     }
 
     function closeTechPack() {
-        const screen = getEl('techpack-screen');
+        const screen = $('techpack-screen');
         if (screen) screen.style.display = 'none';
-        state.isBuilderOpen = false;
-        resetBuilder();
+        setState({ currentTab: 0, completedTabs: new Set(), selectedVariant: null, intakeData: null });
 
-        // Delegate to products-panel.js's closeTechPack if it's different
+        const form = $('tp-intake-form');
+        if (form) form.reset();
+        hideVariantSelector();
+
         if (typeof window.closeTechPack === 'function' && window.closeTechPack !== closeTechPack) {
             window.closeTechPack();
-        } else {
-            // Fallback
-            if (typeof window.showScreen === 'function') {
-                window.showScreen('products-main-screen');
-            }
+        } else if (typeof window.showScreen === 'function') {
+            window.showScreen('products-main-screen');
             history.pushState({ tab: 'products' }, '', '/dashboard/products');
         }
-    }
-
-    function openTechPack() {
-        const screen = getEl('techpack-screen');
-        if (screen) screen.style.display = 'block';
-        showIntakeScreen();
-    }
-
-    function resetBuilder() {
-        state.currentTab = 0;
-        state.completedTabs.clear();
-        state.selectedVariant = null;
-        state.intakeData = null;
-
-        if (els.intakeForm) {
-            els.intakeForm.reset();
-        }
-
-        // Reset category select
-        if (els.categorySelect) {
-            els.categorySelect.value = '';
-        }
-
-        // Reset type select and re-hide all options
-        if (els.typeSelect) {
-            els.typeSelect.value = '';
-            els.typeSelect.disabled = true;
-
-            const options = els.typeSelect.querySelectorAll('option');
-            options.forEach(opt => {
-                if (opt.value) {
-                    opt.style.display = 'none';
-                }
-            });
-        }
-
-        // Hide variant selector and clear grid
-        hideVariantSelector();
-        if (els.variantGrid) {
-            els.variantGrid.innerHTML = '';
-        }
-
-        // Clear error messages
-        if (els.variantError) {
-            els.variantError.style.display = 'none';
-        }
-
-        updateProgress();
-        updateStepperButtons();
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -427,64 +315,57 @@
        ═══════════════════════════════════════════════════════ */
 
     function switchTab(indexOrId) {
-        let index = typeof indexOrId === 'string' ? state.tabIds.indexOf(indexOrId) : indexOrId;
-        if (index < 0 || index >= state.totalTabs) return;
+        let index = typeof indexOrId === 'string' ? TAB_IDS.indexOf(indexOrId) : indexOrId;
+        if (index < 0 || index >= TOTAL_TABS) return;
 
-        state.currentTab = index;
+        setState({ currentTab: index });
+        const st = getState();
 
-        const tabButtons = getEls('.tp-tab');
-        const panels = getEls('.tp-panel');
-
-        tabButtons.forEach((btn, i) => {
+        $$('.tp-tab').forEach((btn, i) => {
             btn.classList.toggle('active', i === index);
-            btn.classList.toggle('completed', state.completedTabs.has(i));
+            btn.classList.toggle('completed', st.completedTabs.has(i));
         });
 
-        panels.forEach((panel, i) => {
+        $$('.tp-panel').forEach((panel, i) => {
             panel.classList.toggle('active', i === index);
         });
 
         updateProgress();
         updateStepperButtons();
-        notifyStepChange(index);
+
+        const mod = window['TPStep' + (index + 1)];
+        if (mod && typeof mod.init === 'function') mod.init();
     }
 
-    function stepTab(direction) {
-        const newIndex = state.currentTab + direction;
-        if (newIndex >= 0 && newIndex < state.totalTabs) {
-            if (direction > 0) {
-                state.completedTabs.add(state.currentTab);
-            }
-            switchTab(newIndex);
+    function stepTab(dir) {
+        const st = getState();
+        const next = st.currentTab + dir;
+        if (next < 0 || next >= TOTAL_TABS) return;
+        if (dir > 0) {
+            const completed = new Set(st.completedTabs);
+            completed.add(st.currentTab);
+            setState({ completedTabs: completed });
         }
+        switchTab(next);
     }
-
-    function notifyStepChange(index) {
-        const stepModule = window['TPStep' + (index + 1)];
-        if (stepModule && typeof stepModule.init === 'function') {
-            stepModule.init();
-        }
-    }
-
-    /* ═══════════════════════════════════════════════════════
-       PROGRESS & STEPPER
-       ═══════════════════════════════════════════════════════ */
 
     function updateProgress() {
-        const pct = Math.round(((state.currentTab + 1) / state.totalTabs) * 100);
-        const fill = getEl('tp-progress-fill');
-        const label = getEl('tp-progress-pct');
+        const st = getState();
+        const pct = Math.round(((st.currentTab + 1) / TOTAL_TABS) * 100);
+        const fill = $('tp-progress-fill');
+        const lbl = $('tp-progress-pct');
         if (fill) fill.style.width = pct + '%';
-        if (label) label.textContent = pct + '%';
+        if (lbl) lbl.textContent = pct + '%';
     }
 
     function updateStepperButtons() {
-        const prevBtn = getEl('tp-prev-btn');
-        const nextBtn = getEl('tp-next-btn');
-        if (prevBtn) prevBtn.disabled = state.currentTab === 0;
-        if (nextBtn) {
-            nextBtn.disabled = state.currentTab === state.totalTabs - 1;
-            nextBtn.textContent = state.currentTab === state.totalTabs - 1 ? 'Finish' : 'Next →';
+        const st = getState();
+        const prev = $('tp-prev-btn');
+        const next = $('tp-next-btn');
+        if (prev) prev.disabled = st.currentTab === 0;
+        if (next) {
+            next.disabled = st.currentTab === TOTAL_TABS - 1;
+            next.textContent = st.currentTab === TOTAL_TABS - 1 ? 'Finish' : 'Next →';
         }
     }
 
@@ -493,108 +374,100 @@
        ═══════════════════════════════════════════════════════ */
 
     function saveTechPack() {
-        for (let i = 0; i < state.totalTabs; i++) {
-            state.completedTabs.add(i);
-        }
+        const completed = new Set();
+        for (let i = 0; i < TOTAL_TABS; i++) completed.add(i);
+        setState({ completedTabs: completed });
 
-        getEls('.tp-tab').forEach((btn, i) => {
-            if (state.completedTabs.has(i)) btn.classList.add('completed');
+        $$('.tp-tab').forEach((btn, i) => {
+            if (completed.has(i)) btn.classList.add('completed');
         });
 
-        const payload = { intake: state.intakeData, steps: {} };
+        const payload = { intake: getState().intakeData, steps: {} };
         for (let i = 1; i <= 6; i++) {
-            const stepModule = window['TPStep' + i];
-            if (stepModule && typeof stepModule.getData === 'function') {
-                payload.steps['step' + i] = stepModule.getData();
-            }
+            const mod = window['TPStep' + i];
+            if (mod && typeof mod.getData === 'function') payload.steps['step' + i] = mod.getData();
         }
+        console.log('[TechPeck] Saving:', payload);
 
-        console.log('[TechPeck] Saving tech pack:', payload);
-
-        const saveBtn = getEl('tp-save-btn');
-        if (saveBtn) {
-            const originalText = saveBtn.textContent;
-            saveBtn.textContent = '✓ Saved';
-            saveBtn.disabled = true;
-            setTimeout(() => {
-                saveBtn.textContent = originalText;
-                saveBtn.disabled = false;
-            }, 2000);
+        const btn = $('tp-save-btn');
+        if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = '✓ Saved';
+            btn.disabled = true;
+            setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 2000);
         }
     }
 
     function cancelTechPack() {
-        if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
-            if (typeof window.backToChoice === 'function') {
-                window.backToChoice();
-            } else {
-                closeTechPack();
-            }
+        if (!confirm('Are you sure? All unsaved changes will be lost.')) return;
+        if (typeof window.backToChoice === 'function') {
+            window.backToChoice();
+        } else {
+            closeTechPack();
         }
     }
 
     /* ═══════════════════════════════════════════════════════
-       EVENT BINDING — use delegation where possible
+       EVENT BINDING — Delegation on document, survives Turbo
        ═══════════════════════════════════════════════════════ */
 
     function bindEvents() {
-        // Category → type filter
-        const categorySelect = getEl('tpf-category');
-        if (categorySelect) {
-            categorySelect.addEventListener('change', handleCategoryChange);
-        }
+        // Mark document as bound so we don't double-bind
+        if (document.body.dataset.techpeckEventsBound) return;
+        document.body.dataset.techpeckEventsBound = '1';
 
-        // Type → variant selector
-        const typeSelect = getEl('tpf-type');
-        if (typeSelect) {
-            typeSelect.addEventListener('change', handleTypeChange);
-        }
+        // Category change
+        document.addEventListener('change', e => {
+            if (e.target.id === 'tpf-category') handleCategoryChange();
+            if (e.target.id === 'tpf-type') handleTypeChange();
+        });
 
-        // Intake form submit
-        const intakeForm = getEl('tp-intake-form');
-        if (intakeForm) {
-            intakeForm.addEventListener('submit', submitTechPackIntake);
-        }
+        // Form submit
+        document.addEventListener('submit', e => {
+            if (e.target.id === 'tp-intake-form') submitTechPackIntake(e);
+        });
 
-        // Intake back button
-        const intakeBackBtn = getEl('tp-intake-back-btn');
-        if (intakeBackBtn) {
-            intakeBackBtn.addEventListener('click', cancelTechPackIntake);
-        }
+        // Click delegation for all techpack buttons
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('[id]');
+            if (!btn) return;
 
-        // Intake cancel button
-        const intakeCancelBtn = getEl('tp-intake-cancel-btn');
-        if (intakeCancelBtn) {
-            intakeCancelBtn.addEventListener('click', cancelTechPackIntake);
-        }
+            switch (btn.id) {
+                case 'tp-intake-back-btn':
+                case 'tp-intake-cancel-btn':
+                    e.preventDefault();
+                    cancelTechPackIntake();
+                    break;
+                case 'tp-builder-back-btn':
+                    e.preventDefault();
+                    showIntakeScreen();
+                    break;
+                case 'tp-cancel-btn':
+                    e.preventDefault();
+                    cancelTechPack();
+                    break;
+                case 'tp-prev-btn':
+                    e.preventDefault();
+                    stepTab(-1);
+                    break;
+                case 'tp-next-btn':
+                    e.preventDefault();
+                    stepTab(1);
+                    break;
+                case 'tp-save-btn':
+                    e.preventDefault();
+                    saveTechPack();
+                    break;
+            }
+        });
 
-        // Builder back button → goes back to intake form
-        const builderBackBtn = getEl('tp-builder-back-btn');
-        if (builderBackBtn) {
-            builderBackBtn.addEventListener('click', showIntakeScreen);
-        }
-
-        // Tab buttons — use event delegation on container
-        const tabsContainer = getEl('tp-tabs');
-        if (tabsContainer) {
-            tabsContainer.addEventListener('click', (e) => {
-                const btn = e.target.closest('.tp-tab');
-                if (!btn) return;
-                const index = parseInt(btn.dataset.tabIndex, 10);
-                if (!isNaN(index)) switchTab(index);
-            });
-        }
-
-        // Footer buttons
-        const cancelBtn = getEl('tp-cancel-btn');
-        const prevBtn = getEl('tp-prev-btn');
-        const nextBtn = getEl('tp-next-btn');
-        const saveBtn = getEl('tp-save-btn');
-
-        if (cancelBtn) cancelBtn.addEventListener('click', cancelTechPack);
-        if (prevBtn) prevBtn.addEventListener('click', () => stepTab(-1));
-        if (nextBtn) nextBtn.addEventListener('click', () => stepTab(1));
-        if (saveBtn) saveBtn.addEventListener('click', saveTechPack);
+        // Tab buttons — delegation on container
+        document.addEventListener('click', e => {
+            const tab = e.target.closest('.tp-tab');
+            if (!tab) return;
+            const idx = parseInt(tab.dataset.tabIndex, 10);
+            if (!isNaN(idx)) switchTab(idx);
+        });
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -604,24 +477,17 @@
     function init() {
         bindEvents();
 
-        // Expose ONLY the TechPeck namespace — NOT individual functions
-        // that collide with products-panel.js
+        // Expose namespace only
         window.TechPeck = {
-            open: openTechPack,
+            open: () => { const s = $('techpack-screen'); if (s) s.style.display = 'block'; },
             close: closeTechPack,
             switchTab: switchTab,
             stepTab: stepTab,
             save: saveTechPack,
-            getState: () => ({ ...state }),
-            getSelectedVariant: () => state.selectedVariant,
-            getIntakeData: () => state.intakeData
+            getState: getState
         };
 
-        // DO NOT re-expose these globally — products-panel.js already owns them:
-        // cancelTechPackIntake, submitTechPackIntake, closeTechPack, switchTab,
-        // stepTab, saveTechPack, cancelTechPack, handleCategoryChange
-
-        console.log('[TechPeck] Initialized (v2 — no collisions)');
+        console.log('[TechPeck] Initialized (v3 — Turbo-safe delegation)');
     }
 
     if (document.readyState === 'loading') {

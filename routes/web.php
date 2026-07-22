@@ -21,6 +21,7 @@ use App\Http\Controllers\Dashboard\ProductionController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Dashboard\ChatPanelController;
 use App\Http\Controllers\Faculty\ChatPanelController as FacultyChatPanelController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 
 
 /*
@@ -166,9 +167,13 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/forgot-password', function () {
-    return view('auth.forgot-password');
-})->middleware('guest')->name('password.request');
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
+    Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])->name('password.send-otp');
+    Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])->name('password.verify-otp');
+    Route::post('/forgot-password/resend-otp', [ForgotPasswordController::class, 'resendOtp'])->name('password.resend-otp');
+    Route::post('/forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->name('password.reset');
+});
 
 /*
 |--------------------------------------------------------------------------
