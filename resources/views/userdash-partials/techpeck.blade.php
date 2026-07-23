@@ -60,7 +60,6 @@
                             <option value="Longsleeve shirt" data-cat="Tops">Longsleeve shirt</option>
                             <option value="Hoodie" data-cat="Tops">Hoodie</option>
                             <option value="Polo" data-cat="Tops">Polo</option>
-                            <option value="Henly" data-cat="Tops">Henly</option>
                             <option value="Zip hoodie" data-cat="Tops">Zip hoodie</option>
                             <option value="Crew neck" data-cat="Tops">Crew neck</option>
                             <option value="Tank top" data-cat="Tops">Tank top</option>
@@ -68,6 +67,7 @@
                             <option value="Track suit" data-cat="Bottoms">Track suit</option>
                             <option value="Sweat shorts" data-cat="Bottoms">Sweat shorts</option>
                             <option value="Sweat pants" data-cat="Bottoms">Sweat pants</option>
+                            <option value="Joggers" data-cat="Bottoms">Joggers</option>
                             <option value="Other" data-cat="Tops">Other</option>
                             <option value="Other" data-cat="Bottoms">Other</option>
                         </select>
@@ -389,7 +389,7 @@
     width: 270px;
     height: auto;
     border-radius: 12px;
-    background: var(--bg);
+    background: #fff;
     border: 1px solid var(--border);
     overflow: hidden;
     position: relative;
@@ -407,8 +407,8 @@
 .tp-img-front img,
 .tp-img-back img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: 250px;
+    object-fit: contain;
 }
 .tp-img-placeholder::after {
     content: '';
@@ -1231,7 +1231,7 @@
 
 .tp-variant-img-wrap img {
     width: 100%;
-    height: 100%;
+    height: 250px;
     object-fit: contain;
     padding: 8px;
 }

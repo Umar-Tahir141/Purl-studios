@@ -50,30 +50,18 @@
         ],
         'Longsleeve shirt': [
             {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                key: 'longseleevefit',
+                name: 'Long Sleeve',
+                frontImg: '/images/longseleeves-front-techpeck.png',
+                backImg: '/images/longseleeves-back-techpeck.png'
             }
         ],
         'Hoodie': [
             {
                 key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                name: 'Hoodie',
+                frontImg: '/images/hoodie-front-techpeck.png',
+                backImg: '/images/hoodie-back-techpeck.png'
             }
         ],
         'Polo': [
@@ -84,27 +72,7 @@
                 backImg: '/images/polo-back-techpeck.png'
             }
         ],
-        'Henly': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
-            }
-        ],
         'Zip hoodie': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
             {
                 key: 'boxyfit',
                 name: 'Boxy',
@@ -171,29 +139,25 @@
         'Sweat shorts': [
             {
                 key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                name: 'Shorts',
+                frontImg: '/images/shorts-front-techpeck.png',
+                backImg: '/images/shorts-back-techpeck.png'
             }
         ],
         'Sweat pants': [
             {
                 key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
+                name: 'Sweatpants',
+                frontImg: '/images/sweatpants-front-techpeck.png',
+                backImg: '/images/sweatpants-back-techpeck.png'
+            }
+        ],
+        'Joggers': [
             {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                key: 'regularfit',
+                name: 'Regular',
+                frontImg: '/images/joggers-front-techpeck.png',
+                backImg: '/images/joggers-back-techpeck.png'
             }
         ],
         'Other': [
