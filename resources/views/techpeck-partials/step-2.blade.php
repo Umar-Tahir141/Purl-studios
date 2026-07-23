@@ -8,7 +8,8 @@
         src fallback) and swaps the measurement diagram + default
         size-chart values accordingly.
       - Renders a size-checkbox row so the user can pick which
-        sizes appear as table columns.
+        sizes appear as table columns, plus an "Add Size" input
+        so custom sizes (e.g. 3XL) can be added on the fly.
       - Renders an editable measurement table, with an inches/cm
         toggle (inches selected by default). All values are stored
         internally in inches and converted for display only, so
@@ -47,7 +48,7 @@
         <div class="tp-ms-sizes-wrap">
             <span class="tp-ms-sizes-label">Sizes</span>
             <div class="tp-ms-sizes" id="tp-ms-sizes">
-                {{-- Size checkboxes injected by JS --}}
+                {{-- Size checkboxes + Add Size input injected by JS --}}
             </div>
         </div>
 
@@ -178,6 +179,7 @@
 .tp-ms-sizes {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
 }
 .tp-ms-size-chip {
@@ -208,6 +210,83 @@
     width: 14px;
     height: 14px;
     cursor: pointer;
+}
+
+/* Remove ("×") button on custom size chips */
+.tp-ms-size-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 2px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(124, 58, 237, 0.12);
+    color: var(--purple-main);
+    font-size: 13px;
+    line-height: 1;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.tp-ms-size-remove:hover {
+    background: #c0233f;
+    color: #fff;
+}
+
+/* Add Size control — input + button, styled to sit inline
+   with the chips instead of looking like a stray browser form */
+.tp-ms-add-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 4px;
+}
+.tp-ms-add-size-input {
+    width: 84px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px dashed var(--border);
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.tp-ms-add-size-input::placeholder {
+    color: var(--text-light);
+    font-weight: 500;
+}
+.tp-ms-add-size-input:focus {
+    outline: none;
+    border-style: solid;
+    border-color: var(--purple-main);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+.tp-ms-add-size-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--purple-main);
+    background: transparent;
+    color: var(--purple-main);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tp-ms-add-size-btn:hover {
+    background: var(--purple-main);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
 }
 
 /* Table specifics */
@@ -260,6 +339,9 @@
     }
     .tp-ms-cell-input {
         width: 60px;
+    }
+    .tp-ms-add-size-input {
+        width: 70px;
     }
 }
 </style>

@@ -8,8 +8,8 @@
  * depends on that exact contract for every step module.
  *
  * Responsibilities:
- *   - Detect the selected product variant (Boxy / Regular) from
- *     the builder header, and load the matching default size
+ *   - Detect the selected product variant (Boxy / Regular / etc.)
+ *     from the builder header, and load the matching default size
  *     chart + measurement diagram.
  *   - Let the user pick which sizes are shown as table columns.
  *   - Let the user edit every cell.
@@ -24,6 +24,11 @@
     /* ═══════════════════════════════════════════════════════
        CONFIGURATION — Default size charts per variant
        All values are inches (matches the source spec sheets).
+
+       NOTE: joggers / sweatpants / shorts were supplied in cm —
+       they've been converted to inches here (rounded to 2
+       decimals) so every variant shares the same canonical
+       inches storage. Hoodie was already supplied in inches.
        ═══════════════════════════════════════════════════════ */
 
     const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -88,6 +93,80 @@
                 { key: 'neck_opening', label: 'Neck Opening', values: { XS: 7.09, S: 7.09, M: 7.09, L: 7.09, XL: 7.09, XXL: 7.09 } },
                 { key: 'front_panel_width_top', label: 'Front Panel Width Top', values: { XS: 5.51, S: 5.71, M: 5.91, L: 6.10, XL: 6.30, XXL: 6.50 } }
             ]
+        },
+        longseleevefit: {
+            label: 'Long Sleeve Fit',
+            image: '/images/longsleeve-measurement-techpeck.jpeg',
+            rows: [
+                { key: 'total_length', label: 'Total Length', values: { XS: 20.59, S: 26.38, M: 27.17, L: 27.95, XL: 28.74, XXL: 29.53 } },
+                { key: 'chest_width', label: 'Chest Width', values: { XS: 17.72, S: 18.90, M: 20.08, L: 21.26, XL: 22.44, XXL: 23.62 } },
+                { key: 'bottom_width', label: 'Bottom Width', values: { XS: 17.72, S: 18.90, M: 20.08, L: 21.26, XL: 22.44, XXL: 23.62 } },
+                { key: 'sleeve_length', label: 'Sleeve Length', values: { XS: 11.81, S: 12.60, M: 13.39, L: 14.17, XL: 14.96, XXL: 15.75 } },
+                { key: 'armhole', label: 'Armhole', values: { XS: 11.81, S: 12.40, M: 12.99, L: 13.58, XL: 14.17, XXL: 14.76 } },
+                { key: 'sleeve_opening', label: 'Sleeve Opening', values: { XS: 7.09, S: 7.28, M: 7.48, L: 7.68, XL: 7.87, XXL: 8.07 } },
+                { key: 'neck_rib_length', label: 'Neck Rib Length', values: { XS: 0.79, S: 0.79, M: 0.79, L: 0.79, XL: 0.79, XXL: 0.79 } },
+                { key: 'neck_opening', label: 'Neck Opening', values: { XS: 7.09, S: 7.09, M: 7.09, L: 7.09, XL: 7.09, XXL: 7.09 } },
+                { key: 'front_panel_width_top', label: 'Front Panel Width Top', values: { XS: 5.51, S: 5.71, M: 5.91, L: 6.10, XL: 6.30, XXL: 6.50 } }
+            ]
+        },
+        hoodiefit: {
+            label: 'Hoodie',
+            image: '/images/hoodie-measurement.png',
+            // Supplied in inches already — used as-is.
+            rows: [
+                { key: 'total_length', label: 'Total Length', values: { XS: 24.41, S: 25.20, M: 25.98, L: 26.77, XL: 27.56, XXL: 28.35 } },
+                { key: 'chest_width', label: 'Chest Width', values: { XS: 24.41, S: 25.20, M: 25.98, L: 26.77, XL: 27.56, XXL: 28.35 } },
+                { key: 'bottom_width_rib', label: 'Bottom Width Rib', values: { XS: 21.26, S: 22.05, M: 22.83, L: 23.62, XL: 24.41, XXL: 25.20 } },
+                { key: 'sleeve_length', label: 'Sleeve Length', values: { XS: 20.87, S: 21.26, M: 21.65, L: 22.05, XL: 22.44, XXL: 22.83 } },
+                { key: 'armhole', label: 'Armhole', values: { XS: 11.02, S: 11.42, M: 11.81, L: 12.20, XL: 12.60, XXL: 12.99 } },
+                { key: 'sleeve_opening', label: 'Sleeve Opening', values: { XS: 4.53, S: 4.72, M: 4.92, L: 5.12, XL: 5.31, XXL: 5.51 } },
+                { key: 'sleeve_opening_rib', label: 'Sleeve Opening Rib', values: { XS: 4.13, S: 4.33, M: 4.53, L: 4.72, XL: 4.92, XXL: 5.12 } },
+                { key: 'rib_length', label: 'Rib Length', values: { XS: 2.36, S: 2.36, M: 2.36, L: 2.36, XL: 2.36, XXL: 2.36 } },
+                { key: 'neck_opening', label: 'Neck Opening', values: { XS: 10.24, S: 10.63, M: 11.02, L: 11.42, XL: 11.81, XXL: 12.20 } },
+                { key: 'shoulder_to_shoulder', label: 'Shoulder-to-Shoulder', values: { XS: 23.23, S: 24.02, M: 24.80, L: 25.59, XL: 26.38, XXL: 27.17 } }
+            ]
+        },
+        sweatpantsfit: {
+            label: 'Sweatpants',
+            image: '/images/sweatpants-measurements.png',
+            // Source spec sheet supplied values in cm — converted to
+            // inches (rounded to 2 decimals) to match canonical storage.
+            rows: [
+                { key: 'total_length', label: 'Total Length (incl. Waistband)', values: { XS: 37.01, S: 38.19, M: 39.37, L: 40.55, XL: 41.73, XXL: 42.91 } },
+                { key: 'waistband_relaxed', label: 'Waistband Relaxed', values: { XS: 11.42, S: 12.60, M: 13.78, L: 14.96, XL: 16.14, XXL: 17.32 } },
+                { key: 'waistband_stretched', label: 'Waistband Stretched', values: { XS: 15.75, S: 16.93, M: 18.11, L: 19.29, XL: 20.47, XXL: 21.65 } },
+                { key: 'thigh_width', label: 'Thigh Width', values: { XS: 10.24, S: 11.02, M: 11.81, L: 12.60, XL: 13.39, XXL: 14.17 } },
+                { key: 'leg_opening', label: 'Leg Opening', values: { XS: 7.87, S: 8.66, M: 9.45, L: 10.24, XL: 11.02, XXL: 11.81 } },
+                { key: 'waistband_height', label: 'Waistband Height', values: { XS: 1.97, S: 1.97, M: 1.97, L: 1.97, XL: 1.97, XXL: 1.97 } }
+            ]
+        },
+        joggersfit: {
+            label: 'Joggers',
+            image: '/images/joggers-measurements.png',
+            // Source spec sheet supplied values in cm — converted to
+            // inches (rounded to 2 decimals) to match canonical storage.
+            rows: [
+                { key: 'total_length', label: 'Total Length (incl. Waistband)', values: { XS: 37.01, S: 38.19, M: 39.37, L: 40.55, XL: 41.73, XXL: 42.91 } },
+                { key: 'waistband_relaxed', label: 'Waistband Relaxed', values: { XS: 11.42, S: 12.60, M: 13.78, L: 14.96, XL: 16.14, XXL: 17.32 } },
+                { key: 'waistband_stretched', label: 'Waistband Stretched', values: { XS: 15.75, S: 16.93, M: 18.11, L: 19.29, XL: 20.47, XXL: 21.65 } },
+                { key: 'thigh_width', label: 'Thigh Width', values: { XS: 10.24, S: 11.02, M: 11.81, L: 12.60, XL: 13.39, XXL: 14.17 } },
+                { key: 'leg_opening', label: 'Leg Opening', values: { XS: 7.87, S: 8.66, M: 9.45, L: 10.24, XL: 11.02, XXL: 11.81 } },
+                { key: 'waistband_height', label: 'Waistband Height', values: { XS: 1.97, S: 1.97, M: 1.97, L: 1.97, XL: 1.97, XXL: 1.97 } }
+            ]
+        },
+        shortsfit: {
+            label: 'Sweat Shorts',
+            image: '/images/shorts-measurements.png',
+            // Source spec sheet supplied values in cm — converted to
+            // inches (rounded to 2 decimals) to match canonical storage.
+            rows: [
+                { key: 'total_length', label: 'Total Length (incl. Waistband)', values: { XS: 16.54, S: 17.32, M: 18.11, L: 18.90, XL: 19.69, XXL: 20.47 } },
+                { key: 'waistband_relaxed', label: 'Waistband Relaxed', values: { XS: 11.42, S: 12.60, M: 13.78, L: 14.96, XL: 16.14, XXL: 17.32 } },
+                { key: 'waistband_stretched', label: 'Waistband Stretched', values: { XS: 15.75, S: 16.93, M: 18.11, L: 19.29, XL: 20.47, XXL: 21.65 } },
+                { key: 'thigh_width', label: 'Thigh Width', values: { XS: 10.24, S: 11.02, M: 11.81, L: 12.60, XL: 13.39, XXL: 14.17 } },
+                { key: 'leg_opening', label: 'Leg Opening', values: { XS: 7.87, S: 8.66, M: 9.45, L: 10.24, XL: 11.02, XXL: 11.81 } },
+                { key: 'waistband_height', label: 'Waistband Height', values: { XS: 1.77, S: 1.77, M: 1.77, L: 1.77, XL: 1.77, XXL: 1.77 } }
+            ]
         }
     };
 
@@ -101,6 +180,7 @@
     const state = {
         variantKey: null,
         unit: 'in', // 'in' | 'cm' — inches is the default per spec
+        allSizes: SIZES.slice(),   // base sizes + any custom sizes the user has added
         selectedSizes: new Set(SIZES),
         rows: [],   // working copy of the active variant's rows (canonical inches)
         eventsBound: false
@@ -156,7 +236,7 @@
     /**
      * Converts a 0-based row index into a spreadsheet-style letter
      * label: 0→A, 1→B, ... 25→Z, 26→AA, 27→AB, etc. Rows only go up
-     * to 9 today, but this stays correct if more are added later.
+     * to 10 today, but this stays correct if more are added later.
      */
     function letterForIndex(index) {
         let n = index + 1;
@@ -181,6 +261,11 @@
         if (text.includes('boxy')) return 'boxyfit';
         if (text.includes('raglan') || text.includes('raglon')) return 'raglonfit';
         if (text.includes('polo')) return 'polofit';
+        if (text.includes('longseleeve')) return 'longseleevefit';
+        if (text.includes('hoodie')) return 'hoodiefit';
+        if (text.includes('sweatpant')) return 'sweatpantsfit';
+        if (text.includes('jogger')) return 'joggersfit';
+        if (text.includes('short')) return 'shortsfit';
         if (text.includes('regular')) return 'regularfit';
 
         const imgEl = document.getElementById('tp-product-img-front');
@@ -188,6 +273,11 @@
         if (src.includes('boxy')) return 'boxyfit';
         if (src.includes('raglan') || src.includes('raglon')) return 'raglonfit';
         if (src.includes('polo')) return 'polofit';
+        if (src.includes('longseleeve')) return 'longseleevefit';
+        if (src.includes('hoodie')) return 'hoodiefit';
+        if (src.includes('sweatpant')) return 'sweatpantsfit';
+        if (src.includes('jogger')) return 'joggersfit';
+        if (src.includes('short')) return 'shortsfit';
         if (src.includes('regular')) return 'regularfit';
 
         return DEFAULT_VARIANT_KEY;
@@ -223,16 +313,30 @@
     function renderSizeCheckboxes() {
         if (!els.sizesWrap) return;
 
-        els.sizesWrap.innerHTML = SIZES.map(size => {
-            const id = 'tp-ms-size-' + size.toLowerCase();
+        const chipsHtml = state.allSizes.map(size => {
+            const id = 'tp-ms-size-' + size.toLowerCase().replace(/[^a-z0-9]/g, '');
             const checked = state.selectedSizes.has(size);
+            const isCustom = !SIZES.includes(size);
+            const removeBtn = isCustom
+                ? `<button type="button" class="tp-ms-size-remove" data-size="${size}" title="Remove ${size}">&times;</button>`
+                : '';
             return `
                 <label class="tp-ms-size-chip${checked ? ' checked' : ''}" for="${id}">
                     <input type="checkbox" id="${id}" value="${size}" ${checked ? 'checked' : ''}>
                     <span>${size}</span>
+                    ${removeBtn}
                 </label>
             `;
         }).join('');
+
+        const addHtml = `
+            <div class="tp-ms-add-size">
+                <input type="text" id="tp-ms-add-size-input" class="tp-ms-add-size-input" placeholder="e.g. XXXL" maxlength="10">
+                <button type="button" id="tp-ms-add-size-btn" class="tp-ms-add-size-btn">+ Add Size</button>
+            </div>
+        `;
+
+        els.sizesWrap.innerHTML = chipsHtml + addHtml;
 
         els.sizesWrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
             cb.addEventListener('change', function () {
@@ -246,10 +350,78 @@
                 renderTable();
             });
         });
+
+        els.sizesWrap.querySelectorAll('.tp-ms-size-remove').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                handleRemoveSize(this.dataset.size);
+            });
+        });
+
+        const addInput = document.getElementById('tp-ms-add-size-input');
+        const addBtn = document.getElementById('tp-ms-add-size-btn');
+        if (addInput && addBtn) {
+            addBtn.addEventListener('click', () => handleAddSize(addInput));
+            addInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddSize(addInput);
+                }
+            });
+        }
+    }
+
+    /**
+     * Adds a user-defined size (e.g. "3XL"). It's appended to
+     * allSizes, auto-selected so it shows up as a table column
+     * immediately, and every existing row gets a 0.00 placeholder
+     * value for it so the user can fill it in.
+     */
+    function handleAddSize(inputEl) {
+        const raw = inputEl.value.trim();
+        if (!raw) return;
+
+        const size = raw.toUpperCase();
+
+        if (state.allSizes.includes(size)) {
+            // Already exists — just make sure it's checked/visible.
+            state.selectedSizes.add(size);
+            inputEl.value = '';
+            renderSizeCheckboxes();
+            renderTable();
+            return;
+        }
+
+        state.allSizes.push(size);
+        state.selectedSizes.add(size);
+
+        state.rows.forEach(row => {
+            row.values[size] = 0;
+        });
+
+        inputEl.value = '';
+        renderSizeCheckboxes();
+        renderTable();
+    }
+
+    /**
+     * Removes a custom size the user added (base sizes XS–XXL
+     * can't be removed this way — no remove button is rendered
+     * for them).
+     */
+    function handleRemoveSize(size) {
+        state.allSizes = state.allSizes.filter(s => s !== size);
+        state.selectedSizes.delete(size);
+        state.rows.forEach(row => {
+            delete row.values[size];
+        });
+        renderSizeCheckboxes();
+        renderTable();
     }
 
     function visibleSizes() {
-        return SIZES.filter(s => state.selectedSizes.has(s));
+        return state.allSizes.filter(s => state.selectedSizes.has(s));
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -334,6 +506,7 @@
         const set = MEASUREMENT_SETS[variantKey] || MEASUREMENT_SETS[DEFAULT_VARIANT_KEY];
         state.variantKey = MEASUREMENT_SETS[variantKey] ? variantKey : DEFAULT_VARIANT_KEY;
         state.rows = cloneRows(set.rows);
+        state.allSizes = SIZES.slice();
         state.selectedSizes = new Set(SIZES);
 
         updateImage(set.image, set.label);
