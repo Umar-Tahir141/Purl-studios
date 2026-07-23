@@ -64,28 +64,51 @@ let isLoadingOlder = false;
         return `<div class="chat-avatar">${escHtmlChat(c.display_initials)}</div>`;
     }
 
-    // ── CONVERSATION LIST ──────────────────────────────────────────────────
-    async function loadConversationList() {
-        const url = isFaculty ? '/faculty/chat/queue' : '/chat/conversations';
-        const data = await chatApi(url);
-        if (!data.success) return;
+    function updateChatTabBadge(count) {
+    const badgeId = isFaculty ? 'facultyChatBadge' : 'userChatBadge';
+    const badge = document.getElementById(badgeId);
+    if (!badge) return;
+    if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : String(count);
+        badge.style.display = 'inline-flex';
+    } else {
+        badge.textContent = '0';
+        badge.style.display = 'none';
+    }
+}
 
-        if (isFaculty) {
-            renderFacultyLists(data.unassigned, data.mine);
-        } else {
-            renderCustomerList(data.conversations);
-            if (data.conversations.length === 0) {
-                const started = await chatApi('/chat/start', 'POST');
-                if (started.success) {
-                    conversationsCache[started.conversation.id] = started.conversation;
-                    renderCustomerList([started.conversation]);
-                    openConversation(started.conversation.id);
-                }
-            } else if (!currentConversationId) {
-                openConversation(data.conversations[0].id);
+async function fetchInitialUnreadBadge() {
+    const data = await chatApi('/chat/unread-count');
+    if (data.success) updateChatTabBadge(data.unread_conversations);
+}
+
+    // ── CONVERSATION LIST ──────────────────────────────────────────────────
+   async function loadConversationList() {
+    const url = isFaculty ? '/faculty/chat/queue' : '/chat/conversations';
+    const data = await chatApi(url);
+    if (!data.success) return;
+
+    if (isFaculty) {
+        renderFacultyLists(data.unassigned, data.mine);
+        const badgeCount = [...data.unassigned, ...data.mine].filter(c => c.unread_count > 0).length;
+        updateChatTabBadge(badgeCount);
+    } else {
+        renderCustomerList(data.conversations);
+        const badgeCount = data.conversations.filter(c => c.unread_count > 0).length;
+        updateChatTabBadge(badgeCount);
+
+        if (data.conversations.length === 0) {
+            const started = await chatApi('/chat/start', 'POST');
+            if (started.success) {
+                conversationsCache[started.conversation.id] = started.conversation;
+                renderCustomerList([started.conversation]);
+                openConversation(started.conversation.id);
             }
+        } else if (!currentConversationId) {
+            openConversation(data.conversations[0].id);
         }
     }
+}
 
     function refreshList() {
         loadConversationList();
@@ -287,13 +310,14 @@ let isLoadingOlder = false;
         const canType = isOpen && !awaitingAgent;
 
         if (statusEl) statusEl.style.display = isOpen ? 'flex' : 'none';
-        if (closeBtn) closeBtn.style.display = isOpen ? 'inline-flex' : 'none';
+               // Only faculty can close/delete conversations
+        if (closeBtn) closeBtn.style.display = (isOpen && isFaculty) ? 'inline-flex' : 'none';
         if (reopenBtn) {
             reopenBtn.style.display = isOpen ? 'none' : 'inline-flex';
             reopenBtn.dataset.convId = c.id;
         }
         if (deleteBtn) {
-            deleteBtn.style.display = 'inline-flex';
+            deleteBtn.style.display = isFaculty ? 'inline-flex' : 'none';
             deleteBtn.dataset.convId = c.id;
         }
 
@@ -471,9 +495,15 @@ function bindMessagesScroll() {
     async function closeConversation() {
         if (!currentConversationId) return;
         if (!confirm('Close this conversation? This cannot be undone.')) return;
-        const data = await chatApi(`/chat/conversations/${currentConversationId}/close`, 'POST');
+        
+        const url = isFaculty 
+            ? `/faculty/chat/conversations/${currentConversationId}/close` 
+            : `/chat/conversations/${currentConversationId}/close`;
+        const data = await chatApi(url, 'POST');
+        
         if (data.success) loadConversationList();
     }
+
 
     async function reopenConversation(btnEl) {
         const id = btnEl?.dataset?.convId || currentConversationId;
@@ -490,9 +520,14 @@ function bindMessagesScroll() {
     }
 
     // ── DELETE CONVERSATION ─────────────────────────────────────────────────
-    async function deleteFromList(id) {
+      async function deleteFromList(id) {
         if (!confirm('Delete this conversation permanently? This cannot be undone.')) return;
-        const data = await chatApi(`/chat/conversations/${id}`, 'DELETE');
+        
+        const url = isFaculty 
+            ? `/faculty/chat/conversations/${id}` 
+            : `/chat/conversations/${id}`;
+        const data = await chatApi(url, 'DELETE');
+        
         if (data.success) {
             if (Number(id) === currentConversationId) {
                 currentConversationId = null;
@@ -565,6 +600,15 @@ function bindMessagesScroll() {
         }
         currentPresenceChannel = null;
     }
+
+    function leaveChatTab() {
+    if (currentConversationId) {
+        unsubscribeConversation();
+        currentConversationId = null;
+    }
+    toggleEmptyState(true);
+    document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
+}
 
     function updatePeerPresence(hereUsers, singleUser, joined) {
         const dot = document.getElementById('chatPeerStatusDot');
@@ -696,6 +740,22 @@ function bindMessagesScroll() {
         setTimeout(tryStart, document.getElementById('chatList') ? 0 : 500);
     }
 
+    // ── FACULTY: start / open a product-linked chat ─────────────────────────
+async function facultyStartProductChat(productId) {
+    const chatTab = document.querySelector('.nav-item[data-tab="chat"]');
+    if (chatTab) chatTab.click();
+
+    const tryStart = async () => {
+const data = await chatApi(`/faculty/chat/start/product/${productId}`, 'POST');        if (data.success) {
+            await loadConversationList();
+            openConversation(data.conversation.id);
+        } else {
+            alert(data.message || 'Could not open conversation.');
+        }
+    };
+    setTimeout(tryStart, document.getElementById('chatList') ? 0 : 500);
+}
+
     // ── INIT — bound once per frame load ─────────────────────────────────
     function bindChatControls() {
         const sendBtn = document.getElementById('chatSendBtn');
@@ -757,8 +817,7 @@ function bindMessagesScroll() {
         
 
         setupDropZone();
-        setupDropZone();
-bindMessagesScroll(); // ← ADD
+        bindMessagesScroll(); // ← ADD
 
         if (!window._chatDocClickBound) {
             window._chatDocClickBound = true;
@@ -806,9 +865,16 @@ bindMessagesScroll(); // ← ADD
         }
     });
 
+    document.addEventListener('DOMContentLoaded', () => {
+    initPersonalChannel();
+    fetchInitialUnreadBadge();
+});
+
     window.ChatApp = {
-        openConversation, assignToMe, removePendingFile, insertEmoji, startProductChat,
-        refreshList, reopenConversation, deleteFromList,
-    };
+    openConversation, assignToMe, removePendingFile, insertEmoji, startProductChat,facultyStartProductChat,
+    refreshList, reopenConversation, deleteFromList, leaveChatTab,
+};
 })();
+
+
 

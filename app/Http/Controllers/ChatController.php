@@ -423,4 +423,70 @@ private function pingParticipants(Conversation $conversation): void
         event(new ConversationUpdated($conversation->agent_id, $conversation->id));
     }
 }
+
+// ── UNREAD CONVERSATION COUNT (for the Chat tab sidebar badge) ─────────
+public function unreadCount()
+{
+    $user = Auth::user();
+
+    if ($this->isFaculty()) {
+        $conversations = Conversation::where(function ($q) use ($user) {
+            $q->where(function ($qq) {
+                $qq->whereNull('agent_id')->where('status', 'open');
+            })->orWhere('agent_id', $user->id);
+        })->get();
+    } else {
+        $conversations = Conversation::where('user_id', $user->id)->get();
+    }
+
+    $count = $conversations->filter(fn ($c) => $c->unreadCountFor($user) > 0)->count();
+
+    return response()->json(['success' => true, 'unread_conversations' => $count]);
+}
+
+// ── FACULTY: start (or open) a conversation about a specific product ───
+public function facultyStartForProduct(Product $product)
+{
+    abort_unless($this->isFaculty(), 403);
+
+    // If an open conversation for this product already exists, just return it
+    $conversation = Conversation::where('product_id', $product->id)
+        ->where('user_id', $product->user_id)
+        ->where('status', 'open')
+        ->latest()
+        ->first();
+
+    if (!$conversation) {
+        $conversation = Conversation::create([
+            'user_id'    => $product->user_id,
+            'product_id' => $product->id,
+            'subject'    => $product->name,
+            'status'     => 'open',
+            'agent_id'   => Auth::id(), // auto-assign to the agent who clicked
+        ]);
+
+        $welcome = Message::create([
+            'conversation_id' => $conversation->id,
+            'sender_id'       => Auth::id(),
+            'sender_type'     => 'system',
+            'body'            => "An agent has started a conversation about \"{$product->name}\".",
+            'type'            => 'system',
+        ]);
+
+        $conversation->update([
+            'last_message_id' => $welcome->id,
+            'last_message_at' => $welcome->created_at,
+        ]);
+
+        event(new ChatMessageSent($welcome));
+        event(new ConversationAssigned($conversation));
+        $this->pingParticipants($conversation);
+    }
+
+    return response()->json([
+        'success'      => true,
+        'conversation' => $conversation->toSummaryArray(Auth::user()),
+    ]);
+}
+
 }

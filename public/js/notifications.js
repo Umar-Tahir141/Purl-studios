@@ -11,7 +11,6 @@ async function fetchNotifications() {
         const data = await res.json();
         renderNotifDropdown(data.notifications);
         setNotifUnread(data.unread_count);
-        // NEW: Initialize tab badges on first load
         if (data.badge_counts) updateTabBadges(data.badge_counts);
         _notifLoaded = true;
     } catch (e) {
@@ -199,9 +198,6 @@ function escNotif(str) {
 
 let _tabBadgeCounts = { billing: 0, sampling: 0, production: 0 };
 
-/**
- * Update the visual badge dots on sidebar nav items
- */
 function updateTabBadges(counts) {
     _tabBadgeCounts = counts || _tabBadgeCounts;
 
@@ -218,7 +214,7 @@ function updateTabBadges(counts) {
             badge.style.display = 'inline-flex';
             badge.style.alignItems = 'center';
             badge.style.justifyContent = 'center';
-            
+
             if (count > 1) {
                 badge.textContent = count > 99 ? '99+' : String(count);
                 badge.className = 'tab-badge-count';
@@ -234,9 +230,6 @@ function updateTabBadges(counts) {
     });
 }
 
-/**
- * Tell backend this tab's badges have been seen
- */
 async function markTabSeen(tab) {
     if (!_tabBadgeCounts[tab]) return;
 
@@ -260,9 +253,6 @@ async function markTabSeen(tab) {
     }
 }
 
-/**
- * Fetch initial badge counts on page load
- */
 function initTabBadges() {
     fetch('/notifications', { headers: { Accept: 'application/json' } })
         .then(r => r.json())
@@ -282,16 +272,14 @@ function initNotificationChannel() {
         console.warn('[Notification] Echo or currentUserId not available');
         return;
     }
-    
+
     window.Echo.private(`notifications.${window.currentUserId}`)
         .listen('.notification.created', (e) => {
             console.log('[Notification] Received:', e);
-            
-            // Bell icon
+
             setNotifUnread(e.unread_count);
             prependNotification(e.notification);
-            
-            // Tab badges (NEW)
+
             if (e.badge_counts) {
                 console.log('[TabBadge] Live update:', e.badge_counts);
                 updateTabBadges(e.badge_counts);
@@ -301,8 +289,8 @@ function initNotificationChannel() {
 
 document.addEventListener('DOMContentLoaded', () => {
     initNotificationChannel();
-    initTabBadges();  // ← NEW: also init tab badges on load
-    
+    initTabBadges();
+
     fetch('/notifications', { headers: { Accept: 'application/json' } })
         .then(r => r.json())
         .then(d => setNotifUnread(d.unread_count))
@@ -326,8 +314,7 @@ async function deleteNotification(id, btn) {
         if (data.success) {
             item.remove();
             setNotifUnread(data.unread_count);
-            
-            // NEW: Update tab badges too
+
             if (data.badge_counts) updateTabBadges(data.badge_counts);
 
             const list = document.getElementById('notifList');
@@ -344,24 +331,28 @@ async function deleteNotification(id, btn) {
     }
 }
 
-/* ── Hook into activateTab ─────────────────────────────────────────────── */
-
-// Wait for activateTab to exist, then wrap it
+/* ── Hook into activateTab (USER dashboard only) ─────────────────────────
+   The faculty dashboard does NOT use this hook — it calls markTabSeen()
+   explicitly from inside its own activateFacultyTab() function, defined in
+   facultydash.blade.php's inline script. Do not redefine activateFacultyTab
+   in this file — it depends on facultyTitles/FACULTY_TAB_LOADERS, which only
+   exist in that blade's scope, and duplicating it here previously clobbered
+   this hook entirely.
+   ─────────────────────────────────────────────────────────────────────── */
 (function hookActivateTab() {
     if (typeof activateTab !== 'function') {
         setTimeout(hookActivateTab, 50);
         return;
     }
-    
+
     const _orig = activateTab;
     window.activateTab = function(tab, options = {}) {
         const result = _orig(tab, options);
-        
-        // Auto-clear tab badge when user visits these tabs
+
         if (['billing', 'sampling', 'production'].includes(tab)) {
             markTabSeen(tab);
         }
-        
+
         return result;
     };
     console.log('[TabBadge] activateTab hooked');

@@ -416,27 +416,41 @@ Route::middleware(['auth', 'role:faculty', 'account.active'])->group(function ()
 });
 
 
-// CHAT ROUTES
+/* ═══════════════════════════════════════════════════════════════
+   CUSTOMER CHAT ROUTES  (any authenticated user)
+   ═══════════════════════════════════════════════════════════════ */
+Route::middleware(['auth', 'account.active'])
+    ->prefix('chat')
+    ->name('chat.')
+    ->group(function () {
+        Route::get('/conversations', [ChatController::class, 'index'])->name('index');
+        Route::get('/conversations/{conversation}', [ChatController::class, 'show'])->name('show');
+        Route::post('/start', [ChatController::class, 'start'])->name('start');
+        Route::post('/start/product/{product}', [ChatController::class, 'startForProduct'])->name('start.product');
+        Route::post('/conversations/{conversation}/messages', [ChatController::class, 'sendMessage'])->name('messages.store');
+        Route::post('/conversations/{conversation}/read', [ChatController::class, 'markRead'])->name('read');
+        Route::post('/conversations/{conversation}/reopen', [ChatController::class, 'reopen'])->name('reopen');
+        Route::get('/unread-count', [ChatController::class, 'unreadCount'])->name('unread-count');
+    });
 
-Route::middleware(['auth', 'account.active'])->prefix('chat')->name('chat.')->group(function () {
-    Route::get('/conversations', [ChatController::class, 'index'])->name('index');
-    Route::get('/conversations/{conversation}', [ChatController::class, 'show'])->name('show');
-    Route::delete('/conversations/{conversation}', [ChatController::class, 'destroy'])->name('destroy'); // ← ADD
-    Route::post('/start', [ChatController::class, 'start'])->name('start');
-    Route::post('/start/product/{product}', [ChatController::class, 'startForProduct'])->name('start.product');
-    Route::post('/conversations/{conversation}/messages', [ChatController::class, 'sendMessage'])->name('messages.store');
-    Route::post('/conversations/{conversation}/read', [ChatController::class, 'markRead'])->name('read');
-    Route::post('/conversations/{conversation}/close', [ChatController::class, 'close'])->name('close');
-    Route::post('/conversations/{conversation}/reopen', [ChatController::class, 'reopen'])->name('reopen');
-});
+/* ═══════════════════════════════════════════════════════════════
+   FACULTY-ONLY CHAT ROUTES
+   ═══════════════════════════════════════════════════════════════ */
+Route::middleware(['auth', 'role:faculty', 'account.active'])
+    ->prefix('faculty/chat')
+    ->name('faculty.chat.')
+    ->group(function () {
+        Route::get('/queue', [ChatController::class, 'queue'])->name('queue');
+        Route::get('/search', [ChatController::class, 'search'])->name('search');
+        Route::post('/conversations/{conversation}/assign', [ChatController::class, 'assign'])->name('assign');
+        Route::post('/start/product/{product}', [ChatController::class, 'facultyStartForProduct'])->name('start.product');
 
-Route::middleware(['auth', 'role:faculty', 'account.active'])->prefix('faculty/chat')->name('faculty.chat.')->group(function () {
-    Route::get('/queue', [ChatController::class, 'queue'])->name('queue');
-    Route::get('/search', [ChatController::class, 'search'])->name('search');
-    Route::post('/conversations/{conversation}/assign', [ChatController::class, 'assign'])->name('assign');
-});
+        // MOVED HERE — faculty only
+        Route::delete('/conversations/{conversation}', [ChatController::class, 'destroy'])->name('destroy');
+        Route::post('/conversations/{conversation}/close', [ChatController::class, 'close'])->name('close');
+    });
 
-// FACULTY CHAT PANEL ROUTE
+// FACULTY CHAT PANEL ROUTE (Turbo frame content)
 Route::middleware(['auth', 'role:faculty', 'account.active'])
     ->get('/faculty/dashboard/chat', [FacultyChatPanelController::class, 'index'])
     ->name('faculty.dashboard.chat');

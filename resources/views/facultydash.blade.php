@@ -52,20 +52,23 @@
             <span class="nav-item-label">Products</span>
         </button>
 
-        <button class="nav-item" data-tab="billing" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/></svg>
-            <span class="nav-item-label">Billing</span>
-        </button>
+       <button class="nav-item" data-tab="billing" onclick="closeSidebar()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/></svg>
+    <span class="nav-item-label">Billing</span>
+    <span class="tab-badge" id="badge-billing" style="display:none;"></span>
+</button>
 
         <button class="nav-item" data-tab="sampling" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-            <span class="nav-item-label">Sampling</span>
-        </button>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    <span class="nav-item-label">Sampling</span>
+    <span class="tab-badge" id="badge-sampling" style="display:none;"></span>
+</button>
 
         <button class="nav-item" data-tab="production" onclick="closeSidebar()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-            <span class="nav-item-label">Production</span>
-        </button>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+    <span class="nav-item-label">Production</span>
+    <span class="tab-badge" id="badge-production" style="display:none;"></span>
+</button>
 
         <button class="nav-item" data-tab="chat" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -276,6 +279,12 @@ function activateFacultyTab(tab, { persist = true, updateUrl = true } = {}) {
         }
     }
 
+    if (previousActive && previousActive.id === 'panel-chat' && tab !== 'chat') {
+        if (window.ChatApp && typeof window.ChatApp.leaveChatTab === 'function') {
+            window.ChatApp.leaveChatTab();
+        }
+    }
+
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     const panel = document.getElementById('panel-' + tab);
     if (panel) panel.classList.add('active');
@@ -289,6 +298,10 @@ function activateFacultyTab(tab, { persist = true, updateUrl = true } = {}) {
     if (updateUrl) {
         const url = tab === 'dashboard' ? "{{ route('faculty.dashboard') }}" : `/faculty/dashboard/tab/${tab}`;
         history.pushState({ tab }, '', url);
+    }
+
+    if (['billing', 'sampling', 'production'].includes(tab) && typeof markTabSeen === 'function') {
+        markTabSeen(tab);
     }
 }
 

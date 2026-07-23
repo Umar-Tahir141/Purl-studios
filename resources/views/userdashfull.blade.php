@@ -414,9 +414,17 @@ function activateTab(tab, { persist = true, updateUrl = true } = {}) {
     const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
     if (!btn) return;
 
+    const previousActive = document.querySelector('.panel.active');
+
     document.querySelectorAll('.nav-item')
         .forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+
+    if (previousActive && previousActive.id === 'panel-chat' && tab !== 'chat') {
+        if (window.ChatApp && typeof window.ChatApp.leaveChatTab === 'function') {
+            window.ChatApp.leaveChatTab();
+        }
+    }
 
     document.querySelectorAll('.panel')
         .forEach(p => p.classList.remove('active'));
