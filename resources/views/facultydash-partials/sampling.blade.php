@@ -90,6 +90,20 @@
     #panel-sampling .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 }
 
+.product-card:hover .product-card-actions { opacity: 1; transform: translateY(0); }
+
+.product-action-btn.chat {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--border, #e5e7eb);
+    color: var(--purple-main, #7c3aed);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: background .15s, transform .12s;
+}
+.product-action-btn.chat:hover { background: var(--purple-main, #7c3aed); color: #fff; transform: scale(1.06); }
+
 
 
 

@@ -5,6 +5,13 @@
      data-production-status="{{ $product->production_status ?? 'material_procurement' }}">
 
     <div class="product-card-actions">
+        {{-- NEW: Chat button --}}
+    <button type="button" class="product-action-btn chat" title="Chat with customer"
+            onclick="event.stopPropagation(); ChatApp.facultyStartProductChat({{ $product->id }})">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+    </button>
         <button class="product-action-btn edit" title="View" onclick="event.stopPropagation(); openFacultyViewProduct({{ $product->id }})">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
