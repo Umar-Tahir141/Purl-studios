@@ -19,6 +19,9 @@ use App\Http\Controllers\Dashboard\SamplingController;
 use App\Http\Controllers\Dashboard\ProductionQuoteController;
 use App\Http\Controllers\Dashboard\ProductionController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\Dashboard\ChatPanelController;
+use App\Http\Controllers\Faculty\ChatPanelController as FacultyChatPanelController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 
 
 /*
@@ -164,9 +167,13 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/forgot-password', function () {
-    return view('auth.forgot-password');
-})->middleware('guest')->name('password.request');
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
+    Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])->name('password.send-otp');
+    Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])->name('password.verify-otp');
+    Route::post('/forgot-password/resend-otp', [ForgotPasswordController::class, 'resendOtp'])->name('password.resend-otp');
+    Route::post('/forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->name('password.reset');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -347,6 +354,7 @@ Route::get('/products/{product}/production-quote-view', [FacultyDashboardControl
     Route::get('/dashboard/billing', [BillingController::class, 'index'])->name('dashboard.billing');
 Route::get('/dashboard/sampling', [SamplingController::class, 'index'])->name('dashboard.sampling');
 Route::get('/dashboard/production', [ProductionController::class, 'index'])->name('dashboard.production');
+Route::get('/dashboard/chat', [ChatPanelController::class, 'index'])->name('dashboard.chat');
 // user side
 Route::get('/dashboard/products/{product}/tracking', [\App\Http\Controllers\Dashboard\TrackingController::class, 'show'])
     ->name('dashboard.products.tracking');
@@ -389,6 +397,11 @@ Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
         ]);
     })->name('dashboard.products.new.scratch');
 
+    Route::get('/dashboard/tab/{tab}', function (string $tab) {
+    return redirect()->route('brand.dashboard', ['tab' => $tab]);
+})->where('tab', 'products|billing|sampling|production|chat|dashboard')
+  ->name('dashboard.tab.alt');
+
 });
 
 });
@@ -408,11 +421,13 @@ Route::middleware(['auth', 'role:faculty', 'account.active'])->group(function ()
 Route::middleware(['auth', 'account.active'])->prefix('chat')->name('chat.')->group(function () {
     Route::get('/conversations', [ChatController::class, 'index'])->name('index');
     Route::get('/conversations/{conversation}', [ChatController::class, 'show'])->name('show');
+    Route::delete('/conversations/{conversation}', [ChatController::class, 'destroy'])->name('destroy'); // ← ADD
     Route::post('/start', [ChatController::class, 'start'])->name('start');
     Route::post('/start/product/{product}', [ChatController::class, 'startForProduct'])->name('start.product');
     Route::post('/conversations/{conversation}/messages', [ChatController::class, 'sendMessage'])->name('messages.store');
     Route::post('/conversations/{conversation}/read', [ChatController::class, 'markRead'])->name('read');
     Route::post('/conversations/{conversation}/close', [ChatController::class, 'close'])->name('close');
+    Route::post('/conversations/{conversation}/reopen', [ChatController::class, 'reopen'])->name('reopen');
 });
 
 Route::middleware(['auth', 'role:faculty', 'account.active'])->prefix('faculty/chat')->name('faculty.chat.')->group(function () {
@@ -420,6 +435,11 @@ Route::middleware(['auth', 'role:faculty', 'account.active'])->prefix('faculty/c
     Route::get('/search', [ChatController::class, 'search'])->name('search');
     Route::post('/conversations/{conversation}/assign', [ChatController::class, 'assign'])->name('assign');
 });
+
+// FACULTY CHAT PANEL ROUTE
+Route::middleware(['auth', 'role:faculty', 'account.active'])
+    ->get('/faculty/dashboard/chat', [FacultyChatPanelController::class, 'index'])
+    ->name('faculty.dashboard.chat');
 
 
 

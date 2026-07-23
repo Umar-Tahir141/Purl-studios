@@ -1,78 +1,84 @@
 /**
  * techpeck.js — Tech Pack Builder Flow Controller
- * Location: C:\Purl-studios\resources\js\techpeck.js
+ * Location: resources/js/techpeck.js
  *
- * All flow-control logic lives here:
- *   - Intake form handling
- *   - Product variant selection (fit/style images)
- *   - Builder open/close
- *   - Tab switching
- *   - Step navigation (prev/next)
- *   - Progress tracking
- *   - Save functionality
+ * CRITICAL: This file is loaded INSIDE a Turbo frame that gets swapped
+ * when switching dashboard tabs. Therefore we CANNOT rely on:
+ *   - Global variables (they get reset on frame swap)
+ *   - Caching DOM references (elements get destroyed/recreated)
+ *   - Direct element event binding (elements get cloned/replaced)
+ *
+ * Instead we use:
+ *   - Event delegation on document (survives frame swaps)
+ *   - Lazy DOM queries every time (fresh references)
+ *   - data-techpeck-bound attribute to prevent double-binding
  */
 
 (function () {
     'use strict';
 
     /* ═══════════════════════════════════════════════════════
-       CONFIGURATION — Product Variant Definitions
+       CONFIGURATION
        ═══════════════════════════════════════════════════════ */
 
-    /**
-     * Product variant definitions.
-     * Each product type maps to an array of variant objects.
-     * Variants contain: key, name, frontImg, backImg
-     *
-     * Images are served from the public directory.
-     * Update the extension (.png / .jpg / .webp) to match your actual files.
-     */
     const PRODUCT_VARIANTS = {
         'T-Shirt': [
+            { key: 'regularfit', name: 'Regular', frontImg: '/images/regularfit-front-techpeck.png', backImg: '/images/regularfit-back-techpeck.png' },
+            { key: 'boxyfit',    name: 'Boxy',    frontImg: '/images/boxyfit-front-techpeck.png',    backImg: '/images/boxyfit-back-techpeck.png' },
+            { key: 'raglon',     name: 'Raglon',  frontImg: '/images/raglonfit-front-teckpeck.png',  backImg: '/images/raglon-back-techpeck.png' }
+        ],
+        'Longsleeve shirt': [
             {
                 key: 'regularfit',
                 name: 'Regular',
-                frontImg: '/images/regularfit-front-techpeck.png',
-                backImg: '/images/regularfit-back-techpeck.png'
+                frontImg: '/regularfit-front-techpeck.png',
+                backImg: '/regularfit-back-techpeck.png'
             },
             {
                 key: 'boxyfit',
                 name: 'Boxy',
-                frontImg: '/images/boxyfit-front-techpeck.png',
-                backImg: '/images/boxyfit-back-techpeck.png'
-            },
-            {
-                key: 'raglon',
-                name: 'Raglon',
-                frontImg: '/images/raglonfit-front-teckpeck.png',
-                backImg: '/images/raglon-back-techpeck.png'
-            }
-        ],
-        'Longsleeve shirt': [
-            {
-                key: 'longseleevefit',
-                name: 'Long Sleeve',
-                frontImg: '/images/longseleeves-front-techpeck.png',
-                backImg: '/images/longseleeves-back-techpeck.png'
+                frontImg: '/boxyfit-front-techpeck.png',
+                backImg: '/boxyfit-back-techpeck.png'
             }
         ],
         'Hoodie': [
             {
                 key: 'regularfit',
-                name: 'Hoodie',
-                frontImg: '/images/hoodie-front-techpeck.png',
-                backImg: '/images/hoodie-back-techpeck.png'
+                name: 'Regular',
+                frontImg: '/regularfit-front-techpeck.png',
+                backImg: '/regularfit-back-techpeck.png'
+            },
+            {
+                key: 'boxyfit',
+                name: 'Boxy',
+                frontImg: '/boxyfit-front-techpeck.png',
+                backImg: '/boxyfit-back-techpeck.png'
             }
         ],
         'Polo': [
+            { key: 'polofit', name: 'Polo', frontImg: '/images/polo-front-techpeck.png', backImg: '/images/polo-back-techpeck.png' }
+        ],
+        'Henly': [
             {
-                key: 'polofit',
-                name: 'Polo',
-                frontImg: '/images/polo-front-techpeck.png',
-                backImg: '/images/polo-back-techpeck.png'
+                key: 'regularfit',
+                name: 'Regular',
+                frontImg: '/regularfit-front-techpeck.png',
+                backImg: '/regularfit-back-techpeck.png'
+            },
+            {
+                key: 'boxyfit',
+                name: 'Boxy',
+                frontImg: '/boxyfit-front-techpeck.png',
+                backImg: '/boxyfit-back-techpeck.png'
             }
         ],
         'Zip hoodie': [
+            {
+                key: 'regularfit',
+                name: 'Regular',
+                frontImg: '/regularfit-front-techpeck.png',
+                backImg: '/regularfit-back-techpeck.png'
+            },
             {
                 key: 'boxyfit',
                 name: 'Boxy',
@@ -81,88 +87,38 @@
             }
         ],
         'Crew neck': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
-            }
+            { key: 'regularfit', name: 'Regular', frontImg: '/images/regularfit-front-techpeck.png', backImg: '/images/regularfit-back-techpeck.png' },
+            { key: 'boxyfit',    name: 'Boxy',    frontImg: '/images/boxyfit-front-techpeck.png',    backImg: '/images/boxyfit-back-techpeck.png' }
         ],
         'Tank top': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
-            }
+            { key: 'regularfit', name: 'Regular', frontImg: '/images/regularfit-front-techpeck.png', backImg: '/images/regularfit-back-techpeck.png' },
+            { key: 'boxyfit',    name: 'Boxy',    frontImg: '/images/boxyfit-front-techpeck.png',    backImg: '/images/boxyfit-back-techpeck.png' }
         ],
         'Tube top': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
-            }
+            { key: 'regularfit', name: 'Regular', frontImg: '/images/regularfit-front-techpeck.png', backImg: '/images/regularfit-back-techpeck.png' },
+            { key: 'boxyfit',    name: 'Boxy',    frontImg: '/images/boxyfit-front-techpeck.png',    backImg: '/images/boxyfit-back-techpeck.png' }
         ],
         'Track suit': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
-            }
+            { key: 'regularfit', name: 'Regular', frontImg: '/images/regularfit-front-techpeck.png', backImg: '/images/regularfit-back-techpeck.png' },
+            { key: 'boxyfit',    name: 'Boxy',    frontImg: '/images/boxyfit-front-techpeck.png',    backImg: '/images/boxyfit-back-techpeck.png' }
         ],
         'Sweat shorts': [
             {
                 key: 'regularfit',
-                name: 'Shorts',
-                frontImg: '/images/shorts-front-techpeck.png',
-                backImg: '/images/shorts-back-techpeck.png'
+                name: 'Regular',
+                frontImg: '/regularfit-front-techpeck.png',
+                backImg: '/regularfit-back-techpeck.png'
+            },
+            {
+                key: 'boxyfit',
+                name: 'Boxy',
+                frontImg: '/boxyfit-front-techpeck.png',
+                backImg: '/boxyfit-back-techpeck.png'
             }
         ],
         'Sweat pants': [
             {
                 key: 'regularfit',
-                name: 'Sweatpants',
-                frontImg: '/images/sweatpants-front-techpeck.png',
-                backImg: '/images/sweatpants-back-techpeck.png'
-            }
-        ],
-        'Joggers': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/images/joggers-front-techpeck.png',
-                backImg: '/images/joggers-back-techpeck.png'
-            }
-        ],
-        'Other': [
-            {
-                key: 'regularfit',
                 name: 'Regular',
                 frontImg: '/regularfit-front-techpeck.png',
                 backImg: '/regularfit-back-techpeck.png'
@@ -173,353 +129,208 @@
                 frontImg: '/boxyfit-front-techpeck.png',
                 backImg: '/boxyfit-back-techpeck.png'
             }
+        ],
+        'Other': [
+            { key: 'regularfit', name: 'Regular', frontImg: '/images/regularfit-front-techpeck.png', backImg: '/images/regularfit-back-techpeck.png' },
+            { key: 'boxyfit',    name: 'Boxy',    frontImg: '/images/boxyfit-front-techpeck.png',    backImg: '/images/boxyfit-back-techpeck.png' }
         ]
     };
 
-    /* ═══════════════════════════════════════════════════════
-       STATE
-       ═══════════════════════════════════════════════════════ */
-
-    const state = {
-        currentTab: 0,
-        totalTabs: 6,
-        tabIds: ['bom', 'measurements', 'washes', 'construction', 'embellishments', 'labels'],
-        tabNames: ['Fabric', 'Size Chart', 'Trims', 'Embellishment', 'Labels', 'Pack of material'],
-        completedTabs: new Set(),
-        selectedVariant: null,
-        intakeData: null,
-        isBuilderOpen: false
-    };
+    const TAB_IDS = ['bom', 'measurements', 'washes', 'construction', 'embellishments', 'labels'];
+    const TOTAL_TABS = 6;
 
     /* ═══════════════════════════════════════════════════════
-       DOM REFERENCES
+       STATE — stored on the techpack-screen element itself
+       so it survives Turbo frame swaps
        ═══════════════════════════════════════════════════════ */
 
-    let els = {};
+    function getScreen() {
+        return document.getElementById('techpack-screen');
+    }
 
-    function cacheElements() {
-        // Intake screen
-        els.intakeScreen = document.getElementById('tp-intake-screen');
-        els.intakeForm = document.getElementById('tp-intake-form');
-        els.intakeBackBtn = document.getElementById('tp-intake-back-btn');
-        els.intakeCancelBtn = document.getElementById('tp-intake-cancel-btn');
-        els.intakeSaveBtn = document.getElementById('tp-intake-save-btn');
+    function getState() {
+        const screen = getScreen();
+        if (!screen) return { currentTab: 0, completedTabs: new Set(), selectedVariant: null, intakeData: null };
+        return {
+            currentTab: parseInt(screen.dataset.currentTab || '0', 10),
+            completedTabs: new Set((screen.dataset.completedTabs || '').split(',').filter(Boolean).map(Number)),
+            selectedVariant: screen.dataset.selectedVariant ? JSON.parse(screen.dataset.selectedVariant) : null,
+            intakeData: screen.dataset.intakeData ? JSON.parse(screen.dataset.intakeData) : null
+        };
+    }
 
-        // Form fields
-        els.categorySelect = document.getElementById('tpf-category');
-        els.typeSelect = document.getElementById('tpf-type');
-        els.variantSelector = document.getElementById('tp-variant-selector');
-        els.variantGrid = document.getElementById('tp-variant-grid');
-        els.variantInput = document.getElementById('tpf-variant');
-        els.variantError = document.getElementById('tp-variant-error');
-        els.nameInput = document.getElementById('tpf-name');
-        els.quantityInput = document.getElementById('tpf-quantity');
-        els.genderSelect = document.getElementById('tpf-gender');
-        els.collectionSelect = document.getElementById('tpf-collection');
-        els.descriptionInput = document.getElementById('tpf-description');
-
-        // Builder screen
-        els.builderScreen = document.getElementById('tp-builder-screen');
-        els.techpackScreen = document.getElementById('techpack-screen');
-        els.builderBackBtn = document.getElementById('tp-builder-back-btn');
-
-        // Product info display
-        els.productName = document.getElementById('tp-product-name');
-        els.productDesc = document.getElementById('tp-product-desc');
-        els.productCategory = document.getElementById('tp-product-category');
-        els.productType = document.getElementById('tp-product-type');
-        els.productVariant = document.getElementById('tp-product-variant');
-        els.productGender = document.getElementById('tp-product-gender');
-        els.productCollection = document.getElementById('tp-product-collection');
-        els.imgFront = document.getElementById('tp-product-img-front');
-        els.imgBack = document.getElementById('tp-product-img-back');
-        els.imgFrontWrap = document.getElementById('tp-img-front');
-        els.imgBackWrap = document.getElementById('tp-img-back');
-
-        // Progress
-        els.progressFill = document.getElementById('tp-progress-fill');
-        els.progressPct = document.getElementById('tp-progress-pct');
-
-        // Tabs
-        els.tabs = document.getElementById('tp-tabs');
-        els.tabButtons = els.tabs ? els.tabs.querySelectorAll('.tp-tab') : [];
-        els.panels = document.querySelectorAll('.tp-panel');
-
-        // Footer buttons
-        els.cancelBtn = document.getElementById('tp-cancel-btn');
-        els.prevBtn = document.getElementById('tp-prev-btn');
-        els.nextBtn = document.getElementById('tp-next-btn');
-        els.saveBtn = document.getElementById('tp-save-btn');
+    function setState(updates) {
+        const screen = getScreen();
+        if (!screen) return;
+        if (updates.currentTab !== undefined) screen.dataset.currentTab = String(updates.currentTab);
+        if (updates.completedTabs !== undefined) screen.dataset.completedTabs = Array.from(updates.completedTabs).join(',');
+        if (updates.selectedVariant !== undefined) screen.dataset.selectedVariant = updates.selectedVariant ? JSON.stringify(updates.selectedVariant) : '';
+        if (updates.intakeData !== undefined) screen.dataset.intakeData = updates.intakeData ? JSON.stringify(updates.intakeData) : '';
     }
 
     /* ═══════════════════════════════════════════════════════
-       UTILITY FUNCTIONS
+       DOM HELPERS — always query fresh
        ═══════════════════════════════════════════════════════ */
 
-    function getImageUrl(path) {
-        // Images are in public/ directory, served from root
-        // If path already starts with /, use as-is
-        return path;
-    }
+    function $(id) { return document.getElementById(id); }
+    function $$(sel) { return document.querySelectorAll(sel); }
 
     /* ═══════════════════════════════════════════════════════
-       CATEGORY / TYPE FILTERING
+       CATEGORY / TYPE / VARIANT
        ═══════════════════════════════════════════════════════ */
 
     function handleCategoryChange() {
-        const category = els.categorySelect.value;
-        const options = els.typeSelect.querySelectorAll('option');
+        const cat = $('tpf-category');
+        const type = $('tpf-type');
+        if (!cat || !type) return;
 
-        // Reset type select
-        els.typeSelect.value = '';
-        els.typeSelect.disabled = !category;
+        const category = cat.value;
+        type.value = '';
+        type.disabled = !category;
 
-        // Show/hide options based on category
-        options.forEach(opt => {
+        type.querySelectorAll('option').forEach(opt => {
             if (!opt.value) return;
-            const optCat = opt.getAttribute('data-cat');
-            if (category && optCat === category) {
-                opt.style.display = '';
-            } else {
-                opt.style.display = 'none';
-            }
+            opt.style.display = (!category || opt.dataset.cat === category) ? '' : 'none';
         });
 
-        // Hide variant selector when category changes
         hideVariantSelector();
     }
 
-    /* ═══════════════════════════════════════════════════════
-       VARIANT SELECTOR
-       ═══════════════════════════════════════════════════════ */
-
     function handleTypeChange() {
-        const productType = els.typeSelect.value;
+        const type = $('tpf-type');
+        if (!type) return;
 
-        if (!productType) {
-            hideVariantSelector();
-            return;
-        }
+        const productType = type.value;
+        if (!productType) { hideVariantSelector(); return; }
 
         const variants = PRODUCT_VARIANTS[productType];
-        if (!variants || variants.length === 0) {
-            hideVariantSelector();
-            return;
-        }
+        if (!variants || !variants.length) { hideVariantSelector(); return; }
 
         renderVariantCards(variants);
-        showVariantSelector();
-    }
-
-    function showVariantSelector() {
-        if (els.variantSelector) {
-            els.variantSelector.style.display = 'block';
-        }
+        $('tp-variant-selector').style.display = 'block';
     }
 
     function hideVariantSelector() {
-        if (els.variantSelector) {
-            els.variantSelector.style.display = 'none';
-        }
-        if (els.variantInput) {
-            els.variantInput.value = '';
-        }
-        state.selectedVariant = null;
-        clearVariantSelection();
+        const sel = $('tp-variant-selector');
+        const input = $('tpf-variant');
+        if (sel) sel.style.display = 'none';
+        if (input) input.value = '';
+        setState({ selectedVariant: null });
+        $$('.tp-variant-card').forEach(c => c.classList.remove('selected'));
     }
 
-    function clearVariantSelection() {
-        if (!els.variantGrid) return;
-        const cards = els.variantGrid.querySelectorAll('.tp-variant-card');
-        cards.forEach(card => card.classList.remove('selected'));
-    }
-
-    /**
-     * Render variant cards — shows ONLY front image + name
-     * No description text, no back image, no "Front" label
-     */
     function renderVariantCards(variants) {
-        if (!els.variantGrid) return;
+        const grid = $('tp-variant-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
 
-        els.variantGrid.innerHTML = '';
-
-        variants.forEach(variant => {
+        variants.forEach(v => {
             const card = document.createElement('div');
             card.className = 'tp-variant-card';
-            card.dataset.variantKey = variant.key;
-            card.setAttribute('role', 'button');
-            card.setAttribute('tabindex', '0');
-            card.setAttribute('aria-label', 'Select ' + variant.name);
-
-            // Only front image + name — clean like the user's reference image
+            card.dataset.variantKey = v.key;
             card.innerHTML = `
                 <div class="tp-variant-img-wrap">
-                    <img src="${getImageUrl(variant.frontImg)}" alt="${variant.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='var(--bg)'">
+                    <img src="${v.frontImg}" alt="${v.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='var(--bg)'">
                 </div>
-                <p class="tp-variant-name">${variant.name}</p>
+                <p class="tp-variant-name">${v.name}</p>
             `;
-
-            card.addEventListener('click', () => selectVariant(variant, card));
-            card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    selectVariant(variant, card);
-                }
-            });
-
-            els.variantGrid.appendChild(card);
+            card.addEventListener('click', () => selectVariant(v, card));
+            grid.appendChild(card);
         });
     }
 
-    function selectVariant(variant, cardElement) {
-        // Clear previous selection
-        clearVariantSelection();
-
-        // Mark this card as selected
-        cardElement.classList.add('selected');
-
-        // Store selection
-        state.selectedVariant = variant;
-        if (els.variantInput) {
-            els.variantInput.value = variant.key;
-        }
-
-        // Hide error if visible
-        if (els.variantError) {
-            els.variantError.style.display = 'none';
-        }
+    function selectVariant(variant, card) {
+        $$('.tp-variant-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        setState({ selectedVariant: variant });
+        const input = $('tpf-variant');
+        if (input) input.value = variant.key;
+        const err = $('tp-variant-error');
+        if (err) err.style.display = 'none';
     }
 
     /* ═══════════════════════════════════════════════════════
        INTAKE FORM
        ═══════════════════════════════════════════════════════ */
 
-    function submitTechPackIntake(event) {
-        event.preventDefault();
+    function submitTechPackIntake(e) {
+        e.preventDefault();
+        const st = getState();
 
-        // Validate variant selection
-        if (!state.selectedVariant) {
-            if (els.variantError) {
-                els.variantError.style.display = 'block';
-            }
-            // Scroll to variant selector
-            if (els.variantSelector) {
-                els.variantSelector.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+        if (!st.selectedVariant) {
+            const err = $('tp-variant-error');
+            const sel = $('tp-variant-selector');
+            if (err) err.style.display = 'block';
+            if (sel) sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 
-        // Gather form data
-        const formData = new FormData(els.intakeForm);
-        const data = Object.fromEntries(formData.entries());
+        const form = $('tp-intake-form');
+        if (!form) return;
 
-        // Add variant info
-        data.variant = state.selectedVariant;
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.variant = st.selectedVariant;
+        setState({ intakeData: data });
 
-        state.intakeData = data;
-
-        // Populate builder header
         populateBuilderHeader(data);
-
-        // Switch to builder screen
         showBuilderScreen();
     }
 
     function cancelTechPackIntake() {
-        // Reset form
-        if (els.intakeForm) {
-            els.intakeForm.reset();
-        }
-        state.selectedVariant = null;
+        const form = $('tp-intake-form');
+        if (form) form.reset();
+        setState({ selectedVariant: null, intakeData: null });
         hideVariantSelector();
 
-    // Return to "Upload vs Build" choice screen
-    if (typeof window.backToChoice === 'function') {
-        window.backToChoice();
-    } else {
-        closeTechPack();
+        // ALWAYS route back to choice screen
+        if (typeof window.backToChoice === 'function') {
+            window.backToChoice();
+        } else if (typeof window.showScreen === 'function') {
+            window.showScreen('new-product-screen');
+            history.pushState({ tab: 'products', screen: 'choice' }, '', '/dashboard/products/new');
+        } else {
+            // Nuclear fallback
+            window.location.href = '/dashboard/products/new';
+        }
     }
-}
 
     /* ═══════════════════════════════════════════════════════
-       BUILDER HEADER POPULATION
+       BUILDER HEADER
        ═══════════════════════════════════════════════════════ */
 
     function populateBuilderHeader(data) {
         if (!data) return;
+        const set = (id, val) => { const el = $(id); if (el) el.textContent = val || '—'; };
 
-        // Product name
-        if (els.productName) {
-            els.productName.textContent = data.name || 'New Product';
+        set('tp-product-name', data.name);
+        set('tp-product-desc', data.description || 'Product description will appear here once details are added.');
+        set('tp-product-category', data.product_category);
+        set('tp-product-type', data.product_type);
+        set('tp-product-variant', data.variant?.name);
+        set('tp-product-gender', data.gender);
+
+        const colSel = $('tpf-collection');
+        const colEl = $('tp-product-collection');
+        if (colEl && colSel) {
+            const txt = colSel.options[colSel.selectedIndex]?.text;
+            colEl.textContent = (txt && txt !== 'No collection') ? txt : 'No collection';
         }
 
-        // Description
-        if (els.productDesc) {
-            els.productDesc.textContent = data.description || 'Product description will appear here once details are added.';
-        }
-
-        // Category
-        if (els.productCategory) {
-            els.productCategory.textContent = data.product_category || '—';
-        }
-
-        // Type
-        if (els.productType) {
-            els.productType.textContent = data.product_type || '—';
-        }
-
-        // Variant
-        if (els.productVariant && data.variant) {
-            els.productVariant.textContent = data.variant.name || '—';
-        }
-
-        // Gender
-        if (els.productGender) {
-            els.productGender.textContent = data.gender || '—';
-        }
-
-        // Collection
-        if (els.productCollection) {
-            const collectionText = els.collectionSelect?.options[els.collectionSelect.selectedIndex]?.text;
-            els.productCollection.textContent = collectionText && collectionText !== 'No collection'
-                ? collectionText
-                : 'No collection';
-        }
-
-        // Set front/back images from selected variant
         if (data.variant) {
             updateBuilderImages(data.variant.frontImg, data.variant.backImg);
         }
     }
 
-    function updateBuilderImages(frontSrc, backSrc) {
-        if (els.imgFront) {
-            els.imgFront.src = getImageUrl(frontSrc);
-            els.imgFront.style.display = '';
-            els.imgFront.onerror = function () {
-                this.style.display = 'none';
-                if (els.imgFrontWrap) {
-                    els.imgFrontWrap.classList.add('tp-img-placeholder');
-                }
-            };
-        }
-        if (els.imgFrontWrap) {
-            els.imgFrontWrap.classList.remove('tp-img-placeholder');
-        }
+    function updateBuilderImages(front, back) {
+        const imgF = $('tp-product-img-front');
+        const imgB = $('tp-product-img-back');
+        const wrapF = $('tp-img-front');
+        const wrapB = $('tp-img-back');
 
-        if (els.imgBack) {
-            els.imgBack.src = getImageUrl(backSrc);
-            els.imgBack.style.display = '';
-            els.imgBack.onerror = function () {
-                this.style.display = 'none';
-                if (els.imgBackWrap) {
-                    els.imgBackWrap.classList.add('tp-img-placeholder');
-                }
-            };
-        }
-        if (els.imgBackWrap) {
-            els.imgBackWrap.classList.remove('tp-img-placeholder');
-        }
+        if (imgF) { imgF.src = front; imgF.style.display = ''; imgF.onerror = function() { this.style.display = 'none'; wrapF?.classList.add('tp-img-placeholder'); }; }
+        if (wrapF) wrapF.classList.remove('tp-img-placeholder');
+        if (imgB) { imgB.src = back; imgB.style.display = ''; imgB.onerror = function() { this.style.display = 'none'; wrapB?.classList.add('tp-img-placeholder'); }; }
+        if (wrapB) wrapB.classList.remove('tp-img-placeholder');
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -527,94 +338,36 @@
        ═══════════════════════════════════════════════════════ */
 
     function showBuilderScreen() {
-        if (els.intakeScreen) {
-            els.intakeScreen.style.display = 'none';
-        }
-        if (els.builderScreen) {
-            els.builderScreen.style.display = 'block';
-        }
-        state.isBuilderOpen = true;
-
-        // Initialize first tab
+        const intake = $('tp-intake-screen');
+        const builder = $('tp-builder-screen');
+        if (intake) intake.style.display = 'none';
+        if (builder) builder.style.display = 'block';
+        setState({ currentTab: 0, completedTabs: new Set() });
         switchTab(0);
-        updateProgress();
-        updateStepperButtons();
     }
 
     function showIntakeScreen() {
-        if (els.builderScreen) {
-            els.builderScreen.style.display = 'none';
-        }
-        if (els.intakeScreen) {
-            els.intakeScreen.style.display = 'block';
-        }
-        state.isBuilderOpen = false;
+        const builder = $('tp-builder-screen');
+        const intake = $('tp-intake-screen');
+        if (builder) builder.style.display = 'none';
+        if (intake) intake.style.display = 'block';
     }
 
     function closeTechPack() {
-        if (els.techpackScreen) {
-            els.techpackScreen.style.display = 'none';
-        }
-        state.isBuilderOpen = false;
+        const screen = $('techpack-screen');
+        if (screen) screen.style.display = 'none';
+        setState({ currentTab: 0, completedTabs: new Set(), selectedVariant: null, intakeData: null });
 
-        // Reset everything
-        resetBuilder();
+        const form = $('tp-intake-form');
+        if (form) form.reset();
+        hideVariantSelector();
 
-        // Call parent close function if it exists (for compatibility)
         if (typeof window.closeTechPack === 'function' && window.closeTechPack !== closeTechPack) {
             window.closeTechPack();
+        } else if (typeof window.showScreen === 'function') {
+            window.showScreen('products-main-screen');
+            history.pushState({ tab: 'products' }, '', '/dashboard/products');
         }
-    }
-
-    function openTechPack() {
-        if (els.techpackScreen) {
-            els.techpackScreen.style.display = 'block';
-        }
-        showIntakeScreen();
-    }
-
-    function resetBuilder() {
-        state.currentTab = 0;
-        state.completedTabs.clear();
-        state.selectedVariant = null;
-        state.intakeData = null;
-
-        // Reset form fields
-        if (els.intakeForm) {
-            els.intakeForm.reset();
-        }
-
-        // Reset category select
-        if (els.categorySelect) {
-            els.categorySelect.value = '';
-        }
-
-        // Reset type select and re-hide all options
-        if (els.typeSelect) {
-            els.typeSelect.value = '';
-            els.typeSelect.disabled = true;
-
-            const options = els.typeSelect.querySelectorAll('option');
-            options.forEach(opt => {
-                if (opt.value) {
-                    opt.style.display = 'none';
-                }
-            });
-        }
-
-        // Hide variant selector and clear grid
-        hideVariantSelector();
-        if (els.variantGrid) {
-            els.variantGrid.innerHTML = '';
-        }
-
-        // Clear error messages
-        if (els.variantError) {
-            els.variantError.style.display = 'none';
-        }
-
-        updateProgress();
-        updateStepperButtons();
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -622,92 +375,57 @@
        ═══════════════════════════════════════════════════════ */
 
     function switchTab(indexOrId) {
-        let index;
+        let index = typeof indexOrId === 'string' ? TAB_IDS.indexOf(indexOrId) : indexOrId;
+        if (index < 0 || index >= TOTAL_TABS) return;
 
-        if (typeof indexOrId === 'string') {
-            index = state.tabIds.indexOf(indexOrId);
-        } else {
-            index = indexOrId;
-        }
+        setState({ currentTab: index });
+        const st = getState();
 
-        if (index < 0 || index >= state.totalTabs) return;
-
-        state.currentTab = index;
-
-        // Update tab buttons
-        els.tabButtons.forEach((btn, i) => {
-            btn.classList.remove('active');
-            if (i === index) {
-                btn.classList.add('active');
-            }
-            // Mark previous tabs as completed
-            if (state.completedTabs.has(i)) {
-                btn.classList.add('completed');
-            } else {
-                btn.classList.remove('completed');
-            }
+        $$('.tp-tab').forEach((btn, i) => {
+            btn.classList.toggle('active', i === index);
+            btn.classList.toggle('completed', st.completedTabs.has(i));
         });
 
-        // Update panels
-        els.panels.forEach((panel, i) => {
-            panel.classList.remove('active');
-            if (i === index) {
-                panel.classList.add('active');
-            }
+        $$('.tp-panel').forEach((panel, i) => {
+            panel.classList.toggle('active', i === index);
         });
 
         updateProgress();
         updateStepperButtons();
 
-        // Notify step modules
-        notifyStepChange(index);
+        const mod = window['TPStep' + (index + 1)];
+        if (mod && typeof mod.init === 'function') mod.init();
     }
 
-    function stepTab(direction) {
-        const newIndex = state.currentTab + direction;
-        if (newIndex >= 0 && newIndex < state.totalTabs) {
-            // Mark current tab as completed when moving forward
-            if (direction > 0) {
-                state.completedTabs.add(state.currentTab);
-            }
-            switchTab(newIndex);
+    function stepTab(dir) {
+        const st = getState();
+        const next = st.currentTab + dir;
+        if (next < 0 || next >= TOTAL_TABS) return;
+        if (dir > 0) {
+            const completed = new Set(st.completedTabs);
+            completed.add(st.currentTab);
+            setState({ completedTabs: completed });
         }
+        switchTab(next);
     }
-
-    function notifyStepChange(index) {
-        // Call step module init if available
-        const stepModule = window['TPStep' + (index + 1)];
-        if (stepModule && typeof stepModule.init === 'function') {
-            stepModule.init();
-        }
-    }
-
-    /* ═══════════════════════════════════════════════════════
-       PROGRESS
-       ═══════════════════════════════════════════════════════ */
 
     function updateProgress() {
-        const pct = Math.round(((state.currentTab + 1) / state.totalTabs) * 100);
-
-        if (els.progressFill) {
-            els.progressFill.style.width = pct + '%';
-        }
-        if (els.progressPct) {
-            els.progressPct.textContent = pct + '%';
-        }
+        const st = getState();
+        const pct = Math.round(((st.currentTab + 1) / TOTAL_TABS) * 100);
+        const fill = $('tp-progress-fill');
+        const lbl = $('tp-progress-pct');
+        if (fill) fill.style.width = pct + '%';
+        if (lbl) lbl.textContent = pct + '%';
     }
 
-    /* ═══════════════════════════════════════════════════════
-       STEPPER BUTTONS
-       ═══════════════════════════════════════════════════════ */
-
     function updateStepperButtons() {
-        if (els.prevBtn) {
-            els.prevBtn.disabled = state.currentTab === 0;
-        }
-        if (els.nextBtn) {
-            els.nextBtn.disabled = state.currentTab === state.totalTabs - 1;
-            els.nextBtn.textContent = state.currentTab === state.totalTabs - 1 ? 'Finish' : 'Next →';
+        const st = getState();
+        const prev = $('tp-prev-btn');
+        const next = $('tp-next-btn');
+        if (prev) prev.disabled = st.currentTab === 0;
+        if (next) {
+            next.disabled = st.currentTab === TOTAL_TABS - 1;
+            next.textContent = st.currentTab === TOTAL_TABS - 1 ? 'Finish' : 'Next →';
         }
     }
 
@@ -716,114 +434,100 @@
        ═══════════════════════════════════════════════════════ */
 
     function saveTechPack() {
-        // Mark all tabs as completed
-        for (let i = 0; i < state.totalTabs; i++) {
-            state.completedTabs.add(i);
-        }
+        const completed = new Set();
+        for (let i = 0; i < TOTAL_TABS; i++) completed.add(i);
+        setState({ completedTabs: completed });
 
-        // Update UI
-        els.tabButtons.forEach((btn, i) => {
-            if (state.completedTabs.has(i)) {
-                btn.classList.add('completed');
-            }
+        $$('.tp-tab').forEach((btn, i) => {
+            if (completed.has(i)) btn.classList.add('completed');
         });
 
-        // Gather all step data
-        const payload = {
-            intake: state.intakeData,
-            steps: {}
-        };
-
+        const payload = { intake: getState().intakeData, steps: {} };
         for (let i = 1; i <= 6; i++) {
-            const stepModule = window['TPStep' + i];
-            if (stepModule && typeof stepModule.getData === 'function') {
-                payload.steps['step' + i] = stepModule.getData();
-            }
+            const mod = window['TPStep' + i];
+            if (mod && typeof mod.getData === 'function') payload.steps['step' + i] = mod.getData();
         }
+        console.log('[TechPeck] Saving:', payload);
 
-        console.log('[TechPeck] Saving tech pack:', payload);
-
-        // TODO: Send to server via fetch/AJAX
-        // fetch('/api/techpack/save', { method: 'POST', body: JSON.stringify(payload) })
-
-        // Show success feedback
-        if (els.saveBtn) {
-            const originalText = els.saveBtn.textContent;
-            els.saveBtn.textContent = '✓ Saved';
-            els.saveBtn.disabled = true;
-            setTimeout(() => {
-                els.saveBtn.textContent = originalText;
-                els.saveBtn.disabled = false;
-            }, 2000);
+        const btn = $('tp-save-btn');
+        if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = '✓ Saved';
+            btn.disabled = true;
+            setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 2000);
         }
     }
 
-   function cancelTechPack() {
-    if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
+    function cancelTechPack() {
+        if (!confirm('Are you sure? All unsaved changes will be lost.')) return;
         if (typeof window.backToChoice === 'function') {
             window.backToChoice();
         } else {
             closeTechPack();
         }
     }
-}
 
     /* ═══════════════════════════════════════════════════════
-       EVENT BINDING
+       EVENT BINDING — Delegation on document, survives Turbo
        ═══════════════════════════════════════════════════════ */
 
     function bindEvents() {
-        // Category change → filter types
-        if (els.categorySelect) {
-            els.categorySelect.addEventListener('change', handleCategoryChange);
-        }
+        // Mark document as bound so we don't double-bind
+        if (document.body.dataset.techpeckEventsBound) return;
+        document.body.dataset.techpeckEventsBound = '1';
 
-        // Type change → show variants
-        if (els.typeSelect) {
-            els.typeSelect.addEventListener('change', handleTypeChange);
-        }
-
-        // Intake form submit
-        if (els.intakeForm) {
-            els.intakeForm.addEventListener('submit', submitTechPackIntake);
-        }
-
-        // Intake back button
-        if (els.intakeBackBtn) {
-            els.intakeBackBtn.addEventListener('click', cancelTechPackIntake);
-        }
-
-        // Intake cancel button
-        if (els.intakeCancelBtn) {
-            els.intakeCancelBtn.addEventListener('click', cancelTechPackIntake);
-        }
-
-        // Builder back button
-       if (els.builderBackBtn) {
-    els.builderBackBtn.addEventListener('click', () => {
-        // From builder, back goes to intake form (not all the way to choice)
-        showIntakeScreen();
-    });
-}
-
-        // Tab buttons
-        els.tabButtons.forEach((btn, i) => {
-            btn.addEventListener('click', () => switchTab(i));
+        // Category change
+        document.addEventListener('change', e => {
+            if (e.target.id === 'tpf-category') handleCategoryChange();
+            if (e.target.id === 'tpf-type') handleTypeChange();
         });
 
-        // Footer buttons
-        if (els.cancelBtn) {
-            els.cancelBtn.addEventListener('click', cancelTechPack);
-        }
-        if (els.prevBtn) {
-            els.prevBtn.addEventListener('click', () => stepTab(-1));
-        }
-        if (els.nextBtn) {
-            els.nextBtn.addEventListener('click', () => stepTab(1));
-        }
-        if (els.saveBtn) {
-            els.saveBtn.addEventListener('click', saveTechPack);
-        }
+        // Form submit
+        document.addEventListener('submit', e => {
+            if (e.target.id === 'tp-intake-form') submitTechPackIntake(e);
+        });
+
+        // Click delegation for all techpack buttons
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('[id]');
+            if (!btn) return;
+
+            switch (btn.id) {
+                case 'tp-intake-back-btn':
+                case 'tp-intake-cancel-btn':
+                    e.preventDefault();
+                    cancelTechPackIntake();
+                    break;
+                case 'tp-builder-back-btn':
+                    e.preventDefault();
+                    showIntakeScreen();
+                    break;
+                case 'tp-cancel-btn':
+                    e.preventDefault();
+                    cancelTechPack();
+                    break;
+                case 'tp-prev-btn':
+                    e.preventDefault();
+                    stepTab(-1);
+                    break;
+                case 'tp-next-btn':
+                    e.preventDefault();
+                    stepTab(1);
+                    break;
+                case 'tp-save-btn':
+                    e.preventDefault();
+                    saveTechPack();
+                    break;
+            }
+        });
+
+        // Tab buttons — delegation on container
+        document.addEventListener('click', e => {
+            const tab = e.target.closest('.tp-tab');
+            if (!tab) return;
+            const idx = parseInt(tab.dataset.tabIndex, 10);
+            if (!isNaN(idx)) switchTab(idx);
+        });
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -831,39 +535,24 @@
        ═══════════════════════════════════════════════════════ */
 
     function init() {
-        cacheElements();
         bindEvents();
 
-        // Expose functions globally for any inline fallback or parent JS
+        // Expose namespace only
         window.TechPeck = {
-            open: openTechPack,
-    close: closeTechPack,
-    switchTab: switchTab,
-    stepTab: stepTab,
-    save: saveTechPack,
-    getState: () => ({ ...state }),
-    getSelectedVariant: () => state.selectedVariant,
-    getIntakeData: () => state.intakeData
+            open: () => { const s = $('techpack-screen'); if (s) s.style.display = 'block'; },
+            close: closeTechPack,
+            switchTab: switchTab,
+            stepTab: stepTab,
+            save: saveTechPack,
+            getState: getState
         };
 
-        // Also expose individual functions for backward compatibility
-        window.cancelTechPackIntake = cancelTechPackIntake;
-        window.submitTechPackIntake = submitTechPackIntake;
-        // window.closeTechPack = closeTechPack;
-        // window.switchTab = switchTab;
-        window.stepTab = stepTab;
-        window.saveTechPack = saveTechPack;
-        window.cancelTechPack = cancelTechPack;
-        window.handleCategoryChange = handleCategoryChange;
-
-        console.log('[TechPeck] Initialized');
+        console.log('[TechPeck] Initialized (v3 — Turbo-safe delegation)');
     }
 
-    // Run on DOM ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
         init();
     }
 })();
-

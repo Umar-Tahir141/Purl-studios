@@ -47,6 +47,10 @@
 
     {{-- Hover action buttons --}}
     <div class="product-card-actions">
+        <button type="button" class="product-action-btn chat" title="Chat about this product"
+            onclick="event.stopPropagation(); ChatApp.startProductChat({{ $product->id }})">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
         <button class="product-action-btn edit" title="Edit"
                 onclick="event.stopPropagation(); openEditProduct(this.closest('.product-card'))"
                  @if($product->status !== 'pending') disabled style="opacity:0.4; cursor:not-allowed;" @endif>

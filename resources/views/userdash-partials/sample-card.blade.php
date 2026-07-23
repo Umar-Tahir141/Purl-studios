@@ -5,6 +5,13 @@
      data-sampling-status="{{ $product->sampling_status }}"
      data-production-quote-status="{{ $product->production_quote_status ?? '' }}">
 
+    <div class="product-card-actions">
+        <button type="button" class="product-action-btn chat" title="Chat about this product"
+                onclick="event.stopPropagation(); ChatApp.startProductChat({{ $product->id }})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+    </div>
+
     <div class="product-card-img">
         @if($product->source_type === 'upload' && $product->isImage())
             <img src="{{ $product->fileUrl() }}" alt="{{ $product->name }}" loading="lazy">

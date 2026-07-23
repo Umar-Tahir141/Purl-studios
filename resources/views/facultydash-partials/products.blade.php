@@ -98,7 +98,12 @@
 
     </div>{{-- /faculty-products-main-screen --}}
 
-    <div id="quote-builder-screen" style="display:none;"></div>
+    
+    <div class="modal-overlay" id="modal-quote-builder" style="display:none;">
+    <div class="modal-box modal-box-lg">
+        <div id="quote-builder-modal-body"></div>
+    </div>
+</div>
 
     <div class="modal-overlay" id="modal-view-product" style="display:none;">
     <div class="modal-box modal-box-lg">

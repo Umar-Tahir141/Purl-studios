@@ -1349,9 +1349,8 @@ function filterProductCards(query) {
 // file's own <script> tag must be listed here.
 Object.assign(window, {
     csrfToken, apiRequest, showScreen, openNewProductScreen, closeNewProductScreen,
-    backToChoice, showProductForm, resetProductForm, goToTechPack, closeTechPack,
-    cancelTechPack, submitTechPackIntake, getCollectionName, resetTechPackTabs,
-    switchTab, stepTab, renderActiveTab, updateTechPackProgress, updateTechPackFooterButtons,
+    backToChoice, showProductForm, resetProductForm, goToTechPack, getCollectionName, resetTechPackTabs,
+    switchTab, renderActiveTab, updateTechPackProgress, updateTechPackFooterButtons,
     handleFileSelect, clearFile, submitProductForm, insertProductCard, submitAddCollection,
     insertCollectionGroup, addCollectionOption, openEditCollection, submitEditCollection,
     confirmDeleteCollection, openEditProduct, handleEditFileSelect, removeEditImage,

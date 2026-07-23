@@ -8,7 +8,7 @@
    Loads billing invoices via Turbo Frame
    ═══════════════════════════════════════════════════════════ */
 
-let _facultyBillingLoaded = false;
+
 
 function loadFacultyBilling() {
     if (_facultyBillingLoaded) return;

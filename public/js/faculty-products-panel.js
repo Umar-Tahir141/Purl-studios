@@ -11,7 +11,7 @@
    Loads products via Turbo Frame with search/filter support
    ═══════════════════════════════════════════════════════════ */
 
-let _facultyProductsLoaded = false;
+
 
 function loadFacultyProducts() {
     if (_facultyProductsLoaded) return;

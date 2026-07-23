@@ -11,7 +11,7 @@
    Loads production products via Turbo Frame
    ═══════════════════════════════════════════════════════════ */
 
-let _facultyProductionLoaded = false;
+
 
 function loadFacultyProduction() {
     if (_facultyProductionLoaded) return;

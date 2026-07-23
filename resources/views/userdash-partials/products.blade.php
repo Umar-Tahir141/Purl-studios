@@ -64,7 +64,9 @@
                                 </button>
                             </div>
                         </div>
-                        <svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" onclick="toggleCollection(this.closest('.collection-header'))"><polyline points="6 9 12 15 18 9"/></svg>
+                       <!-- AFTER (fixed) -->
+                      <!-- AFTER (fixed) -->
+<svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
                 </div>
                 <div class="collection-body">
@@ -99,7 +101,8 @@
                         <span class="count-badge">{{ $uncollected->count() }} {{ Str::plural('product', $uncollected->count()) }}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;">
-                        <svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        <!-- AFTER (fixed) -->
+<svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
                 </div>
                 <div class="collection-body">
