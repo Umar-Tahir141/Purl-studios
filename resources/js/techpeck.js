@@ -80,18 +80,12 @@
                 backImg: '/boxyfit-back-techpeck.png'
             }
         ],
-        'Crew neck': [
+        'V Neck': [
             {
                 key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                name: 'V-Neck',
+                frontImg: '/images/vneck-front-techpeck.png',
+                backImg: '/images/vneck-back-techpeck.png'
             }
         ],
         'Tank top': [
@@ -108,32 +102,12 @@
                 backImg: '/boxyfit-back-techpeck.png'
             }
         ],
-        'Tube top': [
+        'Drop Shoulder': [
             {
                 key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
-            }
-        ],
-        'Track suit': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                name: 'Drop Shoulder',
+                frontImg: '/images/dropshoulder-front-techpeck.png',
+                backImg: '/images/dropshoulder-back-techpeck.png'
             }
         ],
         'Sweat shorts': [

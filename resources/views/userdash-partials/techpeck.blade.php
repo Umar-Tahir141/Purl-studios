@@ -56,15 +56,14 @@
                         <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
                         <select name="product_type" id="tpf-type" class="form-input" required disabled>
                             <option value="">Select category first…</option>
-                            <option value="T-Shirt" data-cat="Tops">T-Shirt</option>
+                            <option value="T-Shirt" data-cat="Tops">Crew Neck Tee</option>
+                            <option value="Polo" data-cat="Tops">Polo</option>
+                            <option value="V Neck" data-cat="Tops">V Neck</option>
+                            <option value="Drop Shoulder" data-cat="Tops">Drop Shoulder</option>
                             <option value="Longsleeve shirt" data-cat="Tops">Longsleeve shirt</option>
                             <option value="Hoodie" data-cat="Tops">Hoodie</option>
-                            <option value="Polo" data-cat="Tops">Polo</option>
                             <option value="Zip hoodie" data-cat="Tops">Zip hoodie</option>
-                            <option value="Crew neck" data-cat="Tops">Crew neck</option>
                             <option value="Tank top" data-cat="Tops">Tank top</option>
-                            <option value="Tube top" data-cat="Tops">Tube top</option>
-                            <option value="Track suit" data-cat="Bottoms">Track suit</option>
                             <option value="Sweat shorts" data-cat="Bottoms">Sweat shorts</option>
                             <option value="Sweat pants" data-cat="Bottoms">Sweat pants</option>
                             <option value="Joggers" data-cat="Bottoms">Joggers</option>
