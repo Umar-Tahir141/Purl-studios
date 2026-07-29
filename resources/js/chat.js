@@ -22,8 +22,22 @@
     let facultyChatChannelInitialized = false;
     let personalChannelInitialized = false;
     let oldestMessageId = null;
-let hasMoreOlder = true;
-let isLoadingOlder = false;
+    let hasMoreOlder = true;
+    let isLoadingOlder = false;
+
+    // ── Reply-to-message state ──────────────────────────────────────────
+    let replyTarget = null; // { id, senderName, preview, isVoice, voiceDuration }
+
+    // ── Voice recording state ───────────────────────────────────────────
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordingStream = null;
+    let recordingStartTime = null;
+    let recordingTimerInterval = null;
+    let recordingCancelled = false;
+
+    // ── Voice playback state (only one plays at a time) ─────────────────
+    let activeAudioEl = null;
 
     const isFaculty = window.chatRole === 'agent';
 
@@ -64,51 +78,58 @@ let isLoadingOlder = false;
         return `<div class="chat-avatar">${escHtmlChat(c.display_initials)}</div>`;
     }
 
-    function updateChatTabBadge(count) {
-    const badgeId = isFaculty ? 'facultyChatBadge' : 'userChatBadge';
-    const badge = document.getElementById(badgeId);
-    if (!badge) return;
-    if (count > 0) {
-        badge.textContent = count > 99 ? '99+' : String(count);
-        badge.style.display = 'inline-flex';
-    } else {
-        badge.textContent = '0';
-        badge.style.display = 'none';
+    function formatDuration(seconds) {
+        seconds = Math.max(0, Math.round(seconds || 0));
+        const m = Math.floor(seconds / 60);
+        const s = String(seconds % 60).padStart(2, '0');
+        return `${m}:${s}`;
     }
-}
 
-async function fetchInitialUnreadBadge() {
-    const data = await chatApi('/chat/unread-count');
-    if (data.success) updateChatTabBadge(data.unread_conversations);
-}
-
-    // ── CONVERSATION LIST ──────────────────────────────────────────────────
-   async function loadConversationList() {
-    const url = isFaculty ? '/faculty/chat/queue' : '/chat/conversations';
-    const data = await chatApi(url);
-    if (!data.success) return;
-
-    if (isFaculty) {
-        renderFacultyLists(data.unassigned, data.mine);
-        const badgeCount = [...data.unassigned, ...data.mine].filter(c => c.unread_count > 0).length;
-        updateChatTabBadge(badgeCount);
-    } else {
-        renderCustomerList(data.conversations);
-        const badgeCount = data.conversations.filter(c => c.unread_count > 0).length;
-        updateChatTabBadge(badgeCount);
-
-        if (data.conversations.length === 0) {
-            const started = await chatApi('/chat/start', 'POST');
-            if (started.success) {
-                conversationsCache[started.conversation.id] = started.conversation;
-                renderCustomerList([started.conversation]);
-                openConversation(started.conversation.id);
-            }
-        } else if (!currentConversationId) {
-            openConversation(data.conversations[0].id);
+    function updateChatTabBadge(count) {
+        const badgeId = isFaculty ? 'facultyChatBadge' : 'userChatBadge';
+        const badge = document.getElementById(badgeId);
+        if (!badge) return;
+        if (count > 0) {
+            badge.textContent = count > 99 ? '99+' : String(count);
+            badge.style.display = 'inline-flex';
+        } else {
+            badge.textContent = '0';
+            badge.style.display = 'none';
         }
     }
-}
+
+    async function fetchInitialUnreadBadge() {
+        const data = await chatApi('/chat/unread-count');
+        if (data.success) updateChatTabBadge(data.unread_conversations);
+    }
+
+    // ── CONVERSATION LIST ──────────────────────────────────────────────────
+    async function loadConversationList() {
+        const url = isFaculty ? '/faculty/chat/queue' : '/chat/conversations';
+        const data = await chatApi(url);
+        if (!data.success) return;
+
+        if (isFaculty) {
+            renderFacultyLists(data.unassigned, data.mine);
+            const badgeCount = [...data.unassigned, ...data.mine].filter(c => c.unread_count > 0).length;
+            updateChatTabBadge(badgeCount);
+        } else {
+            renderCustomerList(data.conversations);
+            const badgeCount = data.conversations.filter(c => c.unread_count > 0).length;
+            updateChatTabBadge(badgeCount);
+
+            if (data.conversations.length === 0) {
+                const started = await chatApi('/chat/start', 'POST');
+                if (started.success) {
+                    conversationsCache[started.conversation.id] = started.conversation;
+                    renderCustomerList([started.conversation]);
+                    openConversation(started.conversation.id);
+                }
+            } else if (!currentConversationId) {
+                openConversation(data.conversations[0].id);
+            }
+        }
+    }
 
     function refreshList() {
         loadConversationList();
@@ -143,7 +164,8 @@ async function fetchInitialUnreadBadge() {
 
     function customerListItemHtml(c) {
         const active = c.id === currentConversationId ? 'active' : '';
-        const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';        const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
+        const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';
+        const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
         const title = c.product ? c.product.name : c.display_name;
         const preview = c.product
             ? `#${c.product.id} · ${c.last_message_preview || 'Say hello 👋'}`
@@ -187,7 +209,8 @@ async function fetchInitialUnreadBadge() {
 
     function facultyListItemHtml(c) {
         const active = c.id === currentConversationId ? 'active' : '';
-        const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';        const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
+        const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';
+        const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
         const assignBtn = !c.agent_id
             ? `<button type="button" class="chat-assign-btn" data-conv-id="${c.id}" onclick="event.stopPropagation(); ChatApp.assignToMe(${c.id}, this)">
                  <span class="chat-btn-text">Assign to me</span>
@@ -233,34 +256,36 @@ async function fetchInitialUnreadBadge() {
     }
 
     // ── OPEN A CONVERSATION ─────────────────────────────────────────────────
-   async function openConversation(id) {
-    currentConversationId = id;
-    pendingFiles = [];
-    renderPendingAttachments();
-    oldestMessageId = null;
-    hasMoreOlder = true;
-    isLoadingOlder = false;
+    async function openConversation(id) {
+        currentConversationId = id;
+        pendingFiles = [];
+        renderPendingAttachments();
+        cancelReply();
+        stopRecording(false);
+        oldestMessageId = null;
+        hasMoreOlder = true;
+        isLoadingOlder = false;
 
-    document.querySelectorAll('.chat-item').forEach(el => {
-        el.classList.toggle('active', Number(el.dataset.conversationId) === id);
-    });
+        document.querySelectorAll('.chat-item').forEach(el => {
+            el.classList.toggle('active', Number(el.dataset.conversationId) === id);
+        });
 
-    toggleEmptyState(false);
-    unsubscribeConversation();
+        toggleEmptyState(false);
+        unsubscribeConversation();
 
-    const data = await chatApi(`/chat/conversations/${id}?limit=10`);
-    if (!data.success) return;
+        const data = await chatApi(`/chat/conversations/${id}?limit=10`);
+        if (!data.success) return;
 
-    renderChatHeader(data.conversation);
-    renderMessages(data.messages, true);
+        renderChatHeader(data.conversation);
+        renderMessages(data.messages, true);
 
-    hasMoreOlder = data.has_more;
-    if (data.messages.length) oldestMessageId = data.messages[0].id;
+        hasMoreOlder = data.has_more;
+        if (data.messages.length) oldestMessageId = data.messages[0].id;
 
-    await markRead(id);
-    loadConversationList();
-    subscribeConversation(id);
-}
+        await markRead(id);
+        loadConversationList();
+        subscribeConversation(id);
+    }
 
     function toggleEmptyState(show) {
         const empty = document.getElementById('chatEmptyState');
@@ -310,7 +335,7 @@ async function fetchInitialUnreadBadge() {
         const canType = isOpen && !awaitingAgent;
 
         if (statusEl) statusEl.style.display = isOpen ? 'flex' : 'none';
-               // Only faculty can close/delete conversations
+        // Only faculty can close/delete conversations
         if (closeBtn) closeBtn.style.display = (isOpen && isFaculty) ? 'inline-flex' : 'none';
         if (reopenBtn) {
             reopenBtn.style.display = isOpen ? 'none' : 'inline-flex';
@@ -331,8 +356,11 @@ async function fetchInitialUnreadBadge() {
         const sendBtn = document.getElementById('chatSendBtn');
         const attachBtn = document.getElementById('chatAttachBtn');
         const emojiBtn = document.getElementById('chatEmojiBtn');
-        [chatInput, sendBtn, attachBtn, emojiBtn].forEach(el => { if (el) el.disabled = !canType; });
+        const micBtn = document.getElementById('chatMicBtn');
+        [chatInput, sendBtn, attachBtn, emojiBtn, micBtn].forEach(el => { if (el) el.disabled = !canType; });
         if (chatInput) chatInput.placeholder = canType ? 'Type a message…' : 'Waiting for an agent to join…';
+
+        if (!canType) cancelReply();
     }
 
     function renderMessages(messages, replace = false) {
@@ -340,24 +368,106 @@ async function fetchInitialUnreadBadge() {
         if (!container) return;
         if (replace) container.innerHTML = '';
         messages.forEach(m => appendMessage(m, false));
+        bindVoicePlayers(container);
         container.scrollTop = container.scrollHeight;
     }
 
+    // ── REPLY-TO-MESSAGE ─────────────────────────────────────────────────
+    function setReplyTarget(messageId) {
+        const bubbleEl = document.querySelector(`#chatMessages [data-message-id="${messageId}"]`);
+        if (!bubbleEl) return;
+        if (bubbleEl.classList.contains('mine')) return; // can't reply to your own message
+
+        const senderName = bubbleEl.dataset.senderName || (bubbleEl.classList.contains('mine') ? 'You' : 'Them');
+        const voiceEl = bubbleEl.querySelector('.msg-voice');
+        const isVoice = !!voiceEl;
+        const voiceDuration = voiceEl ? Number(voiceEl.dataset.duration) : null;
+        const bodyEl = bubbleEl.querySelector('.msg-bubble');
+        const preview = isVoice ? null : (bodyEl ? bodyEl.textContent.trim() : '📎 Attachment');
+
+        replyTarget = { id: Number(messageId), senderName, preview, isVoice, voiceDuration };
+        renderReplyPreview();
+
+        const input = document.getElementById('chatInput');
+        if (input && !input.disabled) input.focus();
+    }
+
+    function renderReplyPreview() {
+        const wrap = document.getElementById('chatReplyPreview');
+        const senderEl = document.getElementById('chatReplyPreviewSender');
+        const textEl = document.getElementById('chatReplyPreviewText');
+        if (!wrap) return;
+
+        if (!replyTarget) { wrap.style.display = 'none'; return; }
+
+        wrap.style.display = 'flex';
+        if (senderEl) senderEl.textContent = replyTarget.senderName;
+        if (textEl) {
+            textEl.innerHTML = replyTarget.isVoice
+                ? `🎤 Voice message · ${formatDuration(replyTarget.voiceDuration || 0)}`
+                : escHtmlChat(replyTarget.preview || '');
+        }
+    }
+
+    function cancelReply() {
+        replyTarget = null;
+        renderReplyPreview();
+    }
+
+    function scrollToMessage(id) {
+        const el = document.querySelector(`#chatMessages [data-message-id="${id}"]`);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('msg-highlight');
+        setTimeout(() => el.classList.remove('msg-highlight'), 1600);
+    }
+
+    // ── MESSAGE RENDERING ────────────────────────────────────────────────
     function buildMessageEl(m) {
-    if (document.querySelector(`#chatMessages [data-message-id="${m.id}"]`)) return null; // dedupe
+        if (document.querySelector(`#chatMessages [data-message-id="${m.id}"]`)) return null; // dedupe
 
-    const mine = m.sender_id === window.currentUserId && m.sender_type === (isFaculty ? 'agent' : 'customer');
-    const isSystem = m.sender_type === 'system';
-    const temp = document.createElement('div');
+        const mine = m.sender_id === window.currentUserId && m.sender_type === (isFaculty ? 'agent' : 'customer');
+        const isSystem = m.sender_type === 'system';
+        const temp = document.createElement('div');
 
-    if (isSystem) {
-        temp.innerHTML = `<div class="msg-system" data-message-id="${m.id}">${escHtmlChat(m.body)}</div>`;
-    } else {
-        const attachmentsHtml = (m.attachments || []).map(renderAttachmentHtml).join('');
+        if (isSystem) {
+            temp.innerHTML = `<div class="msg-system" data-message-id="${m.id}">${escHtmlChat(m.body)}</div>`;
+            return temp.firstElementChild;
+        }
+
+        const voiceAttachment = (m.attachments || []).find(a => a.kind === 'voice');
+        const nonVoiceAttachments = (m.attachments || []).filter(a => a.kind !== 'voice');
+        const attachmentsHtml = nonVoiceAttachments.map(renderAttachmentHtml).join('');
+        const voiceHtml = voiceAttachment ? renderVoiceHtml(voiceAttachment) : '';
+
+        const replyHtml = m.reply_to ? `
+            <div class="msg-reply-quote" onclick="ChatApp.scrollToMessage(${m.reply_to.id})">
+                <div class="msg-reply-quote-bar"></div>
+                <div class="msg-reply-quote-body">
+                    <div class="msg-reply-quote-sender">${escHtmlChat(m.reply_to.sender_name)}</div>
+                    <div class="msg-reply-quote-text">${
+                        m.reply_to.is_voice
+                            ? `🎤 Voice message · ${formatDuration(m.reply_to.voice_duration || 0)}`
+                            : escHtmlChat(m.reply_to.body_preview || '')
+                    }</div>
+                </div>
+            </div>` : '';
+
+        const senderNameForData = mine ? 'You' : (m.sender_display_name || m.sender_initials || '');
+        const replyActionHtml = !mine ? `
+                    <div class="msg-hover-actions">
+                        <button type="button" title="Reply" onclick="ChatApp.setReplyTarget(${m.id})">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                        </button>
+                    </div>` : '';
+
         temp.innerHTML = `
-            <div class="msg ${mine ? 'mine' : ''}" data-message-id="${m.id}" data-sender-id="${m.sender_id}">
+            <div class="msg ${mine ? 'mine' : ''}" data-message-id="${m.id}" data-sender-id="${m.sender_id}" data-sender-name="${escHtmlChat(senderNameForData)}">
                 ${!mine ? `<div class="chat-avatar" style="width:26px;height:26px;font-size:9px;flex-shrink:0;">${escHtmlChat(m.sender_initials)}</div>` : ''}
-                <div>
+                <div class="msg-swipe-wrap">
+                    ${replyActionHtml}
+                    ${replyHtml}
+                    ${voiceHtml}
                     ${m.body ? `<div class="msg-bubble">${escHtmlChat(m.body)}</div>` : ''}
                     ${attachmentsHtml}
                     <div class="msg-time" style="${mine ? 'text-align:right;' : ''}">
@@ -367,80 +477,101 @@ async function fetchInitialUnreadBadge() {
                 </div>
             </div>
         `;
+
+        const el = temp.firstElementChild;
+        if (!mine) bindSwipeToReply(el);
+        return el;
     }
-    return temp.firstElementChild;
+
+    function renderVoiceHtml(attachment) {
+    // Use stream_url for audio; fallback to url for older payloads or images
+    const src = attachment.stream_url || attachment.url || '';
+    return `
+    <div class="msg-voice" data-duration="${attachment.duration_seconds || 0}" data-src="${escHtmlChat(src)}">
+        <button type="button" class="msg-voice-play">
+            <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <div class="msg-voice-body">
+            <div class="msg-voice-track"><div class="msg-voice-progress"></div></div>
+            <div class="msg-voice-time">${formatDuration(attachment.duration_seconds)}</div>
+        </div>
+    </div>`;
 }
 
-function appendMessage(m, scroll = true) {
-    const container = document.getElementById('chatMessages');
-    if (!container) return;
-    const el = buildMessageEl(m);
-    if (!el) return;
-    container.appendChild(el);
-    if (scroll) container.scrollTop = container.scrollHeight;
-}
 
-function prependMessages(messages) {
-    const container = document.getElementById('chatMessages');
-    if (!container) return;
-
-    const prevScrollHeight = container.scrollHeight;
-    const prevScrollTop = container.scrollTop;
-
-    const frag = document.createDocumentFragment();
-    messages.forEach(m => {
+    function appendMessage(m, scroll = true) {
+        const container = document.getElementById('chatMessages');
+        if (!container) return;
         const el = buildMessageEl(m);
-        if (el) frag.appendChild(el);
-    });
-    container.insertBefore(frag, container.firstChild);
-
-    // Keep the user's visual scroll position anchored to the same content
-    // instead of jumping to the top after older messages are inserted above it.
-    container.scrollTop = container.scrollHeight - prevScrollHeight + prevScrollTop;
-}
-
-function showOlderLoadingIndicator(show) {
-    const container = document.getElementById('chatMessages');
-    if (!container) return;
-    let el = document.getElementById('chatOlderLoading');
-    if (show && !el) {
-        el = document.createElement('div');
-        el.id = 'chatOlderLoading';
-        el.className = 'chat-older-loading';
-        el.textContent = 'Loading earlier messages…';
-        container.insertBefore(el, container.firstChild);
-    } else if (!show && el) {
-        el.remove();
+        if (!el) return;
+        container.appendChild(el);
+        bindVoicePlayers(container);
+        if (scroll) container.scrollTop = container.scrollHeight;
     }
-}
 
-async function loadOlderMessages() {
-    if (!currentConversationId || isLoadingOlder || !hasMoreOlder || !oldestMessageId) return;
-    isLoadingOlder = true;
-    showOlderLoadingIndicator(true);
+    function prependMessages(messages) {
+        const container = document.getElementById('chatMessages');
+        if (!container) return;
 
-    const data = await chatApi(`/chat/conversations/${currentConversationId}?before_id=${oldestMessageId}&limit=10`);
+        const prevScrollHeight = container.scrollHeight;
+        const prevScrollTop = container.scrollTop;
 
-    showOlderLoadingIndicator(false);
-    isLoadingOlder = false;
+        const frag = document.createDocumentFragment();
+        messages.forEach(m => {
+            const el = buildMessageEl(m);
+            if (el) frag.appendChild(el);
+        });
+        container.insertBefore(frag, container.firstChild);
+        bindVoicePlayers(container);
 
-    if (!data.success) return;
+        // Keep the user's visual scroll position anchored to the same content
+        // instead of jumping to the top after older messages are inserted above it.
+        container.scrollTop = container.scrollHeight - prevScrollHeight + prevScrollTop;
+    }
 
-    hasMoreOlder = data.has_more;
-    if (data.messages.length === 0) return;
+    function showOlderLoadingIndicator(show) {
+        const container = document.getElementById('chatMessages');
+        if (!container) return;
+        let el = document.getElementById('chatOlderLoading');
+        if (show && !el) {
+            el = document.createElement('div');
+            el.id = 'chatOlderLoading';
+            el.className = 'chat-older-loading';
+            el.textContent = 'Loading earlier messages…';
+            container.insertBefore(el, container.firstChild);
+        } else if (!show && el) {
+            el.remove();
+        }
+    }
 
-    prependMessages(data.messages);
-    oldestMessageId = data.messages[0].id;
-}
+    async function loadOlderMessages() {
+        if (!currentConversationId || isLoadingOlder || !hasMoreOlder || !oldestMessageId) return;
+        isLoadingOlder = true;
+        showOlderLoadingIndicator(true);
 
-function bindMessagesScroll() {
-    const container = document.getElementById('chatMessages');
-    if (!container || container.dataset.scrollBound) return;
-    container.dataset.scrollBound = '1';
-    container.addEventListener('scroll', () => {
-        if (container.scrollTop < 60) loadOlderMessages();
-    });
-}
+        const data = await chatApi(`/chat/conversations/${currentConversationId}?before_id=${oldestMessageId}&limit=10`);
+
+        showOlderLoadingIndicator(false);
+        isLoadingOlder = false;
+
+        if (!data.success) return;
+
+        hasMoreOlder = data.has_more;
+        if (data.messages.length === 0) return;
+
+        prependMessages(data.messages);
+        oldestMessageId = data.messages[0].id;
+    }
+
+    function bindMessagesScroll() {
+        const container = document.getElementById('chatMessages');
+        if (!container || container.dataset.scrollBound) return;
+        container.dataset.scrollBound = '1';
+        container.addEventListener('scroll', () => {
+            if (container.scrollTop < 60) loadOlderMessages();
+        });
+    }
 
     function renderAttachmentHtml(a) {
         // Defensive: check kind first, then mime_type fallback
@@ -457,7 +588,99 @@ function bindMessagesScroll() {
         </a>`;
     }
 
-    // ── SEND MESSAGE ────────────────────────────────────────────────────────
+    // ── VOICE PLAYBACK (single-audio enforcement, progress, seek) ──────────
+   function bindVoicePlayers(container) {
+    if (!container) return;
+    container.querySelectorAll('.msg-voice').forEach(voiceEl => {
+        if (voiceEl.dataset.bound) return;
+        voiceEl.dataset.bound = '1';
+
+        const src = voiceEl.dataset.src;
+        const audio = new Audio(src);
+        audio.preload = 'metadata';
+
+        const playBtn = voiceEl.querySelector('.msg-voice-play');
+        const iconPlay = voiceEl.querySelector('.icon-play');
+        const iconPause = voiceEl.querySelector('.icon-pause');
+        const track = voiceEl.querySelector('.msg-voice-track');
+        const progress = voiceEl.querySelector('.msg-voice-progress');
+        const timeEl = voiceEl.querySelector('.msg-voice-time');
+        const totalDuration = Number(voiceEl.dataset.duration) || 0;
+
+        const setPlayingUI = (playing) => {
+            if (iconPlay) iconPlay.style.display = playing ? 'none' : 'block';
+            if (iconPause) iconPause.style.display = playing ? 'block' : 'none';
+        };
+
+        // ── Error handling: show user when file is missing / broken ──
+        audio.addEventListener('error', () => {
+            console.error('Audio load error for:', src, audio.error);
+            if (timeEl) timeEl.textContent = 'Load error';
+            setPlayingUI(false);
+            if (activeAudioEl === audio) activeAudioEl = null;
+        });
+
+        // ── Play / Pause with proper Promise handling ──
+        playBtn.addEventListener('click', () => {
+            // Stop any other playing voice message
+            if (activeAudioEl && activeAudioEl !== audio) {
+                activeAudioEl.pause();
+            }
+
+            if (audio.paused) {
+                const playPromise = audio.play();
+
+                if (playPromise !== undefined) {
+                    playPromise
+                        .then(() => {
+                            activeAudioEl = audio;
+                            setPlayingUI(true);
+                        })
+                        .catch(err => {
+                            console.error('Play failed:', err);
+                            setPlayingUI(false);
+                            // Optional: alert user that the file is unreachable
+                        });
+                } else {
+                    // Older browsers
+                    activeAudioEl = audio;
+                    setPlayingUI(true);
+                }
+            } else {
+                audio.pause();
+            }
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            const dur = audio.duration || totalDuration || 1;
+            if (progress) progress.style.width = `${(audio.currentTime / dur) * 100}%`;
+            if (timeEl) timeEl.textContent = formatDuration(audio.currentTime);
+        });
+
+        audio.addEventListener('ended', () => {
+            setPlayingUI(false);
+            if (progress) progress.style.width = '0%';
+            if (timeEl) timeEl.textContent = formatDuration(totalDuration);
+            if (activeAudioEl === audio) activeAudioEl = null;
+        });
+
+        audio.addEventListener('pause', () => {
+            setPlayingUI(false);
+            if (activeAudioEl === audio) activeAudioEl = null;
+        });
+
+        // ── Seek / scrub ──
+        if (track) {
+            track.addEventListener('click', (e) => {
+                const rect = track.getBoundingClientRect();
+                const ratio = (e.clientX - rect.left) / rect.width;
+                const dur = audio.duration || totalDuration;
+                if (dur) audio.currentTime = ratio * dur;
+            });
+        }
+    });
+}
+    // ── SEND MESSAGE (text / attachments / reply) ───────────────────────────
     async function sendMessage() {
         if (!currentConversationId) return;
         const input = document.getElementById('chatInput');
@@ -468,10 +691,12 @@ function bindMessagesScroll() {
         const fd = new FormData();
         if (body) fd.append('body', body);
         pendingFiles.forEach(f => fd.append('files[]', f));
+        if (replyTarget) fd.append('reply_to_id', replyTarget.id);
 
         input.value = '';
         pendingFiles = [];
         renderPendingAttachments();
+        cancelReply();
 
         const sendBtn = document.getElementById('chatSendBtn');
         if (sendBtn) sendBtn.disabled = true;
@@ -488,6 +713,187 @@ function bindMessagesScroll() {
         }
     }
 
+    // ── VOICE RECORDING ──────────────────────────────────────────────────
+    async function startRecording() {
+        if (mediaRecorder || !currentConversationId) return;
+
+        if (!navigator.mediaDevices || !window.MediaRecorder) {
+            alert('Voice messages are not supported in this browser.');
+            return;
+        }
+
+        try {
+            recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+            alert('Microphone access is required to record a voice message.');
+            return;
+        }
+
+        recordedChunks = [];
+        recordingCancelled = false;
+
+        try {
+            mediaRecorder = new MediaRecorder(recordingStream);
+        } catch (err) {
+            alert('Could not start recording on this device.');
+            recordingStream.getTracks().forEach(t => t.stop());
+            recordingStream = null;
+            return;
+        }
+
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = handleRecordingStop;
+        mediaRecorder.start();
+
+        recordingStartTime = Date.now();
+        showRecordingBar(true);
+        recordingTimerInterval = setInterval(updateRecordingTimer, 200);
+
+        document.getElementById('chatMicBtn')?.classList.add('recording');
+    }
+
+    function updateRecordingTimer() {
+        const secs = Math.floor((Date.now() - recordingStartTime) / 1000);
+        const el = document.getElementById('chatRecordingTime');
+        if (el) el.textContent = formatDuration(secs);
+        if (secs >= 600) stopRecording(true); // safety cap at 10 minutes
+    }
+
+    function stopRecording(send = true) {
+        if (!mediaRecorder) return;
+        recordingCancelled = !send;
+        try { mediaRecorder.stop(); } catch (e) { /* already stopped */ }
+        clearInterval(recordingTimerInterval);
+        recordingStream?.getTracks().forEach(t => t.stop());
+        showRecordingBar(false);
+        document.getElementById('chatMicBtn')?.classList.remove('recording');
+    }
+
+    async function handleRecordingStop() {
+        const durationSecs = Math.round((Date.now() - recordingStartTime) / 1000);
+        const chunks = recordedChunks;
+        const wasCancelled = recordingCancelled;
+        mediaRecorder = null;
+        recordingStream = null;
+        recordedChunks = [];
+
+        if (wasCancelled || durationSecs < 1 || chunks.length === 0) return;
+
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const file = new File([blob], `voice-${Date.now()}.webm`, { type: 'audio/webm' });
+        await sendVoiceMessage(file, durationSecs);
+    }
+
+    function showRecordingBar(show) {
+        const bar = document.getElementById('chatRecordingBar');
+        const inputBar = document.getElementById('chatInputBar');
+        if (bar) bar.style.display = show ? 'flex' : 'none';
+        if (inputBar) inputBar.style.display = show ? 'none' : 'flex';
+        if (show) {
+            const t = document.getElementById('chatRecordingTime');
+            if (t) t.textContent = '0:00';
+            const hint = document.getElementById('chatRecordingHint');
+            if (hint) hint.textContent = ('ontouchstart' in window) ? 'Slide left to cancel' : 'Recording…';
+        }
+    }
+
+    async function sendVoiceMessage(file, durationSecs) {
+        if (!currentConversationId) return;
+        const fd = new FormData();
+        fd.append('files[]', file);
+        fd.append('voice_duration', durationSecs);
+        if (replyTarget) fd.append('reply_to_id', replyTarget.id);
+
+        const data = await chatApi(`/chat/conversations/${currentConversationId}/messages`, 'POST', fd, true);
+        cancelReply();
+        if (data.success) {
+            appendMessage(data.message);
+            loadConversationList();
+        } else {
+            alert(data.message || 'Could not send voice message.');
+        }
+    }
+
+    // ── SWIPE-TO-REPLY (mobile) ──────────────────────────────────────────
+    function bindSwipeToReply(msgEl) {
+        if (!('ontouchstart' in window)) return;
+        const wrap = msgEl.querySelector('.msg-swipe-wrap');
+        if (!wrap) return;
+
+        let startX = null;
+        let startY = null;
+        let swiping = false;
+        const THRESHOLD = 60;
+
+        wrap.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            swiping = false;
+        }, { passive: true });
+
+        wrap.addEventListener('touchmove', (e) => {
+            if (startX === null) return;
+            const dx = e.touches[0].clientX - startX;
+            const dy = Math.abs(e.touches[0].clientY - startY);
+            if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > dy) swiping = true;
+            if (swiping && dx > 0 && dx < 120) {
+                wrap.style.transform = `translateX(${dx}px)`;
+                wrap.style.opacity = String(1 - dx / 300);
+            }
+        }, { passive: true });
+
+        wrap.addEventListener('touchend', (e) => {
+            const dx = (e.changedTouches[0]?.clientX ?? 0) - (startX ?? 0);
+            wrap.style.transform = '';
+            wrap.style.opacity = '';
+            const wasSwiping = swiping;
+            startX = null;
+            startY = null;
+            swiping = false;
+            if (wasSwiping && dx > THRESHOLD) {
+                const id = msgEl.dataset.messageId;
+                setReplyTarget(id);
+            }
+        });
+    }
+
+    // ── HOLD-TO-RECORD + SLIDE-TO-CANCEL (mobile) ────────────────────────
+    function bindHoldToRecord() {
+        const micBtn = document.getElementById('chatMicBtn');
+        if (!micBtn || micBtn.dataset.holdBound || !('ontouchstart' in window)) return;
+        micBtn.dataset.holdBound = '1';
+
+        let startX = null;
+        let cancelled = false;
+        const CANCEL_THRESHOLD = 80; // px
+
+        micBtn.addEventListener('touchstart', (e) => {
+            if (micBtn.disabled) return;
+            e.preventDefault();
+            startX = e.touches[0].clientX;
+            cancelled = false;
+            startRecording();
+        }, { passive: false });
+
+        micBtn.addEventListener('touchmove', (e) => {
+            if (!mediaRecorder || startX === null) return;
+            const dx = e.touches[0].clientX - startX;
+            const hint = document.getElementById('chatRecordingHint');
+            if (dx < -CANCEL_THRESHOLD && !cancelled) {
+                cancelled = true;
+                if (hint) hint.textContent = 'Release to cancel';
+            } else if (dx >= -CANCEL_THRESHOLD && cancelled) {
+                cancelled = false;
+                if (hint) hint.textContent = 'Slide left to cancel';
+            }
+        }, { passive: true });
+
+        micBtn.addEventListener('touchend', () => {
+            startX = null;
+            if (mediaRecorder) stopRecording(!cancelled);
+        });
+    }
+
     function markRead(id) {
         chatApi(`/chat/conversations/${id}/read`, 'POST');
     }
@@ -495,12 +901,12 @@ function bindMessagesScroll() {
     async function closeConversation() {
         if (!currentConversationId) return;
         if (!confirm('Close this conversation? This cannot be undone.')) return;
-        
-        const url = isFaculty 
-            ? `/faculty/chat/conversations/${currentConversationId}/close` 
+
+        const url = isFaculty
+            ? `/faculty/chat/conversations/${currentConversationId}/close`
             : `/chat/conversations/${currentConversationId}/close`;
         const data = await chatApi(url, 'POST');
-        
+
         if (data.success) loadConversationList();
     }
 
@@ -520,14 +926,14 @@ function bindMessagesScroll() {
     }
 
     // ── DELETE CONVERSATION ─────────────────────────────────────────────────
-      async function deleteFromList(id) {
+    async function deleteFromList(id) {
         if (!confirm('Delete this conversation permanently? This cannot be undone.')) return;
-        
-        const url = isFaculty 
-            ? `/faculty/chat/conversations/${id}` 
+
+        const url = isFaculty
+            ? `/faculty/chat/conversations/${id}`
             : `/chat/conversations/${id}`;
         const data = await chatApi(url, 'DELETE');
-        
+
         if (data.success) {
             if (Number(id) === currentConversationId) {
                 currentConversationId = null;
@@ -602,13 +1008,15 @@ function bindMessagesScroll() {
     }
 
     function leaveChatTab() {
-    if (currentConversationId) {
-        unsubscribeConversation();
-        currentConversationId = null;
+        if (currentConversationId) {
+            unsubscribeConversation();
+            currentConversationId = null;
+        }
+        stopRecording(false);
+        cancelReply();
+        toggleEmptyState(true);
+        document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
     }
-    toggleEmptyState(true);
-    document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
-}
 
     function updatePeerPresence(hereUsers, singleUser, joined) {
         const dot = document.getElementById('chatPeerStatusDot');
@@ -741,20 +1149,21 @@ function bindMessagesScroll() {
     }
 
     // ── FACULTY: start / open a product-linked chat ─────────────────────────
-async function facultyStartProductChat(productId) {
-    const chatTab = document.querySelector('.nav-item[data-tab="chat"]');
-    if (chatTab) chatTab.click();
+    async function facultyStartProductChat(productId) {
+        const chatTab = document.querySelector('.nav-item[data-tab="chat"]');
+        if (chatTab) chatTab.click();
 
-    const tryStart = async () => {
-const data = await chatApi(`/faculty/chat/start/product/${productId}`, 'POST');        if (data.success) {
-            await loadConversationList();
-            openConversation(data.conversation.id);
-        } else {
-            alert(data.message || 'Could not open conversation.');
-        }
-    };
-    setTimeout(tryStart, document.getElementById('chatList') ? 0 : 500);
-}
+        const tryStart = async () => {
+            const data = await chatApi(`/faculty/chat/start/product/${productId}`, 'POST');
+            if (data.success) {
+                await loadConversationList();
+                openConversation(data.conversation.id);
+            } else {
+                alert(data.message || 'Could not open conversation.');
+            }
+        };
+        setTimeout(tryStart, document.getElementById('chatList') ? 0 : 500);
+    }
 
     // ── INIT — bound once per frame load ─────────────────────────────────
     function bindChatControls() {
@@ -814,10 +1223,40 @@ const data = await chatApi(`/faculty/chat/start/product/${productId}`, 'POST'); 
             });
         }
 
-        
+        // ── Voice mic button (click = start/stop; touch = hold-to-record) ──
+        const micBtn = document.getElementById('chatMicBtn');
+        if (micBtn && !micBtn.dataset.bound) {
+            micBtn.dataset.bound = '1';
+            micBtn.addEventListener('click', () => {
+                if (micBtn.disabled) return;
+                if ('ontouchstart' in window) return; // handled by hold-to-record instead
+                if (mediaRecorder) stopRecording(true);
+                else startRecording();
+            });
+        }
+        bindHoldToRecord();
+
+        const recCancelBtn = document.getElementById('chatRecordingCancelBtn');
+        if (recCancelBtn && !recCancelBtn.dataset.bound) {
+            recCancelBtn.dataset.bound = '1';
+            recCancelBtn.addEventListener('click', () => stopRecording(false));
+        }
+
+        const recSendBtn = document.getElementById('chatRecordingSendBtn');
+        if (recSendBtn && !recSendBtn.dataset.bound) {
+            recSendBtn.dataset.bound = '1';
+            recSendBtn.addEventListener('click', () => stopRecording(true));
+        }
+
+        // ── Reply preview close button ──
+        const replyCloseBtn = document.getElementById('chatReplyPreviewClose');
+        if (replyCloseBtn && !replyCloseBtn.dataset.bound) {
+            replyCloseBtn.dataset.bound = '1';
+            replyCloseBtn.addEventListener('click', cancelReply);
+        }
 
         setupDropZone();
-        bindMessagesScroll(); // ← ADD
+        bindMessagesScroll();
 
         if (!window._chatDocClickBound) {
             window._chatDocClickBound = true;
@@ -839,13 +1278,13 @@ const data = await chatApi(`/faculty/chat/start/product/${productId}`, 'POST'); 
     }
 
     function initPersonalChannel() {
-    if (!window.Echo || !window.currentUserId || personalChannelInitialized) return;
-    personalChannelInitialized = true;
-    window.Echo.private(`user-conversations.${window.currentUserId}`)
-        .listen('.conversation.updated', () => {
-            loadConversationList();
-        });
-}
+        if (!window.Echo || !window.currentUserId || personalChannelInitialized) return;
+        personalChannelInitialized = true;
+        window.Echo.private(`user-conversations.${window.currentUserId}`)
+            .listen('.conversation.updated', () => {
+                loadConversationList();
+            });
+    }
 
     function initChatFrame() {
         bindChatControls();
@@ -866,15 +1305,13 @@ const data = await chatApi(`/faculty/chat/start/product/${productId}`, 'POST'); 
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-    initPersonalChannel();
-    fetchInitialUnreadBadge();
-});
+        initPersonalChannel();
+        fetchInitialUnreadBadge();
+    });
 
     window.ChatApp = {
-    openConversation, assignToMe, removePendingFile, insertEmoji, startProductChat,facultyStartProductChat,
-    refreshList, reopenConversation, deleteFromList, leaveChatTab,
-};
+        openConversation, assignToMe, removePendingFile, insertEmoji, startProductChat, facultyStartProductChat,
+        refreshList, reopenConversation, deleteFromList, leaveChatTab,
+        setReplyTarget, cancelReply, scrollToMessage,
+    };
 })();
-
-
-

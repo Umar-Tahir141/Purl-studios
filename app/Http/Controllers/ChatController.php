@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Events\ConversationDeleted;
 use Illuminate\Support\Facades\Storage;
 use App\Events\ConversationUpdated;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ChatController extends Controller
 {
@@ -42,7 +43,7 @@ class ChatController extends Controller
     public function index()
     {
         $conversations = Conversation::where('user_id', Auth::id())
-            ->with(['customer.profile', 'agent.profile', 'product', 'lastMessage'])
+            ->with(['customer.profile', 'agent.profile', 'product', 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')
             ->get()
             ->map(fn ($c) => $c->toSummaryArray(Auth::user()));
@@ -55,13 +56,13 @@ class ChatController extends Controller
     {
         $unassigned = Conversation::whereNull('agent_id')
             ->where('status', 'open')
-            ->with(['customer.profile', 'product', 'lastMessage'])
+            ->with(['customer.profile', 'product', 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')
             ->get()
             ->map(fn ($c) => $c->toSummaryArray(Auth::user()));
 
         $mine = Conversation::where('agent_id', Auth::id())
-            ->with(['customer.profile', 'product', 'lastMessage'])
+            ->with(['customer.profile', 'product', 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')
             ->get()
             ->map(fn ($c) => $c->toSummaryArray(Auth::user()));
@@ -85,7 +86,7 @@ class ChatController extends Controller
                         ->orWhereHas('product', fn ($pq) => $pq->where('name', 'like', "%{$q}%"));
                 });
             })
-            ->with(['customer.profile', 'product', 'lastMessage'])
+            ->with(['customer.profile', 'product', 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')
             ->get()
             ->map(fn ($c) => $c->toSummaryArray(Auth::user()));
@@ -95,40 +96,40 @@ class ChatController extends Controller
 
     // ── VIEW A CONVERSATION ────────────────────────────────────────────────
     public function show(Request $request, Conversation $conversation)
-{
-    $this->authorizeParticipant($conversation);
+    {
+        $this->authorizeParticipant($conversation);
 
-    $limit = (int) $request->query('limit', 10);
-    $limit = max(1, min($limit, 50)); // sane bounds
-    $beforeId = $request->query('before_id');
+        $limit = (int) $request->query('limit', 10);
+        $limit = max(1, min($limit, 50)); // sane bounds
+        $beforeId = $request->query('before_id');
 
-    $query = Message::where('conversation_id', $conversation->id)
-        ->with(['attachments', 'sender.profile'])
-        ->orderByDesc('id');
+        $query = Message::where('conversation_id', $conversation->id)
+            ->with(['attachments', 'sender.profile', 'replyTo.sender.profile', 'replyTo.attachments'])
+            ->orderByDesc('id');
 
-    if ($beforeId) {
-        $query->where('id', '<', $beforeId);
+        if ($beforeId) {
+            $query->where('id', '<', $beforeId);
+        }
+
+        // Fetch one extra row so we can tell if there's more history without a second query.
+        $messages = $query->limit($limit + 1)->get();
+        $hasMore = $messages->count() > $limit;
+        $messages = $messages->take($limit)->reverse()->values();
+
+        $payload = [
+            'success'  => true,
+            'messages' => $messages->map(fn ($m) => $m->toChatArray()),
+            'has_more' => $hasMore,
+        ];
+
+        // Only send the conversation summary on the initial load, not on
+        // "load older" pagination requests — saves a query on every scroll-fetch.
+        if (!$beforeId) {
+            $payload['conversation'] = $conversation->toSummaryArray(Auth::user());
+        }
+
+        return response()->json($payload);
     }
-
-    // Fetch one extra row so we can tell if there's more history without a second query.
-    $messages = $query->limit($limit + 1)->get();
-    $hasMore = $messages->count() > $limit;
-    $messages = $messages->take($limit)->reverse()->values();
-
-    $payload = [
-        'success'  => true,
-        'messages' => $messages->map(fn ($m) => $m->toChatArray()),
-        'has_more' => $hasMore,
-    ];
-
-    // Only send the conversation summary on the initial load, not on
-    // "load older" pagination requests — saves a query on every scroll-fetch.
-    if (!$beforeId) {
-        $payload['conversation'] = $conversation->toSummaryArray(Auth::user());
-    }
-
-    return response()->json($payload);
-}
 
     // ── START GENERAL SUPPORT CHAT ─────────────────────────────────────────
     public function start()
@@ -158,7 +159,7 @@ class ChatController extends Controller
 
             event(new ChatMessageSent($welcome));
             event(new ConversationStarted($conversation));
-            $this->pingParticipants($conversation); // ← ADD
+            $this->pingParticipants($conversation);
         }
 
         return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray(Auth::user())]);
@@ -195,7 +196,7 @@ class ChatController extends Controller
 
             event(new ChatMessageSent($welcome));
             event(new ConversationStarted($conversation));
-            $this->pingParticipants($conversation); // ← ADD
+            $this->pingParticipants($conversation);
         }
 
         return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray(Auth::user())]);
@@ -238,12 +239,12 @@ class ChatController extends Controller
         event(new ChatMessageSent($systemMsg));
         event(new ChatMessageSent($introMsg));
         event(new ConversationAssigned($conversation));
-        $this->pingParticipants($conversation); // ← ADD
+        $this->pingParticipants($conversation);
 
         return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray(Auth::user())]);
     }
 
-    // ── SEND A MESSAGE (text and/or files) ─────────────────────────────────
+    // ── SEND A MESSAGE (text, files, voice notes, and/or a reply) ──────────
     public function sendMessage(Request $request, Conversation $conversation)
     {
         $this->authorizeParticipant($conversation);
@@ -253,12 +254,22 @@ class ChatController extends Controller
         }
 
         $request->validate([
-            'body'     => 'nullable|string|max:5000',
-            'files.*'  => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'body'           => 'nullable|string|max:5000',
+            'files.*'        => 'nullable|file|mimes:jpg,jpeg,png,pdf,webm,ogg,mp3,m4a,wav|max:10240',
+            'reply_to_id'    => 'nullable|integer|exists:messages,id',
+            'voice_duration' => 'nullable|integer|min:0|max:600',
         ]);
 
         if (!$request->filled('body') && !$request->hasFile('files')) {
             return response()->json(['success' => false, 'message' => 'Message cannot be empty.'], 422);
+        }
+
+        // A reply target must belong to this same conversation.
+        $replyToId = null;
+        if ($request->filled('reply_to_id')) {
+            $replyToId = Message::where('id', $request->input('reply_to_id'))
+                ->where('conversation_id', $conversation->id)
+                ->value('id');
         }
 
         $senderType = $this->isFaculty() ? 'agent' : 'customer';
@@ -269,13 +280,25 @@ class ChatController extends Controller
             'sender_type'     => $senderType,
             'body'            => $request->input('body'),
             'type'            => $request->hasFile('files') ? 'attachment' : 'text',
+            'reply_to_id'     => $replyToId,
         ]);
 
         if ($request->hasFile('files')) {
             foreach ($request->file('files') as $file) {
                 $path = $file->store("chat-attachments/{$conversation->id}", 'public');
                 $mime = $file->getMimeType();
-                $kind = str_starts_with($mime, 'image/') ? 'image' : ($mime === 'application/pdf' ? 'pdf' : 'file');
+
+                // Voice notes are always uploaded alone, tagged with voice_duration.
+                // We can't reliably detect them by MIME type: audio-only WebM
+                // recordings are frequently reported as "video/webm" by
+                // fileinfo/libmagic since WebM is a Matroska container and the
+                // magic bytes don't distinguish audio-only from video.
+                $isVoiceUpload = $request->filled('voice_duration');
+
+                $kind = $isVoiceUpload
+                    ? 'voice'
+                    : (str_starts_with($mime, 'image/') ? 'image'
+                    : ($mime === 'application/pdf' ? 'pdf' : 'file'));
 
                 $width = $height = null;
                 if ($kind === 'image') {
@@ -284,24 +307,25 @@ class ChatController extends Controller
                 }
 
                 MessageAttachment::create([
-                    'message_id'    => $message->id,
-                    'disk'          => 'public',
-                    'path'          => $path,
-                    'original_name' => $file->getClientOriginalName(),
-                    'mime_type'     => $mime,
-                    'size'          => $file->getSize(),
-                    'kind'          => $kind,
-                    'width'         => $width,
-                    'height'        => $height,
+                    'message_id'       => $message->id,
+                    'disk'             => 'public',
+                    'path'             => $path,
+                    'original_name'    => $file->getClientOriginalName(),
+                    'mime_type'        => $mime,
+                    'size'             => $file->getSize(),
+                    'kind'             => $kind,
+                    'width'            => $width,
+                    'height'           => $height,
+                    'duration_seconds' => $kind === 'voice' ? (int) $request->input('voice_duration', 0) : null,
                 ]);
             }
         }
 
         $conversation->update(['last_message_id' => $message->id, 'last_message_at' => $message->created_at]);
 
-        $message->load('attachments', 'sender.profile');
+        $message->load('attachments', 'sender.profile', 'replyTo.sender.profile', 'replyTo.attachments');
         event(new ChatMessageSent($message));
-        $this->pingParticipants($conversation); // ← ADD
+        $this->pingParticipants($conversation);
 
         return response()->json(['success' => true, 'message' => $message->toChatArray()]);
     }
@@ -342,150 +366,169 @@ class ChatController extends Controller
 
         event(new ChatMessageSent($sysMsg));
         event(new ConversationClosed($conversation));
-        $this->pingParticipants($conversation); // ← ADD
+        $this->pingParticipants($conversation);
 
         return response()->json(['success' => true]);
     }
 
     public function destroy(Conversation $conversation)
-{
-    $this->authorizeParticipant($conversation);
+    {
+        $this->authorizeParticipant($conversation);
 
-    $conversationId = $conversation->id;
-    $userId = $conversation->user_id;
-    $agentId = $conversation->agent_id;
+        $conversationId = $conversation->id;
+        $userId = $conversation->user_id;
+        $agentId = $conversation->agent_id;
 
-    foreach ($conversation->messages as $message) {
-        foreach ($message->attachments as $attachment) {
-            Storage::disk($attachment->disk)->delete($attachment->path);
-            $attachment->delete();
+        foreach ($conversation->messages as $message) {
+            foreach ($message->attachments as $attachment) {
+                Storage::disk($attachment->disk)->delete($attachment->path);
+                $attachment->delete();
+            }
+            $message->forceDelete();
         }
-        $message->forceDelete();
+
+        $conversation->delete();
+
+        event(new ConversationDeleted($conversationId));
+        event(new ConversationUpdated($userId, $conversationId));
+        if ($agentId) {
+            event(new ConversationUpdated($agentId, $conversationId));
+        }
+
+        return response()->json(['success' => true]);
     }
-
-    $conversation->delete();
-
-    event(new ConversationDeleted($conversationId));
-    event(new ConversationUpdated($userId, $conversationId));
-    if ($agentId) {
-        event(new ConversationUpdated($agentId, $conversationId));
-    }
-
-    return response()->json(['success' => true]);
-}
 
     public function reopen(Conversation $conversation)
-{
-    $user = Auth::user();
-    $isFaculty = $this->isFaculty();
+    {
+        $user = Auth::user();
+        $isFaculty = $this->isFaculty();
 
-    $allowed = $conversation->user_id === $user->id
-        || ($isFaculty && $conversation->agent_id === $user->id);
-    abort_unless($allowed, 403);
+        $allowed = $conversation->user_id === $user->id
+            || ($isFaculty && $conversation->agent_id === $user->id);
+        abort_unless($allowed, 403);
 
-    if ($conversation->status !== 'closed') {
-        return response()->json(['success' => false, 'message' => 'Conversation is not closed.'], 422);
-    }
+        if ($conversation->status !== 'closed') {
+            return response()->json(['success' => false, 'message' => 'Conversation is not closed.'], 422);
+        }
 
-    $updates = ['status' => 'open', 'closed_at' => null];
-    // If the customer reopens, release back to the queue — the original
-    // agent may not be available. Faculty reopening keeps their own claim.
-    if (!$isFaculty) {
-        $updates['agent_id'] = null;
-    }
-    $conversation->update($updates);
+        $updates = ['status' => 'open', 'closed_at' => null];
+        // If the customer reopens, release back to the queue — the original
+        // agent may not be available. Faculty reopening keeps their own claim.
+        if (!$isFaculty) {
+            $updates['agent_id'] = null;
+        }
+        $conversation->update($updates);
 
-    $sysMsg = Message::create([
-        'conversation_id' => $conversation->id,
-        'sender_id'       => $user->id,
-        'sender_type'     => 'system',
-        'body'            => $isFaculty
-            ? 'The agent reopened this conversation.'
-            : 'You reopened this conversation. Waiting for an available agent.',
-        'type'            => 'system',
-    ]);
-    $conversation->update(['last_message_id' => $sysMsg->id, 'last_message_at' => $sysMsg->created_at]);
-
-    event(new ChatMessageSent($sysMsg));
-    event(new ConversationAssigned($conversation));
-    $this->pingParticipants($conversation); // ← ADD
-    if (!$isFaculty) {
-        event(new ConversationStarted($conversation)); // re-enter faculty queue
-    }
-
-    return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray($user)]);
-}
-
-private function pingParticipants(Conversation $conversation): void
-{
-    event(new ConversationUpdated($conversation->user_id, $conversation->id));
-    if ($conversation->agent_id) {
-        event(new ConversationUpdated($conversation->agent_id, $conversation->id));
-    }
-}
-
-// ── UNREAD CONVERSATION COUNT (for the Chat tab sidebar badge) ─────────
-public function unreadCount()
-{
-    $user = Auth::user();
-
-    if ($this->isFaculty()) {
-        $conversations = Conversation::where(function ($q) use ($user) {
-            $q->where(function ($qq) {
-                $qq->whereNull('agent_id')->where('status', 'open');
-            })->orWhere('agent_id', $user->id);
-        })->get();
-    } else {
-        $conversations = Conversation::where('user_id', $user->id)->get();
-    }
-
-    $count = $conversations->filter(fn ($c) => $c->unreadCountFor($user) > 0)->count();
-
-    return response()->json(['success' => true, 'unread_conversations' => $count]);
-}
-
-// ── FACULTY: start (or open) a conversation about a specific product ───
-public function facultyStartForProduct(Product $product)
-{
-    abort_unless($this->isFaculty(), 403);
-
-    // If an open conversation for this product already exists, just return it
-    $conversation = Conversation::where('product_id', $product->id)
-        ->where('user_id', $product->user_id)
-        ->where('status', 'open')
-        ->latest()
-        ->first();
-
-    if (!$conversation) {
-        $conversation = Conversation::create([
-            'user_id'    => $product->user_id,
-            'product_id' => $product->id,
-            'subject'    => $product->name,
-            'status'     => 'open',
-            'agent_id'   => Auth::id(), // auto-assign to the agent who clicked
-        ]);
-
-        $welcome = Message::create([
+        $sysMsg = Message::create([
             'conversation_id' => $conversation->id,
-            'sender_id'       => Auth::id(),
+            'sender_id'       => $user->id,
             'sender_type'     => 'system',
-            'body'            => "An agent has started a conversation about \"{$product->name}\".",
+            'body'            => $isFaculty
+                ? 'The agent reopened this conversation.'
+                : 'You reopened this conversation. Waiting for an available agent.',
             'type'            => 'system',
         ]);
+        $conversation->update(['last_message_id' => $sysMsg->id, 'last_message_at' => $sysMsg->created_at]);
 
-        $conversation->update([
-            'last_message_id' => $welcome->id,
-            'last_message_at' => $welcome->created_at,
-        ]);
-
-        event(new ChatMessageSent($welcome));
+        event(new ChatMessageSent($sysMsg));
         event(new ConversationAssigned($conversation));
         $this->pingParticipants($conversation);
+        if (!$isFaculty) {
+            event(new ConversationStarted($conversation)); // re-enter faculty queue
+        }
+
+        return response()->json(['success' => true, 'conversation' => $conversation->toSummaryArray($user)]);
     }
 
-    return response()->json([
-        'success'      => true,
-        'conversation' => $conversation->toSummaryArray(Auth::user()),
+    private function pingParticipants(Conversation $conversation): void
+    {
+        event(new ConversationUpdated($conversation->user_id, $conversation->id));
+        if ($conversation->agent_id) {
+            event(new ConversationUpdated($conversation->agent_id, $conversation->id));
+        }
+    }
+
+    // ── UNREAD CONVERSATION COUNT (for the Chat tab sidebar badge) ─────────
+    public function unreadCount()
+    {
+        $user = Auth::user();
+
+        if ($this->isFaculty()) {
+            $conversations = Conversation::where(function ($q) use ($user) {
+                $q->where(function ($qq) {
+                    $qq->whereNull('agent_id')->where('status', 'open');
+                })->orWhere('agent_id', $user->id);
+            })->get();
+        } else {
+            $conversations = Conversation::where('user_id', $user->id)->get();
+        }
+
+        $count = $conversations->filter(fn ($c) => $c->unreadCountFor($user) > 0)->count();
+
+        return response()->json(['success' => true, 'unread_conversations' => $count]);
+    }
+
+    // ── FACULTY: start (or open) a conversation about a specific product ───
+    public function facultyStartForProduct(Product $product)
+    {
+        abort_unless($this->isFaculty(), 403);
+
+        // If an open conversation for this product already exists, just return it
+        $conversation = Conversation::where('product_id', $product->id)
+            ->where('user_id', $product->user_id)
+            ->where('status', 'open')
+            ->latest()
+            ->first();
+
+        if (!$conversation) {
+            $conversation = Conversation::create([
+                'user_id'    => $product->user_id,
+                'product_id' => $product->id,
+                'subject'    => $product->name,
+                'status'     => 'open',
+                'agent_id'   => Auth::id(), // auto-assign to the agent who clicked
+            ]);
+
+            $welcome = Message::create([
+                'conversation_id' => $conversation->id,
+                'sender_id'       => Auth::id(),
+                'sender_type'     => 'system',
+                'body'            => "An agent has started a conversation about \"{$product->name}\".",
+                'type'            => 'system',
+            ]);
+
+            $conversation->update([
+                'last_message_id' => $welcome->id,
+                'last_message_at' => $welcome->created_at,
+            ]);
+
+            event(new ChatMessageSent($welcome));
+            event(new ConversationAssigned($conversation));
+            $this->pingParticipants($conversation);
+        }
+
+        return response()->json([
+            'success'      => true,
+            'conversation' => $conversation->toSummaryArray(Auth::user()),
+        ]);
+    }
+
+    // Add this inside ChatController
+public function streamAttachment(MessageAttachment $attachment)
+{
+    // Optional: enforce that the user belongs to this conversation
+    // $this->authorizeParticipant($attachment->message->conversation);
+
+    $disk = Storage::disk($attachment->disk);
+
+    if (!$disk->exists($attachment->path)) {
+        abort(404, 'Attachment not found.');
+    }
+
+    // Laravel's response() helper automatically handles Range requests
+    // (scrubbing/seeking) and sets the correct Content-Type.
+    return $disk->response($attachment->path, $attachment->original_name, [
+        'Content-Type' => $attachment->mime_type ?: 'application/octet-stream',
     ]);
 }
 

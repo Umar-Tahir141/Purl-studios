@@ -431,7 +431,11 @@ Route::middleware(['auth', 'account.active'])
         Route::post('/conversations/{conversation}/read', [ChatController::class, 'markRead'])->name('read');
         Route::post('/conversations/{conversation}/reopen', [ChatController::class, 'reopen'])->name('reopen');
         Route::get('/unread-count', [ChatController::class, 'unreadCount'])->name('unread-count');
+        // FIX: removed duplicate /chat prefix
+        Route::get('/attachments/{attachment}/stream', [\App\Http\Controllers\ChatController::class, 'streamAttachment'])
+            ->name('attachment.stream');
     });
+    
 
 /* ═══════════════════════════════════════════════════════════════
    FACULTY-ONLY CHAT ROUTES

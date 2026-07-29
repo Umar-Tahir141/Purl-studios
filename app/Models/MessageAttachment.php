@@ -10,6 +10,7 @@ class MessageAttachment extends Model
 {
     protected $fillable = [
         'message_id', 'disk', 'path', 'original_name', 'mime_type', 'size', 'kind', 'width', 'height',
+        'duration_seconds',
     ];
 
     public function message(): BelongsTo
@@ -19,7 +20,16 @@ class MessageAttachment extends Model
 
     public function url(): string
     {
-        return \Storage::disk($this->disk)->url($this->path);
+        return Storage::disk($this->disk)->url($this->path);
+    }
+
+    /**
+     * Stream route is more reliable for audio because it forces
+     * the correct Content-Type and supports HTTP Range requests.
+     */
+    public function streamUrl(): string
+    {
+        return route('chat.attachment.stream', $this);
     }
 
     public function isImage(): bool
@@ -30,6 +40,11 @@ class MessageAttachment extends Model
     public function isPdf(): bool
     {
         return $this->kind === 'pdf';
+    }
+
+    public function isVoice(): bool
+    {
+        return $this->kind === 'voice';
     }
 
     public function humanSize(): string

@@ -51,9 +51,36 @@
         <div class="chat-messages" id="chatMessages" style="display:none;"></div>
         <div class="chat-typing-indicator" id="chatTypingIndicator" style="display:none;"></div>
 
+        <div class="chat-reply-preview" id="chatReplyPreview" style="display:none;">
+    <div class="chat-reply-preview-bar"></div>
+    <div class="chat-reply-preview-body">
+        <div class="chat-reply-preview-sender" id="chatReplyPreviewSender"></div>
+        <div class="chat-reply-preview-text" id="chatReplyPreviewText"></div>
+    </div>
+    <button type="button" id="chatReplyPreviewClose" title="Cancel reply">✕</button>
+</div>
+
+<div class="chat-recording-bar" id="chatRecordingBar" style="display:none;">
+    <span class="chat-recording-dot"></span>
+    <span id="chatRecordingTime">0:00</span>
+    <span class="chat-recording-hint" id="chatRecordingHint">Recording…</span>
+    <button type="button" id="chatRecordingCancelBtn" class="chat-recording-cancel-btn" title="Cancel">✕</button>
+    <button type="button" id="chatRecordingSendBtn" class="chat-recording-send-btn" title="Send voice message">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+</div>
+
         <div class="chat-pending-attachments" id="chatPendingAttachments" style="display:none;"></div>
 
         <div class="chat-input-bar" id="chatInputBar" style="display:none;">
+            <button type="button" id="chatMicBtn" class="chat-icon-btn chat-mic-btn" title="Record a voice message">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8" y1="23" x2="16" y2="23"/>
+    </svg>
+</button>
             <button type="button" id="chatAttachBtn" class="chat-icon-btn" title="Attach a file">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
             </button>
