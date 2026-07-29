@@ -184,7 +184,7 @@
                 <div class="chat-time">${escHtmlChat(c.last_message_at || '')}</div>
                 ${unread}
             </div>
-            <button type="button" class="chat-item-delete" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
+            <button type="button" class="chat-item-delete" style="display:none !important;" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
         </div>`;
@@ -236,7 +236,7 @@
                 ${unread}
                 ${assignBtn}
             </div>
-            <button type="button" class="chat-item-delete" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
+            <button type="button" class="chat-item-delete" style="display:none !important;" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
         </div>`;
