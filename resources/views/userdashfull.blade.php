@@ -60,11 +60,7 @@
 
     <!-- Desktop collapse toggle -->
     <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
+        <svg data-testid="DockToRightOutlinedIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="MuiSvgIcon-root MuiSvgIcon-fontSizeInherit css-zysrwz-MuiSvgIcon-root" focusable="false" aria-hidden="true"><path fill="currentColor" d="M5 19h3V5H5zm5 0h9V5h-9zm-7 2V3h18v18z"></path></svg>
     </button>
 
     <div class="sidebar-logo">
