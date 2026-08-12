@@ -1,3 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+
+
 *,
 *::before,
 *::after {
@@ -274,13 +278,14 @@ body {
 .topbar {
     height: var(--topbar-h);
     background: var(--card);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #3730a3;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 24px;
     flex-shrink: 0;
     gap: 12px;
+    background: linear-gradient(to right, #E0DAFE, #fff);
 }
 .topbar-left {
     display: flex;
@@ -302,8 +307,9 @@ body {
     flex-shrink: 0;
 }
 .topbar-title {
-    font-size: 20px;
+    font-size: 26px;
     font-weight: 700;
+    font-family: 'Poppins', sans-serif;
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -341,8 +347,8 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--card);
+    border: 1px solid #3730a3;
+    background: #E0DAFE;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1277,10 +1283,11 @@ body {
 }
 
 .icon-btn {
+    border-radius: 5px;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0;
+    padding: 2px;
 }
 
 /* PRODUCTS TAB LOADER */
