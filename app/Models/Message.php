@@ -35,22 +35,43 @@ class Message extends Model
         return $this->belongsTo(Message::class, 'reply_to_id');
     }
 
-    /** Small helper reused for both the message's own sender and (if present) the sender of the message it replies to. */
-    private function displayNameFor(Message $m): array
-    {
-        $isAgent  = $m->sender_type === 'agent';
-        $isSystem = $m->sender_type === 'system';
+    /**
+     * Small helper reused for both the message's own sender and (if present)
+     * the sender of the message it replies to.
+     *
+     * sender_type values: 'customer' | 'agent' | 'admin' | 'system'.
+     * Both faculty ('agent') and Super Admin ('admin') present to the
+     * customer as the same "PurlStudios Support" identity — the customer
+     * never needs to know whether a faculty member or an admin replied.
+     */
+   private function displayNameFor(Message $m): array
+{
+    $isAdmin  = $m->sender_type === 'admin';
+    $isAgent  = $m->sender_type === 'agent';
+    $isSystem = $m->sender_type === 'system';
 
-        if ($isSystem || $isAgent) {
-            return ['PurlStudios Support', 'CS'];
-        }
-
-        $name = trim(
-            ($m->sender->profile->first_name ?? '') . ' ' . ($m->sender->profile->last_name ?? '')
-        ) ?: ($m->sender->email ?? 'Customer');
-
-        return [$name, strtoupper(substr($name, 0, 1))];
+    // Admin messages → show "Admin" to everyone
+    if ($isAdmin) {
+        return ['Admin', 'A'];
     }
+
+    // System messages
+    if ($isSystem) {
+        return ['System', 'S'];
+    }
+
+    // Faculty/agent + customer staff messages → show "PurlStudios Support" to customers
+    if ($isAgent) {
+        return ['PurlStudios Support', 'CS'];
+    }
+
+    // Customer messages
+    $name = trim(
+        ($m->sender->profile->first_name ?? '') . ' ' . ($m->sender->profile->last_name ?? '')
+    ) ?: ($m->sender->email ?? 'Customer');
+
+    return [$name, strtoupper(substr($name, 0, 1))];
+}
 
     /**
      * Always returns a complete array, whether called from a synchronous
@@ -104,7 +125,7 @@ class Message extends Model
             'attachments'         => $this->attachments->map(fn ($a) => [
                 'id'                => $a->id,
                 'url'               => $a->url(),
-                'stream_url'        => $a->streamUrl(),   // ← ADD THIS
+                'stream_url'        => $a->streamUrl(),
                 'original_name'     => $a->original_name,
                 'mime_type'         => $a->mime_type,
                 'kind'              => $a->kind,

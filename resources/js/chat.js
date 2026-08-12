@@ -1,16 +1,7 @@
 /**
  * chat.js
- * Shared by user (customer) and faculty (agent) dashboards. Loaded once at
- * the dashboard-shell level (not inside the turbo-frame), same pattern as
- * products-panel.js — the frame content gets swapped, this script doesn't.
- *
- * Requires, set before this file loads:
- *   window.currentUserId
- *   window.currentUserFirstName
- *   window.chatRole = 'customer' | 'agent'
- *   window.Echo
+ * Shared by user (customer) and faculty (agent) dashboards.
  */
-
 (function () {
     const EMOJIS = ['😀','😂','😍','👍','🙏','🎉','🔥','❤️','👀','✅','❌','⏳','📌','💡','🚀','😅','😢','😡','🤔','👏','🙌','💯','✨','📎','📷','📄','🤝','👌','😊','🙂'];
 
@@ -24,20 +15,16 @@
     let oldestMessageId = null;
     let hasMoreOlder = true;
     let isLoadingOlder = false;
+    let replyTarget = null;
 
-    // ── Reply-to-message state ──────────────────────────────────────────
-    let replyTarget = null; // { id, senderName, preview, isVoice, voiceDuration }
-
-    // ── Voice recording state ───────────────────────────────────────────
     let mediaRecorder = null;
     let recordedChunks = [];
     let recordingStream = null;
     let recordingStartTime = null;
     let recordingTimerInterval = null;
     let recordingCancelled = false;
-
-    // ── Voice playback state (only one plays at a time) ─────────────────
     let activeAudioEl = null;
+    let listLoadGen = 0;
 
     const isFaculty = window.chatRole === 'agent';
 
@@ -59,7 +46,6 @@
         return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    /** Toggles a button between idle and loading state without losing its label. */
     function setButtonLoading(btn, loading) {
         if (!btn) return;
         const text = btn.querySelector('.chat-btn-text');
@@ -70,8 +56,12 @@
         if (spinner) spinner.style.display = loading ? 'inline-block' : 'none';
     }
 
-    /** Renders either the product's image (circular) or initials, for list items and header. */
+    // ── FIX: Yellow avatar for admin, normal for others ─────────────────
     function avatarHtml(c) {
+        // Admin-controlled conversation → yellow "A" avatar
+        if (c.admin_controlled) {
+            return `<div class="chat-avatar admin-avatar">A</div>`;
+        }
         if (c.product && c.product.image_url) {
             return `<div class="chat-avatar chat-avatar-img"><img src="${c.product.image_url}" alt="${escHtmlChat(c.product.name)}"></div>`;
         }
@@ -104,10 +94,12 @@
     }
 
     // ── CONVERSATION LIST ──────────────────────────────────────────────────
-    async function loadConversationList() {
-        const url = isFaculty ? '/faculty/chat/queue' : '/chat/conversations';
-        const data = await chatApi(url);
-        if (!data.success) return;
+   async function loadConversationList() {
+    const thisGen = ++listLoadGen;
+    const url = isFaculty ? '/faculty/chat/queue' : '/chat/conversations';
+    const data = await chatApi(url);
+    if (!data.success) return;
+    if (thisGen !== listLoadGen) return;   // ← stale response, ignore
 
         if (isFaculty) {
             renderFacultyLists(data.unassigned, data.mine);
@@ -135,7 +127,7 @@
         loadConversationList();
     }
 
-    // ── CUSTOMER LIST (grouped: Support / Products) ─────────────────────────
+    // ── CUSTOMER LIST ──────────────────────────────────────────────────────
     function renderCustomerList(conversations) {
         const list = document.getElementById('chatList');
         if (!list) return;
@@ -162,35 +154,39 @@
         list.innerHTML = html;
     }
 
-    function customerListItemHtml(c) {
-        const active = c.id === currentConversationId ? 'active' : '';
-        const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';
-        const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
-        const title = c.product ? c.product.name : c.display_name;
-        const preview = c.product
-            ? `#${c.product.id} · ${c.last_message_preview || 'Say hello 👋'}`
-            : (c.last_message_preview || 'Say hello 👋');
-        return `
-        <div class="chat-item ${active}" data-conversation-id="${c.id}" onclick="ChatApp.openConversation(${c.id})">
-            ${avatarHtml(c)}
-            <div class="chat-info">
-                <div class="chat-name-row">
-                    <span class="chat-name">${escHtmlChat(title)}</span>
-                    ${closedTag}
-                </div>
-                <div class="chat-preview">${escHtmlChat(preview)}</div>
+   function customerListItemHtml(c) {
+    const active = c.id === currentConversationId ? 'active' : '';
+    const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';
+    const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
+    const title = c.product ? c.product.name : c.display_name;
+    const preview = c.product
+        ? `#${c.product.id} · ${c.last_message_preview || 'Say hello 👋'}`
+        : (c.last_message_preview || 'Say hello 👋');
+    
+    // FIX: Add data-admin-controlled for CSS targeting
+    const adminAttr = c.admin_controlled ? 'data-admin-controlled="true"' : '';
+    
+    return `
+    <div class="chat-item ${active}" data-conversation-id="${c.id}" ${adminAttr} onclick="ChatApp.openConversation(${c.id})">
+        ${avatarHtml(c)}
+        <div class="chat-info">
+            <div class="chat-name-row">
+                <span class="chat-name">${escHtmlChat(title)}</span>
+                ${closedTag}
             </div>
-            <div class="chat-item-meta">
-                <div class="chat-time">${escHtmlChat(c.last_message_at || '')}</div>
-                ${unread}
-            </div>
-            <button type="button" class="chat-item-delete" style="display:none !important;" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-            </button>
-        </div>`;
-    }
+            <div class="chat-preview">${escHtmlChat(preview)}</div>
+        </div>
+        <div class="chat-item-meta">
+            <div class="chat-time">${escHtmlChat(c.last_message_at || '')}</div>
+            ${unread}
+        </div>
+        <button type="button" class="chat-item-delete" style="display:none !important;" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </button>
+    </div>`;
+}
 
-    // ── FACULTY LISTS (Waiting / Mine — product avatar per item) ───────────
+    // ── FACULTY LISTS ──────────────────────────────────────────────────────
     function renderFacultyLists(unassigned, mine) {
         const uList = document.getElementById('chatQueueUnassigned');
         const mList = document.getElementById('chatQueueMine');
@@ -207,40 +203,47 @@
         [...unassigned, ...mine].forEach(c => conversationsCache[c.id] = c);
     }
 
-    function facultyListItemHtml(c) {
-        const active = c.id === currentConversationId ? 'active' : '';
-        const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';
-        const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
-        const assignBtn = !c.agent_id
-            ? `<button type="button" class="chat-assign-btn" data-conv-id="${c.id}" onclick="event.stopPropagation(); ChatApp.assignToMe(${c.id}, this)">
-                 <span class="chat-btn-text">Assign to me</span>
-                 <span class="chat-btn-spinner" style="display:none;"></span>
-               </button>`
-            : '';
-        const title = c.product ? c.product.name : c.display_name;
-        const preview = c.product
-            ? `#${c.product.id} · ${c.last_message_preview || 'New conversation'}`
-            : (c.last_message_preview || 'New conversation');
-        return `
-        <div class="chat-item ${active}" data-conversation-id="${c.id}" onclick="ChatApp.openConversation(${c.id})">
-            ${avatarHtml(c)}
-            <div class="chat-info">
-                <div class="chat-name-row">
-                    <span class="chat-name">${escHtmlChat(title)}</span>
-                    ${closedTag}
-                </div>
-                <div class="chat-preview">${escHtmlChat(preview)}</div>
+   function facultyListItemHtml(c) {
+    const active = c.id === currentConversationId ? 'active' : '';
+    const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';
+    const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
+    
+    const isAdminControlled = !!c.admin_controlled;
+    const assignBtn = (!c.agent_id && !isAdminControlled)
+        ? `<button type="button" class="chat-assign-btn" data-conv-id="${c.id}" onclick="event.stopPropagation(); ChatApp.assignToMe(${c.id}, this)">
+             <span class="chat-btn-text">Assign to me</span>
+             <span class="chat-btn-spinner" style="display:none;"></span>
+           </button>`
+        : '';
+    
+    const title = c.product ? c.product.name : c.display_name;
+    const preview = c.product
+        ? `#${c.product.id} · ${c.last_message_preview || 'New conversation'}`
+        : (c.last_message_preview || 'New conversation');
+    
+    // FIX: Add data-admin-controlled for CSS targeting
+    const adminAttr = c.admin_controlled ? 'data-admin-controlled="true"' : '';
+    
+    return `
+    <div class="chat-item ${active}" data-conversation-id="${c.id}" ${adminAttr} onclick="ChatApp.openConversation(${c.id})">
+        ${avatarHtml(c)}
+        <div class="chat-info">
+            <div class="chat-name-row">
+                <span class="chat-name">${escHtmlChat(title)}</span>
+                ${closedTag}
             </div>
-            <div class="chat-item-meta">
-                <div class="chat-time">${escHtmlChat(c.last_message_at || '')}</div>
-                ${unread}
-                ${assignBtn}
-            </div>
-            <button type="button" class="chat-item-delete" style="display:none !important;" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-            </button>
-        </div>`;
-    }
+            <div class="chat-preview">${escHtmlChat(preview)}</div>
+        </div>
+        <div class="chat-item-meta">
+            <div class="chat-time">${escHtmlChat(c.last_message_at || '')}</div>
+            ${unread}
+            ${assignBtn}
+        </div>
+        <button type="button" class="chat-item-delete" style="display:none !important;" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </button>
+    </div>`;
+}
 
     async function assignToMe(conversationId, btnEl) {
         setButtonLoading(btnEl, true);
@@ -256,22 +259,22 @@
     }
 
     // ── OPEN A CONVERSATION ─────────────────────────────────────────────────
-    async function openConversation(id) {
-        currentConversationId = id;
-        pendingFiles = [];
-        renderPendingAttachments();
-        cancelReply();
-        stopRecording(false);
-        oldestMessageId = null;
-        hasMoreOlder = true;
-        isLoadingOlder = false;
+   async function openConversation(id) {
+    unsubscribeConversation();          // ← leave OLD convo first
+    currentConversationId = id;
+    pendingFiles = [];
+    renderPendingAttachments();
+    cancelReply();
+    stopRecording(false);
+    oldestMessageId = null;
+    hasMoreOlder = true;
+    isLoadingOlder = false;
 
-        document.querySelectorAll('.chat-item').forEach(el => {
-            el.classList.toggle('active', Number(el.dataset.conversationId) === id);
-        });
+    document.querySelectorAll('.chat-item').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.conversationId) === id);
+    });
 
-        toggleEmptyState(false);
-        unsubscribeConversation();
+    toggleEmptyState(false);
 
         const data = await chatApi(`/chat/conversations/${id}?limit=10`);
         if (!data.success) return;
@@ -296,6 +299,7 @@
         if (messages) messages.style.display = show ? 'none' : 'flex';
     }
 
+    // ── FIX: Header shows "Admin" with yellow avatar for admin-controlled ──
     function renderChatHeader(c) {
         toggleEmptyState(false);
 
@@ -309,11 +313,19 @@
 
         if (nameEl) nameEl.textContent = c.display_name;
 
+        // ── FIX: Yellow avatar for admin, product image, or initials ──
         if (avatarEl) {
-            if (c.product && c.product.image_url) {
+            if (c.admin_controlled) {
+                avatarEl.innerHTML = '';
+                avatarEl.textContent = 'A';
+                avatarEl.className = 'chat-avatar admin-avatar';
+            } else if (c.product && c.product.image_url) {
                 avatarEl.innerHTML = `<img src="${c.product.image_url}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                avatarEl.className = 'chat-avatar chat-avatar-img';
             } else {
+                avatarEl.innerHTML = '';
                 avatarEl.textContent = c.display_initials;
+                avatarEl.className = 'chat-avatar';
             }
         }
 
@@ -331,11 +343,14 @@
         }
 
         const isOpen = c.status === 'open';
+        
+        // ── FIX: Faculty can type when admin is controlling (chatting with admin) ──
+        const isAdminControlled = !!c.admin_controlled;
         const awaitingAgent = !!c.awaiting_agent;
-        const canType = isOpen && !awaitingAgent;
+        // Faculty can type if: conversation is open AND (not awaiting agent OR admin is controlling)
+        const canType = isOpen && (!awaitingAgent || isAdminControlled);
 
         if (statusEl) statusEl.style.display = isOpen ? 'flex' : 'none';
-        // Only faculty can close/delete conversations
         if (closeBtn) closeBtn.style.display = (isOpen && isFaculty) ? 'inline-flex' : 'none';
         if (reopenBtn) {
             reopenBtn.style.display = isOpen ? 'none' : 'inline-flex';
@@ -358,7 +373,17 @@
         const emojiBtn = document.getElementById('chatEmojiBtn');
         const micBtn = document.getElementById('chatMicBtn');
         [chatInput, sendBtn, attachBtn, emojiBtn, micBtn].forEach(el => { if (el) el.disabled = !canType; });
-        if (chatInput) chatInput.placeholder = canType ? 'Type a message…' : 'Waiting for an agent to join…';
+        
+        // ── FIX: Different placeholder for admin chat vs waiting ──
+        if (chatInput) {
+            if (isAdminControlled && isFaculty) {
+                chatInput.placeholder = 'Reply to Admin…';
+            } else if (canType) {
+                chatInput.placeholder = 'Type a message…';
+            } else {
+                chatInput.placeholder = 'Waiting for an agent to join…';
+            }
+        }
 
         if (!canType) cancelReply();
     }
@@ -376,7 +401,7 @@
     function setReplyTarget(messageId) {
         const bubbleEl = document.querySelector(`#chatMessages [data-message-id="${messageId}"]`);
         if (!bubbleEl) return;
-        if (bubbleEl.classList.contains('mine')) return; // can't reply to your own message
+        if (bubbleEl.classList.contains('mine')) return;
 
         const senderName = bubbleEl.dataset.senderName || (bubbleEl.classList.contains('mine') ? 'You' : 'Them');
         const voiceEl = bubbleEl.querySelector('.msg-voice');
@@ -424,9 +449,9 @@
 
     // ── MESSAGE RENDERING ────────────────────────────────────────────────
     function buildMessageEl(m) {
-        if (document.querySelector(`#chatMessages [data-message-id="${m.id}"]`)) return null; // dedupe
+        if (document.querySelector(`#chatMessages [data-message-id="${m.id}"]`)) return null;
 
-        const mine = m.sender_id === window.currentUserId && m.sender_type === (isFaculty ? 'agent' : 'customer');
+        const mine = m.sender_id === window.currentUserId && m.sender_type === (isFaculty ? 'agent' : 'user');
         const isSystem = m.sender_type === 'system';
         const temp = document.createElement('div');
 
@@ -461,9 +486,14 @@
                         </button>
                     </div>` : '';
 
+        // ── FIX: Yellow avatar for admin messages ──
+        const isAdminSender = m.sender_type === 'admin';
+        const avatarClass = isAdminSender ? 'chat-avatar admin-avatar' : 'chat-avatar';
+        const avatarStyle = 'width:26px;height:26px;font-size:9px;flex-shrink:0;';
+
         temp.innerHTML = `
-            <div class="msg ${mine ? 'mine' : ''}" data-message-id="${m.id}" data-sender-id="${m.sender_id}" data-sender-name="${escHtmlChat(senderNameForData)}">
-                ${!mine ? `<div class="chat-avatar" style="width:26px;height:26px;font-size:9px;flex-shrink:0;">${escHtmlChat(m.sender_initials)}</div>` : ''}
+            <div class="msg ${mine ? 'mine' : ''}" data-message-id="${m.id}" data-sender-id="${m.sender_id}" data-sender-name="${escHtmlChat(senderNameForData)}" data-sender-type="${m.sender_type}">
+                ${!mine ? `<div class="${avatarClass}" style="${avatarStyle}">${escHtmlChat(m.sender_initials)}</div>` : ''}
                 <div class="msg-swipe-wrap">
                     ${replyActionHtml}
                     ${replyHtml}
@@ -484,21 +514,19 @@
     }
 
     function renderVoiceHtml(attachment) {
-    // Use stream_url for audio; fallback to url for older payloads or images
-    const src = attachment.stream_url || attachment.url || '';
-    return `
-    <div class="msg-voice" data-duration="${attachment.duration_seconds || 0}" data-src="${escHtmlChat(src)}">
-        <button type="button" class="msg-voice-play">
-            <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        </button>
-        <div class="msg-voice-body">
-            <div class="msg-voice-track"><div class="msg-voice-progress"></div></div>
-            <div class="msg-voice-time">${formatDuration(attachment.duration_seconds)}</div>
-        </div>
-    </div>`;
-}
-
+        const src = attachment.stream_url || attachment.url || '';
+        return `
+        <div class="msg-voice" data-duration="${attachment.duration_seconds || 0}" data-src="${escHtmlChat(src)}">
+            <button type="button" class="msg-voice-play">
+                <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <div class="msg-voice-body">
+                <div class="msg-voice-track"><div class="msg-voice-progress"></div></div>
+                <div class="msg-voice-time">${formatDuration(attachment.duration_seconds)}</div>
+            </div>
+        </div>`;
+    }
 
     function appendMessage(m, scroll = true) {
         const container = document.getElementById('chatMessages');
@@ -525,8 +553,6 @@
         container.insertBefore(frag, container.firstChild);
         bindVoicePlayers(container);
 
-        // Keep the user's visual scroll position anchored to the same content
-        // instead of jumping to the top after older messages are inserted above it.
         container.scrollTop = container.scrollHeight - prevScrollHeight + prevScrollTop;
     }
 
@@ -574,7 +600,6 @@
     }
 
     function renderAttachmentHtml(a) {
-        // Defensive: check kind first, then mime_type fallback
         const isImage = a.kind === 'image' || (a.mime_type && a.mime_type.startsWith('image/'));
 
         if (isImage) {
@@ -588,103 +613,97 @@
         </a>`;
     }
 
-    // ── VOICE PLAYBACK (single-audio enforcement, progress, seek) ──────────
-   function bindVoicePlayers(container) {
-    if (!container) return;
-    container.querySelectorAll('.msg-voice').forEach(voiceEl => {
-        if (voiceEl.dataset.bound) return;
-        voiceEl.dataset.bound = '1';
+    // ── VOICE PLAYBACK ────────────────────────────────────────────────────
+    function bindVoicePlayers(container) {
+        if (!container) return;
+        container.querySelectorAll('.msg-voice').forEach(voiceEl => {
+            if (voiceEl.dataset.bound) return;
+            voiceEl.dataset.bound = '1';
 
-        const src = voiceEl.dataset.src;
-        const audio = new Audio(src);
-        audio.preload = 'metadata';
+            const src = voiceEl.dataset.src;
+            const audio = new Audio(src);
+            audio.preload = 'metadata';
 
-        const playBtn = voiceEl.querySelector('.msg-voice-play');
-        const iconPlay = voiceEl.querySelector('.icon-play');
-        const iconPause = voiceEl.querySelector('.icon-pause');
-        const track = voiceEl.querySelector('.msg-voice-track');
-        const progress = voiceEl.querySelector('.msg-voice-progress');
-        const timeEl = voiceEl.querySelector('.msg-voice-time');
-        const totalDuration = Number(voiceEl.dataset.duration) || 0;
+            const playBtn = voiceEl.querySelector('.msg-voice-play');
+            const iconPlay = voiceEl.querySelector('.icon-play');
+            const iconPause = voiceEl.querySelector('.icon-pause');
+            const track = voiceEl.querySelector('.msg-voice-track');
+            const progress = voiceEl.querySelector('.msg-voice-progress');
+            const timeEl = voiceEl.querySelector('.msg-voice-time');
+            const totalDuration = Number(voiceEl.dataset.duration) || 0;
 
-        const setPlayingUI = (playing) => {
-            if (iconPlay) iconPlay.style.display = playing ? 'none' : 'block';
-            if (iconPause) iconPause.style.display = playing ? 'block' : 'none';
-        };
+            const setPlayingUI = (playing) => {
+                if (iconPlay) iconPlay.style.display = playing ? 'none' : 'block';
+                if (iconPause) iconPause.style.display = playing ? 'block' : 'none';
+            };
 
-        // ── Error handling: show user when file is missing / broken ──
-        audio.addEventListener('error', () => {
-            console.error('Audio load error for:', src, audio.error);
-            if (timeEl) timeEl.textContent = 'Load error';
-            setPlayingUI(false);
-            if (activeAudioEl === audio) activeAudioEl = null;
-        });
-
-        // ── Play / Pause with proper Promise handling ──
-        playBtn.addEventListener('click', () => {
-            // Stop any other playing voice message
-            if (activeAudioEl && activeAudioEl !== audio) {
-                activeAudioEl.pause();
-            }
-
-            if (audio.paused) {
-                const playPromise = audio.play();
-
-                if (playPromise !== undefined) {
-                    playPromise
-                        .then(() => {
-                            activeAudioEl = audio;
-                            setPlayingUI(true);
-                        })
-                        .catch(err => {
-                            console.error('Play failed:', err);
-                            setPlayingUI(false);
-                            // Optional: alert user that the file is unreachable
-                        });
-                } else {
-                    // Older browsers
-                    activeAudioEl = audio;
-                    setPlayingUI(true);
-                }
-            } else {
-                audio.pause();
-            }
-        });
-
-        audio.addEventListener('timeupdate', () => {
-            const dur = audio.duration || totalDuration || 1;
-            if (progress) progress.style.width = `${(audio.currentTime / dur) * 100}%`;
-            if (timeEl) timeEl.textContent = formatDuration(audio.currentTime);
-        });
-
-        audio.addEventListener('ended', () => {
-            setPlayingUI(false);
-            if (progress) progress.style.width = '0%';
-            if (timeEl) timeEl.textContent = formatDuration(totalDuration);
-            if (activeAudioEl === audio) activeAudioEl = null;
-        });
-
-        audio.addEventListener('pause', () => {
-            setPlayingUI(false);
-            if (activeAudioEl === audio) activeAudioEl = null;
-        });
-
-        // ── Seek / scrub ──
-        if (track) {
-            track.addEventListener('click', (e) => {
-                const rect = track.getBoundingClientRect();
-                const ratio = (e.clientX - rect.left) / rect.width;
-                const dur = audio.duration || totalDuration;
-                if (dur) audio.currentTime = ratio * dur;
+            audio.addEventListener('error', () => {
+                console.error('Audio load error for:', src, audio.error);
+                if (timeEl) timeEl.textContent = 'Load error';
+                setPlayingUI(false);
+                if (activeAudioEl === audio) activeAudioEl = null;
             });
-        }
-    });
-}
-    // ── SEND MESSAGE (text / attachments / reply) ───────────────────────────
+
+            playBtn.addEventListener('click', () => {
+                if (activeAudioEl && activeAudioEl !== audio) {
+                    activeAudioEl.pause();
+                }
+
+                if (audio.paused) {
+                    const playPromise = audio.play();
+                    if (playPromise !== undefined) {
+                        playPromise
+                            .then(() => {
+                                activeAudioEl = audio;
+                                setPlayingUI(true);
+                            })
+                            .catch(err => {
+                                console.error('Play failed:', err);
+                                setPlayingUI(false);
+                            });
+                    } else {
+                        activeAudioEl = audio;
+                        setPlayingUI(true);
+                    }
+                } else {
+                    audio.pause();
+                }
+            });
+
+            audio.addEventListener('timeupdate', () => {
+                const dur = audio.duration || totalDuration || 1;
+                if (progress) progress.style.width = `${(audio.currentTime / dur) * 100}%`;
+                if (timeEl) timeEl.textContent = formatDuration(audio.currentTime);
+            });
+
+            audio.addEventListener('ended', () => {
+                setPlayingUI(false);
+                if (progress) progress.style.width = '0%';
+                if (timeEl) timeEl.textContent = formatDuration(totalDuration);
+                if (activeAudioEl === audio) activeAudioEl = null;
+            });
+
+            audio.addEventListener('pause', () => {
+                setPlayingUI(false);
+                if (activeAudioEl === audio) activeAudioEl = null;
+            });
+
+            if (track) {
+                track.addEventListener('click', (e) => {
+                    const rect = track.getBoundingClientRect();
+                    const ratio = (e.clientX - rect.left) / rect.width;
+                    const dur = audio.duration || totalDuration;
+                    if (dur) audio.currentTime = ratio * dur;
+                });
+            }
+        });
+    }
+
+    // ── SEND MESSAGE ──────────────────────────────────────────────────────
     async function sendMessage() {
         if (!currentConversationId) return;
         const input = document.getElementById('chatInput');
-        if (input && input.disabled) return; // gated (awaiting agent / closed)
+        if (input && input.disabled) return;
         const body = input.value.trim();
         if (!body && pendingFiles.length === 0) return;
 
@@ -756,13 +775,13 @@
         const secs = Math.floor((Date.now() - recordingStartTime) / 1000);
         const el = document.getElementById('chatRecordingTime');
         if (el) el.textContent = formatDuration(secs);
-        if (secs >= 600) stopRecording(true); // safety cap at 10 minutes
+        if (secs >= 600) stopRecording(true);
     }
 
     function stopRecording(send = true) {
         if (!mediaRecorder) return;
         recordingCancelled = !send;
-        try { mediaRecorder.stop(); } catch (e) { /* already stopped */ }
+        try { mediaRecorder.stop(); } catch (e) { }
         clearInterval(recordingTimerInterval);
         recordingStream?.getTracks().forEach(t => t.stop());
         showRecordingBar(false);
@@ -814,7 +833,7 @@
         }
     }
 
-    // ── SWIPE-TO-REPLY (mobile) ──────────────────────────────────────────
+    // ── SWIPE-TO-REPLY ────────────────────────────────────────────────────
     function bindSwipeToReply(msgEl) {
         if (!('ontouchstart' in window)) return;
         const wrap = msgEl.querySelector('.msg-swipe-wrap');
@@ -857,7 +876,7 @@
         });
     }
 
-    // ── HOLD-TO-RECORD + SLIDE-TO-CANCEL (mobile) ────────────────────────
+    // ── HOLD-TO-RECORD ────────────────────────────────────────────────────
     function bindHoldToRecord() {
         const micBtn = document.getElementById('chatMicBtn');
         if (!micBtn || micBtn.dataset.holdBound || !('ontouchstart' in window)) return;
@@ -865,7 +884,7 @@
 
         let startX = null;
         let cancelled = false;
-        const CANCEL_THRESHOLD = 80; // px
+        const CANCEL_THRESHOLD = 80;
 
         micBtn.addEventListener('touchstart', (e) => {
             if (micBtn.disabled) return;
@@ -894,9 +913,9 @@
         });
     }
 
-    function markRead(id) {
-        chatApi(`/chat/conversations/${id}/read`, 'POST');
-    }
+   function markRead(id) {
+    return chatApi(`/chat/conversations/${id}/read`, 'POST');
+}
 
     async function closeConversation() {
         if (!currentConversationId) return;
@@ -909,7 +928,6 @@
 
         if (data.success) loadConversationList();
     }
-
 
     async function reopenConversation(btnEl) {
         const id = btnEl?.dataset?.convId || currentConversationId;
@@ -1137,7 +1155,6 @@
         const chatTab = document.querySelector('.nav-item[data-tab="chat"]');
         if (chatTab) chatTab.click();
 
-        // Give the tab/frame a beat to load if this is the first visit.
         const tryStart = async () => {
             const data = await chatApi(`/chat/start/product/${productId}`, 'POST');
             if (data.success) {
@@ -1223,13 +1240,12 @@
             });
         }
 
-        // ── Voice mic button (click = start/stop; touch = hold-to-record) ──
         const micBtn = document.getElementById('chatMicBtn');
         if (micBtn && !micBtn.dataset.bound) {
             micBtn.dataset.bound = '1';
             micBtn.addEventListener('click', () => {
                 if (micBtn.disabled) return;
-                if ('ontouchstart' in window) return; // handled by hold-to-record instead
+                if ('ontouchstart' in window) return;
                 if (mediaRecorder) stopRecording(true);
                 else startRecording();
             });
@@ -1248,7 +1264,6 @@
             recSendBtn.addEventListener('click', () => stopRecording(true));
         }
 
-        // ── Reply preview close button ──
         const replyCloseBtn = document.getElementById('chatReplyPreviewClose');
         if (replyCloseBtn && !replyCloseBtn.dataset.bound) {
             replyCloseBtn.dataset.bound = '1';
@@ -1296,8 +1311,6 @@
         initChatFrame();
     });
 
-    // Fallback for the (unlikely) case the frame content is already present
-    // on first paint (e.g. server-side rendered without lazy turbo loading).
     document.addEventListener('DOMContentLoaded', () => {
         if (document.getElementById('chatList') || document.getElementById('chatQueueUnassigned')) {
             initChatFrame();

@@ -272,7 +272,7 @@ class ChatController extends Controller
                 ->value('id');
         }
 
-        $senderType = $this->isFaculty() ? 'agent' : 'customer';
+        $senderType = $this->isFaculty() ? 'agent' : 'user';
 
         $message = Message::create([
             'conversation_id' => $conversation->id,
@@ -324,8 +324,12 @@ class ChatController extends Controller
         $conversation->update(['last_message_id' => $message->id, 'last_message_at' => $message->created_at]);
 
         $message->load('attachments', 'sender.profile', 'replyTo.sender.profile', 'replyTo.attachments');
-        event(new ChatMessageSent($message));
-        $this->pingParticipants($conversation);
+       try {
+    event(new ChatMessageSent($message));
+    $this->pingParticipants($conversation);
+} catch (\Throwable $e) {
+    \Log::warning('Broadcast failed on sendMessage: '.$e->getMessage());
+}
 
         return response()->json(['success' => true, 'message' => $message->toChatArray()]);
     }
@@ -334,16 +338,27 @@ class ChatController extends Controller
     {
         $this->authorizeParticipant($conversation);
 
-        if (!$conversation->last_message_id) {
+        // ── FIX: Don't trust the cached last_message_id column. ─────────────
+        // The messages() relation has a default orderBy('created_at'), so
+        // ->latest('id')->value('id') was returning the FIRST message, not
+        // the last. Use max('id') instead — it ignores ordering and always
+        // returns the true highest message ID in this conversation.
+        $lastMessageId = Message::where('conversation_id', $conversation->id)->max('id');
+
+        if (!$lastMessageId) {
             return response()->json(['success' => true]);
         }
 
         ConversationRead::updateOrCreate(
             ['conversation_id' => $conversation->id, 'user_id' => Auth::id()],
-            ['last_read_message_id' => $conversation->last_message_id, 'read_at' => now()]
+            ['last_read_message_id' => $lastMessageId, 'read_at' => now()]
         );
 
-        event(new MessagesRead($conversation, Auth::user(), $conversation->last_message_id));
+       try {
+    event(new MessagesRead($conversation, Auth::user(), $lastMessageId));
+} catch (\Throwable $e) {
+    \Log::warning('Broadcast failed on markRead: '.$e->getMessage());
+}
 
         return response()->json(['success' => true]);
     }

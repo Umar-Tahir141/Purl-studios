@@ -564,3 +564,30 @@
 }
 .chat-recording-send-btn:hover { transform: scale(1.06); }
 .chat-recording-send-btn:active { transform: scale(0.94); }
+
+/* ── ADMIN AVATAR (yellow) ───────────────────────────────────────────── */
+/* Admin messages in chat bubbles */
+.msg[data-sender-type="admin"] .chat-avatar {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+    color: #1f2930 !important;
+}
+
+/* ── ADMIN AVATAR (yellow) ───────────────────────────────────────────── */
+
+/* Admin conversation in sidebar list */
+.chat-item[data-admin-controlled="true"] .chat-avatar {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+    color: #1f2930 !important;
+}
+
+/* Admin messages in chat bubbles */
+.msg[data-sender-type="admin"] .chat-avatar {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+    color: #1f2930 !important;
+}
+
+/* Chat window header avatar when admin-controlled */
+.chat-avatar.admin-avatar {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+    color: #1f2930 !important;
+}

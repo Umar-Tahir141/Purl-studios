@@ -40,6 +40,9 @@ return [
                 'port' => env('REVERB_PORT', 443),
                 'scheme' => env('REVERB_SCHEME', 'https'),
                 'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
+                'curl_options' => [
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        ],
                 'path' => env('REVERB_SERVER_PATH', ''),
             ],
             'client_options' => [

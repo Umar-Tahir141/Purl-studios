@@ -22,6 +22,10 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Dashboard\ChatPanelController;
 use App\Http\Controllers\Faculty\ChatPanelController as FacultyChatPanelController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminChatController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminBillingController;
 
 
 /*
@@ -458,6 +462,98 @@ Route::middleware(['auth', 'role:faculty', 'account.active'])
 Route::middleware(['auth', 'role:faculty', 'account.active'])
     ->get('/faculty/dashboard/chat', [FacultyChatPanelController::class, 'index'])
     ->name('faculty.dashboard.chat');
+
+    /*
+|--------------------------------------------------------------------------
+| SUPER ADMIN ROUTES
+|--------------------------------------------------------------------------
+| Drop this file in routes/admin.php, then in routes/web.php add:
+|
+|     require __DIR__.'/admin.php';
+|
+| (anywhere after the auth middleware group is defined — order doesn't
+| matter since every route below declares its own middleware).
+|
+| Everything here is gated by role:admin. The chat sub-group additionally
+| runs EnsureChatEnabled so a faculty member who's been locked out by the
+| admin can't touch chat through any other surface either — but since these
+| routes are admin-only that middleware is actually applied on the FACULTY
+| chat routes in web.php, not here. See the note at the bottom of this file.
+|--------------------------------------------------------------------------
+*/
+
+
+Route::middleware(['auth', 'role:admin', 'account.active'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+ 
+        // ── Shell ────────────────────────────────────────────────────
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+ 
+        Route::get('/dashboard/tab/{tab}', function (string $tab) {
+            return redirect()->route('admin.dashboard', ['tab' => $tab]);
+        })->where('tab', 'overview|chats|users|billing')->name('dashboard.tab');
+ 
+        // ── Overview ─────────────────────────────────────────────────
+        Route::get('/overview', [AdminDashboardController::class, 'overview'])->name('overview');
+        Route::get('/overview/chart-data', [AdminDashboardController::class, 'chartData'])->name('overview.chart-data');
+        Route::get('/overview/activity', [AdminDashboardController::class, 'recentActivity'])->name('overview.activity');
+ 
+        // ── Chats (full control) ────────────────────────────────────
+        Route::get('/chats', [AdminChatController::class, 'index'])->name('chats');
+        Route::get('/chats/list', [AdminChatController::class, 'list'])->name('chats.list');
+        Route::get('/chats/faculty-list', [AdminChatController::class, 'facultyList'])->name('chats.faculty-list');
+        Route::get('/chats/conversations/{conversation}', [AdminChatController::class, 'show'])->name('chats.show');
+        Route::post('/chats/conversations/{conversation}/messages', [AdminChatController::class, 'sendMessage'])->name('chats.messages.store');
+        Route::post('/chats/conversations/{conversation}/transfer', [AdminChatController::class, 'transfer'])->name('chats.transfer');
+        Route::post('/chats/conversations/{conversation}/take-over', [AdminChatController::class, 'takeOver'])->name('chats.take-over');
+        Route::post('/chats/conversations/{conversation}/cut', [AdminChatController::class, 'cut'])->name('chats.cut');
+        Route::post('/chats/conversations/{conversation}/reopen', [AdminChatController::class, 'reopen']) ->name('chats.reopen');
+        Route::post('/chats/conversations/{conversation}/release', [AdminChatController::class, 'release'])->name('chats.release');
+        Route::post('/chats/start-with-customer', [AdminChatController::class, 'startWithCustomer'])->name('chats.start-with-customer');
+        Route::post('/chats/start-with-faculty', [AdminChatController::class, 'startWithFaculty'])->name('chats.start-with-faculty');
+        Route::post('/chats/faculty/{user}/disable', [AdminChatController::class, 'disableFaculty'])->name('chats.faculty.disable');
+        Route::post('/chats/faculty/{user}/enable', [AdminChatController::class, 'enableFaculty'])->name('chats.faculty.enable');
+ 
+        // ── Users (faculty + customers) ─────────────────────────────
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users');
+ 
+        Route::get('/users/faculty', [AdminUserController::class, 'facultyList'])->name('users.faculty.list');
+        Route::post('/users/faculty', [AdminUserController::class, 'storeFaculty'])->name('users.faculty.store');
+        Route::patch('/users/faculty/{user}', [AdminUserController::class, 'updateFaculty'])->name('users.faculty.update');
+        Route::delete('/users/faculty/{user}', [AdminUserController::class, 'destroyFaculty'])->name('users.faculty.destroy');
+        Route::post('/users/faculty/{user}/reset-password', [AdminUserController::class, 'resetFacultyPassword'])->name('users.faculty.reset-password');
+ 
+        Route::get('/users/customers', [AdminUserController::class, 'customerList'])->name('users.customers.list');
+        Route::get('/users/customers/{user}', [AdminUserController::class, 'showCustomer'])->name('users.customers.show');
+        Route::patch('/users/customers/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->name('users.customers.toggle-active');
+ 
+        // ── Billing ──────────────────────────────────────────────────
+        Route::get('/billing', [AdminBillingController::class, 'index'])->name('billing');
+        Route::get('/billing/list', [AdminBillingController::class, 'list'])->name('billing.list');
+        Route::get('/billing/invoice/{product}', [AdminBillingController::class, 'show'])->name('billing.invoice');
+        Route::get('/billing/card/{product}', [AdminBillingController::class, 'card'])->name('billing.card');
+    });
+ 
+/*
+|--------------------------------------------------------------------------
+| Add this ONE line to the existing faculty chat route group in web.php
+| so a faculty member locked out by the admin is actually blocked:
+|
+|     Route::middleware(['auth', 'role:faculty', 'account.active', 'chat.enabled'])
+|         ->prefix('faculty/chat') ...
+|
+| And register the alias in bootstrap/app.php (Laravel 11+):
+|
+|     $middleware->alias(['chat.enabled' => \App\Http\Middleware\EnsureChatEnabled::class]);
+|
+| ...or in app/Http/Kernel.php $middlewareAliases (Laravel 10 and below):
+|
+|     'chat.enabled' => \App\Http\Middleware\EnsureChatEnabled::class,
+|--------------------------------------------------------------------------
+*/
+ 
 
 
 

@@ -1,0 +1,59 @@
+/* admin-shell.css — layered on top of userdash.css, reuses the same
+   --purple-main / --bg / --card design tokens for full visual consistency. */
+
+.admin-sidebar {
+    background: linear-gradient(160deg, #1e1147 0%, #2d1b6b 55%, #1a1040 100%);
+}
+
+.admin-crown-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    margin: -8px auto 20px;
+    padding: 5px 14px;
+    width: fit-content;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #422006;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+}
+.sidebar.collapsed .admin-crown-badge { display: none; }
+
+.admin-avatar {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.admin-range-select select {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--card);
+    cursor: pointer;
+}
+
+/* ── Shared premium touches used across all admin panels ── */
+.ac-empty-hint {
+    font-size: 12.5px;
+    color: var(--text-light);
+    padding: 24px 10px;
+    text-align: center;
+    width: 100%;
+}
+.ac-modal-hint {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+@media (max-width: 768px) {
+    .admin-crown-badge { margin-top: 4px; }
+}

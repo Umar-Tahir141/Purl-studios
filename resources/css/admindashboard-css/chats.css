@@ -1,0 +1,156 @@
+/* chats.css — admin chat oversight panel. Reuses .chat-avatar, .msg,
+   .msg-bubble, .msg-system, .msg-time from chat.css where the shell
+   already loads it via userdash.css bundle; this file adds the
+   admin-only layout + controls around those primitives. */
+
+.ac-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    height: calc(100vh - 140px);
+    min-height: 480px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.ac-list {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #fafaff 0%, #ffffff 100%);
+    min-height: 0;
+}
+
+.ac-toolbar { padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 8px; }
+.ac-search {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+}
+.ac-search input { border: none; outline: none; background: none; font-size: 13px; width: 100%; }
+
+.ac-filters { display: flex; gap: 6px; }
+.ac-filters select {
+    flex: 1; min-width: 0;
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px;
+    font-size: 11.5px; background: var(--card); color: var(--text-secondary);
+}
+.ac-manage-faculty-btn {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    border: 1px solid var(--border); background: var(--card); color: var(--purple-main);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.ac-manage-faculty-btn:hover { background: var(--purple-pale); }
+
+.ac-conv-list { flex: 1; overflow-y: auto; padding: 4px 8px 12px; }
+.ac-conv-item {
+    display: flex; gap: 10px; padding: 12px 10px; border-radius: 12px; cursor: pointer;
+    transition: background .15s;
+}
+.ac-conv-item:hover { background: rgba(124,58,237,0.05); }
+.ac-conv-item.active { background: linear-gradient(90deg, rgba(124,58,237,0.1), rgba(124,58,237,0.02)); }
+
+.ac-conv-info { flex: 1; min-width: 0; }
+.ac-conv-name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.ac-conv-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.ac-conv-sub { font-size: 11px; color: var(--purple-main); font-weight: 600; margin-top: 1px; }
+.ac-conv-preview {
+    font-size: 12px; color: var(--text-secondary); margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ac-conv-meta-row {
+    display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-light); margin-top: 4px;
+}
+
+.ac-awaiting-tag, .ac-disabled-tag {
+    font-size: 9px; font-weight: 700; border-radius: 999px; padding: 1px 7px;
+}
+.ac-awaiting-tag { color: #d97706; background: #fef3c7; }
+.ac-disabled-tag { color: #dc2626; background: #fee2e2; }
+
+/* ── Window ── */
+.ac-window { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fcfcfd; }
+
+.ac-empty-state {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; color: var(--text-light);
+}
+.ac-empty-icon { font-size: 40px; opacity: .5; }
+
+.ac-win-header {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+    border-bottom: 1px solid var(--border); background: #fff; flex-wrap: wrap;
+}
+.ac-win-titles { flex: 1; min-width: 160px; }
+.ac-win-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.ac-win-subtitle { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+.ac-win-actions { display: flex; align-items: center; gap: 8px; }
+.ac-win-actions select {
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+    font-size: 12px; background: var(--card); color: var(--text-primary);
+}
+
+.ac-btn {
+    padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--border); background: #fff; cursor: pointer;
+}
+.ac-btn--primary { background: linear-gradient(135deg, var(--purple-main), #6d28d9); color: #fff; border: none; }
+.ac-btn--primary:hover { box-shadow: 0 3px 10px rgba(124,58,237,0.3); }
+
+.ac-messages {
+    flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+}
+
+.ac-input-bar {
+    display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+    border-top: 1px solid var(--border); background: #fff; flex-shrink: 0;
+}
+.ac-input {
+    flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 10px 16px;
+    font-size: 13.5px; outline: none; background: var(--bg);
+}
+.ac-input:focus { border-color: var(--purple-main); background: #fff; }
+.ac-send-btn {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--purple-main), #6d28d9); border: none;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(124,58,237,0.3);
+}
+
+/* ── Faculty access modal ── */
+.ac-faculty-modal-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
+.ac-faculty-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 12px;
+}
+.ac-faculty-row-info { flex: 1; min-width: 0; }
+.ac-faculty-row-name { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+.ac-faculty-row-email { font-size: 11px; color: var(--text-secondary); }
+
+.ac-toggle-btn {
+    padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    border: none; cursor: pointer; white-space: nowrap;
+}
+.ac-toggle-btn--disable { background: #fee2e2; color: #dc2626; }
+.ac-toggle-btn--disable:hover { background: #fecaca; }
+.ac-toggle-btn--enable { background: #dcfce7; color: #16a34a; }
+.ac-toggle-btn--enable:hover { background: #bbf7d0; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+    .ac-layout { grid-template-columns: 1fr; height: auto; }
+    .ac-list { max-height: 46vh; border-right: none; border-bottom: 1px solid var(--border); }
+    .ac-window { min-height: 60vh; }
+}
+
+.ac-btn--cut { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+.ac-btn--cut:hover:not(:disabled) { background: #fecaca; }
+.ac-btn--cut:disabled { opacity: .55; cursor: not-allowed; }
+
+.ac-input:disabled,
+.chat-icon-btn:disabled,
+.ac-send-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
