@@ -1,0 +1,342 @@
+/* ═══════════════════════════════════════════════════════════════
+   CATEGORY SHOWCASE — dedicated stylesheet
+   Reuses the app's existing --purple-* / --text-* tokens (defined in
+   userdash.css :root) and adds a small set of scoped tokens for the
+   luxury "coming soon" treatment.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+    --cs-gold: #c9a15a;
+    --cs-gold-light: #f1dfb2;
+    --cs-ink: #2a1f06;
+    --cs-overlay-dark: rgba(26, 21, 64, 0.74);
+    --cs-radius: 20px;
+    --cs-shadow: 0 8px 26px rgba(76, 29, 149, 0.14);
+    --cs-shadow-hover: 0 22px 48px rgba(76, 29, 149, 0.3);
+    --cs-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Section head ─────────────────────────────────────────────── */
+.cat-showcase {
+    margin-bottom: 24px;
+}
+.cat-showcase-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 14px;
+}
+.cat-showcase-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--purple-main);
+}
+.cat-showcase-title {
+    font-family: "Poppins", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* ── Grid ─────────────────────────────────────────────────────── */
+.cat-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 18px;
+}
+
+/* ── Card shell ───────────────────────────────────────────────── */
+.cat-card {
+    position: relative;
+    isolation: isolate;
+    min-height: 300px;
+    border-radius: var(--cs-radius);
+    overflow: hidden;
+    background: #12102b;
+    box-shadow: var(--cs-shadow);
+    border: 1px solid rgba(76, 29, 149, 0.08);
+    transition: transform 0.4s var(--cs-ease), box-shadow 0.4s var(--cs-ease);
+}
+
+.cat-card--active {
+    cursor: pointer;
+}
+.cat-card--active:hover,
+.cat-card--active:focus-visible {
+    transform: translateY(-6px);
+    box-shadow: var(--cs-shadow-hover);
+}
+.cat-card--active:hover .cat-card-slide img,
+.cat-card--active:focus-visible .cat-card-slide img {
+    transform: scale(1.07);
+}
+.cat-card--active:focus-visible {
+    outline: 3px solid var(--purple-light);
+    outline-offset: 3px;
+}
+.cat-card--active:hover .cs-nav {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+}
+
+.cat-card--disabled {
+    cursor: not-allowed;
+}
+.cat-card--disabled:hover {
+    transform: translateY(-1px);
+}
+.cat-card--disabled .cat-card-slide img {
+    filter: grayscale(0.4) brightness(0.7);
+}
+.cat-card--disabled .cat-card-title,
+.cat-card--disabled .cat-card-eyebrow {
+    opacity: 0.82;
+}
+
+/* ── Slider ───────────────────────────────────────────────────── */
+.cat-card-slider {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+.cat-card-track {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    will-change: transform;
+    transition: transform 0.65s var(--cs-ease);
+}
+.cat-card-slide {
+    position: relative;
+    flex: 0 0 100%;
+    height: 100%;
+}
+.cat-card-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s var(--cs-ease), filter 0.4s ease;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* ── Slider controls (active card only) ──────────────────────── */
+.cs-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) scale(0.9);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    z-index: 3;
+    transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.cs-nav:hover {
+    background: rgba(255, 255, 255, 0.32);
+}
+.cs-nav--prev {
+    left: 12px;
+}
+.cs-nav--next {
+    right: 12px;
+}
+
+.cs-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 66px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    z-index: 3;
+}
+.cs-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: width 0.25s ease, background 0.25s ease;
+}
+.cs-dot.is-active {
+    width: 18px;
+    border-radius: 4px;
+    background: #fff;
+}
+
+/* ── Overlays & content ───────────────────────────────────────── */
+.cat-card-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(18, 16, 43, 0) 40%, rgba(18, 16, 43, 0.88) 100%);
+    pointer-events: none;
+}
+.cat-card-overlay--disabled {
+    background: linear-gradient(180deg, rgba(18, 16, 43, 0.35) 0%, rgba(18, 16, 43, 0.9) 100%), var(--cs-overlay-dark);
+}
+
+.cat-card-content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+.cat-card-eyebrow {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 4px 10px;
+    backdrop-filter: blur(4px);
+}
+.cat-card-eyebrow--live {
+    color: #eafff0;
+    border-color: rgba(34, 197, 94, 0.4);
+    background: rgba(34, 197, 94, 0.16);
+}
+.cat-card-eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+    animation: csPulseDot 1.8s ease-in-out infinite;
+}
+.cat-card-title {
+    font-family: "Poppins", sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
+}
+
+/* ── Coming Soon badge ────────────────────────────────────────── */
+.cs-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--cs-ink);
+    background: linear-gradient(135deg, var(--cs-gold-light), var(--cs-gold));
+    box-shadow: 0 4px 16px rgba(201, 161, 90, 0.45);
+    animation: csBadgeGlow 2.6s ease-in-out infinite;
+}
+.cs-badge::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--cs-ink);
+    opacity: 0.7;
+}
+
+@keyframes csBadgeGlow {
+    0%, 100% { box-shadow: 0 4px 16px rgba(201, 161, 90, 0.45); }
+    50% { box-shadow: 0 4px 22px rgba(201, 161, 90, 0.75); }
+}
+@keyframes csPulseDot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
+}
+
+/* ── Reduced motion ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .cat-card,
+    .cat-card-slide img,
+    .cat-card-track,
+    .cs-badge,
+    .cat-card-eyebrow-dot {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Tablet: 2 columns, rows size to content */
+@media (max-width: 1024px) {
+    .cat-showcase-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: none;
+    }
+    .cat-card {
+        min-height: 260px;
+    }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 768px) {
+    .cat-showcase-grid {
+        grid-template-columns: 1fr;
+    }
+    .cat-card {
+        min-height: 220px;
+    }
+    .cs-dots {
+        bottom: 58px;
+    }
+    .cat-card-title {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cat-showcase-title {
+        font-size: 17px;
+    }
+    .cat-card {
+        min-height: 190px;
+    }
+    .cat-card-content {
+        padding: 16px 18px;
+    }
+    .cat-card-title {
+        font-size: 20px;
+    }
+    .cs-nav {
+        width: 30px;
+        height: 30px;
+    }
+}

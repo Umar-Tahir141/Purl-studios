@@ -221,7 +221,7 @@
                 <span class="tp-tab-num">2</span> Size Chart
             </button>
             <button class="tp-tab" data-tab="washes" data-tab-index="2">
-                <span class="tp-tab-num">3</span> Trims
+                <span class="tp-tab-num">3</span> Trims and Accessories
             </button>
             <button class="tp-tab" data-tab="construction" data-tab-index="3">
                 <span class="tp-tab-num">4</span> Embelishtment 
