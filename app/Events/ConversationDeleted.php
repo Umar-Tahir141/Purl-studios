@@ -12,6 +12,8 @@ class ConversationDeleted implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+     public $queue = 'chat-meta';   // ← redis que
+
     public int $conversationId;
 
     public function __construct(int $conversationId)

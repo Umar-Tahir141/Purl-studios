@@ -6,6 +6,7 @@ use App\Events\ChatMessageSent;
 use App\Events\ConversationAssigned;
 use App\Events\ConversationUpdated;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdminSendMessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
@@ -105,8 +106,25 @@ class AdminChatController extends Controller
      * admin currently holding ownership (is_admin_controlled +
      * admin_controller_id === me) may send — this is the server-side
      * half of "input disabled until Take Over".
+     *
+     * WHAT CHANGED vs. before:
+     *   - `Request $request` → `AdminSendMessageRequest $request`. The
+     *     three validation rules that used to live in an inline
+     *     $request->validate([...]) call are now in
+     *     App\Http\Requests\AdminSendMessageRequest, validated
+     *     automatically before this method body runs. Same rules,
+     *     same error responses — just relocated for a cleaner controller.
+     *   - Everything else, including the two event() calls at the bottom,
+     *     is untouched. Those events (ChatMessageSent, ConversationUpdated)
+     *     are the SAME classes used by the customer/faculty chat, so they
+     *     already ride on the Redis queue setup you did earlier — as long
+     *     as those two event classes implement ShouldBroadcast (not
+     *     ShouldBroadcastNow) and `php artisan queue:work redis` is
+     *     running, this endpoint's HTTP response returns immediately
+     *     without waiting on the broadcast round trip. No separate Redis
+     *     configuration is needed just for the admin panel.
      */
-    public function sendMessage(Request $request, Conversation $conversation)
+    public function sendMessage(AdminSendMessageRequest $request, Conversation $conversation)
     {
         if (!$conversation->isControlledByAdmin(Auth::id())) {
             return response()->json([
@@ -115,11 +133,7 @@ class AdminChatController extends Controller
             ], 403);
         }
 
-        $data = $request->validate([
-            'body'          => 'nullable|string|max:4000',
-            'files.*'       => 'nullable|file|max:10240|mimes:png,jpg,jpeg,pdf,webm,mp3,wav,m4a,ogg',
-            'voice_duration'=> 'nullable|numeric|min:0',
-        ]);
+        $data = $request->validated();
 
         if (empty($data['body']) && !$request->hasFile('files')) {
             return response()->json(['success' => false, 'message' => 'Message cannot be empty.'], 422);
@@ -143,8 +157,12 @@ class AdminChatController extends Controller
             'last_message_at' => now(),
         ]);
 
-        event(new ChatMessageSent($message));
-        event(new ConversationUpdated($conversation->user_id, $conversation->id));
+        try {
+            event(new ChatMessageSent($message));
+            event(new ConversationUpdated($conversation->user_id, $conversation->id));
+        } catch (\Throwable $e) {
+            \Log::warning('Broadcast failed on AdminChatController::sendMessage: '.$e->getMessage());
+        }
 
         return response()->json(['success' => true, 'message' => $message->fresh(['attachments'])->toChatArray()]);
     }

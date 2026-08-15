@@ -14,6 +14,8 @@ class ConversationStarted implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+     public $queue = 'chat-meta';   // ← redis que
+
     public function __construct(public Conversation $conversation) {}
 
     public function broadcastOn()

@@ -12,6 +12,8 @@ class ConversationUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+     public $queue = 'chat-meta';   // ← redis que
+
     public int $userId;
     public int $conversationId;
 

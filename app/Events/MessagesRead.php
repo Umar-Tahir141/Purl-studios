@@ -14,6 +14,8 @@ class MessagesRead implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    public $queue = 'chat-realtime';   // ← redis que
+
     public function __construct(
         public Conversation $conversation,
         public User $reader,

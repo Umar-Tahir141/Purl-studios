@@ -13,6 +13,8 @@ class ChatMessageSent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+      public $queue = 'chat-realtime';   // ← redis que
+
     public function __construct(public Message $message) {}
 
     public function broadcastOn()

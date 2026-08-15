@@ -26,6 +26,18 @@
     let activeAudioEl = null;
     let listLoadGen = 0;
 
+    // ── DEBOUNCE: collapse bursts of list-refresh triggers into one call ──
+    // Sending a message can trigger a list reload from 3 separate places
+    // almost simultaneously: the sendMessage() success handler, the
+    // 'message.sent' websocket echo (sender is subscribed to their own
+    // conversation channel), and the personal 'conversation.updated'
+    // broadcast. Without debouncing that's 3 full /chat/conversations (or
+    // /faculty/chat/queue) requests for a single message. refreshList()
+    // waits a short moment and only fires the real network call once,
+    // no matter how many callers asked for a refresh in that window.
+    let listRefreshTimer = null;
+    const LIST_REFRESH_DEBOUNCE_MS = 150;
+
     const isFaculty = window.chatRole === 'agent';
 
     function csrfToken() {
@@ -123,8 +135,13 @@
         }
     }
 
+    // refreshList() is the DEBOUNCED entry point. Every place that used to
+    // call loadConversationList() directly in response to a websocket
+    // event or a message send now calls this instead. Multiple calls
+    // within LIST_REFRESH_DEBOUNCE_MS collapse into a single real request.
     function refreshList() {
-        loadConversationList();
+        clearTimeout(listRefreshTimer);
+        listRefreshTimer = setTimeout(loadConversationList, LIST_REFRESH_DEBOUNCE_MS);
     }
 
     // ── CUSTOMER LIST ──────────────────────────────────────────────────────
@@ -254,7 +271,7 @@
         } else {
             alert(data.message || 'Could not assign — someone else may have claimed it.');
             setButtonLoading(btnEl, false);
-            loadConversationList();
+            refreshList();
         }
     }
 
@@ -286,7 +303,7 @@
         if (data.messages.length) oldestMessageId = data.messages[0].id;
 
         await markRead(id);
-        loadConversationList();
+        refreshList();
         subscribeConversation(id);
     }
 
@@ -344,11 +361,15 @@
 
         const isOpen = c.status === 'open';
         
-        // ── FIX: Faculty can type when admin is controlling (chatting with admin) ──
-        const isAdminControlled = !!c.admin_controlled;
-        const awaitingAgent = !!c.awaiting_agent;
-        // Faculty can type if: conversation is open AND (not awaiting agent OR admin is controlling)
-        const canType = isOpen && (!awaitingAgent || isAdminControlled);
+       const isAdminControlled = !!c.admin_controlled;
+const awaitingAgent = !!c.awaiting_agent;
+
+// Faculty can type only when the conversation is open, isn't waiting on an
+// agent, AND an admin hasn't taken it over. Customers keep typing normally
+// either way (they're just switched from talking to faculty to talking to admin).
+const canType = isFaculty
+    ? (isOpen && !awaitingAgent && !isAdminControlled)
+    : isOpen;
 
         if (statusEl) statusEl.style.display = isOpen ? 'flex' : 'none';
         if (closeBtn) closeBtn.style.display = (isOpen && isFaculty) ? 'inline-flex' : 'none';
@@ -375,15 +396,15 @@
         [chatInput, sendBtn, attachBtn, emojiBtn, micBtn].forEach(el => { if (el) el.disabled = !canType; });
         
         // ── FIX: Different placeholder for admin chat vs waiting ──
-        if (chatInput) {
-            if (isAdminControlled && isFaculty) {
-                chatInput.placeholder = 'Reply to Admin…';
-            } else if (canType) {
-                chatInput.placeholder = 'Type a message…';
-            } else {
-                chatInput.placeholder = 'Waiting for an agent to join…';
-            }
-        }
+       if (chatInput) {
+    if (isAdminControlled && isFaculty) {
+        chatInput.placeholder = 'An admin has taken over this conversation…';
+    } else if (canType) {
+        chatInput.placeholder = 'Type a message…';
+    } else {
+        chatInput.placeholder = 'Waiting for an agent to join…';
+    }
+}
 
         if (!canType) cancelReply();
     }
@@ -726,7 +747,11 @@
 
         if (data.success) {
             appendMessage(data.message);
-            loadConversationList();
+            // Was loadConversationList() — now debounced so this doesn't
+            // stack with the message.sent / conversation.updated echoes
+            // that arrive over the websocket a moment later for this
+            // same message.
+            refreshList();
         } else {
             alert(data.message || 'Could not send message.');
         }
@@ -827,7 +852,7 @@
         cancelReply();
         if (data.success) {
             appendMessage(data.message);
-            loadConversationList();
+            refreshList();
         } else {
             alert(data.message || 'Could not send voice message.');
         }
@@ -926,7 +951,7 @@
             : `/chat/conversations/${currentConversationId}/close`;
         const data = await chatApi(url, 'POST');
 
-        if (data.success) loadConversationList();
+        if (data.success) refreshList();
     }
 
     async function reopenConversation(btnEl) {
@@ -958,7 +983,7 @@
                 unsubscribeConversation();
                 toggleEmptyState(true);
             }
-            loadConversationList();
+            refreshList();
         } else {
             alert(data.message || 'Could not delete conversation.');
         }
@@ -978,11 +1003,16 @@
             .listen('.message.sent', (e) => {
                 appendMessage(e);
                 if (e.sender_id !== window.currentUserId) markRead(id);
-                loadConversationList();
+                // Was loadConversationList() directly — now debounced.
+                // This listener fires for the sender too (they're
+                // subscribed to their own conversation channel), so
+                // without debouncing this stacked with the direct call
+                // already made in sendMessage()'s success handler.
+                refreshList();
                 hidePeerTyping();
             })
             .listen('.conversation.assigned', () => {
-                loadConversationList();
+                refreshList();
                 chatApi(`/chat/conversations/${id}`).then(d => { if (d.success) renderChatHeader(d.conversation); });
             })
             .listen('.conversation.closed', () => {
@@ -994,7 +1024,7 @@
                     unsubscribeConversation();
                     toggleEmptyState(true);
                 }
-                loadConversationList();
+                refreshList();
             })
             .listen('.messages.read', (e) => {
                 if (e.reader_id === window.currentUserId) return;
@@ -1286,7 +1316,7 @@
 
         if (window.Echo && isFaculty && !facultyChatChannelInitialized) {
             facultyChatChannelInitialized = true;
-            window.Echo.private('faculty-chat').listen('.conversation.started', () => loadConversationList());
+            window.Echo.private('faculty-chat').listen('.conversation.started', () => refreshList());
         }
 
         initPersonalChannel();
@@ -1297,7 +1327,12 @@
         personalChannelInitialized = true;
         window.Echo.private(`user-conversations.${window.currentUserId}`)
             .listen('.conversation.updated', () => {
-                loadConversationList();
+                // Was loadConversationList() directly — this fires for
+                // BOTH participants on every message send (pingParticipants
+                // broadcasts ConversationUpdated to the customer and the
+                // agent), and it lands right around the same time as the
+                // 'message.sent' echo above. Debounced so they merge.
+                refreshList();
             });
     }
 

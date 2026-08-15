@@ -7,6 +7,16 @@
     let facultyCache = [];
     let searchDebounce = null;
 
+    // ── DEBOUNCE: same pattern as chat.js's refreshList(). This panel has
+    // no websocket listeners piling on top of loadList() the way the
+    // customer/faculty chat.js does, but sendMessage() and
+    // sendVoiceMessage() both call it right after a POST completes — this
+    // keeps that consistent with the rest of the codebase and protects
+    // against a future feature (e.g. adding a websocket listener here)
+    // silently re-introducing the multi-call problem chat.js had.
+    let listRefreshTimer = null;
+    const LIST_REFRESH_DEBOUNCE_MS = 150;
+
     // ── Current admin id (read from meta tag as fallback, or from frame) ──
     function currentAdminId() {
         // Try frame first (most reliable when frame is loaded)
@@ -89,6 +99,14 @@
             badge.textContent = openCount > 99 ? '99+' : String(openCount);
             badge.style.display = openCount > 0 ? 'inline-flex' : 'none';
         }
+    }
+
+    // Debounced entry point — use this instead of loadList() anywhere a
+    // refresh is triggered by an action rather than by the user directly
+    // opening/filtering the list. See note above LIST_REFRESH_DEBOUNCE_MS.
+    function refreshList() {
+        clearTimeout(listRefreshTimer);
+        listRefreshTimer = setTimeout(loadList, LIST_REFRESH_DEBOUNCE_MS);
     }
 
     function renderList(conversations) {
@@ -217,8 +235,9 @@
             }
         }
 
-        // Transfer shows when I control it AND convo is open
-        const showTransfer = iAmController && c.status === 'open';
+        // Transfer shows for any open conversation, regardless of who — if
+        // anyone — currently has it cut.
+        const showTransfer = c.status === 'open';
         if (transferSelect) transferSelect.style.display = showTransfer ? '' : 'none';
         if (transferBtn) transferBtn.style.display = showTransfer ? '' : 'none';
 
@@ -489,7 +508,7 @@
 
         if (data.success) {
             appendMessage(data.message);
-            loadList();
+            refreshList();
         } else {
             alert(data.message || 'Could not send message.');
         }
@@ -603,7 +622,7 @@
         cancelReply();
         if (data.success) {
             appendMessage(data.message);
-            loadList();
+            refreshList();
         } else {
             alert(data.message || 'Could not send voice message.');
         }
@@ -669,7 +688,7 @@
             const data = await api(`/admin/chats/conversations/${currentConversationId}/reopen`, 'POST');
             if (data.success) {
                 renderHeader(data.conversation);
-                loadList();
+                refreshList();
                 open(currentConversationId);
             } else {
                 alert(data.message || 'Could not reopen this conversation.');
@@ -683,7 +702,7 @@
         const data = await api(`/admin/chats/conversations/${currentConversationId}/cut`, 'POST');
         if (data.success) {
             renderHeader(data.conversation);
-            loadList();
+            refreshList();
             open(currentConversationId); // reload so the system message shows
         } else {
             alert(data.message || 'Could not cut this conversation.');
@@ -700,7 +719,7 @@
         const data = await api(`/admin/chats/conversations/${currentConversationId}/transfer`, 'POST', { to_faculty_id: Number(toFacultyId) });
         if (data.success) {
             renderHeader(data.conversation);
-            loadList();
+            refreshList();
             open(currentConversationId);
         } else {
             alert(data.message || 'Could not transfer this conversation.');
@@ -753,7 +772,7 @@
         if (data.success) {
             await loadFacultyOptions();
             renderFacultyModalList();
-            loadList();
+            refreshList();
         } else {
             alert(data.message || 'Could not update faculty chat access.');
         }
@@ -937,7 +956,7 @@
 
     window.AdminChat = {
         open, transfer, cutConversation, toggleFacultyChat, closeFacultyModal,
-        refreshList: loadList,
+        refreshList,
         setReplyTarget, cancelReply, scrollToMessage,
         removePendingFile, insertEmoji,
     };
