@@ -38,6 +38,7 @@ export default defineConfig({
                 'resources/js/userdashboard-js/sampling-panel.js',
                 'resources/js/userdashboard-js/production-panel.js',
                 'resources/js/techpeck.js',
+                'resources/js/fabric-data.js',
                 'resources/js/step-1.js',
                 'resources/js/step-2.js',
                 'resources/js/step-3.js',

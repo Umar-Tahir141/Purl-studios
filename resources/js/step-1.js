@@ -9,61 +9,24 @@
  *   - TPStep1.init()               → on first page load
  *   - TPStep1.reset()               → every time a new tech pack is opened
  *   - TPStep1.getPayload()          → when saving the tech pack
+ *   - TPStep1.setProductType(type)  → called from techpeck.js after intake submit
  *
  * Markup lives in: resources/views/techpeck-partials/step-1.blade.php
  * That file only provides empty containers — all row/palette HTML
  * below is generated here, so Fabric rows and Custom Material rows
  * share one render path and one set of field handlers.
+ *
+ * NOTE: Fabric Type / Composition / GSM options now come from
+ * window.FABRIC_DATA (resources/js/fabric-data.js), which MUST be
+ * loaded before this file. See fabric-data.js for the single source
+ * of truth on which fabrics apply to which product types, and each
+ * fabric's GSM range / composition list.
  * ─────────────────────────────────────────────────────────
  */
 
 window.TPStep1 = (function () {
 
-    // ── Reference data ─────────────────────────────────────
-
-    const FABRIC_TYPES = [
-        'Cotton Jersey',
-        'Cotton Rib 1x1',
-        'French Terry',
-        'Fleece',
-        'Pique Knit',
-        'Interlock',
-        'Waffle Knit',
-        'Twill',
-        'Denim',
-        'Other',
-    ];
-
-    const COMPOSITIONS = [
-        '100% Cotton',
-        '100% Polyester',
-        '100% Viscose',
-        '100% Linen',
-        '100% Wool',
-        '100% Silk',
-        '100% Nylon',
-        '100% Acrylic',
-        '100% Spandex / Elastane',
-        '95% Cotton / 5% Elastane',
-        '95% Cotton / 5% Spandex',
-        '90% Cotton / 10% Polyester',
-        '80% Cotton / 20% Polyester',
-        '65% Polyester / 35% Cotton',
-        '50% Cotton / 50% Polyester',
-        '60% Cotton / 40% Polyester',
-        '70% Polyester / 30% Cotton',
-        '52% Cotton / 48% Polyester',
-        '85% Polyester / 15% Cotton',
-        '60% Viscose / 40% Polyester',
-        '70% Viscose / 30% Linen',
-        '55% Linen / 45% Cotton',
-        '80% Wool / 20% Nylon',
-        '70% Wool / 30% Acrylic',
-        '60% Acrylic / 40% Wool',
-        '92% Polyester / 8% Spandex',
-        '88% Nylon / 12% Spandex',
-        'Other / Custom',
-    ];
+    // ── Reference data (unchanged — GSM presets & colors) ──────────
 
     const GSM_OPTIONS = [
         { label: 'Lightweight — 120 gsm', value: '120' },
@@ -437,6 +400,7 @@ window.TPStep1 = (function () {
     let draftOpen = false;
     let openPaletteId = null;   // id of the row whose color palette is open
     let rowIdCounter = 1;
+    let currentProductType = null; // set via TPStep1.setProductType() from techpeck.js
 
     function newRow(kind) {
         return {
@@ -455,6 +419,22 @@ window.TPStep1 = (function () {
         return rows.find(r => r.id === id) || null;
     }
 
+    // ── Fabric data helpers (safe fallbacks if fabric-data.js failed to load) ──
+
+    function allFabricLabels() {
+        if (window.FabricDataHelpers) {
+            return window.FabricDataHelpers.fabricsForProductType(currentProductType);
+        }
+        return [];
+    }
+
+    function fabricConfigFor(label) {
+        if (window.FabricDataHelpers) {
+            return window.FabricDataHelpers.configForLabel(label);
+        }
+        return null;
+    }
+
     // ── Public: lifecycle ──────────────────────────────────
 
     function init() {
@@ -468,6 +448,16 @@ window.TPStep1 = (function () {
     /** Call whenever a fresh tech pack is opened so Step 1 starts clean */
     function reset() {
         init();
+    }
+
+    /**
+     * Called from techpeck.js right after the intake form is submitted,
+     * so Step 1 knows which product type to filter fabrics by.
+     * Safe to call multiple times; just re-renders with the new filter.
+     */
+    function setProductType(productType) {
+        currentProductType = productType || null;
+        render();
     }
 
     /** Data handed to saveTechPack() in techpeck.blade.php */
@@ -511,6 +501,40 @@ window.TPStep1 = (function () {
         const row = getRowRef(id);
         if (!row) return;
         row.placement = value;
+        render();
+    }
+
+    /**
+     * Fabric Type changes need a re-render because Composition and GSM
+     * availability/options depend on the selected fabric. If the row's
+     * existing composition/gsm is no longer valid for the new fabric,
+     * it's cleared safely (never left silently invalid).
+     */
+    function updateFabricType(id, value) {
+        const row = getRowRef(id);
+        if (!row) return;
+
+        row.name = value;
+        const config = fabricConfigFor(value);
+
+        // GSM: clear if fabric has no GSM range, or the current value falls outside it
+        if (!config || !config.gsm) {
+            row.gsm = '';
+        } else if (row.gsm && row.gsm !== 'custom') {
+            const gsmNum = parseInt(row.gsm, 10);
+            const { min, max } = config.gsm;
+            if (!Number.isNaN(gsmNum) && (gsmNum < min || (max !== null && gsmNum > max))) {
+                row.gsm = '';
+            }
+        }
+
+        // Composition: clear if fabric has no composition list, or current value isn't in it
+        if (!config || !config.compositions) {
+            row.composition = '';
+        } else if (row.composition && !config.compositions.includes(row.composition)) {
+            row.composition = '';
+        }
+
         render();
     }
 
@@ -602,30 +626,89 @@ window.TPStep1 = (function () {
         return html;
     }
 
+    /**
+     * Fabric Type options are now filtered by the current product type
+     * (see fabric-data.js). A previously saved fabric name that falls
+     * outside the current filter is preserved as an extra option rather
+     * than silently dropped, so old Tech Packs keep loading correctly.
+     */
     function fabricTypeOptionsHtml(row) {
+        const available = allFabricLabels();
+        const options = (row.name && !available.includes(row.name))
+            ? [row.name, ...available]
+            : available;
+
         let html = '<option value="">Select fabric…</option>';
-        FABRIC_TYPES.forEach(f => {
-            const selected = row.name === f ? 'selected' : '';
-            html += `<option value="${f}" ${selected}>${f}</option>`;
+        options.forEach(label => {
+            const selected = row.name === label ? 'selected' : '';
+            html += `<option value="${label}" ${selected}>${label}</option>`;
         });
         return html;
     }
 
+    /**
+     * Composition options depend on the selected fabric's config.
+     * If the fabric has no supplied composition list, the select is
+     * disabled and shows a clear "not applicable" placeholder — unless
+     * a legacy value already exists on the row, which is preserved.
+     */
     function compositionOptionsHtml(row) {
+        const config = fabricConfigFor(row.name);
+        const enabled = !!(config && config.compositions && config.compositions.length);
+
+        if (!enabled) {
+            if (row.composition) {
+                return `<option value="${row.composition}" selected>${row.composition}</option>`;
+            }
+            return '<option value="">Not applicable for this fabric</option>';
+        }
+
+        const list = (row.composition && !config.compositions.includes(row.composition))
+            ? [row.composition, ...config.compositions]
+            : config.compositions;
+
         let html = '<option value="">Select composition…</option>';
-        COMPOSITIONS.forEach(c => {
+        list.forEach(c => {
             const selected = row.composition === c ? 'selected' : '';
             html += `<option value="${c}" ${selected}>${c}</option>`;
         });
         return html;
     }
 
+    /**
+     * GSM options are filtered to the selected fabric's min/max range.
+     * Fabrics with no supplied GSM range disable the select entirely
+     * (unless a legacy value already exists, which is preserved).
+     * A null "max" (e.g. Fleece: 250+) means no upper cutoff is applied.
+     */
     function gsmOptionsHtml(row) {
+        const config = fabricConfigFor(row.name);
+
+        if (!config || !config.gsm) {
+            if (row.gsm) {
+                return `<option value="${row.gsm}" selected>${row.gsm} gsm (legacy)</option>`;
+            }
+            return '<option value="">Not applicable for this fabric</option>';
+        }
+
+        const { min, max } = config.gsm;
         let html = '<option value="">Select GSM…</option>';
+
         GSM_OPTIONS.forEach(g => {
+            if (g.value === 'custom') {
+                html += `<option value="custom" ${row.gsm === 'custom' ? 'selected' : ''}>${g.label}</option>`;
+                return;
+            }
+            const val = parseInt(g.value, 10);
+            if (val < min || (max !== null && val > max)) return;
             const selected = row.gsm === g.value ? 'selected' : '';
             html += `<option value="${g.value}" ${selected}>${g.label}</option>`;
         });
+
+        // Preserve a legacy GSM value that doesn't match a preset option
+        if (row.gsm && row.gsm !== 'custom' && !GSM_OPTIONS.some(g => g.value === row.gsm)) {
+            html += `<option value="${row.gsm}" selected>${row.gsm} gsm (legacy)</option>`;
+        }
         return html;
     }
 
@@ -692,6 +775,9 @@ window.TPStep1 = (function () {
 
     function rowHtml(row, deletable) {
         const isCustom = row.kind === 'custom';
+        const fabricConfig = fabricConfigFor(row.name);
+        const compositionDisabled = (!fabricConfig || !fabricConfig.compositions) ? 'disabled' : '';
+        const gsmDisabled = (!fabricConfig || !fabricConfig.gsm) ? 'disabled' : '';
 
         const nameFieldHtml = isCustom
             ? `<div>
@@ -702,7 +788,7 @@ window.TPStep1 = (function () {
                </div>`
             : `<div>
                    <label class="form-label">Fabric <span style="color:#ef4444;">*</span></label>
-                   <select class="form-input" onchange="TPStep1.updateField('${row.id}','name',this.value)">
+                   <select class="form-input" onchange="TPStep1.updateFabricType('${row.id}', this.value)">
                        ${fabricTypeOptionsHtml(row)}
                    </select>
                </div>`;
@@ -714,14 +800,14 @@ window.TPStep1 = (function () {
 
                     <div>
                         <label class="form-label">Composition <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
-                        <select class="form-input" onchange="TPStep1.updateField('${row.id}','composition',this.value)">
+                        <select class="form-input" ${compositionDisabled} onchange="TPStep1.updateField('${row.id}','composition',this.value)">
                             ${compositionOptionsHtml(row)}
                         </select>
                     </div>
 
                     <div>
                         <label class="form-label">GSM <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
-                        <select class="form-input" onchange="TPStep1.updateField('${row.id}','gsm',this.value)">
+                        <select class="form-input" ${gsmDisabled} onchange="TPStep1.updateField('${row.id}','gsm',this.value)">
                             ${gsmOptionsHtml(row)}
                         </select>
                     </div>
@@ -791,10 +877,12 @@ window.TPStep1 = (function () {
     return {
         init,
         reset,
+        setProductType,
         getPayload,
         addFabricRow,
         removeRow,
         updateField,
+        updateFabricType,
         updatePlacement,
         togglePalette,
         selectPredefinedColor,
