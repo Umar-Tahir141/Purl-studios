@@ -377,119 +377,66 @@
             ],
         },
         polofit: {
-            label: "Polo Fit",
-            image: "/images/polo-shirt-measurements.png",
-            rows: [
-                {
-                    key: "total_length",
-                    label: "Total Length",
-                    values: {
-                        XS: 20.59,
-                        S: 26.38,
-                        M: 27.17,
-                        L: 27.95,
-                        XL: 28.74,
-                        XXL: 29.53,
-                    },
-                },
-                {
-                    key: "chest_width",
-                    label: "Chest Width",
-                    values: {
-                        XS: 17.72,
-                        S: 18.9,
-                        M: 20.08,
-                        L: 21.26,
-                        XL: 22.44,
-                        XXL: 23.62,
-                    },
-                },
-                {
-                    key: "bottom_width",
-                    label: "Bottom Width",
-                    values: {
-                        XS: 17.72,
-                        S: 18.9,
-                        M: 20.08,
-                        L: 21.26,
-                        XL: 22.44,
-                        XXL: 23.62,
-                    },
-                },
-                {
-                    key: "sleeve_length",
-                    label: "Sleeve Length",
-                    values: {
-                        XS: 11.81,
-                        S: 12.6,
-                        M: 13.39,
-                        L: 14.17,
-                        XL: 14.96,
-                        XXL: 15.75,
-                    },
-                },
-                {
-                    key: "armhole",
-                    label: "Armhole",
-                    values: {
-                        XS: 11.81,
-                        S: 12.4,
-                        M: 12.99,
-                        L: 13.58,
-                        XL: 14.17,
-                        XXL: 14.76,
-                    },
-                },
-                {
-                    key: "sleeve_opening",
-                    label: "Sleeve Opening",
-                    values: {
-                        XS: 7.09,
-                        S: 7.28,
-                        M: 7.48,
-                        L: 7.68,
-                        XL: 7.87,
-                        XXL: 8.07,
-                    },
-                },
-                {
-                    key: "neck_rib_length",
-                    label: "Neck Rib Length",
-                    values: {
-                        XS: 0.79,
-                        S: 0.79,
-                        M: 0.79,
-                        L: 0.79,
-                        XL: 0.79,
-                        XXL: 0.79,
-                    },
-                },
-                {
-                    key: "neck_opening",
-                    label: "Neck Opening",
-                    values: {
-                        XS: 7.09,
-                        S: 7.09,
-                        M: 7.09,
-                        L: 7.09,
-                        XL: 7.09,
-                        XXL: 7.09,
-                    },
-                },
-                {
-                    key: "front_panel_width_top",
-                    label: "Front Panel Width Top",
-                    values: {
-                        XS: 5.51,
-                        S: 5.71,
-                        M: 5.91,
-                        L: 6.1,
-                        XL: 6.3,
-                        XXL: 6.5,
-                    },
-                },
-            ],
+    label: "Polo Fit",
+    image: "/images/polo-shirt-measurements.jpeg",
+    rows: [
+        {
+            key: "collar_width",
+            label: "Collar Width",
+            values: { XS: 0.00, S: 6.69, M: 6.89, L: 7.09, XL: 7.28, XXL: 0.00 },
         },
+        {
+            key: "shoulder_width",
+            label: "Shoulder Width",
+            values: { XS: 0.00, S: 16.93, M: 17.32, L: 17.72, XL: 18.11, XXL: 0.00 },
+        },
+        {
+            key: "half_chest",
+            label: "Half Chest (Pit to Pit)",
+            values: { XS: 17.72, S: 20.08, M: 20.87, L: 21.65, XL: 22.44, XXL: 23.62 },
+        },
+        {
+            key: "collar_depth",
+            label: "Collar Depth",
+            values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 },
+        },
+        {
+            key: "neck_opening",
+            label: "Neck Opening",
+            values: { XS: 7.09, S: 6.69, M: 6.89, L: 7.09, XL: 7.28, XXL: 7.09 },
+        },
+        {
+            key: "armhole",
+            label: "Armhole",
+            values: { XS: 11.81, S: 9.45, M: 9.84, L: 10.24, XL: 10.63, XXL: 14.76 },
+        },
+        {
+            key: "body_length",
+            label: "Body Length (HPS to Bottom)",
+            values: { XS: 20.59, S: 27.17, M: 27.95, L: 28.74, XL: 29.53, XXL: 29.53 },
+        },
+        {
+            key: "sleeve_length",
+            label: "Sleeve Length",
+            values: { XS: 11.81, S: 8.66, M: 9.06, L: 9.45, XL: 9.84, XXL: 15.75 },
+        },
+        {
+            key: "sleeve_opening",
+            label: "Sleeve Opening",
+            values: { XS: 7.09, S: 6.69, M: 7.09, L: 7.48, XL: 7.87, XXL: 8.07 },
+        },
+        {
+            key: "placket_length",
+            label: "Placket Length",
+            values: { XS: 5.51, S: 5.91, M: 6.10, L: 6.30, XL: 6.50, XXL: 6.50 },
+        },
+        {
+            key: "collar_point_edge",
+            label: "Collar Point / Edge",
+            values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 },
+        },
+    ],
+},
         longseleevefit: {
             label: "Long Sleeve Fit",
             image: "/images/longsleeve-measurement-techpeck.jpeg",
@@ -606,7 +553,7 @@
         },
         hoodiefit: {
             label: "Hoodie",
-            image: "/images/hoodie-measurement.png",
+            image: "/images/hoodie-measurement.jpeg",
             // Supplied in inches already — used as-is.
             rows: [
                 {
@@ -866,7 +813,7 @@
         },
         joggersfit: {
             label: "Joggers",
-            image: "/images/joggers-measurements.png",
+            image: "/images/joggers-measurements.jpeg",
             // Source spec sheet supplied values in cm — converted to
             // inches (rounded to 2 decimals) to match canonical storage.
             rows: [
@@ -946,13 +893,13 @@
         },
         shortsfit: {
             label: "Sweat Shorts",
-            image: "/images/shorts-measurements.png",
+            image: "/images/shorts-measurements.jpeg",
             // Source spec sheet supplied values in cm — converted to
             // inches (rounded to 2 decimals) to match canonical storage.
             rows: [
                 {
-                    key: "total_length",
-                    label: "Total Length (incl. Waistband)",
+                    key: "waist_width",
+                    label: "1/2 Waist",
                     values: {
                         XS: 16.54,
                         S: 17.32,
@@ -963,8 +910,8 @@
                     },
                 },
                 {
-                    key: "waistband_relaxed",
-                    label: "Waistband Relaxed",
+                    key: "side_length",
+                    label: "Outseam / Side Length",
                     values: {
                         XS: 11.42,
                         S: 12.6,
@@ -975,8 +922,8 @@
                     },
                 },
                 {
-                    key: "waistband_stretched",
-                    label: "Waistband Stretched",
+                    key: "front_size",
+                    label: "Front Size",
                     values: {
                         XS: 15.75,
                         S: 16.93,
@@ -987,8 +934,8 @@
                     },
                 },
                 {
-                    key: "thigh_width",
-                    label: "Thigh Width",
+                    key: "leg_opeing",
+                    label: "Leg Opening",
                     values: {
                         XS: 10.24,
                         S: 11.02,
@@ -998,30 +945,7 @@
                         XXL: 14.17,
                     },
                 },
-                {
-                    key: "leg_opening",
-                    label: "Leg Opening",
-                    values: {
-                        XS: 7.87,
-                        S: 8.66,
-                        M: 9.45,
-                        L: 10.24,
-                        XL: 11.02,
-                        XXL: 11.81,
-                    },
-                },
-                {
-                    key: "waistband_height",
-                    label: "Waistband Height",
-                    values: {
-                        XS: 1.77,
-                        S: 1.77,
-                        M: 1.77,
-                        L: 1.77,
-                        XL: 1.77,
-                        XXL: 1.77,
-                    },
-                },
+                
             ],
         },
     };

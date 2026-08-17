@@ -60,16 +60,16 @@
             {
                 key: 'regularfit',
                 name: 'Hoodie',
-                frontImg: '/images/hoodie-front-techpeck.png',
-                backImg: '/images/hoodie-back-techpeck.png'
+                frontImg: '/images/hoodie-front-techpeck.jpeg',
+                backImg: '/images/hoodie-back-techpeck.jpeg'
             }
         ],
         'Polo': [
             {
                 key: 'polofit',
                 name: 'Polo',
-                frontImg: '/images/polo-front-techpeck.png',
-                backImg: '/images/polo-back-techpeck.png'
+                frontImg: '/images/polo-front-techpeck.jpeg',
+                backImg: '/images/polo-back-techpeck.jpeg'
             }
         ],
         'Zip hoodie': [
@@ -114,8 +114,8 @@
             {
                 key: 'regularfit',
                 name: 'Shorts',
-                frontImg: '/images/shorts-front-techpeck.png',
-                backImg: '/images/shorts-back-techpeck.png'
+                frontImg: '/images/shorts-front-techpeck.jpeg',
+                backImg: '/images/shorts-back-techpeck.jpeg'
             }
         ],
         'Sweat pants': [
@@ -129,9 +129,9 @@
         'Joggers': [
             {
                 key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/images/joggers-front-techpeck.png',
-                backImg: '/images/joggers-back-techpeck.png'
+                name: 'joggers',
+                frontImg: '/images/joggers-front-techpeck.jpeg',
+                backImg: '/images/joggers-back-techpeck.jpeg'
             }
         ],
         'Other': [
