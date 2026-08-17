@@ -13,6 +13,8 @@
         'resources/js/app.js',
         'resources/js/chat.js',
     ])
+    @include('facultydash-partials.status-update-modal')
+@include('facultydash-partials.shared-modals')
 
     <script>
         window.__initialTab = @json($initialTab ?? 'dashboard');

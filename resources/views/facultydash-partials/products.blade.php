@@ -99,7 +99,7 @@
     </div>{{-- /faculty-products-main-screen --}}
 
     
-    <div class="modal-overlay" id="modal-quote-builder" style="display:none;">
+    {{-- <div class="modal-overlay" id="modal-quote-builder" style="display:none;">
     <div class="modal-box modal-box-lg">
         <div id="quote-builder-modal-body"></div>
     </div>
@@ -113,7 +113,7 @@
         </div>
         <div id="view-product-body"></div>
     </div>
-</div>
+</div> --}}
 
      <style>
     #panel-products .fac-results-meta {
@@ -376,6 +376,9 @@
         z-index: 500;
         display: flex; align-items: center; justify-content: center; padding: 16px;
     }
+    
+    #modal-quote-builder .modal-box { max-width: 680px; }
+
     .modal-box {
         background: var(--card); border-radius: 16px; padding: 28px;
         width: 100%; max-width: 440px;

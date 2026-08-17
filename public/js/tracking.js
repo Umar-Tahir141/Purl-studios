@@ -5,12 +5,13 @@
  */
 
 const TRACKING_STEPS = [
-    { key: 'material_procurement', label: 'Material Procurement' },
-    { key: 'fabric_processing',     label: 'Fabric Processing' },
-    { key: 'cutting',                label: 'Cutting' },
-    { key: 'stitching',               label: 'Stitching' },
-    { key: 'finishing_inspection',    label: 'Finishing & QC' },
-    { key: 'dispatched',               label: 'Dispatched' },
+    { key: 'material_procurement_yarn', label: 'Material Procurement / Yarn' },
+    { key: 'knitting_fabric_processing', label: 'Knitting / Fabric Processing' },
+    { key: 'dyeing',                    label: 'Dyeing' },
+    { key: 'cutting',                   label: 'Cutting' },
+    { key: 'stitching',                 label: 'Stitching' },
+    { key: 'finishing_inspection',      label: 'Finishing & QC' },
+    { key: 'dispatched',                label: 'Dispatched' },
 ];
 
 /**

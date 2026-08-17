@@ -295,9 +295,9 @@ public function showProduct(Product $product)
  */
 public function updateSamplingStatus(Request $request, Product $product)
 {
-    $request->validate([
-        'sampling_status' => 'required|in:material_procurement,fabric_processing,cutting,stitching,finishing_inspection,dispatched',
-    ]);
+  $request->validate([
+    'sampling_status' => 'required|in:material_procurement_yarn,knitting_fabric_processing,dyeing,cutting,stitching,finishing_inspection,dispatched',
+]);
 
     $updates = ['sampling_status' => $request->sampling_status];
 
@@ -359,8 +359,8 @@ NotificationService::notifyUser(
 public function updateProductionStatus(Request $request, Product $product)
 {
     $request->validate([
-        'production_status' => 'required|in:material_procurement,fabric_processing,cutting,stitching,finishing_inspection,dispatched',
-    ]);
+    'production_status' => 'required|in:material_procurement_yarn,knitting_fabric_processing,dyeing,cutting,stitching,finishing_inspection,dispatched',
+]);
 
     $product->update(['production_status' => $request->production_status]);
     event(new \App\Events\ProductProductionStatusUpdated($product));

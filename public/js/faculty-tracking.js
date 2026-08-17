@@ -4,11 +4,12 @@
  */
 
 const FAC_TRACKING_STEPS = [
-    { key: 'material_procurement', label: 'Material Procurement' },
-    { key: 'fabric_processing',     label: 'Fabric Processing (Knitting/Weaving & Dyeing)' },
-    { key: 'cutting',                label: 'Cutting' },
-    { key: 'stitching',               label: 'Stitching' },
-    { key: 'finishing_inspection',    label: 'Finishing & Quality Inspection' },
+    { key: 'material_procurement_yarn', label: 'Material Procurement / Yarn' },
+    { key: 'knitting_fabric_processing', label: 'Knitting / Fabric Processing' },
+    { key: 'dyeing',                   label: 'Dyeing' },
+    { key: 'cutting',                  label: 'Cutting' },
+    { key: 'stitching',                label: 'Stitching' },
+    { key: 'finishing_inspection',     label: 'Finishing & QC' },
     { key: 'dispatched',               label: 'Dispatched' },
 ];
 
@@ -16,7 +17,7 @@ let _fsCurrentProductId = null;
 let _fsCurrentType = null; // 'sampling' | 'production'
 
 function openFacultyStatusModal(productId, type, currentStatus) {
-    currentStatus = currentStatus || 'material_procurement';
+    currentStatus = currentStatus || 'material_procurement_yarn';
     _fsCurrentProductId = productId;
     _fsCurrentType = type;
 
