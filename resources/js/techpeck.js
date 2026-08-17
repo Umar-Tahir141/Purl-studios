@@ -392,9 +392,7 @@
 
         state.intakeData = data;
 
-        if (window.TPStep1 && typeof window.TPStep1.setProductType === 'function') {
-    window.TPStep1.setProductType(data.product_type);
-}
+        
 
         // Populate builder header
         populateBuilderHeader(data);

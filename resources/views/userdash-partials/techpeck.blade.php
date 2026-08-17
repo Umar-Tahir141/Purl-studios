@@ -272,7 +272,6 @@
     listed in this order below.
 --}}
 @vite([
-    'resources/js/fabric-data.js',
     'resources/js/step-1.js',
     'resources/js/step-2.js',
     'resources/js/step-3.js',
