@@ -292,6 +292,7 @@
     max-width: 100%;
     margin: 0 auto;
     padding: 20px 0 40px;
+    font-family: 'poppins', sans-serif;
 }
 
 /* ── Intake screen ── */
@@ -531,6 +532,7 @@
 
 /* ── Tabs (Stepper) ── */
 .tp-tabs {
+    font-family: 'poppins', sans-serif;
     display: flex;
     flex-wrap: nowrap;
     gap: 0;
@@ -542,6 +544,7 @@
 }
 
 .tp-tab {
+    font-family: 'poppins', sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
