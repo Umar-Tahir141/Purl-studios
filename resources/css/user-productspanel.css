@@ -249,47 +249,6 @@ textarea.form-input { line-height:1.5; }
 
 
 
-/* QUOTE RECEIPT MODAL */
-.qr-modal-box {
-    max-width: 480px;
-    padding: 24px;
-    height: 100%;
-    overflow-y: auto;
-
-    /* hide scrollbar (cross-browser) */
-    scrollbar-width: none;       /* Firefox */
-    -ms-overflow-style: none;    /* IE/Edge legacy */
-}
-
-/* Chrome, Safari, Edge (WebKit) */
-.qr-modal-box::-webkit-scrollbar {
-    display: none;
-}
-.qr-modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
-.qr-close-btn { background:none; border:none; font-size:16px; color:var(--text-secondary); cursor:pointer; width:30px; height:30px; border-radius:8px; }
-.qr-close-btn:hover { background:var(--bg); }
-
-.qr-loading, .qr-empty { text-align:center; padding:40px 10px; color:var(--text-secondary); font-size:13px; }
-
-.qr-header { display:flex; align-items:center; gap:14px; margin-bottom:18px; padding-bottom:16px; border-bottom:1px dashed var(--border); }
-.qr-header-icon { width:44px; height:44px; border-radius:12px; background:var(--purple-pale); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.qr-header h3 { font-size:16px; font-weight:700; margin:0 0 3px; }
-.qr-header p { font-size:12px; color:var(--text-secondary); margin:0; }
-
-.qr-table { width:100%; border-collapse:collapse; margin-bottom:14px; }
-.qr-table thead th { text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-light); padding-bottom:8px; border-bottom:1px solid var(--border); }
-.qr-table td { padding:10px 0; border-bottom:1px dashed var(--border); vertical-align:top; font-size:13px; }
-.qr-idx { color:var(--text-light); width:24px; }
-.qr-item-label { font-weight:600; }
-.qr-item-asset { font-size:11px; color:var(--text-secondary); margin-top:2px; }
-.qr-price { text-align:right; font-weight:600; white-space:nowrap; }
-
-.qr-total-row { display:flex; justify-content:space-between; align-items:center; background:var(--purple-pale); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
-.qr-total-row span { font-size:13px; color:var(--text-secondary); }
-.qr-total-row strong { font-size:18px; color:var(--purple-main); }
-
-.qr-meta { text-align:center; font-size:11px; color:var(--text-light); }
-
 .btn-spinner {
     display: inline-block;
     width: 14px;

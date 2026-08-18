@@ -104,6 +104,25 @@
 }
 .product-action-btn.chat:hover { background: var(--purple-main, #7c3aed); color: #fff; transform: scale(1.06); }
 
+/* MODALS — move to global layout, e.g. resources/views/layouts/faculty.blade.php <head> or a shared modals.css */
+.modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 500;
+    display: flex; align-items: start; justify-content: center; padding: 16px;
+}
+.modal-box {
+    background: var(--card); border-radius: 16px; padding: 28px;
+    width: 100%; max-width: 440px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    animation: modalIn .2s ease;
+}
+
+#modal-quote-builder .modal-box { max-width: 680px; }
+
+@keyframes modalIn { from { transform:translateY(10px); opacity:0; } to { transform:none; opacity:1; } }
+.modal-title { font-size:18px; font-weight:700; margin-bottom:16px; }
+
 
 
 

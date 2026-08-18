@@ -12,13 +12,21 @@ class TrackingController extends Controller
     {
         abort_unless($product->user_id === Auth::id(), 403);
 
-        $type   = $product->procurement_status === 'production' ? 'production' : 'sampling';
-        $status = $type === 'production' ? $product->production_status : $product->sampling_status;
+        $type = $product->procurement_status === 'production'
+            ? 'production'
+            : 'sampling';
+
+        $status = $type === 'production'
+            ? $product->production_status
+            : $product->sampling_status;
 
         return response()->json([
             'success' => true,
             'type'    => $type,
-            'status'  => $status ?? 'material_procurement',
+
+            // Default to first tracking stage
+            'status'  => $status ?? 'material_procurement_yarn',
+
             'product' => [
                 'id'           => $product->id,
                 'name'         => $product->name,

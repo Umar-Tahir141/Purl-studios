@@ -31,10 +31,8 @@ window.TPStep1 = (function () {
     // products are still being configured.
 
     const FABRIC_TYPES = [
-        'Single Jersey',
-        'Pique',
-        'Interlock',
-        'Rib Knit',
+        'Cotton Jersey',
+        'Cotton Rib 1x1',
         'French Terry',
         'Fleece',
         'Waffle / Thermal Knit',

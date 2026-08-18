@@ -90,43 +90,7 @@
 .pq-btn--paid         { background:#16a34a; }
 .pq-btn--pending      { background:#f59e0b; }
 
-/* MODALS */
-.modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.45);
-    z-index: 500;
-    display: flex; align-items: center; justify-content: center; padding: 16px;
-}
-.modal-box {
-    background: var(--card); border-radius: 16px; padding: 28px;
-    width: 100%; max-width: 440px;
-    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
-    animation: modalIn .2s ease;
-}
-@keyframes modalIn { from { transform:translateY(10px); opacity:0; } to { transform:none; opacity:1; } }
-.modal-title { font-size:18px; font-weight:700; margin-bottom:16px; }
 
-.qr-modal-box { max-width: 480px; padding: 24px; height: 100%; overflow-y: auto; scrollbar-width: none; }
-.qr-modal-box::-webkit-scrollbar { display: none; }
-.qr-modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
-.qr-close-btn { background:none; border:none; font-size:16px; color:var(--text-secondary); cursor:pointer; width:30px; height:30px; border-radius:8px; }
-.qr-close-btn:hover { background:var(--bg); }
-.qr-loading, .qr-empty { text-align:center; padding:40px 10px; color:var(--text-secondary); font-size:13px; }
-.qr-header { display:flex; align-items:center; gap:14px; margin-bottom:18px; padding-bottom:16px; border-bottom:1px dashed var(--border); }
-.qr-header-icon { width:44px; height:44px; border-radius:12px; background:var(--purple-pale); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.qr-header h3 { font-size:16px; font-weight:700; margin:0 0 3px; }
-.qr-header p { font-size:12px; color:var(--text-secondary); margin:0; }
-.qr-table { width:100%; border-collapse:collapse; margin-bottom:14px; }
-.qr-table thead th { text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-light); padding-bottom:8px; border-bottom:1px solid var(--border); }
-.qr-table td { padding:10px 0; border-bottom:1px dashed var(--border); vertical-align:top; font-size:13px; }
-.qr-idx { color:var(--text-light); width:24px; }
-.qr-item-label { font-weight:600; }
-.qr-item-asset { font-size:11px; color:var(--text-secondary); margin-top:2px; }
-.qr-price { text-align:right; font-weight:600; white-space:nowrap; }
-.qr-total-row { display:flex; justify-content:space-between; align-items:center; background:var(--purple-pale); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
-.qr-total-row span { font-size:13px; color:var(--text-secondary); }
-.qr-total-row strong { font-size:18px; color:var(--purple-main); }
-.qr-meta { text-align:center; font-size:11px; color:var(--text-light); }
 
 /* INVOICE-SPECIFIC (Billing modal) */
 .inv-terms-box {
@@ -166,8 +130,6 @@
 .tl-done { background:var(--purple-main); color:#fff; }
 .tl-current { border:2px solid var(--purple-main); color:var(--purple-main); background:#fff; }
 .tl-upcoming { border:2px solid var(--border); color:var(--text-light); background:#fff; }
-.tl-line { flex:1; height:2px; background:var(--border); margin-top:15px; min-width:10px; }
-.tl-line-done { background:var(--purple-main); }
 .tl-label { font-size:10px; text-align:center; margin-top:6px; color:var(--text-secondary); max-width:72px; line-height:1.3; }
 .tl-label.current { color:var(--purple-main); font-weight:700; }
 </style>
