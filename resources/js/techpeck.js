@@ -488,14 +488,12 @@
 
         state.intakeData = data;
 
-<<<<<<< HEAD
+
         // Let Step 1 know which product was picked so its Fabric /
         // Composition / Placement options only show what's relevant
         // to that product (e.g. Polo shows Cuffs, a plain tee doesn't).
         syncStep1ProductType(data.product_type);
-=======
-        
->>>>>>> 105d7b4ed959bc54d2b924bd085acba0751e2bc9
+
 
         // Populate builder header
         populateBuilderHeader(data);
