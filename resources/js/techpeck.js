@@ -24,8 +24,21 @@
      * Each product type maps to an array of variant objects.
      * Variants contain: key, name, frontImg, backImg
      *
+     * IMPORTANT: `key` here must exactly match a key in
+     * MEASUREMENT_SETS inside step-2.js. techpeck.js stamps this
+     * key onto the builder header (#tp-product-variant, as a data
+     * attribute) so step-2.js can load the correct size chart
+     * directly instead of guessing from the visible name/image —
+     * see detectVariantKey() in step-2.js.
+     *
      * Images are served from the public directory.
      * Update the extension (.png / .jpg / .webp) to match your actual files.
+     *
+     * NOTE: Several style images below are marked TODO — they
+     * currently fall back to the "Regular" photo for that product
+     * because no dedicated Oversized/Raglan photo exists yet.
+     * Swap in the real files whenever they're ready; nothing else
+     * needs to change.
      */
     const PRODUCT_VARIANTS = {
         'T-Shirt': [
@@ -37,13 +50,13 @@
             },
             {
                 key: 'boxyfit',
-                name: 'Boxy',
+                name: 'Oversized',
                 frontImg: '/images/boxyfit-front-techpeck.png',
                 backImg: '/images/boxyfit-back-techpeck.png'
             },
             {
-                key: 'raglon',
-                name: 'Raglon',
+                key: 'raglonfit',
+                name: 'Raglan',
                 frontImg: '/images/raglonfit-front-teckpeck.png',
                 backImg: '/images/raglon-back-techpeck.png'
             }
@@ -51,14 +64,28 @@
         'Longsleeve shirt': [
             {
                 key: 'longseleevefit',
-                name: 'Long Sleeve',
+                name: 'Regular',
+                frontImg: '/images/longseleeves-front-techpeck.png',
+                backImg: '/images/longseleeves-back-techpeck.png'
+            },
+            {
+                key: 'longsleeve_oversized',
+                name: 'Oversized',
+                // TODO: swap in the real oversized long-sleeve photo once available
+                frontImg: '/images/longseleeves-front-techpeck.png',
+                backImg: '/images/longseleeves-back-techpeck.png'
+            },
+            {
+                key: 'longsleeve_raglan',
+                name: 'Raglan',
+                // TODO: swap in the real raglan long-sleeve photo once available
                 frontImg: '/images/longseleeves-front-techpeck.png',
                 backImg: '/images/longseleeves-back-techpeck.png'
             }
         ],
         'Hoodie': [
             {
-                key: 'regularfit',
+                key: 'hoodiefit',
                 name: 'Hoodie',
                 frontImg: '/images/hoodie-front-techpeck.jpeg',
                 backImg: '/images/hoodie-back-techpeck.jpeg'
@@ -67,52 +94,109 @@
         'Polo': [
             {
                 key: 'polofit',
-                name: 'Polo',
+                name: 'Regular',
+                frontImg: '/images/polo-front-techpeck.jpeg',
+                backImg: '/images/polo-back-techpeck.jpeg'
+            },
+            {
+                key: 'polo_oversized',
+                name: 'Oversized',
+                // TODO: swap in the real oversized polo photo once available
+                frontImg: '/images/raglan-oversized-front.jpeg',
+                backImg: '/images/raglan-oversized-back.jpeg'
+            },
+            {
+                key: 'polo_raglan',
+                name: 'Raglan',
+                // TODO: swap in the real raglan polo photo once available
                 frontImg: '/images/polo-front-techpeck.jpeg',
                 backImg: '/images/polo-back-techpeck.jpeg'
             }
         ],
         'Zip hoodie': [
             {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                key: 'zipHoodie',
+                name: 'Zip hoodie',
+                frontImg: '/images/zipper-hoodie-front.jpeg',
+                backImg: '/images/zipper-hoodie-back.jpeg'
             }
         ],
         'V Neck': [
             {
-                key: 'regularfit',
-                name: 'V-Neck',
+                key: 'vneck_regular',
+                name: 'Regular',
+                frontImg: '/images/vneck-front-techpeck.png',
+                backImg: '/images/vneck-back-techpeck.png'
+            },
+            {
+                key: 'vneck_oversized',
+                name: 'Oversized',
+                // TODO: swap in the real oversized v-neck photo once available
+                frontImg: '/images/vneck-front-techpeck.png',
+                backImg: '/images/vneck-back-techpeck.png'
+            },
+            {
+                key: 'vneck_raglan',
+                name: 'Raglan',
+                // TODO: swap in the real raglan v-neck photo once available
                 frontImg: '/images/vneck-front-techpeck.png',
                 backImg: '/images/vneck-back-techpeck.png'
             }
         ],
         'Tank top': [
             {
-                key: 'regularfit',
+                key: 'tanktopfit',
                 name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
+                frontImg: '/images/tanktop-front-techpeck.jpeg',
+                backImg: '/images/tanktop-back-techpeck.jpeg'
             }
         ],
         'Drop Shoulder': [
             {
-                key: 'regularfit',
-                name: 'Drop Shoulder',
+                key: 'dropshoulderfit',
+                name: 'Regular',
+                frontImg: '/images/dropshoulder-front-techpeck.png',
+                backImg: '/images/dropshoulder-back-techpeck.png'
+            },
+            {
+                key: 'dropshoulder_oversized',
+                name: 'Oversized',
+                // TODO: swap in the real oversized drop-shoulder photo once available
+                frontImg: '/images/dropshoulder-front-techpeck.png',
+                backImg: '/images/dropshoulder-back-techpeck.png'
+            },
+            {
+                key: 'dropshoulder_raglan',
+                name: 'Raglan',
+                // TODO: swap in the real raglan drop-shoulder photo once available
                 frontImg: '/images/dropshoulder-front-techpeck.png',
                 backImg: '/images/dropshoulder-back-techpeck.png'
             }
         ],
+        'Sweatshirt': [
+            {
+                key: 'sweatshirt_regular',
+                name: 'Regular',
+                // TODO: swap in the real sweatshirt photos once available
+                frontImg: '/images/regularfit-front-techpeck.png',
+                backImg: '/images/regularfit-back-techpeck.png'
+            },
+            {
+                key: 'sweatshirt_oversized',
+                name: 'Oversized',
+                frontImg: '/images/boxyfit-front-techpeck.png',
+                backImg: '/images/boxyfit-back-techpeck.png'
+            },
+            {
+                key: 'sweatshirt_raglan',
+                name: 'Raglan',
+                frontImg: '/images/raglonfit-front-teckpeck.png',
+                backImg: '/images/raglon-back-techpeck.png'
+            }
+        ],
         'Sweat shorts': [
             {
-                key: 'regularfit',
+                key: 'shortsfit',
                 name: 'Shorts',
                 frontImg: '/images/shorts-front-techpeck.jpeg',
                 backImg: '/images/shorts-back-techpeck.jpeg'
@@ -120,7 +204,7 @@
         ],
         'Sweat pants': [
             {
-                key: 'regularfit',
+                key: 'sweatpantsfit',
                 name: 'Sweatpants',
                 frontImg: '/images/sweatpants-front-techpeck.png',
                 backImg: '/images/sweatpants-back-techpeck.png'
@@ -128,7 +212,7 @@
         ],
         'Joggers': [
             {
-                key: 'regularfit',
+                key: 'joggersfit',
                 name: 'joggers',
                 frontImg: '/images/joggers-front-techpeck.jpeg',
                 backImg: '/images/joggers-back-techpeck.jpeg'
@@ -234,6 +318,18 @@
         // Images are in public/ directory, served from root
         // If path already starts with /, use as-is
         return path;
+    }
+
+    /**
+     * Push the currently selected product_type into Step 1 so its
+     * Fabric / Composition / Placement dropdowns only show options
+     * relevant to that product (e.g. no "Cuffs" for a plain tee).
+     * Safe to call even if TPStep1 hasn't finished loading yet.
+     */
+    function syncStep1ProductType(productType) {
+        if (window.TPStep1 && typeof window.TPStep1.setProductType === 'function') {
+            window.TPStep1.setProductType(productType || null);
+        }
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -392,6 +488,11 @@
 
         state.intakeData = data;
 
+        // Let Step 1 know which product was picked so its Fabric /
+        // Composition / Placement options only show what's relevant
+        // to that product (e.g. Polo shows Cuffs, a plain tee doesn't).
+        syncStep1ProductType(data.product_type);
+
         // Populate builder header
         populateBuilderHeader(data);
 
@@ -442,9 +543,13 @@
             els.productType.textContent = data.product_type || '—';
         }
 
-        // Variant
+        // Variant — store the raw variant key + product type as data
+        // attributes too, so step modules (e.g. step-2.js) can match
+        // the exact measurement set instead of guessing from text.
         if (els.productVariant && data.variant) {
             els.productVariant.textContent = data.variant.name || '—';
+            els.productVariant.dataset.variantKey = data.variant.key || '';
+            els.productVariant.dataset.productType = data.product_type || '';
         }
 
         // Gender
@@ -587,6 +692,17 @@
             els.variantError.style.display = 'none';
         }
 
+        // Clear the stamped variant key / product type so a stale
+        // value can't leak into the next product's Step 2.
+        if (els.productVariant) {
+            els.productVariant.dataset.variantKey = '';
+            els.productVariant.dataset.productType = '';
+        }
+
+        // Clear Step 1's product-specific field config so it falls
+        // back to defaults until a new product is selected.
+        syncStep1ProductType(null);
+
         updateProgress();
         updateStepperButtons();
     }
@@ -675,13 +791,21 @@
        STEPPER BUTTONS
        ═══════════════════════════════════════════════════════ */
 
+    /**
+     * Cancel & Save are hidden while stepping through the builder
+     * (see the CSS rule in techpeck.blade.php). Only Prev/Next are
+     * shown — and on the final tab, Next turns into the Save action
+     * so the user never loses access to saving.
+     */
     function updateStepperButtons() {
+        const isLastTab = state.currentTab === state.totalTabs - 1;
+
         if (els.prevBtn) {
             els.prevBtn.disabled = state.currentTab === 0;
         }
         if (els.nextBtn) {
-            els.nextBtn.disabled = state.currentTab === state.totalTabs - 1;
-            els.nextBtn.textContent = state.currentTab === state.totalTabs - 1 ? 'Finish' : 'Next →';
+            els.nextBtn.disabled = false;
+            els.nextBtn.textContent = isLastTab ? '✓ Save' : 'Next →';
         }
     }
 
@@ -720,14 +844,17 @@
         // TODO: Send to server via fetch/AJAX
         // fetch('/api/techpack/save', { method: 'POST', body: JSON.stringify(payload) })
 
-        // Show success feedback
-        if (els.saveBtn) {
-            const originalText = els.saveBtn.textContent;
-            els.saveBtn.textContent = '✓ Saved';
-            els.saveBtn.disabled = true;
+        // Show success feedback. When triggered from the repurposed
+        // Next button (last step), flash the Next button instead of
+        // the now-hidden Save button.
+        const feedbackBtn = (els.saveBtn && els.saveBtn.offsetParent !== null) ? els.saveBtn : els.nextBtn;
+        if (feedbackBtn) {
+            const originalText = feedbackBtn.textContent;
+            feedbackBtn.textContent = '✓ Saved';
+            feedbackBtn.disabled = true;
             setTimeout(() => {
-                els.saveBtn.textContent = originalText;
-                els.saveBtn.disabled = false;
+                feedbackBtn.textContent = originalText;
+                feedbackBtn.disabled = false;
             }, 2000);
         }
     }
@@ -793,7 +920,15 @@
             els.prevBtn.addEventListener('click', () => stepTab(-1));
         }
         if (els.nextBtn) {
-            els.nextBtn.addEventListener('click', () => stepTab(1));
+            els.nextBtn.addEventListener('click', () => {
+                // On the last step, Next doubles as Save (Cancel/Save
+                // are hidden while stepping — see techpeck.blade.php CSS).
+                if (state.currentTab === state.totalTabs - 1) {
+                    saveTechPack();
+                } else {
+                    stepTab(1);
+                }
+            });
         }
         if (els.saveBtn) {
             els.saveBtn.addEventListener('click', saveTechPack);
@@ -840,4 +975,3 @@
         init();
     }
 })();
-

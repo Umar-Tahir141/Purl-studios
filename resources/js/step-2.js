@@ -8,9 +8,9 @@
  * depends on that exact contract for every step module.
  *
  * Responsibilities:
- *   - Detect the selected product variant (Boxy / Regular / etc.)
- *     from the builder header, and load the matching default size
- *     chart + measurement diagram.
+ *   - Detect the selected product variant (Regular / Oversized /
+ *     Raglan / etc.) from the builder header, and load the
+ *     matching default size chart + measurement diagram.
  *   - Let the user pick which sizes are shown as table columns.
  *   - Let the user edit every cell.
  *   - Toggle between inches / cm for display, WITHOUT losing
@@ -25,10 +25,14 @@
        CONFIGURATION — Default size charts per variant
        All values are inches (matches the source spec sheets).
 
-       NOTE: joggers / sweatpants / shorts were supplied in cm —
-       they've been converted to inches here (rounded to 2
-       decimals) so every variant shares the same canonical
-       inches storage. Hoodie was already supplied in inches.
+       NOTE: joggers / sweatpants / shorts / the polo & tank-top
+       additions below were supplied in cm — they've been converted
+       to inches here (rounded to 2 decimals) so every variant
+       shares the same canonical inches storage.
+
+       Each key here MUST match the corresponding `key` used in
+       PRODUCT_VARIANTS inside techpeck.js — that's how Step 2 knows
+       which chart to load (see detectVariantKey() below).
        ═══════════════════════════════════════════════════════ */
 
     const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
@@ -263,7 +267,7 @@
             ],
         },
         raglonfit: {
-            label: "Raglon Fit",
+            label: "Raglan Fit",
             image: "/images/raglonfit-shirt-measurement.png",
             rows: [
                 {
@@ -377,68 +381,107 @@
             ],
         },
         polofit: {
-    label: "Polo Fit",
-    image: "/images/polo-shirt-measurements.jpeg",
+            label: "Polo Regular",
+            image: "/images/polo-shirt-measurements.jpeg",
+            rows: [
+                {
+                    key: "collar_width",
+                    label: "Collar Width",
+                    values: { XS: 0.00, S: 6.69, M: 6.89, L: 7.09, XL: 7.28, XXL: 0.00 },
+                },
+                {
+                    key: "shoulder_width",
+                    label: "Shoulder Width",
+                    values: { XS: 0.00, S: 16.93, M: 17.32, L: 17.72, XL: 18.11, XXL: 0.00 },
+                },
+                {
+                    key: "half_chest",
+                    label: "Half Chest (Pit to Pit)",
+                    values: { XS: 17.72, S: 20.08, M: 20.87, L: 21.65, XL: 22.44, XXL: 23.62 },
+                },
+                {
+                    key: "collar_depth",
+                    label: "Collar Depth",
+                    values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 },
+                },
+                {
+                    key: "neck_opening",
+                    label: "Neck Opening",
+                    values: { XS: 7.09, S: 6.69, M: 6.89, L: 7.09, XL: 7.28, XXL: 7.09 },
+                },
+                {
+                    key: "armhole",
+                    label: "Armhole",
+                    values: { XS: 11.81, S: 9.45, M: 9.84, L: 10.24, XL: 10.63, XXL: 14.76 },
+                },
+                {
+                    key: "body_length",
+                    label: "Body Length (HPS to Bottom)",
+                    values: { XS: 20.59, S: 27.17, M: 27.95, L: 28.74, XL: 29.53, XXL: 29.53 },
+                },
+                {
+                    key: "sleeve_length",
+                    label: "Sleeve Length",
+                    values: { XS: 11.81, S: 8.66, M: 9.06, L: 9.45, XL: 9.84, XXL: 15.75 },
+                },
+                {
+                    key: "sleeve_opening",
+                    label: "Sleeve Opening",
+                    values: { XS: 7.09, S: 6.69, M: 7.09, L: 7.48, XL: 7.87, XXL: 8.07 },
+                },
+                {
+                    key: "placket_length",
+                    label: "Placket Length",
+                    values: { XS: 5.51, S: 5.91, M: 6.10, L: 6.30, XL: 6.50, XXL: 6.50 },
+                },
+                {
+                    key: "collar_point_edge",
+                    label: "Collar Point / Edge",
+                    values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 },
+                },
+            ],
+        },
+        // NEW — converted from the "Men's Oversized Plain Polo Shirt"
+        // spec sheet (non-raglan / set-in sleeve). Only S–XL were
+        // supplied, so XS/XXL are left at 0.00 until you have those sizes.
+        polo_oversized: {
+    label: "Polo Oversized",
+    image: "/images/polo-oversized-measurement.jpeg",
     rows: [
-        {
-            key: "collar_width",
-            label: "Collar Width",
-            values: { XS: 0.00, S: 6.69, M: 6.89, L: 7.09, XL: 7.28, XXL: 0.00 },
-        },
-        {
-            key: "shoulder_width",
-            label: "Shoulder Width",
-            values: { XS: 0.00, S: 16.93, M: 17.32, L: 17.72, XL: 18.11, XXL: 0.00 },
-        },
-        {
-            key: "half_chest",
-            label: "Half Chest (Pit to Pit)",
-            values: { XS: 17.72, S: 20.08, M: 20.87, L: 21.65, XL: 22.44, XXL: 23.62 },
-        },
-        {
-            key: "collar_depth",
-            label: "Collar Depth",
-            values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 },
-        },
-        {
-            key: "neck_opening",
-            label: "Neck Opening",
-            values: { XS: 7.09, S: 6.69, M: 6.89, L: 7.09, XL: 7.28, XXL: 7.09 },
-        },
-        {
-            key: "armhole",
-            label: "Armhole",
-            values: { XS: 11.81, S: 9.45, M: 9.84, L: 10.24, XL: 10.63, XXL: 14.76 },
-        },
-        {
-            key: "body_length",
-            label: "Body Length (HPS to Bottom)",
-            values: { XS: 20.59, S: 27.17, M: 27.95, L: 28.74, XL: 29.53, XXL: 29.53 },
-        },
-        {
-            key: "sleeve_length",
-            label: "Sleeve Length",
-            values: { XS: 11.81, S: 8.66, M: 9.06, L: 9.45, XL: 9.84, XXL: 15.75 },
-        },
-        {
-            key: "sleeve_opening",
-            label: "Sleeve Opening",
-            values: { XS: 7.09, S: 6.69, M: 7.09, L: 7.48, XL: 7.87, XXL: 8.07 },
-        },
-        {
-            key: "placket_length",
-            label: "Placket Length",
-            values: { XS: 5.51, S: 5.91, M: 6.10, L: 6.30, XL: 6.50, XXL: 6.50 },
-        },
-        {
-            key: "collar_point_edge",
-            label: "Collar Point / Edge",
-            values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 },
-        },
+        { key: "collar_width", label: "Collar Width", values: { XS: 0.00, S: 7.48, M: 7.68, L: 7.87, XL: 8.07, XXL: 0.00 } },
+        { key: "shoulder_width", label: "Shoulder Width", values: { XS: 0.00, S: 22.44, M: 23.23, L: 24.02, XL: 24.80, XXL: 0.00 } },
+        { key: "half_chest", label: "Half Chest", values: { XS: 0.00, S: 23.62, M: 24.41, L: 25.20, XL: 25.98, XXL: 0.00 } },
+        { key: "collar_depth", label: "Collar Depth", values: { XS: 0.00, S: 2.95, M: 3.03, L: 3.11, XL: 3.19, XXL: 0.00 } },
+        { key: "neck_opening", label: "Neck Opening", values: { XS: 0.00, S: 7.48, M: 7.68, L: 7.87, XL: 8.07, XXL: 0.00 } },
+        { key: "armhole", label: "Armhole", values: { XS: 0.00, S: 10.83, M: 11.61, L: 11.61, XL: 12.01, XXL: 0.00 } },
+        { key: "body_length", label: "Body Length (HPS to Bottom)", values: { XS: 0.00, S: 28.35, M: 29.13, L: 29.92, XL: 30.71, XXL: 0.00 } },
+        { key: "sleeve_length", label: "Sleeve Length", values: { XS: 0.00, S: 9.45, M: 9.84, L: 10.24, XL: 10.63, XXL: 0.00 } },
+        { key: "sleeve_opening", label: "Sleeve Opening", values: { XS: 0.00, S: 7.87, M: 8.07, L: 8.27, XL: 8.46, XXL: 0.00 } },
+        { key: "placket_length", label: "Placket Length", values: { XS: 0.00, S: 5.51, M: 5.71, L: 5.91, XL: 6.10, XXL: 0.00 } },
+        { key: "collar_point_edge", label: "Collar Point / Edge", values: { XS: 0.00, S: 2.95, M: 3.03, L: 3.11, XL: 3.19, XXL: 0.00 } },
     ],
 },
+        // NEW — converted from the "Men's Raglan Polo Shirt" spec
+        // sheet. Only S–XL were supplied, so XS/XXL are left at 0.00.
+        polo_raglan: {
+            label: "Polo Raglan",
+            image: "/images/raglan-polo-measurement.jpeg",
+            rows: [
+                { key: "collar_width", label: "Collar Width", values: { XS: 0.00, S: 6.89, M: 7.09, L: 7.28, XL: 7.48, XXL: 0.00 } },
+                { key: "raglan_seam_length", label: "Raglan Seam Length", values: { XS: 0.00, S: 9.84, M: 10.24, L: 10.63, XL: 11.02, XXL: 0.00 } },
+                { key: "half_chest", label: "Half Chest (Pit to Pit)", values: { XS: 0.00, S: 20.47, M: 21.26, L: 22.05, XL: 22.83, XXL: 0.00 } },
+                { key: "collar_depth", label: "Collar Depth", values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 } },
+                { key: "neck_opening", label: "Neck Opening", values: { XS: 0.00, S: 6.89, M: 7.09, L: 7.28, XL: 7.48, XXL: 0.00 } },
+                { key: "armhole", label: "Armhole", values: { XS: 0.00, S: 9.65, M: 10.04, L: 10.43, XL: 10.83, XXL: 0.00 } },
+                { key: "body_length", label: "Body Length (HPS to Bottom)", values: { XS: 0.00, S: 26.77, M: 27.56, L: 28.35, XL: 29.13, XXL: 0.00 } },
+                { key: "raglan_sleeve_length", label: "Raglan Sleeve Length", values: { XS: 0.00, S: 14.17, M: 14.57, L: 14.96, XL: 15.35, XXL: 0.00 } },
+                { key: "sleeve_opening", label: "Sleeve Opening", values: { XS: 0.00, S: 6.69, M: 7.09, L: 7.28, XL: 7.48, XXL: 0.00 } },
+                { key: "placket_length", label: "Placket Length", values: { XS: 0.00, S: 5.12, M: 5.31, L: 5.51, XL: 5.71, XXL: 0.00 } },
+                { key: "collar_point_edge", label: "Collar Point / Edge", values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 } },
+            ],
+        },
         longseleevefit: {
-            label: "Long Sleeve Fit",
+            label: "Long Sleeve Regular",
             image: "/images/longsleeve-measurement-techpeck.jpeg",
             rows: [
                 {
@@ -551,135 +594,43 @@
                 },
             ],
         },
+
+        // UPDATED — converted from the latest "Men's Hoodie" spec
+        // sheet. Only S–XL were supplied, so XS/XXL are left at 0.00.
+        // Row set replaced entirely (old rows are gone).
+        
         hoodiefit: {
-            label: "Hoodie",
-            image: "/images/hoodie-measurement.jpeg",
-            // Supplied in inches already — used as-is.
-            rows: [
-                {
-                    key: "total_length",
-                    label: "Total Length",
-                    values: {
-                        XS: 24.41,
-                        S: 25.2,
-                        M: 25.98,
-                        L: 26.77,
-                        XL: 27.56,
-                        XXL: 28.35,
-                    },
-                },
-                {
-                    key: "chest_width",
-                    label: "Chest Width",
-                    values: {
-                        XS: 24.41,
-                        S: 25.2,
-                        M: 25.98,
-                        L: 26.77,
-                        XL: 27.56,
-                        XXL: 28.35,
-                    },
-                },
-                {
-                    key: "bottom_width_rib",
-                    label: "Bottom Width Rib",
-                    values: {
-                        XS: 21.26,
-                        S: 22.05,
-                        M: 22.83,
-                        L: 23.62,
-                        XL: 24.41,
-                        XXL: 25.2,
-                    },
-                },
-                {
-                    key: "sleeve_length",
-                    label: "Sleeve Length",
-                    values: {
-                        XS: 20.87,
-                        S: 21.26,
-                        M: 21.65,
-                        L: 22.05,
-                        XL: 22.44,
-                        XXL: 22.83,
-                    },
-                },
-                {
-                    key: "armhole",
-                    label: "Armhole",
-                    values: {
-                        XS: 11.02,
-                        S: 11.42,
-                        M: 11.81,
-                        L: 12.2,
-                        XL: 12.6,
-                        XXL: 12.99,
-                    },
-                },
-                {
-                    key: "sleeve_opening",
-                    label: "Sleeve Opening",
-                    values: {
-                        XS: 4.53,
-                        S: 4.72,
-                        M: 4.92,
-                        L: 5.12,
-                        XL: 5.31,
-                        XXL: 5.51,
-                    },
-                },
-                {
-                    key: "sleeve_opening_rib",
-                    label: "Sleeve Opening Rib",
-                    values: {
-                        XS: 4.13,
-                        S: 4.33,
-                        M: 4.53,
-                        L: 4.72,
-                        XL: 4.92,
-                        XXL: 5.12,
-                    },
-                },
-                {
-                    key: "rib_length",
-                    label: "Rib Length",
-                    values: {
-                        XS: 2.36,
-                        S: 2.36,
-                        M: 2.36,
-                        L: 2.36,
-                        XL: 2.36,
-                        XXL: 2.36,
-                    },
-                },
-                {
-                    key: "neck_opening",
-                    label: "Neck Opening",
-                    values: {
-                        XS: 10.24,
-                        S: 10.63,
-                        M: 11.02,
-                        L: 11.42,
-                        XL: 11.81,
-                        XXL: 12.2,
-                    },
-                },
-                {
-                    key: "shoulder_to_shoulder",
-                    label: "Shoulder-to-Shoulder",
-                    values: {
-                        XS: 23.23,
-                        S: 24.02,
-                        M: 24.8,
-                        L: 25.59,
-                        XL: 26.38,
-                        XXL: 27.17,
-                    },
-                },
-            ],
-        },
+    label: "Hoodie",
+    image: "/images/hoodie-measurement.jpeg",
+    rows: [
+        { key: "shoulder_width", label: "Shoulder Width", values: { XS: 0.00, S: 18.11, M: 18.90, L: 19.69, XL: 20.47, XXL: 0.00 } },
+        { key: "half_chest", label: "Half Chest", values: { XS: 0.00, S: 21.26, M: 22.05, L: 22.83, XL: 23.62, XXL: 0.00 } },
+        { key: "half_bottom", label: "Half Bottom / Hem", values: { XS: 0.00, S: 16.93, M: 17.72, L: 18.50, XL: 19.29, XXL: 0.00 } },
+        { key: "body_length", label: "Body Length (HPS to Bottom)", values: { XS: 0.00, S: 26.38, M: 27.17, L: 27.95, XL: 28.74, XXL: 0.00 } },
+        { key: "sleeve_length", label: "Sleeve Length", values: { XS: 0.00, S: 24.41, M: 24.80, L: 25.20, XL: 25.59, XXL: 0.00 } },
+        { key: "hood_width", label: "Hood Width", values: { XS: 0.00, S: 10.24, M: 10.43, L: 10.63, XL: 10.83, XXL: 0.00 } },
+        { key: "hood_height", label: "Hood Height", values: { XS: 0.00, S: 13.78, M: 13.98, L: 14.17, XL: 14.37, XXL: 0.00 } },
+        { key: "bicep_width", label: "Bicep Width", values: { XS: 0.00, S: 8.66, M: 9.06, L: 9.45, XL: 9.84, XXL: 0.00 } },
+        { key: "cuff_opening_half", label: "Cuff Opening (Half)", values: { XS: 0.00, S: 3.74, M: 3.94, L: 4.13, XL: 4.33, XXL: 0.00 } },
+    ],
+},
+        zipHoodie: {
+    label: "Zip hoodie",
+    image: "/images/zipper-hoodie-measurement.jpeg",
+    rows: [
+        { key: "shoulder_width", label: "Shoulder Width", values: { XS: 0.00, S: 18.11, M: 18.90, L: 19.69, XL: 20.47, XXL: 0.00 } },
+        { key: "half_chest", label: "Half Chest", values: { XS: 0.00, S: 21.26, M: 22.05, L: 22.83, XL: 23.62, XXL: 0.00 } },
+        { key: "half_bottom", label: "Half Bottom / Hem", values: { XS: 0.00, S: 16.93, M: 17.72, L: 18.50, XL: 19.29, XXL: 0.00 } },
+        { key: "body_length", label: "Body Length (HPS to Bottom)", values: { XS: 0.00, S: 26.38, M: 27.17, L: 27.95, XL: 28.74, XXL: 0.00 } },
+        { key: "sleeve_length", label: "Sleeve Length", values: { XS: 0.00, S: 24.41, M: 24.80, L: 25.20, XL: 25.59, XXL: 0.00 } },
+        { key: "hood_width", label: "Hood Width", values: { XS: 0.00, S: 10.24, M: 10.43, L: 10.63, XL: 10.83, XXL: 0.00 } },
+        { key: "hood_height", label: "Hood Height", values: { XS: 0.00, S: 13.78, M: 13.98, L: 14.17, XL: 14.37, XXL: 0.00 } },
+        { key: "bicep_width", label: "Bicep / Upper Sleeve Width", values: { XS: 0.00, S: 8.66, M: 9.06, L: 9.45, XL: 9.84, XXL: 0.00 } },
+        { key: "cuff_opening_half", label: "Sleeve Opening / Cuff (Half)", values: { XS: 0.00, S: 3.74, M: 3.94, L: 4.13, XL: 4.33, XXL: 0.00 } },
+    ],
+},
         dropshoulderfit: {
-            label: "Drop Shoulder",
+            label: "Drop Shoulder Regular",
             image: "/images/dropshoulder-measurement-techpeck.jpeg",
             rows: [
                 {
@@ -945,9 +896,98 @@
                         XXL: 14.17,
                     },
                 },
-                
+
             ],
         },
+        // NEW — converted from the "Men's Tank Top" spec sheet
+        // (S–XXL supplied).
+        tanktopfit: {
+    label: "Tank Top",
+    image: "/images/tank-top-measurements.jpeg",
+    rows: [
+        { key: "collar_width", label: "Collar Width", values: { XS: 0.00, S: 7.48, M: 7.68, L: 7.87, XL: 8.07, XXL: 0.00 } },
+        { key: "shoulder_width", label: "Shoulder Width", values: { XS: 0.00, S: 22.44, M: 23.23, L: 24.02, XL: 24.80, XXL: 0.00 } },
+        { key: "half_chest", label: "Half Chest", values: { XS: 0.00, S: 23.62, M: 24.41, L: 25.20, XL: 25.98, XXL: 0.00 } },
+        { key: "collar_depth", label: "Collar Depth", values: { XS: 0.00, S: 2.95, M: 3.03, L: 3.11, XL: 3.19, XXL: 0.00 } },
+        { key: "neck_opening", label: "Neck Opening", values: { XS: 0.00, S: 7.48, M: 7.68, L: 7.87, XL: 8.07, XXL: 0.00 } },
+        { key: "armhole", label: "Armhole", values: { XS: 0.00, S: 10.83, M: 11.02, L: 11.61, XL: 12.01, XXL: 0.00 } },
+        { key: "body_length", label: "Body Length (HPS to Bottom)", values: { XS: 0.00, S: 28.35, M: 29.13, L: 29.92, XL: 30.71, XXL: 0.00 } },
+        { key: "sleeve_length", label: "Sleeve Length", values: { XS: 0.00, S: 9.45, M: 9.84, L: 10.24, XL: 10.63, XXL: 0.00 } },
+        { key: "sleeve_opening", label: "Sleeve Opening", values: { XS: 0.00, S: 7.87, M: 8.07, L: 8.27, XL: 8.46, XXL: 0.00 } },
+        { key: "placket_length", label: "Placket Length", values: { XS: 0.00, S: 5.51, M: 5.71, L: 5.91, XL: 6.10, XXL: 0.00 } },
+        { key: "collar_point_edge", label: "Collar Point Edge", values: { XS: 0.00, S: 2.95, M: 3.03, L: 3.11, XL: 3.19, XXL: 0.00 } },
+    ],
+},
+    };
+
+    /* ═══════════════════════════════════════════════════════
+       PLACEHOLDER ALIASES
+       ═══════════════════════════════════════════════════════
+       V Neck, Drop Shoulder (Oversized/Raglan), Long Sleeve
+       (Oversized/Raglan) and the brand-new Sweatshirt don't have
+       their own measured spec sheets yet. Rather than leave them
+       broken, each style reuses the matching T-shirt chart as a
+       starting point:
+         Regular  -> regularfit
+         Oversized -> boxyfit
+         Raglan    -> raglonfit
+       Swap any of these out for real numbers the moment you have
+       them — nothing else in the code needs to change, just replace
+       the object below with real `rows`/`image` data.
+       ═══════════════════════════════════════════════════════ */
+
+    MEASUREMENT_SETS.vneck_regular = {
+        label: "V-Neck Regular",
+        image: "/images/vneck-shirt-measurements.png",
+        rows: MEASUREMENT_SETS.regularfit.rows,
+    };
+    MEASUREMENT_SETS.vneck_oversized = {
+        label: "V-Neck Oversized",
+        image: "/images/vneck-shirt-measurements.png",
+        rows: MEASUREMENT_SETS.boxyfit.rows,
+    };
+    MEASUREMENT_SETS.vneck_raglan = {
+        label: "V-Neck Raglan",
+        image: "/images/vneck-shirt-measurements.png",
+        rows: MEASUREMENT_SETS.raglonfit.rows,
+    };
+
+    MEASUREMENT_SETS.dropshoulder_oversized = {
+        label: "Drop Shoulder Oversized",
+        image: "/images/dropshoulder-measurement-techpeck.jpeg",
+        rows: MEASUREMENT_SETS.boxyfit.rows,
+    };
+    MEASUREMENT_SETS.dropshoulder_raglan = {
+        label: "Drop Shoulder Raglan",
+        image: "/images/dropshoulder-measurement-techpeck.jpeg",
+        rows: MEASUREMENT_SETS.raglonfit.rows,
+    };
+
+    MEASUREMENT_SETS.longsleeve_oversized = {
+        label: "Long Sleeve Oversized",
+        image: "/images/longsleeve-measurement-techpeck.jpeg",
+        rows: MEASUREMENT_SETS.boxyfit.rows,
+    };
+    MEASUREMENT_SETS.longsleeve_raglan = {
+        label: "Long Sleeve Raglan",
+        image: "/images/longsleeve-measurement-techpeck.jpeg",
+        rows: MEASUREMENT_SETS.raglonfit.rows,
+    };
+
+    MEASUREMENT_SETS.sweatshirt_regular = {
+        label: "Sweatshirt Regular",
+        image: "/images/regularfit-shirt-measurements.png",
+        rows: MEASUREMENT_SETS.regularfit.rows,
+    };
+    MEASUREMENT_SETS.sweatshirt_oversized = {
+        label: "Sweatshirt Oversized",
+        image: "/images/boxyfit-shirt-measurements.PNG",
+        rows: MEASUREMENT_SETS.boxyfit.rows,
+    };
+    MEASUREMENT_SETS.sweatshirt_raglan = {
+        label: "Sweatshirt Raglan",
+        image: "/images/raglonfit-shirt-measurement.png",
+        rows: MEASUREMENT_SETS.raglonfit.rows,
     };
 
     const DEFAULT_VARIANT_KEY = "regularfit";
@@ -1041,24 +1081,42 @@
 
     /**
      * Reads the variant off the builder header populated by
-     * techpeck.js (populateBuilderHeader). Falls back to the
-     * front image filename, since images are named after the
-     * variant (e.g. boxyfit-front-techpeck.png).
+     * techpeck.js (populateBuilderHeader).
+     *
+     * Primary path: techpeck.js now stamps the exact PRODUCT_VARIANTS
+     * key onto #tp-product-variant as a data attribute the moment a
+     * product is selected. That key is guaranteed to match a
+     * MEASUREMENT_SETS entry 1:1, so trust it whenever it's present —
+     * no guessing required, and it works even though many products
+     * now share the same visible style names ("Regular", "Oversized",
+     * "Raglan").
+     *
+     * Fallback: for any older/unstamped data, fall back to the
+     * previous fuzzy text/image-filename matching.
      */
     function detectVariantKey() {
         const variantEl = document.getElementById("tp-product-variant");
+
+        const stampedKey = variantEl ? variantEl.dataset.variantKey : "";
+        if (stampedKey && MEASUREMENT_SETS[stampedKey]) {
+            return stampedKey;
+        }
+
         const text = variantEl
             ? variantEl.textContent.trim().toLowerCase()
             : "";
-        if (text.includes("boxy")) return "boxyfit";
+        if (text.includes("boxy") || text.includes("oversized")) return "boxyfit";
         if (text.includes("raglan") || text.includes("raglon"))
             return "raglonfit";
         if (text.includes("polo")) return "polofit";
-        if (text.includes("longseleeve")) return "longseleevefit";
+        if (text.includes("longseleeve") || text.includes("long sleeve"))
+            return "longseleevefit";
         if (text.includes("hoodie")) return "hoodiefit";
-        if (text.includes("dropshoulder")) return "dropshoulderfit";
+        if (text.includes("dropshoulder") || text.includes("drop shoulder"))
+            return "dropshoulderfit";
         if (text.includes("sweatpant")) return "sweatpantsfit";
         if (text.includes("jogger")) return "joggersfit";
+        if (text.includes("tank")) return "tanktopfit";
         if (text.includes("short")) return "shortsfit";
         if (text.includes("regular")) return "regularfit";
 
@@ -1075,6 +1133,7 @@
         if (src.includes("dropshoulder")) return "dropshoulderfit";
         if (src.includes("sweatpant")) return "sweatpantsfit";
         if (src.includes("jogger")) return "joggersfit";
+        if (src.includes("tanktop")) return "tanktopfit";
         if (src.includes("short")) return "shortsfit";
         if (src.includes("regular")) return "regularfit";
 

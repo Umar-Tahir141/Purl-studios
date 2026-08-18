@@ -9,6 +9,7 @@ window.TPStep3 = (function () {
     const TRIM_CATEGORIES = [
         { key: 'zippers', label: 'Zippers', image: 'zippers', children: [
             { key: 'nylon', label: 'Nylon', image: 'zippers-nylon' },
+            { key: 'pullers', label: 'Pullers', image: 'zippers-nylon' },
             { key: 'metal', label: 'Metal', image: 'zippers-metal' }
         ]},
         { key: 'buttons', label: 'Buttons', image: 'buttons', children: [

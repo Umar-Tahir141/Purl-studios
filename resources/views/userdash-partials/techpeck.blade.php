@@ -61,6 +61,7 @@
                             <option value="V Neck" data-cat="Tops">V Neck</option>
                             <option value="Drop Shoulder" data-cat="Tops">Drop Shoulder</option>
                             <option value="Longsleeve shirt" data-cat="Tops">Longsleeve shirt</option>
+                             <option value="Sweatshirt" data-cat="Tops">Sweatshirt</option>
                             <option value="Hoodie" data-cat="Tops">Hoodie</option>
                             <option value="Zip hoodie" data-cat="Tops">Zip hoodie</option>
                             <option value="Tank top" data-cat="Tops">Tank top</option>
@@ -247,7 +248,11 @@
             @include('techpeck-partials.step-6')
         </div>
 
-        {{-- Footer: Cancel · Prev/Next stepper · Save --}}
+        {{-- Footer: Cancel · Prev/Next stepper · Save
+             NOTE: Cancel & Save are hidden while stepping through the
+             builder (see CSS below) — only Prev/Next are visible.
+             On the final step, Next automatically becomes the Save
+             action (handled in techpeck.js). --}}
         <div class="tp-footer-actions">
             <button class="btn-outline" id="tp-cancel-btn">Cancel</button>
 
@@ -1113,6 +1118,19 @@
     display: flex;
     align-items: center;
     gap: 12px;
+}
+
+/* Hide Cancel & Save while stepping through the builder — only
+   Prev/Next control navigation there. The intake screen's own
+   Cancel/Save buttons (#tp-intake-cancel-btn / #tp-intake-save-btn)
+   are untouched. On the final step, Next turns into Save (see
+   techpeck.js), so saving is always reachable. */
+#tp-builder-screen #tp-cancel-btn,
+#tp-builder-screen #tp-save-btn {
+    display: none;
+}
+#tp-builder-screen .tp-footer-actions {
+    justify-content: center;
 }
 
 .btn-outline {

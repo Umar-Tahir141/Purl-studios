@@ -6,9 +6,15 @@
  * Exposes a single global module: window.TPStep1
  * Loaded via @vite(['resources/js/step-1.js']) in techpeck.blade.php.
  * Called from that same file:
- *   - TPStep1.init()               → on first page load
- *   - TPStep1.reset()               → every time a new tech pack is opened
- *   - TPStep1.getPayload()          → when saving the tech pack
+ *   - TPStep1.init()                    → on first page load
+ *   - TPStep1.reset()                    → every time a new tech pack is opened
+ *   - TPStep1.setProductType(type)       → called by techpeck.js right after the
+ *                                          intake form is submitted, so Fabric /
+ *                                          Composition / Placement options only
+ *                                          show what's relevant to the product
+ *                                          the user picked (e.g. no "Cuffs" for
+ *                                          a T-Shirt, no sleeve fields for shorts)
+ *   - TPStep1.getPayload()               → when saving the tech pack
  *
  * Markup lives in: resources/views/techpeck-partials/step-1.blade.php
  * That file only provides empty containers — all row/palette HTML
@@ -19,19 +25,24 @@
 
 window.TPStep1 = (function () {
 
-    // ── Reference data ─────────────────────────────────────
+    // ── Reference data (fallback / default set) ────────────
+    // Used for any product_type that doesn't have its own entry in
+    // PRODUCT_FIELD_CONFIG below, so nothing breaks while new
+    // products are still being configured.
 
     const FABRIC_TYPES = [
-        'Cotton Jersey',
-        'Cotton Rib 1x1',
+        'Single Jersey',
+        'Pique',
+        'Interlock',
+        'Rib Knit',
         'French Terry',
         'Fleece',
-        'Pique Knit',
-        'Interlock',
-        'Waffle Knit',
-        'Twill',
-        'Denim',
-        'Other',
+        'Waffle / Thermal Knit',
+        'Jacquard Knit',
+        'Mesh',
+        'Tricot',
+        'Sweater Knit',
+        'Ponte / Double Knit',
     ];
 
     const COMPOSITIONS = [
@@ -95,6 +106,129 @@ window.TPStep1 = (function () {
         'Binding',
         'Others',
     ];
+
+    // ── Per-product Fabric / Composition / Placement config ─
+    //
+    // HOW TO ADD A NEW PRODUCT:
+    //   1. Either reuse an existing CONFIG_* object below (if the
+    //      new product should show the exact same options), or
+    //      define a new one following the same shape:
+    //        { fabrics: [...], compositions: [...], placements: [...] }
+    //   2. Add an entry to PRODUCT_FIELD_CONFIG whose key EXACTLY
+    //      matches the <option value="..."> used for that product
+    //      in #tpf-type (techpeck.blade.php).
+    //   3. Nothing else needs to change — Step 1 will automatically
+    //      pick it up as soon as techpeck.js calls
+    //      TPStep1.setProductType('Your Product Type').
+    //
+    // Any product_type NOT listed here falls back to the full
+    // DEFAULT_FIELD_CONFIG (original master lists) so the builder
+    // never breaks for a product that hasn't been configured yet.
+
+    const CONFIG_TOPS_BASIC = {
+        fabrics: [
+            'Single Jersey',
+            'Pique',
+            'Interlock',
+            'Jacquard Knit',
+            'Mesh',
+            'Polyester',
+        ],
+        compositions: [
+            '100% Cotton',
+            '100% Combed Cotton',
+            '95% Cotton / 5% Elastane',
+            '92% Cotton / 8% Elastane',
+            '60% Cotton / 40% Polyester',
+            '65% Polyester / 35% Cotton',
+            '100% Polyester',
+            '50% Cotton / 50% Polyester',
+        ],
+        placements: [
+            'Body/Main',
+            'Rib',
+        ],
+    };
+
+    const CONFIG_POLO = {
+        // Polo shares the same fabric & composition list as the basic tops —
+        // point at the same arrays so updating one updates both.
+        fabrics: CONFIG_TOPS_BASIC.fabrics,
+        compositions: CONFIG_TOPS_BASIC.compositions,
+        placements: [
+            'Body/Main',
+            'Rib',
+            'Cuffs',
+            'Rib/Cuffs',
+        ],
+    };
+
+    const CONFIG_HOODIE = {
+        fabrics: [
+            'Fleece',
+            'French Terry',
+            'Single Jersey',
+            'Interlock',
+            'Double Jersey',
+            '3-Thread Fleece',
+            '2-Thread Fleece',
+            'Polyester Performance',
+            'Cotton/Polyester Blend',
+            'Rib Fabric',
+        ],
+        compositions: [
+            '80% Cotton / 20% Polyester',
+            '100% Cotton',
+            '95% Cotton / 5% Elastane',
+            '70% Cotton / 30% Polyester',
+            '60% Cotton / 40% Polyester',
+            '100% Cotton Fleece',
+            '100% Polyester',
+        ],
+        placements: [
+            'Body / Main',
+            'Hood',
+            'Sleeves',
+            'Cuffs',
+            'Waistband / Hem',
+            'Pocket',
+            'Hood Opening',
+        ],
+    };
+
+    /**
+     * Maps a product_type value (the <option value="..."> from
+     * #tpf-type in the intake form) to its Fabric / Composition /
+     * Placement option set.
+     */
+    const PRODUCT_FIELD_CONFIG = {
+        'T-Shirt': CONFIG_TOPS_BASIC,          // Crew Neck Tee
+        'V Neck': CONFIG_TOPS_BASIC,
+        'Drop Shoulder': CONFIG_TOPS_BASIC,
+        'Longsleeve shirt': CONFIG_TOPS_BASIC,
+        'Sweatshirt': CONFIG_TOPS_BASIC,       // "Sweat shirt"
+        'Polo': CONFIG_POLO,
+        'Hoodie': CONFIG_HOODIE,
+        'Zip hoodie': CONFIG_HOODIE,           // shares the same set as Hoodie
+
+        // Add more product types here as their data is provided, e.g.:
+        // 'Sweat shorts': CONFIG_SHORTS,
+        // 'Joggers':      CONFIG_JOGGERS,
+    };
+
+    // Fallback for any product_type not yet added above.
+    const DEFAULT_FIELD_CONFIG = {
+        fabrics: FABRIC_TYPES,
+        compositions: COMPOSITIONS,
+        placements: PLACEMENTS,
+    };
+
+    /** Returns the {fabrics, compositions, placements} set for the
+     *  currently selected product, or the default set if that
+     *  product hasn't been configured yet. */
+    function getActiveFieldConfig() {
+        return PRODUCT_FIELD_CONFIG[currentProductType] || DEFAULT_FIELD_CONFIG;
+    }
 
     /**
      * Pantone TCX color palette with full codes and names.
@@ -437,6 +571,7 @@ window.TPStep1 = (function () {
     let draftOpen = false;
     let openPaletteId = null;   // id of the row whose color palette is open
     let rowIdCounter = 1;
+    let currentProductType = null; // set via TPStep1.setProductType()
 
     function newRow(kind) {
         return {
@@ -465,9 +600,25 @@ window.TPStep1 = (function () {
         render();
     }
 
-    /** Call whenever a fresh tech pack is opened so Step 1 starts clean */
-    function reset() {
+    /** Call whenever a fresh tech pack is opened so Step 1 starts clean.
+     *  Optionally pass the product_type to also refresh which
+     *  Fabric/Composition/Placement options are shown. */
+    function reset(productType) {
+        if (typeof productType !== 'undefined') {
+            currentProductType = productType || null;
+        }
         init();
+    }
+
+    /**
+     * Called by techpeck.js right after the intake form is submitted
+     * (with data.product_type), so Step 1 only shows Fabric /
+     * Composition / Placement options relevant to that product.
+     * This clears any rows already filled in, since their values may
+     * no longer be valid for the newly selected product.
+     */
+    function setProductType(productType) {
+        reset(productType);
     }
 
     /** Data handed to saveTechPack() in techpeck.blade.php */
@@ -592,8 +743,9 @@ window.TPStep1 = (function () {
     }
 
     function placementOptionsHtml(row) {
+        const config = getActiveFieldConfig();
         let html = '<option value="">Select placement…</option>';
-        PLACEMENTS.forEach(p => {
+        config.placements.forEach(p => {
             const taken = isPlacementTakenElsewhere(p, row.id);
             const selected = row.placement === p ? 'selected' : '';
             const disabled = (taken && row.placement !== p) ? 'disabled' : '';
@@ -603,8 +755,9 @@ window.TPStep1 = (function () {
     }
 
     function fabricTypeOptionsHtml(row) {
+        const config = getActiveFieldConfig();
         let html = '<option value="">Select fabric…</option>';
-        FABRIC_TYPES.forEach(f => {
+        config.fabrics.forEach(f => {
             const selected = row.name === f ? 'selected' : '';
             html += `<option value="${f}" ${selected}>${f}</option>`;
         });
@@ -612,8 +765,9 @@ window.TPStep1 = (function () {
     }
 
     function compositionOptionsHtml(row) {
+        const config = getActiveFieldConfig();
         let html = '<option value="">Select composition…</option>';
-        COMPOSITIONS.forEach(c => {
+        config.compositions.forEach(c => {
             const selected = row.composition === c ? 'selected' : '';
             html += `<option value="${c}" ${selected}>${c}</option>`;
         });
@@ -791,6 +945,7 @@ window.TPStep1 = (function () {
     return {
         init,
         reset,
+        setProductType,
         getPayload,
         addFabricRow,
         removeRow,
