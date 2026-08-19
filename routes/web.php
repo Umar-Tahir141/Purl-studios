@@ -454,7 +454,6 @@ Route::middleware(['auth', 'role:faculty', 'account.active'])
         Route::post('/start/product/{product}', [ChatController::class, 'facultyStartForProduct'])->name('start.product');
 
         // MOVED HERE — faculty only
-        Route::delete('/conversations/{conversation}', [ChatController::class, 'destroy'])->name('destroy');
         Route::post('/conversations/{conversation}/close', [ChatController::class, 'close'])->name('close');
     });
 
@@ -534,6 +533,7 @@ Route::middleware(['auth', 'role:admin', 'account.active'])
         Route::get('/billing/list', [AdminBillingController::class, 'list'])->name('billing.list');
         Route::get('/billing/invoice/{product}', [AdminBillingController::class, 'show'])->name('billing.invoice');
         Route::get('/billing/card/{product}', [AdminBillingController::class, 'card'])->name('billing.card');
+        Route::delete('/chats/conversations/{conversation}', [AdminChatController::class, 'destroy'])->name('chats.destroy');
     });
  
 /*

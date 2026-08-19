@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Events\ConversationDeleted;
 
 class AdminChatController extends Controller
 {
@@ -544,4 +545,35 @@ class AdminChatController extends Controller
 
         return response()->json(['success' => true, 'chat_disabled' => false]);
     }
+
+    /**
+ * DELETE /admin/chats/conversations/{conversation}
+ * Permanently deletes a conversation and all its messages/attachments.
+ * Admin-only — no ownership check, unlike cut()/transfer().
+ */
+public function destroy(Conversation $conversation)
+{
+    $conversationId = $conversation->id;
+    $userId = $conversation->user_id;
+    $agentId = $conversation->agent_id;
+
+    foreach ($conversation->messages as $message) {
+        foreach ($message->attachments as $attachment) {
+            Storage::disk($attachment->disk)->delete($attachment->path);
+            $attachment->delete();
+        }
+        $message->forceDelete();
+    }
+
+    $conversation->delete();
+
+    event(new ConversationDeleted($conversationId));
+    event(new ConversationUpdated($userId, $conversationId));
+    if ($agentId) {
+        event(new ConversationUpdated($agentId, $conversationId));
+    }
+
+    return response()->json(['success' => true]);
+}
+
 }
