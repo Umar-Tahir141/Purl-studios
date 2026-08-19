@@ -31,8 +31,10 @@ window.TPStep1 = (function () {
     // products are still being configured.
 
     const FABRIC_TYPES = [
-        'Cotton Jersey',
-        'Cotton Rib 1x1',
+        'Single Jersey',
+        'Pique',
+        'Interlock',
+        'Rib Knit',
         'French Terry',
         'Fleece',
         'Waffle / Thermal Knit',
@@ -194,6 +196,17 @@ window.TPStep1 = (function () {
         ],
     };
 
+    const CONFIG_BOTTOMS = {
+        // Bottom wears (shorts / sweatpants / joggers) share the same
+        // fabric & composition list as the Hoodie config above — point
+        // at the same arrays so updating one updates both.
+        fabrics: CONFIG_HOODIE.fabrics,
+        compositions: CONFIG_HOODIE.compositions,
+        placements: [
+            'Body/Main',
+        ],
+    };
+
     /**
      * Maps a product_type value (the <option value="..."> from
      * #tpf-type in the intake form) to its Fabric / Composition /
@@ -208,10 +221,11 @@ window.TPStep1 = (function () {
         'Polo': CONFIG_POLO,
         'Hoodie': CONFIG_HOODIE,
         'Zip hoodie': CONFIG_HOODIE,           // shares the same set as Hoodie
+        'Sweat shorts': CONFIG_BOTTOMS,
+        'Sweat pants': CONFIG_BOTTOMS,
+        'Joggers': CONFIG_BOTTOMS,
 
-        // Add more product types here as their data is provided, e.g.:
-        // 'Sweat shorts': CONFIG_SHORTS,
-        // 'Joggers':      CONFIG_JOGGERS,
+        // Add more product types here as their data is provided.
     };
 
     // Fallback for any product_type not yet added above.

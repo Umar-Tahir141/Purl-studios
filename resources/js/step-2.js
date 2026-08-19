@@ -394,6 +394,7 @@
                     label: "Shoulder Width",
                     values: { XS: 0.00, S: 16.93, M: 17.32, L: 17.72, XL: 18.11, XXL: 0.00 },
                 },
+
                 {
                     key: "half_chest",
                     label: "Half Chest (Pit to Pit)",
@@ -464,22 +465,22 @@
         // NEW — converted from the "Men's Raglan Polo Shirt" spec
         // sheet. Only S–XL were supplied, so XS/XXL are left at 0.00.
         polo_raglan: {
-            label: "Polo Raglan",
-            image: "/images/raglan-polo-measurement.jpeg",
-            rows: [
-                { key: "collar_width", label: "Collar Width", values: { XS: 0.00, S: 6.89, M: 7.09, L: 7.28, XL: 7.48, XXL: 0.00 } },
-                { key: "raglan_seam_length", label: "Raglan Seam Length", values: { XS: 0.00, S: 9.84, M: 10.24, L: 10.63, XL: 11.02, XXL: 0.00 } },
-                { key: "half_chest", label: "Half Chest (Pit to Pit)", values: { XS: 0.00, S: 20.47, M: 21.26, L: 22.05, XL: 22.83, XXL: 0.00 } },
-                { key: "collar_depth", label: "Collar Depth", values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 } },
-                { key: "neck_opening", label: "Neck Opening", values: { XS: 0.00, S: 6.89, M: 7.09, L: 7.28, XL: 7.48, XXL: 0.00 } },
-                { key: "armhole", label: "Armhole", values: { XS: 0.00, S: 9.65, M: 10.04, L: 10.43, XL: 10.83, XXL: 0.00 } },
-                { key: "body_length", label: "Body Length (HPS to Bottom)", values: { XS: 0.00, S: 26.77, M: 27.56, L: 28.35, XL: 29.13, XXL: 0.00 } },
-                { key: "raglan_sleeve_length", label: "Raglan Sleeve Length", values: { XS: 0.00, S: 14.17, M: 14.57, L: 14.96, XL: 15.35, XXL: 0.00 } },
-                { key: "sleeve_opening", label: "Sleeve Opening", values: { XS: 0.00, S: 6.69, M: 7.09, L: 7.28, XL: 7.48, XXL: 0.00 } },
-                { key: "placket_length", label: "Placket Length", values: { XS: 0.00, S: 5.12, M: 5.31, L: 5.51, XL: 5.71, XXL: 0.00 } },
-                { key: "collar_point_edge", label: "Collar Point / Edge", values: { XS: 0.00, S: 2.76, M: 2.83, L: 2.91, XL: 2.99, XXL: 0.00 } },
-            ],
-        },
+    label: "Polo Raglan",
+    image: "/images/polo-raglan-measurements.jpeg",
+    rows: [
+        { key: "collar_width", label: "Collar Width", values: { XS: 0.00, S: 17.50, M: 18.00, L: 18.50, XL: 19.00, XXL: 0.00 } },
+        { key: "raglan_seam_length", label: "Raglan Seam Length", values: { XS: 0.00, S: 25.00, M: 26.00, L: 27.00, XL: 28.00, XXL: 0.00 } },
+        { key: "half_chest", label: "Half Chest", values: { XS: 0.00, S: 52.00, M: 54.00, L: 56.00, XL: 58.00, XXL: 0.00 } },
+        { key: "collar_depth", label: "Collar Depth", values: { XS: 0.00, S: 7.00, M: 7.20, L: 7.40, XL: 7.60, XXL: 0.00 } },
+        { key: "neck_opening", label: "Neck Opening", values: { XS: 0.00, S: 17.50, M: 18.00, L: 18.50, XL: 19.00, XXL: 0.00 } },
+        { key: "armhole", label: "Armhole", values: { XS: 0.00, S: 24.50, M: 25.50, L: 26.50, XL: 27.50, XXL: 0.00 } },
+        { key: "body_length", label: "Body Length (HPS to Bottom)", values: { XS: 0.00, S: 68.00, M: 70.0, L: 72.0, XL: 74.0, XXL: 0.00 } },
+        { key: "raglan_sleeve_length", label: "Raglan Sleeve Length", values: { XS: 0.00, S: 36.00, M: 37.00, L: 38.00, XL: 39.00, XXL: 0.00 } },
+        { key: "sleeve_opening", label: "Sleeve Opening", values: { XS: 0.00, S: 17.50, M: 18.00, L: 18.50, XL: 19.00, XXL: 0.00 } },
+        { key: "placket_length", label: "Placket Length", values: { XS: 0.00, S: 13.50, M: 14.00, L: 14.50, XL: 15.00, XXL: 0.00 } },
+        { key: "collar_point_edge", label: "Collar Point / Edge", values: { XS: 0.00, S: 7.00, M: 7.20, L: 7.40, XL: 7.60, XXL: 0.00 } },
+    ],
+},
         longseleevefit: {
             label: "Long Sleeve Regular",
             image: "/images/longsleeve-measurement-techpeck.jpeg",
@@ -948,7 +949,7 @@
     };
     MEASUREMENT_SETS.vneck_raglan = {
         label: "V-Neck Raglan",
-        image: "/images/vneck-shirt-measurements.png",
+        image: "/images/raglan-vneck-measurement.jpeg",
         rows: MEASUREMENT_SETS.raglonfit.rows,
     };
 

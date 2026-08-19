@@ -109,8 +109,8 @@
                 key: 'polo_raglan',
                 name: 'Raglan',
                 // TODO: swap in the real raglan polo photo once available
-                frontImg: '/images/polo-front-techpeck.jpeg',
-                backImg: '/images/polo-back-techpeck.jpeg'
+                frontImg: '/images/polo-raglan-front.jpeg',
+                backImg: '/images/polo-raglan-back.jpeg'
             }
         ],
         'Zip hoodie': [
@@ -139,8 +139,8 @@
                 key: 'vneck_raglan',
                 name: 'Raglan',
                 // TODO: swap in the real raglan v-neck photo once available
-                frontImg: '/images/vneck-front-techpeck.png',
-                backImg: '/images/vneck-back-techpeck.png'
+                frontImg: '/images/raglan-vneck-front.jpeg',
+                backImg: '/images/raglan-vneck-back.jpeg'
             }
         ],
         'Tank top': [
@@ -332,6 +332,21 @@
         }
     }
 
+    /**
+     * Push the currently selected product_type into Step 3 (Trims)
+     * so it only shows the accessory categories relevant to that
+     * product — e.g. Tank top only shows Fabric Badge, Hoodie shows
+     * the full zippers/buttons/rubber badge/fabric badge/shoulder
+     * pad/eyelets/hooks/elastics/tipping set, and so on (see
+     * PRODUCT_TRIM_CONFIG in step-3.js). Safe to call even if
+     * TPStep3 hasn't finished loading yet.
+     */
+    function syncStep3ProductType(productType) {
+        if (window.TPStep3 && typeof window.TPStep3.setProductType === 'function') {
+            window.TPStep3.setProductType(productType || null);
+        }
+    }
+
     /* ═══════════════════════════════════════════════════════
        CATEGORY / TYPE FILTERING
        ═══════════════════════════════════════════════════════ */
@@ -488,12 +503,20 @@
 
         state.intakeData = data;
 
+<<<<<<< HEAD
         // Let Step 1 know which product was picked so its Fabric /
         // Composition / Placement options only show what's relevant
         // to that product (e.g. Polo shows Cuffs, a plain tee doesn't).
         syncStep1ProductType(data.product_type);
 
-        
+        // Let Step 3 (Trims) know which product was picked so it only
+        // shows the accessory categories relevant to that product
+        // (e.g. Tank top shows only Fabric Badge, Hoodie shows the
+        // full trim set, bottoms show zippers/rubber badge/eyelets/
+        // tipping/elastics/hooks, etc).
+        syncStep3ProductType(data.product_type);
+
+
         // Populate builder header
         populateBuilderHeader(data);
 
@@ -700,9 +723,10 @@
             els.productVariant.dataset.productType = '';
         }
 
-        // Clear Step 1's product-specific field config so it falls
-        // back to defaults until a new product is selected.
+        // Clear Step 1's and Step 3's product-specific field config so
+        // they fall back to defaults until a new product is selected.
         syncStep1ProductType(null);
+        syncStep3ProductType(null);
 
         updateProgress();
         updateStepperButtons();
