@@ -1,7 +1,7 @@
 /**
  * resources/js/step-3.js
  * Tech Pack Builder — Step 3: Trims
- * Exposes window.TPStep3 with init(), reset(), getPayload().
+ * Exposes window.TPStep3 with init(), reset(), setProductType(), getPayload().
  */
 
 window.TPStep3 = (function () {
@@ -9,7 +9,7 @@ window.TPStep3 = (function () {
     const TRIM_CATEGORIES = [
         { key: 'zippers', label: 'Zippers', image: 'zippers', children: [
             { key: 'nylon', label: 'Nylon', image: 'zippers-nylon' },
-            { key: 'pullers', label: 'Pullers', image: 'zippers-nylon' },
+            { key: 'pullers', label: 'Pullers', image: 'pullers' },
             { key: 'metal', label: 'Metal', image: 'zippers-metal' }
         ]},
         { key: 'buttons', label: 'Buttons', image: 'buttons', children: [
@@ -32,9 +32,69 @@ window.TPStep3 = (function () {
         ]}
     ];
 
+    // ── Per-product accessory config ────────────────────────
+    //
+    // Each product type only shows the trim categories relevant to
+    // it (e.g. Tank top only shows Fabric Badge). Lists reference
+    // TRIM_CATEGORIES keys above by name.
+    //
+    // HOW TO ADD/ADJUST A PRODUCT:
+    //   1. Reuse one of the CATEGORIES_* arrays below, or define a
+    //      new one listing the TRIM_CATEGORIES keys that product
+    //      should show.
+    //   2. Add/update an entry in PRODUCT_TRIM_CONFIG whose key
+    //      EXACTLY matches the <option value="..."> used for that
+    //      product in #tpf-type (techpeck.blade.php).
+    //   3. Nothing else needs to change — this step automatically
+    //      picks it up as soon as techpeck.js calls
+    //      TPStep3.setProductType('Your Product Type').
+    //
+    // Any product_type NOT listed here shows every category (the
+    // original, unfiltered behavior), so nothing breaks for a
+    // product that hasn't been configured yet.
+
+    const CATEGORIES_SHIRTS = ['buttons', 'shoulder_pad', 'fabric_badge', 'rubber_badge'];
+
+    const CATEGORIES_POLO = ['zippers', 'buttons', 'rubber_badge', 'fabric_badge', 'shoulder_pad', 'hooks'];
+
+    const CATEGORIES_HOODIE = ['zippers', 'buttons', 'rubber_badge', 'fabric_badge', 'shoulder_pad', 'eyelets', 'hooks', 'elastics', 'tipping'];
+
+    const CATEGORIES_TANKTOP = ['fabric_badge'];
+
+    const CATEGORIES_BOTTOMS = ['zippers', 'rubber_badge', 'eyelets', 'tipping', 'elastics', 'hooks'];
+
+    const PRODUCT_TRIM_CONFIG = {
+        'T-Shirt': CATEGORIES_SHIRTS,          // Crew Neck Tee
+        'V Neck': CATEGORIES_SHIRTS,
+        'Drop Shoulder': CATEGORIES_SHIRTS,
+        'Longsleeve shirt': CATEGORIES_SHIRTS,
+        'Sweatshirt': CATEGORIES_SHIRTS,       // "Sweat shirt"
+        'Polo': CATEGORIES_POLO,
+        'Hoodie': CATEGORIES_HOODIE,
+        'Zip hoodie': CATEGORIES_HOODIE,       // shares the same set as Hoodie
+        'Tank top': CATEGORIES_TANKTOP,
+        'Sweat shorts': CATEGORIES_BOTTOMS,
+        'Sweat pants': CATEGORIES_BOTTOMS,
+        'Joggers': CATEGORIES_BOTTOMS,
+
+        // Add more product types here as their data is provided.
+    };
+
+    /** Returns the TRIM_CATEGORIES entries relevant to the currently
+     *  selected product, or every category if that product hasn't
+     *  been configured yet. */
+    function getActiveCategories() {
+        var allowedKeys = PRODUCT_TRIM_CONFIG[currentProductType];
+        if (!allowedKeys) return TRIM_CATEGORIES; // fallback: show everything
+        return TRIM_CATEGORIES.filter(function (cat) {
+            return allowedKeys.indexOf(cat.key) !== -1;
+        });
+    }
+
     const TRIM_IMAGES = {
         'zippers': 'zipper-metal',
         'zippers-nylon': 'zipper-nylon',
+        'pullers': 'pullers',
         'zippers-metal': 'zipper-metal',
         'buttons': 'span-btn',
         'buttons-metal': 'metal-btn',
@@ -65,16 +125,48 @@ window.TPStep3 = (function () {
     var expanded = new Set();
     var selections = {};
     var uploads = {};
+    var currentProductType = null; // set via TPStep3.setProductType()
+
+    // Tracks whether selections/uploads/expanded have been initialized
+    // for the current tech pack session. techpeck.js calls init() on
+    // EVERY tab switch (see notifyStepChange in techpeck.js), so init()
+    // must NOT wipe state on repeat calls — only reset()/setProductType()
+    // (an intentional "start over" action) should clear it.
+    var initialized = false;
 
     function init() {
-        expanded = new Set();
-        selections = {};
-        uploads = {};
+        if (!initialized) {
+            expanded = new Set();
+            selections = {};
+            uploads = {};
+            initialized = true;
+        }
         render();
     }
 
-    function reset() {
-        init();
+    /** Call whenever a fresh tech pack is opened so Step 3 starts clean.
+     *  Optionally pass the product_type to also refresh which trim
+     *  categories are shown. */
+    function reset(productType) {
+        if (typeof productType !== 'undefined') {
+            currentProductType = productType || null;
+        }
+        expanded = new Set();
+        selections = {};
+        uploads = {};
+        initialized = true;
+        render();
+    }
+
+    /**
+     * Called by techpeck.js right after the intake form is submitted
+     * (with data.product_type), so Step 3 only shows the accessory
+     * categories relevant to that product (e.g. Tank top only shows
+     * Fabric Badge). This clears any selections already made, since
+     * they may no longer be valid for the newly selected product.
+     */
+    function setProductType(productType) {
+        reset(productType);
     }
 
     function getPayload() {
@@ -107,9 +199,11 @@ window.TPStep3 = (function () {
         var container = document.getElementById('tp-step3-content');
         if (!container) return;
 
+        var categories = getActiveCategories();
+
         var html = '<div class="tp-trims">';
-        for (var i = 0; i < TRIM_CATEGORIES.length; i++) {
-            html += renderCategory(TRIM_CATEGORIES[i]);
+        for (var i = 0; i < categories.length; i++) {
+            html += renderCategory(categories[i]);
         }
         html += '</div>';
 
@@ -298,6 +392,7 @@ window.TPStep3 = (function () {
     return {
         init: init,
         reset: reset,
+        setProductType: setProductType,
         getPayload: getPayload
     };
 })();

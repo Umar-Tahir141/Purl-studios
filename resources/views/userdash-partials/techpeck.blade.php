@@ -224,25 +224,37 @@
             <button class="tp-tab" data-tab="washes" data-tab-index="2">
                 <span class="tp-tab-num">3</span> Trims and Accessories
             </button>
-            <button class="tp-tab" data-tab="construction" data-tab-index="3">
-                <span class="tp-tab-num">4</span> Embelishtment 
+            <button class="tp-tab" data-tab="garment-construction" data-tab-index="3">
+                <span class="tp-tab-num">4</span> Construction
             </button>
-            <button class="tp-tab" data-tab="embellishments" data-tab-index="4">
-                <span class="tp-tab-num">5</span> Labels
+            <button class="tp-tab" data-tab="construction" data-tab-index="4">
+                <span class="tp-tab-num">5</span> Embelishtment 
             </button>
-            <button class="tp-tab" data-tab="labels" data-tab-index="5">
-                <span class="tp-tab-num">6</span> Pack of material
+            <button class="tp-tab" data-tab="embellishments" data-tab-index="5">
+                <span class="tp-tab-num">6</span> Labels
+            </button>
+            <button class="tp-tab" data-tab="labels" data-tab-index="6">
+                <span class="tp-tab-num">7</span> Pack of material
             </button>
         </div>
 
         {{-- ═══════════════════════════════════════
            PANELS — each step is its own partial file.
-           See resources/views/techpeck-partials/step-1.blade.php ... step-6.blade.php
+           See resources/views/techpeck-partials/step-1.blade.php ... step-7.blade.php
+
+           NOTE: step-7 (the new Construction step) is deliberately
+           included HERE, 4th in DOM order, not at the end of the list.
+           The panel elements are matched to tabs purely by their DOM
+           order (see els.panels in techpeck.js), so this include order
+           must always match the tab button order above. step-4, step-5,
+           step-6 below are untouched — same files, same content, just
+           shifted one position later in the visual flow.
         ═══════════════════════════════════════ --}}
         <div class="tp-panels">
             @include('techpeck-partials.step-1')
             @include('techpeck-partials.step-2')
             @include('techpeck-partials.step-3')
+            @include('techpeck-partials.step-7')
             @include('techpeck-partials.step-4')
             @include('techpeck-partials.step-5')
             @include('techpeck-partials.step-6')
@@ -283,6 +295,7 @@
     'resources/js/step-4.js',
     'resources/js/step-5.js',
     'resources/js/step-6.js',
+    'resources/js/step-7.js',
     'resources/js/techpeck.js',
 ])
 
@@ -688,6 +701,12 @@
 }
 .tp-panel[data-panel="construction"] .tp-panel-head::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='1.8'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E");
+}
+/* New Construction step (garment-construction) — needle/thread icon,
+   distinct from the "construction" selector above (which still
+   belongs to the older, mislabeled Embelishtment panel). */
+.tp-panel[data-panel="garment-construction"] .tp-panel-head::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='1.8'%3E%3Cpath d='M4 20l4-1 10.5-10.5a2.121 2.121 0 0 0-3-3L5 16l-1 4z'/%3E%3Cpath d='M13.5 6.5l3 3'/%3E%3Ccircle cx='7' cy='17' r='.6' fill='%23a78bfa'/%3E%3C/svg%3E");
 }
 .tp-panel[data-panel="embellishments"] .tp-panel-head::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='1.8'%3E%3Cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/%3E%3C/svg%3E");
