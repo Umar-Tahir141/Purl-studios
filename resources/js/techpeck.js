@@ -503,7 +503,7 @@
 
         state.intakeData = data;
 
-<<<<<<< HEAD
+
         // Let Step 1 know which product was picked so its Fabric /
         // Composition / Placement options only show what's relevant
         // to that product (e.g. Polo shows Cuffs, a plain tee doesn't).
