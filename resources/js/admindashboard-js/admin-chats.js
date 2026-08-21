@@ -119,29 +119,57 @@
         list.innerHTML = conversations.map(itemHtml).join('');
     }
 
-    function itemHtml(c) {
-        const active = c.id === currentConversationId ? 'active' : '';
-        const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
-        const awaitingTag = c.awaiting_agent ? '<span class="ac-awaiting-tag">Unassigned</span>' : '';
-        const disabledTag = c.agent_chat_disabled ? '<span class="ac-disabled-tag">Agent Disabled</span>' : '';
-        const productLine = c.product ? `#${c.product.id} · ${escHtml(c.product.name)}` : 'General support';
-        return `
-        <div class="ac-conv-item ${active}" data-id="${c.id}" onclick="AdminChat.open(${c.id})">
-            ${avatarHtml(c)}
-            <div class="ac-conv-info">
-                <div class="ac-conv-name-row">
-                    <span class="ac-conv-name">${escHtml(c.customer_name)}</span>
-                    ${closedTag}${awaitingTag}${disabledTag}
-                </div>
-                <div class="ac-conv-sub">${productLine}</div>
-                <div class="ac-conv-preview">${escHtml(c.last_message_preview)}</div>
-                <div class="ac-conv-meta-row">
-                    <span>Agent: ${c.agent_name ? escHtml(c.agent_name) : '—'}</span>
-                    <span>${escHtml(c.last_message_at || '')}</span>
-                </div>
-            </div>
-        </div>`;
+    async function deleteConversation(id) {
+    if (!confirm('Permanently delete this conversation? This cannot be undone.')) return;
+
+    const data = await api(`/admin/chats/conversations/${id}`, 'DELETE');
+
+    if (data.success) {
+        if (currentConversationId === id) {
+            currentConversationId = null;
+            document.getElementById('acEmptyState').style.display = 'flex';
+            document.getElementById('acWinHeader').style.display = 'none';
+            document.getElementById('acMessages').style.display = 'none';
+            document.getElementById('acInputBar').style.display = 'none';
+        }
+        refreshList();
+    } else {
+        alert(data.message || 'Could not delete this conversation.');
     }
+}
+
+    function itemHtml(c) {
+    const active = c.id === currentConversationId ? 'active' : '';
+    const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
+    const awaitingTag = c.awaiting_agent ? '<span class="ac-awaiting-tag">Unassigned</span>' : '';
+    const disabledTag = c.agent_chat_disabled ? '<span class="ac-disabled-tag">Agent Disabled</span>' : '';
+    const productLine = c.product ? `#${c.product.id} · ${escHtml(c.product.name)}` : 'General support';
+    return `
+    <div class="ac-conv-item ${active}" data-id="${c.id}" onclick="AdminChat.open(${c.id})">
+        ${avatarHtml(c)}
+        <div class="ac-conv-info">
+            <div class="ac-conv-name-row">
+                <span class="ac-conv-name">${escHtml(c.customer_name)}</span>
+                ${closedTag}${awaitingTag}${disabledTag}
+            </div>
+            <div class="ac-conv-sub">${productLine}</div>
+            <div class="ac-conv-preview">${escHtml(c.last_message_preview)}</div>
+            <div class="ac-conv-meta-row">
+                <span>Agent: ${c.agent_name ? escHtml(c.agent_name) : '—'}</span>
+                <span>${escHtml(c.last_message_at || '')}</span>
+            </div>
+        </div>
+        <button type="button" class="ac-conv-delete-btn" title="Delete conversation"
+                onclick="event.stopPropagation(); AdminChat.deleteConversation(${c.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/><path d="M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+        </button>
+    </div>`;
+}
 
     // ── OPEN CONVERSATION ───────────────────────────────────────────────
     async function open(id) {
@@ -955,9 +983,10 @@
     });
 
     window.AdminChat = {
-        open, transfer, cutConversation, toggleFacultyChat, closeFacultyModal,
-        refreshList,
-        setReplyTarget, cancelReply, scrollToMessage,
-        removePendingFile, insertEmoji,
-    };
+    open, transfer, cutConversation, toggleFacultyChat, closeFacultyModal,
+    refreshList,
+    setReplyTarget, cancelReply, scrollToMessage,
+    removePendingFile, insertEmoji,
+    deleteConversation, // new
+};
 })();
