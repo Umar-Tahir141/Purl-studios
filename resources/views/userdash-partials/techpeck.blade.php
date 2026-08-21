@@ -14,7 +14,7 @@
 <div id="techpack-screen" style="display:none;">
 
     {{-- ═══════════════════════════════════════
-       SUB-SCREEN A: INTAKE FORM (shown first)
+        SUB-SCREEN A: INTAKE FORM (shown first)
     ═══════════════════════════════════════ --}}
     <div id="tp-intake-screen" class="techpack-page">
 
@@ -34,49 +34,34 @@
             <input type="hidden" name="collection_id" id="tpf-collection-id" value="">
             <input type="hidden" name="selected_variant" id="tpf-selected-variant" value="">
 
-            <div style="display:flex;flex-direction:column;gap:16px;max-width:100%;">
+            <div style="display:flex;flex-direction:column;gap:20px;max-width:100%;">
 
                 <div>
                     <label class="form-label">Product Name <span style="color:#ef4444;">*</span></label>
                     <input type="text" name="name" id="tpf-name" class="form-input" placeholder="e.g. Classic Tee" required>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-                    <div>
-                        <label class="form-label">Product Category <span style="color:#ef4444;">*</span></label>
-                        <select name="product_category" id="tpf-category" class="form-input" required>
-                            <option value="">Select category…</option>
-                            <option value="Tops">Top wears</option>
-                            <option value="Bottoms">Bottom wears</option>
-                            <option value="Kids" disabled>Kids (Coming Soon)</option>
-                        </select>
-                    </div>
-
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
                     <div>
                         <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
-                        <select name="product_type" id="tpf-type" class="form-input" required disabled>
-                            <option value="">Select category first…</option>
-                            <option value="T-Shirt" data-cat="Tops">Crew Neck Tee</option>
-                            <option value="Polo" data-cat="Tops">Polo</option>
-                            <option value="V Neck" data-cat="Tops">V Neck</option>
-                            <option value="Drop Shoulder" data-cat="Tops">Drop Shoulder</option>
-                            <option value="Longsleeve shirt" data-cat="Tops">Longsleeve shirt</option>
-                             <option value="Sweatshirt" data-cat="Tops">Sweatshirt</option>
-                            <option value="Hoodie" data-cat="Tops">Hoodie</option>
-                            <option value="Zip hoodie" data-cat="Tops">Zip hoodie</option>
-                            <option value="Tank top" data-cat="Tops">Tank top</option>
-                            <option value="Sweat shorts" data-cat="Bottoms">Sweat shorts</option>
-                            <option value="Sweat pants" data-cat="Bottoms">Sweat pants</option>
-                            <option value="Joggers" data-cat="Bottoms">Joggers</option>
-                            <option value="Other" data-cat="Tops">Other</option>
-                            <option value="Other" data-cat="Bottoms">Other</option>
+                        <select name="product_type" id="tpf-type" class="form-input" required>
+                            <option value="">Select product type…</option>
+                            <option value="T-Shirt">Crew Neck Tee</option>
+                            <option value="Polo">Polo</option>
+                            <option value="V Neck">V Neck</option>
+                            <option value="Drop Shoulder">Drop Shoulder</option>
+                            <option value="Longsleeve shirt">Longsleeve shirt</option>
+                            <option value="Sweatshirt">Sweatshirt</option>
+                            <option value="Hoodie">Hoodie</option>
+                            <option value="Zip hoodie">Zip hoodie</option>
+                            <option value="Tank top">Tank top</option>
+                            <option value="Sweat shorts">Sweat shorts</option>
+                            <option value="Sweat pants">Sweat pants</option>
+                            <option value="Joggers">Joggers</option>
+                            <option value="Other">Other</option>
                         </select>
                     </div>
-                </div>
 
-                
-
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                     <div>
                         <label class="form-label">Quantity <span style="color:#ef4444;">*</span></label>
                         <input
@@ -88,17 +73,6 @@
                             value="50"
                             placeholder="Minimum 50"
                             required>
-                    </div>
-
-                    <div>
-                        <label class="form-label">Gender <span style="color:#ef4444;">*</span></label>
-                        <select name="gender" id="tpf-gender" class="form-input" required>
-                            <option value="">Select…</option>
-                            <option value="Men">Men</option>
-                            <option value="Women">Women</option>
-                            <option value="Unisex">Unisex</option>
-                            <option value="Kids">Kids</option>
-                        </select>
                     </div>
                 </div>
 
@@ -112,12 +86,11 @@
                     </select>
                 </div>
 
-
                 {{-- ═══════════════════════════════════════
-                   PRODUCT VARIANT SELECTOR
-                   Shows when a product type is selected
+                    PRODUCT VARIANT SELECTOR
+                    Shows when a product type is selected
                 ═══════════════════════════════════════ --}}
-                <div id="tp-variant-selector" style="display:none;">
+                <div id="tp-variant-selector" style="display:none; margin-top:4px;">
                     <label class="form-label">Select Style <span style="color:#ef4444;">*</span></label>
                     <div class="tp-variant-grid" id="tp-variant-grid">
                         {{-- Variants injected by JS based on product type --}}
@@ -135,14 +108,14 @@
 
             <div class="tp-footer-actions">
                 <button type="button" class="btn-outline" id="tp-intake-cancel-btn">Cancel</button>
-                <button type="submit" class="btn-primary" id="tp-intake-save-btn">Save</button>
+                <button type="submit" class="btn-primary" id="tp-intake-save-btn">Next</button>
             </div>
         </form>
     </div>{{-- /tp-intake-screen --}}
 
 
     {{-- ═══════════════════════════════════════
-       SUB-SCREEN B: TECH PACK BUILDER (shown after intake)
+        SUB-SCREEN B: TECH PACK BUILDER (shown after intake)
     ═══════════════════════════════════════ --}}
     <div id="tp-builder-screen" class="techpack-page" style="display:none;">
 
@@ -152,7 +125,7 @@
         </div>
 
         {{-- ═══════════════════════════════════════
-           HEADER (Original structure preserved exactly)
+            HEADER
         ═══════════════════════════════════════ --}}
         <div class="tp-header">
             <button class="tp-back-btn" id="tp-builder-back-btn">
@@ -187,13 +160,9 @@
                     </div>
 
                     <div class="tp-product-meta">
-                        <span id="tp-product-category">—</span>
-                        <span class="tp-dot">•</span>
                         <span id="tp-product-type">—</span>
                         <span class="tp-dot">•</span>
                         <span id="tp-product-variant">—</span>
-                        <span class="tp-dot">•</span>
-                        <span id="tp-product-gender">—</span>
                         <span class="tp-dot">•</span>
                         <span id="tp-product-collection">No collection</span>
                     </div>
@@ -202,7 +171,7 @@
         </div>
 
         {{-- ═══════════════════════════════════════
-           PROGRESS BAR (Original IDs preserved)
+            PROGRESS BAR
         ═══════════════════════════════════════ --}}
         <div class="tp-progress-wrap">
             <div class="tp-progress-track">
@@ -212,7 +181,7 @@
         </div>
 
         {{-- ═══════════════════════════════════════
-           TABS (Original structure preserved exactly)
+            TABS
         ═══════════════════════════════════════ --}}
         <div class="tp-tabs" id="tp-tabs">
             <button class="tp-tab active" data-tab="bom" data-tab-index="0">
@@ -239,16 +208,7 @@
         </div>
 
         {{-- ═══════════════════════════════════════
-           PANELS — each step is its own partial file.
-           See resources/views/techpeck-partials/step-1.blade.php ... step-7.blade.php
-
-           NOTE: step-7 (the new Construction step) is deliberately
-           included HERE, 4th in DOM order, not at the end of the list.
-           The panel elements are matched to tabs purely by their DOM
-           order (see els.panels in techpeck.js), so this include order
-           must always match the tab button order above. step-4, step-5,
-           step-6 below are untouched — same files, same content, just
-           shifted one position later in the visual flow.
+            PANELS — each step is its own partial file.
         ═══════════════════════════════════════ --}}
         <div class="tp-panels">
             @include('techpeck-partials.step-1')
@@ -260,11 +220,7 @@
             @include('techpeck-partials.step-6')
         </div>
 
-        {{-- Footer: Cancel · Prev/Next stepper · Save
-             NOTE: Cancel & Save are hidden while stepping through the
-             builder (see CSS below) — only Prev/Next are visible.
-             On the final step, Next automatically becomes the Save
-             action (handled in techpeck.js). --}}
+        {{-- Footer actions --}}
         <div class="tp-footer-actions">
             <button class="btn-outline" id="tp-cancel-btn">Cancel</button>
 
@@ -281,13 +237,6 @@
 </div>{{-- /techpack-screen --}}
 
 
-{{--
-    Load every step's JS module first, then techpeck.js LAST — it
-    calls into window.TPStep1 ... window.TPStep6, so those globals
-    must already exist by the time techpeck.js's DOMContentLoaded
-    handlers run. Vite preserves this order as long as they're
-    listed in this order below.
---}}
 @vite([
     'resources/js/step-1.js',
     'resources/js/step-2.js',
@@ -303,7 +252,6 @@
 <style>
 /* ═══════════════════════════════════════════════════════
    PREMIUM TECH PACK — Pure CSS Override
-   All original classes preserved.
    ═══════════════════════════════════════════════════════ */
 
 .techpack-page {
@@ -313,6 +261,183 @@
     font-family: 'poppins', sans-serif;
 }
 
+/* ── Upgraded Modern Form Controls & UI ── */
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary, #1f2937);
+    margin-bottom: 8px;
+    display: inline-block;
+    letter-spacing: -0.1px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    background: #f9fafb;
+    font-size: 14px;
+    font-family: 'poppins', sans-serif;
+    color: var(--text-primary, #111827);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.form-input::placeholder {
+    color: var(--text-light, #9ca3af);
+}
+
+.form-input:hover {
+    background: #ffffff;
+    border-color: #d1d5db;
+}
+
+.form-input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--purple-main, #7c3aed);
+    box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
+}
+
+select.form-input {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+    cursor: pointer;
+}
+
+select.form-input:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+/* ── Table (Measurements / Size Chart) ── */
+.tp-table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+.tp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.tp-table thead {
+    background: var(--bg);
+}
+.tp-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+.tp-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+    font-weight: 500;
+}
+.tp-table tbody tr {
+    transition: background 0.2s;
+}
+.tp-table tbody tr:hover {
+    background: rgba(124, 58, 237, 0.03);
+}
+.tp-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ── Developer Notes & Empty States ── */
+.tp-dev-note {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--text-light, #9ca3af);
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px dashed var(--border);
+}
+.tp-dev-note::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    flex-shrink: 0;
+}
+
+.tp-empty-dev {
+    text-align: center;
+    padding: 50px 20px;
+}
+.tp-empty-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: rgba(124, 58, 237, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    position: relative;
+    overflow: hidden;
+}
+.tp-empty-icon::before {
+    content: '';
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple-main), #a78bfa);
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+    animation: tpPlanetPulse 3s ease-in-out infinite;
+}
+.tp-empty-icon::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a78bfa;
+    position: absolute;
+    animation: tpOrbit 4s linear infinite;
+    box-shadow: 0 0 8px rgba(167, 139, 250, 0.5);
+}
+@keyframes tpPlanetPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+@keyframes tpOrbit {
+    0% { top: 8px; right: 8px; }
+    25% { top: 8px; right: 48px; }
+    50% { top: 48px; right: 48px; }
+    75% { top: 48px; right: 8px; }
+    100% { top: 8px; right: 8px; }
+}
+
+.tp-empty-dev h4 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+}
+.tp-empty-dev p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+}
 /* ── Intake screen ── */
 .tp-intake-header {
     display: flex;
@@ -702,9 +827,6 @@
 .tp-panel[data-panel="construction"] .tp-panel-head::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='1.8'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E");
 }
-/* New Construction step (garment-construction) — needle/thread icon,
-   distinct from the "construction" selector above (which still
-   belongs to the older, mislabeled Embelishtment panel). */
 .tp-panel[data-panel="garment-construction"] .tp-panel-head::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='1.8'%3E%3Cpath d='M4 20l4-1 10.5-10.5a2.121 2.121 0 0 0-3-3L5 16l-1 4z'/%3E%3Cpath d='M13.5 6.5l3 3'/%3E%3Ccircle cx='7' cy='17' r='.6' fill='%23a78bfa'/%3E%3C/svg%3E");
 }
@@ -780,7 +902,7 @@
     background: rgba(239, 68, 68, 0.06);
 }
 
-/* Color trigger button (replaces old select) */
+/* Color trigger button */
 .tp-color-trigger {
     width: 100%;
     display: flex !important;
@@ -825,7 +947,6 @@
     color: #ef4444;
 }
 
-/* Color trigger button label truncation */
 .tp-color-trigger-label {
     flex: 1;
     min-width: 0;
@@ -835,7 +956,7 @@
     text-align: left;
 }
 
-/* Color palette panel (opens below the row) */
+/* Color palette panel */
 .tp-color-palette {
     margin-top: 16px;
     padding-top: 16px;
@@ -943,7 +1064,6 @@
     flex-shrink: 0;
 }
 
-/* Custom Material trigger + box (reuses the request-pill pattern) */
 .tp-custom-material-toggle {
     display: flex;
     justify-content: center;
@@ -990,135 +1110,11 @@
     font-weight: 600;
 }
 
-/* GSM & Composition select styling (same as other selects) */
 .tp-fabric-row-grid select.form-input {
     appearance: auto;
     -webkit-appearance: menulist;
     background-image: none;
     padding-right: 8px;
-}
-
-/* Table (kept for any future panels that need it) */
-.tp-table-wrap {
-    overflow-x: auto;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-}
-.tp-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-}
-.tp-table thead {
-    background: var(--bg);
-}
-.tp-table th {
-    text-align: left;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text-secondary);
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-}
-.tp-table td {
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-primary);
-    font-weight: 500;
-}
-.tp-table tbody tr {
-    transition: background 0.2s;
-}
-.tp-table tbody tr:hover {
-    background: rgba(124, 58, 237, 0.03);
-}
-.tp-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.tp-dev-note {
-    margin-top: 14px;
-    font-size: 12px;
-    color: var(--text-light, #9ca3af);
-    background: var(--bg);
-    border-radius: 8px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border: 1px dashed var(--border);
-}
-.tp-dev-note::before {
-    content: '';
-    width: 16px;
-    height: 16px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    flex-shrink: 0;
-}
-
-/* Empty State */
-.tp-empty-dev {
-    text-align: center;
-    padding: 50px 20px;
-}
-.tp-empty-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
-    background: rgba(124, 58, 237, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 16px;
-    position: relative;
-    overflow: hidden;
-}
-.tp-empty-icon::before {
-    content: '';
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--purple-main), #a78bfa);
-    box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
-    animation: tpPlanetPulse 3s ease-in-out infinite;
-}
-.tp-empty-icon::after {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #a78bfa;
-    position: absolute;
-    animation: tpOrbit 4s linear infinite;
-    box-shadow: 0 0 8px rgba(167, 139, 250, 0.5);
-}
-@keyframes tpPlanetPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.15); }
-}
-@keyframes tpOrbit {
-    0% { top: 8px; right: 8px; }
-    25% { top: 8px; right: 48px; }
-    50% { top: 48px; right: 48px; }
-    75% { top: 48px; right: 8px; }
-    100% { top: 8px; right: 8px; }
-}
-
-.tp-empty-dev h4 {
-    font-size: 15px;
-    font-weight: 700;
-    margin-bottom: 6px;
-    color: var(--text-primary);
-}
-.tp-empty-dev p {
-    font-size: 13px;
-    color: var(--text-secondary);
-    margin: 0;
 }
 
 /* Footer */
@@ -1139,11 +1135,6 @@
     gap: 12px;
 }
 
-/* Hide Cancel & Save while stepping through the builder — only
-   Prev/Next control navigation there. The intake screen's own
-   Cancel/Save buttons (#tp-intake-cancel-btn / #tp-intake-save-btn)
-   are untouched. On the final step, Next turns into Save (see
-   techpeck.js), so saving is always reachable. */
 #tp-builder-screen #tp-cancel-btn,
 #tp-builder-screen #tp-save-btn {
     display: none;
@@ -1193,7 +1184,6 @@
 
 /* ═══════════════════════════════════════════════════════
    PRODUCT VARIANT SELECTOR STYLES — V2
-   Clean card: big front image + name only, no description
    ═══════════════════════════════════════════════════════ */
 
 .tp-variant-grid {
@@ -1248,7 +1238,6 @@
     background-size: 12px;
 }
 
-/* Big front image only */
 .tp-variant-img-wrap {
     width: 100%;
     border-radius: 12px;
@@ -1275,7 +1264,6 @@
     padding: 8px;
 }
 
-/* Variant name only */
 .tp-variant-name {
     font-size: 14px;
     font-weight: 700;
