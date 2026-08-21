@@ -44,6 +44,7 @@ export default defineConfig({
                 'resources/js/step-4.js',
                 'resources/js/step-5.js',
                 'resources/js/step-6.js',
+                'resources/js/step-7.js',
                 'resources/js/chat.js',
                 'resources/js/forgot-password.js',
                 'resources/css/userdash.css',
