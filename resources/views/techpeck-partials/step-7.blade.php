@@ -6,60 +6,404 @@
     JS module (window.TPStep7) and keep every existing step-1..step-6
     file/module untouched. Where it actually APPEARS in the builder
     (currently 4th) is controlled purely by include order in
-    techpeck.blade.php + state.stepModules in techpeck.js — not by
-    this filename. See the comments in those two files for details.
+    techpeck.blade.php + state.tabIds in techpeck.js — not by this
+    filename. See the comments in those two files for details.
 --}}
 
 <div class="tp-panel" data-panel="garment-construction">
 
     <div class="tp-panel-head">
         <h3>Construction</h3>
-        <p>Specify how this garment is built — seam types, stitching, and any construction notes.</p>
+        <p>Tap a point on the garment (or a row on the right) to assign the stitch that should be used there.</p>
     </div>
 
-    {{-- Placeholder starter fields — tell me the real field list you
-         want here (e.g. specific seam types per placement, stitch
-         SPI, closures, reinforcement points, etc.) and I'll rebuild
-         this the same way Step 1's fabric rows work. --}}
-    <div style="display:flex;flex-direction:column;gap:16px;max-width:640px;">
+    <div class="tp-con-layout">
 
-        <div>
-            <label class="form-label">Seam Type</label>
-            <select class="form-input" id="tp-con-seam-type" onchange="TPStep7.updateField('seamType', this.value)">
-                <option value="">Select seam type…</option>
-                <option value="Overlock">Overlock</option>
-                <option value="Flatlock">Flatlock</option>
-                <option value="Coverstitch">Coverstitch</option>
-                <option value="Double Needle">Double Needle</option>
-                <option value="French Seam">French Seam</option>
-                <option value="Bound Seam">Bound Seam</option>
-                <option value="Other">Other</option>
-            </select>
+        {{-- LEFT — garment image with clickable annotation pins --}}
+        <div class="tp-con-left">
+            <div class="tp-con-image-wrap" id="tp-con-image-wrap">
+                <img id="tp-con-garment-img" src="" alt="Garment construction diagram" style="display:none;">
+                <div class="tp-con-pins" id="tp-con-pins"></div>
+                <div class="tp-con-empty" id="tp-con-empty">
+                    <div class="tp-empty-icon"></div>
+                    <p>Select a product type and style in Step 1 to load its construction points here.</p>
+                </div>
+            </div>
         </div>
 
-        <div>
-            <label class="form-label">Stitch Type</label>
-            <select class="form-input" id="tp-con-stitch-type" onchange="TPStep7.updateField('stitchType', this.value)">
-                <option value="">Select stitch type…</option>
-                <option value="Single Needle">Single Needle</option>
-                <option value="Double Needle">Double Needle</option>
-                <option value="Chain Stitch">Chain Stitch</option>
-                <option value="Zigzag">Zigzag</option>
-                <option value="Blind Hem">Blind Hem</option>
-                <option value="Other">Other</option>
-            </select>
-        </div>
-
-        <div>
-            <label class="form-label">Construction Notes <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
-            <textarea class="form-input" id="tp-con-notes" rows="4" placeholder="Reinforcement points, topstitching, closures, etc."
-                oninput="TPStep7.updateField('notes', this.value)"></textarea>
+        {{-- RIGHT — annotation list --}}
+        <div class="tp-con-right">
+            <h4>Annotation</h4>
+            <p class="tp-con-sub">Add the stitch for each point below</p>
+            <div class="tp-con-list" id="tp-con-list"></div>
         </div>
 
     </div>
 
-    <div class="tp-dev-note">
-        This is a starter layout — let your developer know the exact construction fields you need and this panel will be built out fully, the same way the Fabric step works.
-    </div>
+    {{-- Stitch-picker popup is injected here by step-7.js --}}
+    <div id="tp-con-modal-root"></div>
 
 </div>
+
+<style>
+/* ═══════════════════════════════════════════════════════
+   CONSTRUCTION STEP — layout
+   ═══════════════════════════════════════════════════════ */
+
+.tp-con-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* ── Left: garment image + pins ── */
+.tp-con-image-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.tp-con-image-wrap img#tp-con-garment-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 24px;
+    box-sizing: border-box;
+}
+.tp-con-empty {
+    display: none;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+    gap: 12px;
+}
+.tp-con-empty p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    max-width: 260px;
+    margin: 0;
+}
+
+.tp-con-pins {
+    position: absolute;
+    inset: 0;
+}
+.tp-con-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--purple-main);
+    color: var(--purple-main);
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 2;
+}
+.tp-con-pin:hover {
+    transform: translate(-50%, -50%) scale(1.15);
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+}
+.tp-con-pin.assigned {
+    background: var(--purple-main);
+    color: #fff;
+    border-color: var(--purple-main);
+}
+
+/* ── Right: annotation list ── */
+.tp-con-right h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.tp-con-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 0 0 14px;
+}
+
+.tp-con-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tp-con-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tp-con-row:hover {
+    border-color: rgba(124, 58, 237, 0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.tp-con-row-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #DC524C;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.tp-con-row-thumb {
+    width: 70px;
+    height: 60px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tp-con-row-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.tp-con-row-thumb.empty {
+    border-style: dashed;
+    background: var(--bg);
+}
+
+.tp-con-row-text {
+    flex: 1;
+    min-width: 0;
+}
+.tp-con-row-label {
+    font-size: 12px;
+    color: var(--text-light);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.tp-con-row-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tp-con-row-value.placeholder {
+    color: var(--text-light);
+    font-weight: 500;
+}
+
+.tp-con-row-arrow {
+    color: var(--text-light);
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   STITCH PICKER MODAL
+   ═══════════════════════════════════════════════════════ */
+
+.tp-con-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 15, 20, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.tp-con-modal {
+    width: 100%;
+    max-width: 780px;
+    max-height: 85vh;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    animation: tpPanelEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tp-con-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.tp-con-modal-head h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+.tp-con-modal-head p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+.tp-con-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.tp-con-modal-close:hover {
+    color: #ef4444;
+    border-color: #ef4444;
+}
+
+.tp-con-modal-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+}
+
+.tp-con-modal-section {
+    margin-bottom: 22px;
+}
+.tp-con-modal-section:last-child {
+    margin-bottom: 0;
+}
+.tp-con-modal-section h5 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin: 0 0 12px;
+}
+
+.tp-con-stitch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+}
+
+.tp-con-stitch-card {
+    position: relative;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tp-con-stitch-card:hover {
+    border-color: rgba(124, 58, 237, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+}
+.tp-con-stitch-card.selected {
+    border-color: var(--purple-main);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.tp-con-stitch-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--purple-main);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    z-index: 1;
+}
+
+.tp-con-stitch-img {
+    width: 100%;
+    height: 90px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+}
+.tp-con-stitch-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tp-con-stitch-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    line-height: 1.3;
+}
+.tp-con-stitch-code {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--purple-main);
+    background: rgba(124, 58, 237, 0.08);
+    padding: 1px 6px;
+    border-radius: 6px;
+}
+.tp-con-stitch-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.tp-con-modal-foot {
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+    .tp-con-layout {
+        grid-template-columns: 1fr;
+    }
+    .tp-con-image-wrap {
+        aspect-ratio: 4 / 3;
+    }
+}
+</style>

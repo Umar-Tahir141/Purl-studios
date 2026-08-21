@@ -483,7 +483,7 @@
 },
         longseleevefit: {
             label: "Long Sleeve Regular",
-            image: "/images/longsleeve-measurement-techpeck.jpeg",
+            image: "/images/longsleeve-measurement-techpeck.jpg",
             rows: [
                 {
                     key: "total_length",
@@ -632,7 +632,7 @@
 },
         dropshoulderfit: {
             label: "Drop Shoulder Regular",
-            image: "/images/dropshoulder-measurement-techpeck.jpeg",
+            image: "/images/dropshoulder-measurement-techpeck.jpg",
             rows: [
                 {
                     key: "body_length",
@@ -939,12 +939,12 @@
 
     MEASUREMENT_SETS.vneck_regular = {
         label: "V-Neck Regular",
-        image: "/images/vneck-shirt-measurements.png",
+        image: "/images/vneck-measurement-techpeck.jpeg",
         rows: MEASUREMENT_SETS.regularfit.rows,
     };
     MEASUREMENT_SETS.vneck_oversized = {
         label: "V-Neck Oversized",
-        image: "/images/vneck-shirt-measurements.png",
+        image: "/images/vneck-measurement-techpeck.jpeg",
         rows: MEASUREMENT_SETS.boxyfit.rows,
     };
     MEASUREMENT_SETS.vneck_raglan = {
@@ -955,7 +955,7 @@
 
     MEASUREMENT_SETS.dropshoulder_oversized = {
         label: "Drop Shoulder Oversized",
-        image: "/images/dropshoulder-measurement-techpeck.jpeg",
+        image: "/images/dropshoulder-measurement-techpeck.jpg",
         rows: MEASUREMENT_SETS.boxyfit.rows,
     };
     MEASUREMENT_SETS.dropshoulder_raglan = {
@@ -977,12 +977,12 @@
 
     MEASUREMENT_SETS.sweatshirt_regular = {
         label: "Sweatshirt Regular",
-        image: "/images/regularfit-shirt-measurements.png",
+        image: "/images/Sweatshirt-regular-measurements.jpg",
         rows: MEASUREMENT_SETS.regularfit.rows,
     };
     MEASUREMENT_SETS.sweatshirt_oversized = {
         label: "Sweatshirt Oversized",
-        image: "/images/boxyfit-shirt-measurements.PNG",
+        image: "/images/Sweatshirt-oversized-measurements.jpg",
         rows: MEASUREMENT_SETS.boxyfit.rows,
     };
     MEASUREMENT_SETS.sweatshirt_raglan = {

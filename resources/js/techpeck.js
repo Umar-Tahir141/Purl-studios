@@ -178,14 +178,14 @@
                 key: 'sweatshirt_regular',
                 name: 'Regular',
                 // TODO: swap in the real sweatshirt photos once available
-                frontImg: '/images/regularfit-front-techpeck.png',
-                backImg: '/images/regularfit-back-techpeck.png'
+                frontImg: '/images/Sweatshirt-front-techpeck.jpeg',
+                backImg: '/images/Sweatshirt-back-techpeck.jpeg'
             },
             {
                 key: 'sweatshirt_oversized',
                 name: 'Oversized',
-                frontImg: '/images/boxyfit-front-techpeck.png',
-                backImg: '/images/boxyfit-back-techpeck.png'
+                frontImg: '/images/Sweatshirt-oversized-front.jpeg',
+                backImg: '/images/Sweatshirt-oversized-back.jpeg'
             },
             {
                 key: 'sweatshirt_raglan',
@@ -238,11 +238,17 @@
        STATE
        ═══════════════════════════════════════════════════════ */
 
+        // Maps each tab position (left→right, matching the .tp-tab / .tp-panel
+    // order in techpeck.blade.php) to the TPStepN module that owns it.
+    // Construction is still "TPStep7" internally (see step-7.js header
+    // comment) but visually sits 4th, right after Trims.
+    const STEP_MODULE_ORDER = ['TPStep1', 'TPStep2', 'TPStep3', 'TPStep7', 'TPStep4', 'TPStep5', 'TPStep6'];
+
     const state = {
         currentTab: 0,
-        totalTabs: 6,
-        tabIds: ['bom', 'measurements', 'washes', 'construction', 'embellishments', 'labels'],
-        tabNames: ['Fabric', 'Size Chart', 'Trims', 'Embellishment', 'Labels', 'Pack of material'],
+        totalTabs: 7,
+        tabIds: ['bom', 'measurements', 'washes', 'garment-construction', 'construction', 'embellishments', 'labels'],
+        tabNames: ['Fabric', 'Size Chart', 'Trims', 'Construction', 'Embellishment', 'Labels', 'Pack of material'],
         completedTabs: new Set(),
         selectedVariant: null,
         intakeData: null,
@@ -331,6 +337,18 @@
             window.TPStep1.setProductType(productType || null);
         }
     }
+
+    /**
+ * Push the currently selected product_type into Step 4 (Construction)
+ * so its annotation points and stitch catalog match the chosen
+ * product (Topwear vs Bottomwear, hoodie vs tee, etc). Safe to call
+ * even if TPStep7 hasn't finished loading yet.
+ */
+function syncStep7ProductType(productType) {
+    if (window.TPStep7 && typeof window.TPStep7.setProductType === 'function') {
+        window.TPStep7.setProductType(productType || null);
+    }
+}
 
     /**
      * Push the currently selected product_type into Step 3 (Trims)
@@ -516,6 +534,14 @@
         // tipping/elastics/hooks, etc).
         syncStep3ProductType(data.product_type);
 
+
+        // Let Step 4 (Construction) know the product type + the front
+        // photo so it can render the right annotation points and use
+        // the actual garment photo as the pin background.
+        syncStep7ProductType(data.product_type);
+        if (window.TPStep7 && typeof window.TPStep7.setProductImage === 'function') {
+            window.TPStep7.setProductImage(data.variant ? data.variant.frontImg : null);
+        }
 
         // Populate builder header
         populateBuilderHeader(data);
@@ -727,7 +753,7 @@
         // they fall back to defaults until a new product is selected.
         syncStep1ProductType(null);
         syncStep3ProductType(null);
-
+        syncStep7ProductType(null);
         updateProgress();
         updateStepperButtons();
     }
@@ -789,9 +815,13 @@
         }
     }
 
-    function notifyStepChange(index) {
-        // Call step module init if available
-        const stepModule = window['TPStep' + (index + 1)];
+        function notifyStepChange(index) {
+        // Call step module init if available. Uses STEP_MODULE_ORDER
+        // instead of "TPStep" + (index+1) because panel order and
+        // TPStep numbering no longer match 1:1 (Construction is
+        // TPStep7 but visually the 4th panel).
+        const moduleName = STEP_MODULE_ORDER[index];
+        const stepModule = moduleName ? window[moduleName] : null;
         if (stepModule && typeof stepModule.init === 'function') {
             stepModule.init();
         }
@@ -840,9 +870,12 @@
 
     function saveTechPack() {
         // Mark all tabs as completed
-        for (let i = 0; i < state.totalTabs; i++) {
-            state.completedTabs.add(i);
-        }
+                STEP_MODULE_ORDER.forEach((moduleName) => {
+            const stepModule = window[moduleName];
+            if (stepModule && typeof stepModule.getData === 'function') {
+                payload.steps[moduleName] = stepModule.getData();
+            }
+        });
 
         // Update UI
         els.tabButtons.forEach((btn, i) => {
