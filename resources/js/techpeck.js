@@ -169,8 +169,8 @@
                 key: 'dropshoulder_raglan',
                 name: 'Raglan',
                 // TODO: swap in the real raglan drop-shoulder photo once available
-                frontImg: '/images/dropshoulder-front-techpeck.png',
-                backImg: '/images/dropshoulder-back-techpeck.png'
+                frontImg: '/images/dropshoulderR-front-techpeck.png',
+                backImg: '/images/dropshoulderR-back-techpeck.png'
             }
         ],
         'Sweatshirt': [
@@ -178,20 +178,20 @@
                 key: 'sweatshirt_regular',
                 name: 'Regular',
                 // TODO: swap in the real sweatshirt photos once available
-                frontImg: '/images/Sweatshirt-front-techpeck.jpeg',
-                backImg: '/images/Sweatshirt-back-techpeck.jpeg'
+                frontImg: '/images/Sweatshirt-front-techpeck.png',
+                backImg: '/images/Sweatshirt-back-techpeck.png'
             },
             {
                 key: 'sweatshirt_oversized',
                 name: 'Oversized',
-                frontImg: '/images/Sweatshirt-oversized-front.jpeg',
-                backImg: '/images/Sweatshirt-oversized-back.jpeg'
+                frontImg: '/images/Sweatshirt-oversized-front.png',
+                backImg: '/images/Sweatshirt-oversized-back.png'
             },
             {
                 key: 'sweatshirt_raglan',
                 name: 'Raglan',
-                frontImg: '/images/raglonfit-front-teckpeck.png',
-                backImg: '/images/raglon-back-techpeck.png'
+                frontImg: '/images/SWraglonfit-front-teckpeck.png',
+                backImg: '/images/SWraglon-back-techpeck.png'
             }
         ],
         'Sweat shorts': [

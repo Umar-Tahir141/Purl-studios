@@ -483,7 +483,7 @@
 },
         longseleevefit: {
             label: "Long Sleeve Regular",
-            image: "/images/longsleeve-measurement-techpeck.jpg",
+            image: "/images/longsleeve-measurement-techpeck.png",
             rows: [
                 {
                     key: "total_length",
@@ -632,7 +632,7 @@
 },
         dropshoulderfit: {
             label: "Drop Shoulder Regular",
-            image: "/images/dropshoulder-measurement-techpeck.jpg",
+            image: "/images/dropshoulder-measurement-techpeck.png",
             rows: [
                 {
                     key: "body_length",

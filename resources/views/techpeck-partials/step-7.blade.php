@@ -22,7 +22,7 @@
         {{-- LEFT — garment image with clickable annotation pins --}}
         <div class="tp-con-left">
             <div class="tp-con-image-wrap" id="tp-con-image-wrap">
-                <img id="tp-con-garment-img" src="" alt="Garment construction diagram" style="display:none;">
+                <img id="tp-con-chart-img" src="" alt="Garment construction diagram" style="display:none;">
                 <div class="tp-con-pins" id="tp-con-pins"></div>
                 <div class="tp-con-empty" id="tp-con-empty">
                     <div class="tp-empty-icon"></div>
