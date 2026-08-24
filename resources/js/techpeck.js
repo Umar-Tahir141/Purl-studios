@@ -72,15 +72,15 @@
                 key: 'longsleeve_oversized',
                 name: 'Oversized',
                 // TODO: swap in the real oversized long-sleeve photo once available
-                frontImg: '/images/longseleeves-front-techpeck.png',
-                backImg: '/images/longseleeves-back-techpeck.png'
+                frontImg: '/images/longsleeve-oversized-front.png',
+                backImg: '/images/longsleeve-oversized-back.png'
             },
             {
                 key: 'longsleeve_raglan',
                 name: 'Raglan',
                 // TODO: swap in the real raglan long-sleeve photo once available
-                frontImg: '/images/longseleeves-front-techpeck.png',
-                backImg: '/images/longseleeves-back-techpeck.png'
+                frontImg: '/images/longsleeve-raglan-front.png',
+                backImg: '/images/longsleeve-raglan-back.png'
             }
         ],
         'Hoodie': [
