@@ -56,16 +56,27 @@
     gap: 24px;
     align-items: start;
 }
-
+#tp-con-chart-img{
+    width: 100%;
+    height: 100%;
+    margin: auto;
+    object-fit: contain;
+}
 /* ── Left: garment image + pins ── */
 .tp-con-image-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 3 / 4;
-    background: var(--bg);
+    background: #fff;
     border: 1px solid var(--border);
     border-radius: 16px;
     overflow: hidden;
+}
+#tp-con-chart-img{
+    width: 100%;
+    height: 100%;
+    margin: auto;
+    object-fit: contain;
 }
 .tp-con-image-wrap img#tp-con-garment-img {
     width: 100%;

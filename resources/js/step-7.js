@@ -404,7 +404,7 @@ window.TPStep7 = (function () {
         boxyfit: {
             label: 'Boxy / Oversized Fit',
             category: 'topwear',
-            chart: '/images/boxyfit-chart.png',
+            chart: '/images/boxyfit-construction.jpeg',
             points: [
                 { id: 'A', label: 'Neckline / rib finish' },
                 { id: 'B', label: 'Dropped shoulder seam' },
@@ -492,7 +492,7 @@ window.TPStep7 = (function () {
         longsleeve_oversized: {
             label: 'Long Sleeve Oversized',
             category: 'topwear',
-            chart: '/images/long-sleeve-oversized-con.png',
+            chart: '/images/longsleeve-oversized-construction.jpeg',
             points: [
                 { id: 'A', label: 'Neckline / rib finish' },
                 { id: 'B', label: 'Dropped shoulder seam' },
@@ -506,7 +506,7 @@ window.TPStep7 = (function () {
         longsleeve_raglan: {
             label: 'Long Sleeve Raglan',
             category: 'topwear',
-            chart: '/images/long-sleeve-raglan-con.png',
+            chart: '/images/longsleeve-vneck-construction.jpeg',
             points: [
                 { id: 'A', label: 'Neckline / rib finish' },
                 { id: 'B', label: 'Raglan seam (neck to underarm)' },
