@@ -440,6 +440,7 @@ window.TPStep7 = (function () {
     { id: 'F', label: 'Side Seam' },
     { id: 'G', label: 'Sleeve Cuff' },
     { id: 'H', label: 'Bottom Band (Bottom Hem)' },
+    { id: 'I', label: 'Kangaroo Pocket' },
 ],
         },
         zipHoodie: {
@@ -453,6 +454,7 @@ window.TPStep7 = (function () {
     { id: 'F', label: 'Side Seam' },
     { id: 'G', label: 'Underarm Seam' },
     { id: 'H', label: 'Bottom Band' },
+    { id: 'I', label: 'Kangaroo Pocket' },
 ],
         },
         sweatshirt_regular: {
