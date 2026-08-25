@@ -1,14 +1,25 @@
 /**
  * resources/js/step-4.js
  * ─────────────────────────────────────────────────────────
- * Tech Pack Builder — Step 4: Embelishtment
+ * Tech Pack Builder — Step 4: Embellishment (logo / print editor)
+ *
+ * Built on Konva.js (loaded via CDN in step-4.blade.php, exposed
+ * globally as `window.Konva`).
  *
  * Exposes a single global module: window.TPStep4
- * Loaded via @vite([...]) in techpeck.blade.php. Called from
- * resources/js/techpeck.js:
- *   - TPStep4.init()       → on first page load
- *   - TPStep4.reset()      → every time a new tech pack is opened
- *   - TPStep4.getPayload() → when saving the tech pack
+ * Called from resources/js/techpeck.js:
+ *   - TPStep4.init()     → every time the user lands on this tab
+ *   - TPStep4.reset()    → when a brand new tech pack is started
+ *   - TPStep4.getData()  → when saving the tech pack
+ *   (getPayload() is kept as an alias of getData() for compatibility
+ *   with the original placeholder's naming.)
+ *
+ * How it gets the garment images:
+ *   techpeck.js writes the selected variant's front/back photos into
+ *   #tp-product-img-front / #tp-product-img-back as soon as the user
+ *   finishes the intake form (see populateBuilderHeader() /
+ *   updateBuilderImages()). This module simply reads those <img> src
+ *   values each time init() runs — no extra wiring needed elsewhere.
  *
  * Markup lives in: resources/views/techpeck-partials/step-4.blade.php
  * That file only provides an empty mount point (#tp-step4-content) —
@@ -18,52 +29,808 @@
  */
 
 window.TPStep4 = (function () {
+    'use strict';
 
-    // ── State ───────────────────────────────────────────────
-    let rows = []; // TODO: shape this once the Embelishtment UI is designed
-                   // e.g. { seamType: '', stitchCount: '', callout: '' }
+    /* ═══════════════════════════════════════════════════════
+       CONFIG
+       ═══════════════════════════════════════════════════════ */
 
-    // ── Public: lifecycle ──────────────────────────────────
+    // Approximate flat garment width (cm) used ONLY to scale the
+    // on-screen canvas preview. The cm values shown/typed in the
+    // side panel are the real source of truth (see the info banner
+    // in step-4.blade.php) — this constant never changes what gets
+    // saved, only how big things look on screen.
+    const GARMENT_WIDTH_CM = 55;
+    const CANVAS_SIZE = 560; // px, square stage
+    const PX_PER_CM = CANVAS_SIZE / GARMENT_WIDTH_CM;
+
+    // New artwork starts at this size (its longest side, in cm)
+    const DEFAULT_DESIGN_CM = 12;
+    const MIN_DESIGN_PX = 12; // floor for resize handles
+
+    const RENDERABLE_EXT = ['png', 'jpg', 'jpeg', 'svg'];
+    const REFERENCE_ONLY_EXT = ['ai', 'eps'];
+
+    /* ═══════════════════════════════════════════════════════
+       STATE
+       ═══════════════════════════════════════════════════════ */
+
+    let mounted = false;
+    let stage = null;
+    let layer = null;
+    let transformer = null;
+    let bgImageNode = null;
+    let currentSide = 'front';
+    let idCounter = 0;
+    let lockAspect = true;
+    let selectedDesignId = null;
+
+    const sides = {
+        front: { imgSrc: '', designs: [], referenceFiles: [] },
+        back: { imgSrc: '', designs: [], referenceFiles: [] }
+    };
+
+    let els = {};
+
+    /* ═══════════════════════════════════════════════════════
+       PUBLIC LIFECYCLE
+       ═══════════════════════════════════════════════════════ */
 
     function init() {
-        rows = [];
-        render();
+        const container = document.getElementById('tp-step4-content');
+        if (!container) return; // step 4 markup not mounted yet
+
+        if (!window.Konva) {
+            container.innerHTML = konvaMissingMarkup();
+            return;
+        }
+
+        if (!mounted) {
+            render(container);
+            initKonva();
+            bindEvents();
+            mounted = true;
+        }
+
+        syncProductImages();
+        renderLayers();
     }
 
     /** Call whenever a fresh tech pack is opened so Step 4 starts clean */
     function reset() {
-        init();
+        if (mounted) {
+            ['front', 'back'].forEach((side) => {
+                sides[side].designs.forEach((d) => d.node && d.node.destroy());
+            });
+            if (transformer) transformer.nodes([]);
+            if (layer) layer.batchDraw();
+        }
+
+        sides.front = { imgSrc: '', designs: [], referenceFiles: [] };
+        sides.back = { imgSrc: '', designs: [], referenceFiles: [] };
+        selectedDesignId = null;
+        currentSide = 'front';
+
+        if (mounted) {
+            els.sideTabs.forEach((btn) => btn.classList.toggle('active', btn.dataset.side === 'front'));
+            syncPropsPanel(null);
+            renderLayers();
+            loadBackground('front');
+        }
     }
 
     /** Data handed to saveTechPack() in techpeck.js */
     function getPayload() {
-        return rows;
+        const buildSide = (side) =>
+            sides[side].designs.map((d) => ({
+                id: d.id,
+                name: d.name,
+                image: d.dataUrl,
+                widthCm: round1(d.width / PX_PER_CM),
+                heightCm: round1(d.height / PX_PER_CM),
+                horizontalCm: round1(d.x / PX_PER_CM),
+                verticalCm: round1(d.y / PX_PER_CM),
+                rotation: Math.round(d.rotation || 0)
+            }));
+
+        return {
+            front: buildSide('front'),
+            back: buildSide('back'),
+            referenceOnlyFiles: {
+                front: sides.front.referenceFiles.map((f) => f.name),
+                back: sides.back.referenceFiles.map((f) => f.name)
+            }
+        };
     }
 
-    // ── Rendering ───────────────────────────────────────────
+    function round1(n) {
+        return Math.round(n * 10) / 10;
+    }
 
-    function render() {
-        const container = document.getElementById('tp-step4-content');
-        if (!container) return; // Step 4 markup not mounted yet
+    /* ═══════════════════════════════════════════════════════
+       RENDER — builds the editor shell (once)
+       ═══════════════════════════════════════════════════════ */
 
-        // Placeholder "in development" state — replace with the real
-        // construction UI when this step is built out.
-        container.innerHTML = `
-            <div class="tp-empty-dev">
-                <div class="tp-empty-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-                </div>
-                <h4>In development</h4>
-                <p>This section is being built and will be available soon.</p>
+    function konvaMissingMarkup() {
+        return `
+            <div class="tp-dev-note">
+                Konva.js failed to load. Check your internet connection / CDN
+                access, or run <code>npm install konva</code> and import it
+                directly at the top of resources/js/step-4.js.
             </div>`;
     }
 
-    // ── Boot ────────────────────────────────────────────────
-    document.addEventListener('DOMContentLoaded', init);
+    function render(container) {
+        container.innerHTML = `
+            <div class="tp-editor">
+                <div class="tp-editor-banner">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+                    </svg>
+                    <p>The <strong>Width &amp; Height</strong> values and the <strong>Horizontal &amp; Vertical</strong> positioning (in cm) are the source of truth. The canvas preview is for visual reference only.</p>
+                </div>
+
+                <div class="tp-editor-body">
+                    <div class="tp-editor-canvas-col">
+                        <div class="tp-editor-side-tabs" id="tp-editor-side-tabs">
+                            <button type="button" class="tp-editor-side-tab active" data-side="front">
+                                <img id="tp-editor-thumb-front" alt="Front">
+                                <span>Front</span>
+                            </button>
+                            <button type="button" class="tp-editor-side-tab" data-side="back">
+                                <img id="tp-editor-thumb-back" alt="Back">
+                                <span>Back</span>
+                            </button>
+                            <button type="button" class="tp-editor-side-tab" data-side="sleeves" disabled title="Sleeve placement is coming soon">
+                                <img alt="Sleeves">
+                                <span>Sleeves</span>
+                            </button>
+                        </div>
+
+                        <div class="tp-editor-canvas-wrap" id="tp-editor-canvas-wrap">
+                            <div id="tp-editor-stage"></div>
+                            <div class="tp-editor-canvas-hint" id="tp-editor-canvas-hint">Drop artwork here, or use "Browse files" &rarr;</div>
+                        </div>
+                    </div>
+
+                    <div class="tp-editor-side-col">
+                        <div class="tp-editor-upload" id="tp-editor-upload">
+                            <div class="tp-editor-upload-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <p class="tp-editor-upload-title">Upload artwork</p>
+                            <p class="tp-editor-upload-sub">Supported: .SVG, .AI, .EPS, .PNG &middot; Max 25 MB</p>
+                            <button type="button" class="btn-primary" id="tp-editor-browse-btn">Browse files</button>
+                            <input type="file" id="tp-editor-file-input" accept=".png,.jpg,.jpeg,.svg,.ai,.eps" multiple hidden>
+                        </div>
+
+                        <div class="tp-editor-props" id="tp-editor-props" style="display:none;">
+                            <div class="tp-editor-props-head">
+                                <img class="tp-editor-props-thumb" id="tp-editor-props-thumb" alt="">
+                                <span class="tp-editor-props-name" id="tp-editor-props-name">—</span>
+                                <button type="button" class="tp-editor-props-delete" id="tp-editor-props-delete" title="Delete this artwork">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                        <path d="M10 11v6"/><path d="M14 11v6"/>
+                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="tp-editor-field-row">
+                                <div class="tp-editor-field">
+                                    <label for="tp-editor-width">Width</label>
+                                    <div class="tp-editor-input-unit">
+                                        <input type="number" id="tp-editor-width" min="0.5" step="0.1">
+                                    </div>
+                                </div>
+                                <div class="tp-editor-field">
+                                    <label for="tp-editor-height">Height</label>
+                                    <div class="tp-editor-input-unit">
+                                        <input type="number" id="tp-editor-height" min="0.5" step="0.1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <label class="tp-editor-lock-row">
+                                <input type="checkbox" id="tp-editor-lock-aspect" checked>
+                                Lock aspect ratio
+                            </label>
+
+                            <div class="tp-editor-field-row" style="margin-top:12px;">
+                                <div class="tp-editor-field">
+                                    <label for="tp-editor-h-pos">Horizontal</label>
+                                    <div class="tp-editor-input-unit">
+                                        <input type="number" id="tp-editor-h-pos" step="0.1">
+                                    </div>
+                                </div>
+                                <div class="tp-editor-field">
+                                    <label for="tp-editor-v-pos">Vertical</label>
+                                    <div class="tp-editor-input-unit">
+                                        <input type="number" id="tp-editor-v-pos" step="0.1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tp-editor-field tp-editor-field-deg">
+                                <label for="tp-editor-rotation">Rotation</label>
+                                <div class="tp-editor-input-unit">
+                                    <input type="number" id="tp-editor-rotation" step="1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tp-editor-layers">
+                            <p class="tp-editor-layers-title">Placed artwork (<span id="tp-editor-layers-count">0</span>)</p>
+                            <div class="tp-editor-layers-list" id="tp-editor-layers-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+
+        cacheElements();
+    }
+
+    function cacheElements() {
+        els.wrap = document.getElementById('tp-editor-canvas-wrap');
+        els.hint = document.getElementById('tp-editor-canvas-hint');
+        els.stageContainer = document.getElementById('tp-editor-stage');
+
+        els.sideTabsWrap = document.getElementById('tp-editor-side-tabs');
+        els.sideTabs = Array.from(els.sideTabsWrap.querySelectorAll('.tp-editor-side-tab'));
+        els.thumbFront = document.getElementById('tp-editor-thumb-front');
+        els.thumbBack = document.getElementById('tp-editor-thumb-back');
+
+        els.uploadZone = document.getElementById('tp-editor-upload');
+        els.browseBtn = document.getElementById('tp-editor-browse-btn');
+        els.fileInput = document.getElementById('tp-editor-file-input');
+
+        els.props = document.getElementById('tp-editor-props');
+        els.propsThumb = document.getElementById('tp-editor-props-thumb');
+        els.propsName = document.getElementById('tp-editor-props-name');
+        els.propsDelete = document.getElementById('tp-editor-props-delete');
+
+        els.widthInput = document.getElementById('tp-editor-width');
+        els.heightInput = document.getElementById('tp-editor-height');
+        els.lockAspect = document.getElementById('tp-editor-lock-aspect');
+        els.hInput = document.getElementById('tp-editor-h-pos');
+        els.vInput = document.getElementById('tp-editor-v-pos');
+        els.rotInput = document.getElementById('tp-editor-rotation');
+
+        els.layersCount = document.getElementById('tp-editor-layers-count');
+        els.layersList = document.getElementById('tp-editor-layers-list');
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       KONVA SETUP
+       ═══════════════════════════════════════════════════════ */
+
+    function initKonva() {
+        stage = new Konva.Stage({
+            container: 'tp-editor-stage',
+            width: CANVAS_SIZE,
+            height: CANVAS_SIZE
+        });
+
+        layer = new Konva.Layer();
+        stage.add(layer);
+
+        bgImageNode = new Konva.Image({ image: null, listening: false });
+        layer.add(bgImageNode);
+
+        transformer = new Konva.Transformer({
+            rotateEnabled: true,
+            enabledAnchors: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+            boundBoxFunc: (oldBox, newBox) => {
+                if (Math.abs(newBox.width) < MIN_DESIGN_PX || Math.abs(newBox.height) < MIN_DESIGN_PX) {
+                    return oldBox;
+                }
+                return newBox;
+            }
+        });
+        layer.add(transformer);
+
+        stage.on('click tap', (e) => {
+            if (e.target === stage || e.target === bgImageNode) {
+                selectDesign(null);
+            }
+        });
+
+        layer.draw();
+    }
+
+    function loadBackground(side) {
+        const src = sides[side].imgSrc;
+        if (!src) {
+            bgImageNode.image(null);
+            bgImageNode.size({ width: 0, height: 0 });
+            layer.batchDraw();
+            return;
+        }
+        const imgEl = new Image();
+        imgEl.crossOrigin = 'anonymous';
+        imgEl.onload = () => {
+            const scale = Math.min(CANVAS_SIZE / imgEl.width, CANVAS_SIZE / imgEl.height);
+            const w = imgEl.width * scale;
+            const h = imgEl.height * scale;
+            bgImageNode.setAttrs({
+                image: imgEl,
+                width: w,
+                height: h,
+                x: (CANVAS_SIZE - w) / 2,
+                y: (CANVAS_SIZE - h) / 2
+            });
+            bgImageNode.moveToBottom();
+            layer.batchDraw();
+        };
+        imgEl.src = src;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       PRODUCT IMAGE SYNC (reads from the builder header)
+       ═══════════════════════════════════════════════════════ */
+
+    function syncProductImages() {
+        const frontEl = document.getElementById('tp-product-img-front');
+        const backEl = document.getElementById('tp-product-img-back');
+        const frontSrc = frontEl && frontEl.getAttribute('src') ? frontEl.src : '';
+        const backSrc = backEl && backEl.getAttribute('src') ? backEl.src : '';
+
+        if (frontSrc && frontSrc !== sides.front.imgSrc) {
+            sides.front.imgSrc = frontSrc;
+            if (currentSide === 'front') loadBackground('front');
+        }
+        if (backSrc && backSrc !== sides.back.imgSrc) {
+            sides.back.imgSrc = backSrc;
+            if (currentSide === 'back') loadBackground('back');
+        }
+
+        if (els.thumbFront && frontSrc) els.thumbFront.src = frontSrc;
+        if (els.thumbBack && backSrc) els.thumbBack.src = backSrc;
+
+        // First run: make sure the currently visible side actually paints
+        if (!bgImageNode.image() && sides[currentSide].imgSrc) {
+            loadBackground(currentSide);
+        }
+    }
+
+    /* Allow techpeck.js to push images directly too, mirroring the
+       TPStep7.setProductImage() hook, in case that wiring is added later. */
+    function setProductImages(frontSrc, backSrc) {
+        if (frontSrc) sides.front.imgSrc = frontSrc;
+        if (backSrc) sides.back.imgSrc = backSrc;
+        if (mounted) loadBackground(currentSide);
+    }
+
+    function setProductType() {
+        // No product-type-specific behaviour needed here today, but the
+        // hook is kept so techpeck.js can call it unconditionally like
+        // it does for Step 1 / Step 3 / Step 7 without extra branching.
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SIDE SWITCHING
+       ═══════════════════════════════════════════════════════ */
+
+    function switchSide(side) {
+        if (side === 'sleeves' || side === currentSide) return;
+
+        sides[currentSide].designs.forEach((d) => {
+            if (d.node) {
+                d.node.destroy();
+                d.node = null;
+            }
+        });
+        transformer.nodes([]);
+        selectedDesignId = null;
+
+        currentSide = side;
+
+        els.sideTabs.forEach((btn) => btn.classList.toggle('active', btn.dataset.side === side));
+
+        loadBackground(side);
+        sides[side].designs.forEach((d) => addNodeToLayer(d));
+        transformer.moveToTop();
+        layer.batchDraw();
+
+        syncPropsPanel(null);
+        renderLayers();
+        updateHint();
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       FILE HANDLING
+       ═══════════════════════════════════════════════════════ */
+
+    function handleFiles(fileList, dropPoint) {
+        Array.from(fileList).forEach((file, i) => {
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+            if (REFERENCE_ONLY_EXT.includes(ext)) {
+                sides[currentSide].referenceFiles.push({ id: nextId(), name: file.name });
+                renderLayers();
+                return;
+            }
+
+            if (!RENDERABLE_EXT.includes(ext)) {
+                alert(`"${file.name}" isn't a supported file type. Please upload PNG, SVG, AI or EPS.`);
+                return;
+            }
+
+            readFileAsDataURL(file).then((dataUrl) => {
+                const imgEl = new Image();
+                imgEl.onload = () => {
+                    const design = createDesign(imgEl, dataUrl, file.name, dropPoint && i === 0 ? dropPoint : null);
+                    sides[currentSide].designs.push(design);
+                    addNodeToLayer(design);
+                    selectDesign(design.id);
+                    layer.batchDraw();
+                    renderLayers();
+                    updateHint();
+                };
+                imgEl.onerror = () => alert(`Couldn't read "${file.name}" — the file may be corrupted.`);
+                imgEl.src = dataUrl;
+            });
+        });
+    }
+
+    function readFileAsDataURL(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function createDesign(imgEl, dataUrl, name, dropPoint) {
+        const maxPx = DEFAULT_DESIGN_CM * PX_PER_CM;
+        const naturalW = imgEl.width || 200;
+        const naturalH = imgEl.height || 200;
+        const scale = maxPx / Math.max(naturalW, naturalH);
+        const width = naturalW * scale;
+        const height = naturalH * scale;
+
+        const x = dropPoint ? dropPoint.x - width / 2 : (CANVAS_SIZE - width) / 2;
+        const y = dropPoint ? dropPoint.y - height / 2 : CANVAS_SIZE * 0.32;
+
+        return {
+            id: nextId(),
+            name,
+            dataUrl,
+            imgEl,
+            x,
+            y,
+            width,
+            height,
+            rotation: 0,
+            node: null
+        };
+    }
+
+    function nextId() {
+        idCounter += 1;
+        return 'art_' + idCounter;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       CANVAS NODES
+       ═══════════════════════════════════════════════════════ */
+
+    function addNodeToLayer(design) {
+        const node = new Konva.Image({
+            image: design.imgEl,
+            x: design.x,
+            y: design.y,
+            width: design.width,
+            height: design.height,
+            rotation: design.rotation,
+            draggable: true
+        });
+
+        node.on('click tap', () => selectDesign(design.id));
+
+        node.on('dragmove', () => {
+            design.x = node.x();
+            design.y = node.y();
+            if (selectedDesignId === design.id) syncPropsPanel(design);
+        });
+
+        node.on('transformend', () => {
+            const newWidth = Math.max(MIN_DESIGN_PX, node.width() * node.scaleX());
+            const newHeight = Math.max(MIN_DESIGN_PX, node.height() * node.scaleY());
+            node.setAttrs({ width: newWidth, height: newHeight, scaleX: 1, scaleY: 1 });
+            design.width = newWidth;
+            design.height = newHeight;
+            design.rotation = node.rotation();
+            design.x = node.x();
+            design.y = node.y();
+            syncPropsPanel(design);
+            renderLayers();
+        });
+
+        node.on('dragend', () => renderLayers());
+
+        layer.add(node);
+        design.node = node;
+        transformer.moveToTop();
+    }
+
+    function selectDesign(id) {
+        selectedDesignId = id;
+        const design = getSelectedDesign();
+
+        if (design && design.node) {
+            transformer.nodes([design.node]);
+        } else {
+            transformer.nodes([]);
+        }
+        layer.batchDraw();
+
+        syncPropsPanel(design);
+        highlightActiveLayerRow();
+    }
+
+    function getSelectedDesign() {
+        return sides[currentSide].designs.find((d) => d.id === selectedDesignId) || null;
+    }
+
+    function deleteDesign(id) {
+        const design = sides[currentSide].designs.find((d) => d.id === id);
+        if (!design) return;
+
+        if (design.node) design.node.destroy();
+        if (selectedDesignId === id) {
+            transformer.nodes([]);
+            selectedDesignId = null;
+        }
+        sides[currentSide].designs = sides[currentSide].designs.filter((d) => d.id !== id);
+
+        layer.batchDraw();
+        syncPropsPanel(null);
+        renderLayers();
+        updateHint();
+    }
+
+    function removeReferenceFile(id) {
+        sides[currentSide].referenceFiles = sides[currentSide].referenceFiles.filter((f) => f.id !== id);
+        renderLayers();
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       PROPERTIES PANEL (cm inputs ↔ canvas)
+       ═══════════════════════════════════════════════════════ */
+
+    function syncPropsPanel(design) {
+        if (!design) {
+            els.props.style.display = 'none';
+            return;
+        }
+        els.props.style.display = 'block';
+        els.propsThumb.src = design.dataUrl;
+        els.propsName.textContent = design.name;
+        els.widthInput.value = round1(design.width / PX_PER_CM);
+        els.heightInput.value = round1(design.height / PX_PER_CM);
+        els.hInput.value = round1(design.x / PX_PER_CM);
+        els.vInput.value = round1(design.y / PX_PER_CM);
+        els.rotInput.value = Math.round(design.rotation || 0);
+    }
+
+    function applyDimensionChange(which) {
+        const design = getSelectedDesign();
+        if (!design) return;
+
+        const raw = which === 'width' ? els.widthInput.value : els.heightInput.value;
+        const cm = parseFloat(raw);
+        if (isNaN(cm) || cm <= 0) return;
+        const px = Math.max(MIN_DESIGN_PX, cm * PX_PER_CM);
+        const aspect = design.width / design.height;
+
+        if (which === 'width') {
+            design.width = px;
+            if (lockAspect) design.height = px / aspect;
+        } else {
+            design.height = px;
+            if (lockAspect) design.width = px * aspect;
+        }
+
+        if (design.node) {
+            design.node.width(design.width);
+            design.node.height(design.height);
+            layer.batchDraw();
+        }
+        syncPropsPanel(design);
+        renderLayers();
+    }
+
+    function applyPositionChange(axis) {
+        const design = getSelectedDesign();
+        if (!design) return;
+
+        const raw = axis === 'x' ? els.hInput.value : els.vInput.value;
+        const cm = parseFloat(raw);
+        if (isNaN(cm)) return;
+        const px = cm * PX_PER_CM;
+
+        design[axis] = px;
+        if (design.node) {
+            if (axis === 'x') design.node.x(px);
+            else design.node.y(px);
+            layer.batchDraw();
+        }
+    }
+
+    function applyRotationChange() {
+        const design = getSelectedDesign();
+        if (!design) return;
+        const deg = parseFloat(els.rotInput.value);
+        if (isNaN(deg)) return;
+        design.rotation = deg;
+        if (design.node) {
+            design.node.rotation(deg);
+            layer.batchDraw();
+        }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       LAYERS LIST
+       ═══════════════════════════════════════════════════════ */
+
+    function renderLayers() {
+        const designs = sides[currentSide].designs;
+        const refFiles = sides[currentSide].referenceFiles;
+        els.layersCount.textContent = designs.length + refFiles.length;
+
+        if (designs.length === 0 && refFiles.length === 0) {
+            els.layersList.innerHTML = '<p class="tp-editor-layers-empty">No artwork placed on this side yet.</p>';
+            return;
+        }
+
+        els.layersList.innerHTML = '';
+
+        designs.forEach((d) => {
+            const row = document.createElement('div');
+            row.className = 'tp-editor-layer-row' + (d.id === selectedDesignId ? ' active' : '');
+            row.dataset.id = d.id;
+            row.innerHTML = `
+                <img class="tp-editor-layer-thumb" src="${d.dataUrl}" alt="">
+                <span class="tp-editor-layer-name">${escapeHtml(d.name)}</span>
+                <button type="button" class="tp-editor-layer-remove" title="Remove">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>`;
+            row.addEventListener('click', (e) => {
+                if (e.target.closest('.tp-editor-layer-remove')) return;
+                selectDesign(d.id);
+            });
+            row.querySelector('.tp-editor-layer-remove').addEventListener('click', () => deleteDesign(d.id));
+            els.layersList.appendChild(row);
+        });
+
+        refFiles.forEach((f) => {
+            const row = document.createElement('div');
+            row.className = 'tp-editor-layer-row';
+            row.innerHTML = `
+                <span class="tp-editor-layer-badge">FILE</span>
+                <span class="tp-editor-layer-name">${escapeHtml(f.name)} <span style="color:var(--text-light);font-weight:500;">(preview unavailable)</span></span>
+                <button type="button" class="tp-editor-layer-remove" title="Remove">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>`;
+            row.querySelector('.tp-editor-layer-remove').addEventListener('click', () => removeReferenceFile(f.id));
+            els.layersList.appendChild(row);
+        });
+    }
+
+    function highlightActiveLayerRow() {
+        els.layersList.querySelectorAll('.tp-editor-layer-row').forEach((row) => {
+            row.classList.toggle('active', row.dataset.id === selectedDesignId);
+        });
+    }
+
+    function updateHint() {
+        const hasArt = sides[currentSide].designs.length > 0;
+        els.hint.classList.toggle('tp-hidden', hasArt);
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       EVENT BINDING
+       ═══════════════════════════════════════════════════════ */
+
+    function bindEvents() {
+        els.sideTabs.forEach((btn) => {
+            btn.addEventListener('click', () => switchSide(btn.dataset.side));
+        });
+
+        els.browseBtn.addEventListener('click', () => els.fileInput.click());
+        els.uploadZone.addEventListener('click', (e) => {
+            if (e.target === els.browseBtn) return;
+            els.fileInput.click();
+        });
+        els.fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length) handleFiles(e.target.files);
+            e.target.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+            els.uploadZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                els.uploadZone.classList.add('tp-dragover');
+            });
+            els.wrap.addEventListener(evt, (e) => {
+                e.preventDefault();
+                els.wrap.classList.add('tp-dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+            els.uploadZone.addEventListener(evt, () => els.uploadZone.classList.remove('tp-dragover'));
+            els.wrap.addEventListener(evt, () => els.wrap.classList.remove('tp-dragover'));
+        });
+
+        els.uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+        });
+
+        els.wrap.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (!e.dataTransfer.files || !e.dataTransfer.files.length) return;
+            const rect = els.stageContainer.getBoundingClientRect();
+            const dropPoint = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            handleFiles(e.dataTransfer.files, dropPoint);
+        });
+
+        els.widthInput.addEventListener('input', () => applyDimensionChange('width'));
+        els.heightInput.addEventListener('input', () => applyDimensionChange('height'));
+        els.hInput.addEventListener('input', () => applyPositionChange('x'));
+        els.vInput.addEventListener('input', () => applyPositionChange('y'));
+        els.rotInput.addEventListener('input', () => applyRotationChange());
+        els.lockAspect.addEventListener('change', () => {
+            lockAspect = els.lockAspect.checked;
+        });
+
+        els.propsDelete.addEventListener('click', () => {
+            if (selectedDesignId) deleteDesign(selectedDesignId);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!mounted || !selectedDesignId) return;
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea') return;
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                e.preventDefault();
+                deleteDesign(selectedDesignId);
+            }
+        });
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       BOOT
+       ═══════════════════════════════════════════════════════ */
+
+    // Step 4 is initialized on-demand by techpeck.js (via
+    // notifyStepChange → TPStep4.init()) whenever the user switches to
+    // this tab, so there's no DOMContentLoaded auto-init here — the
+    // #tp-step4-content mount point may not even exist yet at load time.
 
     return {
         init,
         reset,
+        getData: getPayload,
         getPayload,
+        setProductImages,
+        setProductType
     };
 })();

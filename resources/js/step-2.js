@@ -40,7 +40,7 @@
     const MEASUREMENT_SETS = {
         boxyfit: {
             label: "Boxy Fit",
-            image: "/images/boxyfit-shirt-measurements.jpeg",
+            image: "/images/boxyfit-shirt-measurements.png",
             rows: [
     {
         key: "shoulder_width",
@@ -102,7 +102,7 @@
         },
         regularfit: {
             label: "Regular Fit",
-            image: "/images/regularfit-shirt-measurements.jpeg",
+            image: "/images/regularfit-shirt-measurements.png",
             rows: [
     {
         key: "shoulder_width",
@@ -174,7 +174,7 @@
         },
         raglonfit: {
             label: "Raglan Fit",
-            image: "/images/raglonfit-shirt-measurement.jpeg",
+            image: "/images/raglonfit-shirt-measurement.png",
             rows: [
     {
         key: "raglan_seam_length",
@@ -349,115 +349,16 @@
             label: "Long Sleeve Regular",
             image: "/images/longsleeve-measurement-techpeck.png",
             rows: [
-                {
-                    key: "total_length",
-                    label: "Total Length",
-                    values: {
-                        XS: 20.59,
-                        S: 26.38,
-                        M: 27.17,
-                        L: 27.95,
-                        XL: 28.74,
-                        XXL: 29.53,
-                    },
-                },
-                {
-                    key: "chest_width",
-                    label: "Chest Width",
-                    values: {
-                        XS: 17.72,
-                        S: 18.9,
-                        M: 20.08,
-                        L: 21.26,
-                        XL: 22.44,
-                        XXL: 23.62,
-                    },
-                },
-                {
-                    key: "bottom_width",
-                    label: "Bottom Width",
-                    values: {
-                        XS: 17.72,
-                        S: 18.9,
-                        M: 20.08,
-                        L: 21.26,
-                        XL: 22.44,
-                        XXL: 23.62,
-                    },
-                },
-                {
-                    key: "sleeve_length",
-                    label: "Sleeve Length",
-                    values: {
-                        XS: 11.81,
-                        S: 12.6,
-                        M: 13.39,
-                        L: 14.17,
-                        XL: 14.96,
-                        XXL: 15.75,
-                    },
-                },
-                {
-                    key: "armhole",
-                    label: "Armhole",
-                    values: {
-                        XS: 11.81,
-                        S: 12.4,
-                        M: 12.99,
-                        L: 13.58,
-                        XL: 14.17,
-                        XXL: 14.76,
-                    },
-                },
-                {
-                    key: "sleeve_opening",
-                    label: "Sleeve Opening",
-                    values: {
-                        XS: 7.09,
-                        S: 7.28,
-                        M: 7.48,
-                        L: 7.68,
-                        XL: 7.87,
-                        XXL: 8.07,
-                    },
-                },
-                {
-                    key: "neck_rib_length",
-                    label: "Neck Rib Length",
-                    values: {
-                        XS: 0.79,
-                        S: 0.79,
-                        M: 0.79,
-                        L: 0.79,
-                        XL: 0.79,
-                        XXL: 0.79,
-                    },
-                },
-                {
-                    key: "neck_opening",
-                    label: "Neck Opening",
-                    values: {
-                        XS: 7.09,
-                        S: 7.09,
-                        M: 7.09,
-                        L: 7.09,
-                        XL: 7.09,
-                        XXL: 7.09,
-                    },
-                },
-                {
-                    key: "front_panel_width_top",
-                    label: "Front Panel Width Top",
-                    values: {
-                        XS: 5.51,
-                        S: 5.71,
-                        M: 5.91,
-                        L: 6.1,
-                        XL: 6.3,
-                        XXL: 6.5,
-                    },
-                },
-            ],
+{ key: "neck_width", label: "Neck Width", values: { XS: 7.09, S: 7.09, M: 7.09, L: 7.09, XL: 7.09, XXL: 7.09 } },
+{ key: "shoulder_length", label: "Shoulder Length", values: { XS: 5.51, S: 5.71, M: 5.91, L: 6.11, XL: 6.31, XXL: 6.51 } },
+{ key: "chest_width", label: "Chest Width", values: { XS: 17.72, S: 18.90, M: 20.08, L: 21.26, XL: 22.44, XXL: 23.62 } },
+{ key: "body_length", label: "Body Length", values: { XS: 20.59, S: 26.38, M: 27.17, L: 27.95, XL: 28.74, XXL: 29.53 } },
+{ key: "armhole_depth", label: "Armhole Depth", values: { XS: 11.81, S: 12.40, M: 12.99, L: 13.58, XL: 14.17, XXL: 14.76 } },
+{ key: "bottom_width", label: "Bottom Width", values: { XS: 17.72, S: 18.90, M: 20.08, L: 21.26, XL: 22.44, XXL: 23.62 } },
+{ key: "sleeve_length", label: "Sleeve Length", values: { XS: 11.81, S: 12.60, M: 13.39, L: 14.17, XL: 14.96, XXL: 15.75 } },
+{ key: "front_neck_drop", label: "Neck Rib Length", values: { XS: 0.79, S: 0.79, M: 0.79, L: 0.79, XL: 0.79, XXL: 0.79 } },
+{ key: "cuff_width", label: "Cuff Width", values: { XS: 7.09, S: 7.28, M: 7.48, L: 7.68, XL: 7.87, XXL: 8.07 } },
+],
         },
 
         // UPDATED — converted from the latest "Men's Hoodie" spec
@@ -792,7 +693,7 @@
     // V-Neck Regular — standard measurements
     MEASUREMENT_SETS.vneck_regular = {
         label: "V-Neck Regular",
-        image: "/images/vneck-measurement-techpeck.jpeg",
+        image: "/images/vneck-measurement-techpeck.png",
         rows: [
             { key: "shoulder_width",       label: "  Shoulder Width",       values: { XS: 16.54, S: 17.32, M: 18.11, L: 18.90, XL: 19.69, XXL: 20.47 } },
             { key: "shoulder_length",      label: "  Shoulder Length",      values: { XS: 4.13,  S: 4.33,  M: 4.53,  L: 4.72,  XL: 4.92,  XXL: 5.12  } },
@@ -863,12 +764,12 @@
         label: "Drop Shoulder Raglan",
         image: "/images/dropshoulder-raglan-measurement-techpeck.jpeg",
         rows: [
-            { key: "raglan_seam_length", label: "(A) Raglan Seam Length",       values: { XS: 0.00, S: 12.99, M: 13.58, L: 14.17, XL: 14.76, XXL: 15.35 } },
-            { key: "sleeve_length",      label: "(B) Sleeve Length",            values: { XS: 0.00, S: 9.45,  M: 9.84,  L: 10.24, XL: 10.63, XXL: 11.02 } },
-            { key: "half_chest",         label: "(C) Half Chest",               values: { XS: 0.00, S: 22.05, M: 22.83, L: 23.62, XL: 24.41, XXL: 25.20 } },
-            { key: "body_length",        label: "(D) Body Length (HPS to Bottom)", values: { XS: 0.00, S: 27.56, M: 28.35, L: 29.13, XL: 29.92, XXL: 30.71 } },
-            { key: "neck_opening",       label: "(E) Neck Opening",             values: { XS: 0.00, S: 6.50,  M: 6.69,  L: 6.89,  XL: 7.09,  XXL: 7.28  } },
-            { key: "sleeve_opening",     label: "(F) Sleeve Opening",           values: { XS: 0.00, S: 7.09,  M: 7.28,  L: 7.48,  XL: 7.68,  XXL: 7.87  } },
+            { key: "raglan_seam_length", label: "Raglan Seam Length",       values: { XS: 0.00, S: 12.99, M: 13.58, L: 14.17, XL: 14.76, XXL: 15.35 } },
+            { key: "sleeve_length",      label: "Sleeve Length",            values: { XS: 0.00, S: 9.45,  M: 9.84,  L: 10.24, XL: 10.63, XXL: 11.02 } },
+            { key: "half_chest",         label: "Half Chest",               values: { XS: 0.00, S: 22.05, M: 22.83, L: 23.62, XL: 24.41, XXL: 25.20 } },
+            { key: "body_length",        label: "Body Length (HPS to Bottom)", values: { XS: 0.00, S: 27.56, M: 28.35, L: 29.13, XL: 29.92, XXL: 30.71 } },
+            { key: "neck_opening",       label: "Neck Opening",             values: { XS: 0.00, S: 6.50,  M: 6.69,  L: 6.89,  XL: 7.09,  XXL: 7.28  } },
+            { key: "sleeve_opening",     label: "Sleeve Opening",           values: { XS: 0.00, S: 7.09,  M: 7.28,  L: 7.48,  XL: 7.68,  XXL: 7.87  } },
         ],
     };
 
@@ -878,7 +779,7 @@
 
     MEASUREMENT_SETS.longsleeve_oversized = {
         label: "Long Sleeve Oversized",
-        image: "/images/longsleeve-oversized-measurement.jpg",
+        image: "/images/longsleeve-oversized-measurement.png",
 rows: [
 { key: "shoulder_width", label: "Shoulder Width", values: { XS: 0.00, S: 21.26, M: 22.05, L: 22.83, XL: 23.62, XXL: 24.41 } },
 { key: "sleeve_length", label: "Sleeve Length", values: { XS: 0.00, S: 22.44, M: 22.83, L: 23.23, XL: 23.62, XXL: 24.02 } },
@@ -928,11 +829,11 @@ rows: [
         label: "Sweatshirt Oversized",
         image: "/images/Sweatshirt-oversized-measurements.jpg",
         rows: [
-            { key: "chest_width",   label: "(A) Chest (1\" below armhole)", values: { XS: 0.00, S: 24.41, M: 25.20, L: 25.98, XL: 26.77, XXL: 27.56 } },
-            { key: "total_length",  label: "(B) Body Length (HPS)",          values: { XS: 0.00, S: 28.35, M: 29.13, L: 29.92, XL: 30.71, XXL: 31.50 } },
-            { key: "shoulder_width",label: "(C) Shoulder Width (Raglan)",    values: { XS: 0.00, S: 0.00,  M: 0.00,  L: 0.00,  XL: 0.00,  XXL: 0.00  } },
-            { key: "sleeve_length", label: "(D) Sleeve Length (From neck)",  values: { XS: 0.00, S: 31.89, M: 32.68, L: 33.46, XL: 34.25, XXL: 35.04 } },
-            { key: "bottom_width",  label: "(E) Hem Width (Relaxed)",        values: { XS: 0.00, S: 20.47, M: 21.26, L: 22.05, XL: 22.83, XXL: 23.62 } },
+            { key: "chest_width",   label: "Chest (1\" below armhole)", values: { XS: 0.00, S: 24.41, M: 25.20, L: 25.98, XL: 26.77, XXL: 27.56 } },
+            { key: "total_length",  label: "Body Length (HPS)",          values: { XS: 0.00, S: 28.35, M: 29.13, L: 29.92, XL: 30.71, XXL: 31.50 } },
+            { key: "shoulder_width",label: "Shoulder Width (Raglan)",    values: { XS: 0.00, S: 0.00,  M: 0.00,  L: 0.00,  XL: 0.00,  XXL: 0.00  } },
+            { key: "sleeve_length", label: "Sleeve Length (From neck)",  values: { XS: 0.00, S: 31.89, M: 32.68, L: 33.46, XL: 34.25, XXL: 35.04 } },
+            { key: "bottom_width",  label: "Hem Width (Relaxed)",        values: { XS: 0.00, S: 20.47, M: 21.26, L: 22.05, XL: 22.83, XXL: 23.62 } },
         ],
     };
 
