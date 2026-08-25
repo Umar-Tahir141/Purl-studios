@@ -193,7 +193,7 @@ window.TPStep7 = (function () {
         {
             key: 'double_hem_finish',
             name: 'Double Needle Hem',
-            img: '/images/single-hem.png',
+            img: '/images/double-hem.png',
             group: 'special',
             usedFor: ['V Neck'],
             desc: 'Durable hem with double needle stitching.'
@@ -615,7 +615,7 @@ window.TPStep7 = (function () {
         vneck_oversized: {
             label: 'V-Neck Oversized',
             category: 'topwear',
-            chart: '/images/vneck-oversized-chart.png',
+            chart: '/images/vneck-oversized-con.png',
             points: [
     { id: 'A', label: 'Back Neck Drop' },
     { id: 'B', label: 'V-Neck Rib' },

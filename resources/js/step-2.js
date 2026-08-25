@@ -811,7 +811,7 @@
     // V-Neck Oversized — same labels / image, larger sizes (+~2 in on widths, +~1.5 in on lengths)
     MEASUREMENT_SETS.vneck_oversized = {
         label: "V-Neck Oversized",
-        image: "/images/vneck-measurement-techpeck.jpeg",
+        image: "/images/vneck-measurement-techpeckO.png",
         rows: [
             { key: "shoulder_width",       label: "  Shoulder Width",       values: { XS: 18.50, S: 19.29, M: 20.08, L: 20.87, XL: 21.65, XXL: 22.44 } },
             { key: "shoulder_length",      label: "  Shoulder Length",      values: { XS: 4.72,  S: 5.12,  M: 5.31,  L: 5.51,  XL: 5.71,  XXL: 5.91  } },

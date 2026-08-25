@@ -132,7 +132,7 @@
                 key: 'vneck_oversized',
                 name: 'Oversized',
                 // TODO: swap in the real oversized v-neck photo once available
-                frontImg: '/images/vneck-front-techpeck.png',
+                frontImg: '/images/vneck-front-techpeckO.png',
                 backImg: '/images/vneck-back-techpeck.png'
             },
             {
