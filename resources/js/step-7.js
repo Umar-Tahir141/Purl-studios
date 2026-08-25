@@ -3,66 +3,27 @@
  * ─────────────────────────────────────────────────────────
  * Tech Pack Builder — Construction step
  *
- * Exposes a single global module: window.TPStep7
- * Loaded via @vite(['resources/js/step-7.js']) in techpeck.blade.php.
- *
- * NOTE ON NUMBERING: this module is called TPStep7 to avoid renaming
- * any of the existing TPStep1..TPStep6 modules. WHERE this step
- * visually appears in the builder (currently 4th, right after Trims)
- * is controlled entirely by include order in techpeck.blade.php and
- * state.tabIds/tabNames in techpeck.js.
+ * Exposes window.TPStep7. See original header comments for the
+ * numbering rationale (unchanged) — this revision extends the
+ * existing annotation/stitch-picker system, it does not replace it.
  *
  * ─────────────────────────────────────────────────────────
  * WHAT CHANGED (this revision)
  * ─────────────────────────────────────────────────────────
- * 1. Pins → static chart images (previous revision).
- * 2. NOW: charts + point labels are keyed by VARIANT, not just
- *    product type — same system step-2.js already uses for
- *    MEASUREMENT_SETS (regularfit / boxyfit / raglonfit / polofit /
- *    polo_oversized / polo_raglan / hoodiefit / zipHoodie / etc).
- *    "Regular", "Oversized" and "Raglan" versions of the same product
- *    type now get their own chart image AND their own construction
- *    point labels (a raglan T-shirt has a raglan seam instead of a
- *    shoulder seam, for example).
- *
- * Variant detection uses the exact same mechanism as step-2.js:
- * techpeck.js stamps the PRODUCT_VARIANTS key onto
- * #tp-product-variant as `data-variant-key` the moment a product is
- * selected. detectVariantKey() below reads that first; if it's not
- * present yet (older/unstamped data) it falls back to fuzzy text/
- * image matching, same fallback style as step-2.js.
- *
- * `state.productType` (set via TPStep7.setProductType(), called from
- * techpeck.js on intake submit — unchanged contract) is kept
- * separately and ONLY used to sort the stitch-picker's "Recommended"
- * badge (stitches whose `usedFor` array includes that product type
- * label) — it no longer drives the chart image or point labels.
- *
- * WHAT THIS STEP DOES
- * ────────────────────
- * Left side  → the static construction chart image for the current
- *              variant (labels already drawn on the image).
- * Right side → an "Annotation" list — each row shows the label +
- *              whichever stitch the user has assigned, or a
- *              "Tap to select" placeholder if nothing is picked yet.
- * Clicking a right-side row → opens a popup with the full stitch
- * catalog (image + name) for that variant's category (Topwear /
- * Bottomwear). Clicking a stitch card assigns it to that point and
- * closes the popup.
- *
- * Called from techpeck.js:
- *   - TPStep7.init()             → whenever this tab becomes active
- *                                   (this is also where variant
- *                                   detection now happens, same as
- *                                   step-2.js's init())
- *   - TPStep7.setProductType()   → right after the intake form is
- *                                   submitted; only feeds the
- *                                   "Recommended" stitch sort now
- *   - TPStep7.setProductImage()  → kept for backward compatibility,
- *                                   no-op (see note on the function)
- *   - TPStep7.getData()          → when saving the tech pack
- *
- * Markup lives in: resources/views/techpeck-partials/step-7.blade.php
+ * 1. Collar Style + Hood Attachment sections added to the existing
+ *    stitch-picker modal (Special Construction area), topwear-only,
+ *    shown on neckline-type annotations only (see isNeckAnnotation).
+ * 2. Special construction items (Binding Tape, Raglan Seam,
+ *    Waistband/Rib, Cuff/Wristband, Kangaroo Stitch) now declare
+ *    optional `showAt(point)` / `showFor(ctx)` predicates so they
+ *    only appear on the annotation(s) they actually belong to.
+ *    Items WITHOUT these predicates behave exactly as before
+ *    (shown at every annotation for the category) — nothing about
+ *    existing bottomwear behavior changed.
+ * 3. Per-point assignments changed from a single stitch key to
+ *    { stitch, special, collar, hood } so a general stitch/seam
+ *    style and a special construction item (± collar/hood) can
+ *    coexist in the same annotation box, each with its own X/remove.
  * ─────────────────────────────────────────────────────────
  */
 
@@ -70,12 +31,10 @@ window.TPStep7 = (function () {
 
     /* ═══════════════════════════════════════════════════════
        STITCH CATALOG
-       Every image below lives in /images/<name>.png — filenames
-       match exactly what design provided.
        ═══════════════════════════════════════════════════════ */
 
     const TOPWEAR_STITCHES = [
-        // ── General stitching (relevant everywhere on a topwear garment) ──
+        // ── General stitching (unchanged) ──
         {
             key: 'single_needle_topstitch',
             name: 'Single-Needle Top Stitch',
@@ -131,16 +90,26 @@ window.TPStep7 = (function () {
             name: 'Raglan Seam',
             img: '/images/raglan-seam.png',
             group: 'special',
-            usedFor: ['T-Shirt', 'Longsleeve shirt', 'Sweatshirt'],
-            desc: 'Seam runs from neckline to underarm in one piece — ease and style.'
+            desc: 'Seam runs from neckline to underarm in one piece — ease and style.',
+            // Only for raglan-variant products, and only at the Raglan Seam annotation.
+            showAt: (point) => /raglan seam/i.test(point.label),
+            showFor: (ctx) => isRaglanVariant(ctx.variantKey)
         },
         {
-            key: 'binding_tape',
-            name: 'Binding Tape',
+            key: 'binding_tape_shoulder',
+            name: 'Binding Tape (Shoulder Seam)',
             img: '/images/binding-tape.png',
             group: 'special',
-            usedFor: ['T-Shirt', 'V Neck', 'Tank top'],
-            desc: 'Used to finish the neckline for durability and a clean appearance.'
+            desc: 'Stabilizing tape bound into the shoulder seam to prevent stretching.',
+            showAt: (point) => point.label.trim().toLowerCase() === 'shoulder seam'
+        },
+        {
+            key: 'binding_tape_neck',
+            name: 'Binding Tape (Neckline)',
+            img: '/images/binding-tape.png',
+            group: 'special',
+            desc: 'Tape binds the raw neckline edge for durability and a clean finish.',
+            showAt: (point) => point.label.trim().toLowerCase() === 'back neck drop'
         },
         {
             key: 'shoulder_taping',
@@ -149,38 +118,35 @@ window.TPStep7 = (function () {
             group: 'special',
             usedFor: ['T-Shirt', 'Hoodie', 'Sweatshirt', 'Zip hoodie'],
             desc: 'Taping on the shoulder seam prevents stretching and keeps shape.'
+            // No showAt/showFor — unchanged legacy behavior (shown everywhere).
         },
         {
             key: 'rib_waistband_attachment',
             name: 'Waistband / Rib Attachment',
             img: '/images/rib-binding.png',
             group: 'special',
-            usedFor: ['Hoodie', 'Sweatshirt', 'Zip hoodie'],
-            desc: 'Rib binding attached at the hem — used as a hoodie waistband for elasticity.'
+            desc: 'Rib binding attached at the hem — used as a hoodie waistband for elasticity.',
+            // Hoodies only, and only at the Bottom Hem / Bottom Band annotation.
+            showAt: (point) => /bottom (hem|band)/i.test(point.label),
+            showFor: (ctx) => isHoodieVariant(ctx.variantKey)
         },
         {
             key: 'cuff_attachment',
             name: 'Cuff Attachment',
             img: '/images/cuff-attachment.png',
             group: 'special',
-            usedFor: ['Hoodie', 'Sweatshirt', 'Zip hoodie'],
-            desc: 'Elastic rib cuff attached to the sleeve opening for a snug, comfortable fit.'
+            desc: 'Elastic rib cuff attached to the sleeve opening for a snug, comfortable fit.',
+            showAt: (point) => /sleeve (hem|cuff)/i.test(point.label),
+            showFor: (ctx) => isHoodieVariant(ctx.variantKey) || (ctx.variantKey || '').startsWith('sweatshirt')
         },
         {
             key: 'kangaroo_pocket',
-            name: 'Kangaroo Pocket Stitch',
+            name: 'Kangaroo Stitch',
             img: '/images/kangroo-pocket-stitch.png',
             group: 'special',
-            usedFor: ['Hoodie', 'Zip hoodie'],
-            desc: 'Pocket edges are top stitched and bartacked for strength and durability.'
-        },
-        {
-            key: 'hood_attachment',
-            name: 'Hood Attachment',
-            img: '/images/hood-attachment.png',
-            group: 'special',
-            usedFor: ['Hoodie', 'Zip hoodie'],
-            desc: 'Hood joined with cover stitch for strength.'
+            desc: 'Pocket edges are top stitched and bartacked for strength and durability.',
+            showAt: (point) => /bottom (hem|band)/i.test(point.label),
+            showFor: (ctx) => isHoodieVariant(ctx.variantKey)
         },
         {
             key: 'single_hem_finish',
@@ -211,152 +177,77 @@ window.TPStep7 = (function () {
             name: 'Wristband Rib',
             img: '/images/wristband-rib.png',
             group: 'special',
-            usedFor: ['Hoodie', 'Sweatshirt', 'Zip hoodie'],
-            desc: 'Rib attached at the sleeve end with stretch for comfort and fit.'
-        },
-        //  {
-        //     key: 'side_pocket',
-        //     name: 'Side Pocket',
-        //     img: '/images/side-pocket.png',
-        //     group: 'special',
-        //     usedFor: ['Sweatpants', 'Sweatshorts', 'Joggers'],
-        //     desc: 'Regular side pocket with clean finish.'
-        // },
-        // {
-        //     key: 'zipper_pocket',
-        //     name: 'Zipper Pocket',
-        //     img: '/images/zipper-pocket.png',
-        //     group: 'special',
-        //     usedFor: ['Sweatpants', 'Sweatshorts', 'Joggers'],
-        //     desc: 'Zipper pocket for a secure and convenient storage solution.'
-        // },
-        // {
-        //     key: 'cargo_pocket',
-        //     name: 'Cargo Pocket',
-        //     img: '/images/cargo-pocket.png',
-        //     group: 'special',
-        //     usedFor: ['Sweatpants', 'Sweatshorts', 'Joggers'],
-        //     desc: 'Cargo pocket with a flap and a stitch.'
-        // },
-        // {
-        //     key: 'back_pocket',
-        //     name: 'Back Pocket',
-        //     img: '/images/back-pocket.png',
-        //     group: 'special',
-        //     usedFor: ['Sweatpants', 'Sweatshorts', 'Joggers'],
-        //     desc: 'Patch pocket on back with topstitch.'
-        // }
+            desc: 'Rib attached at the sleeve end with stretch for comfort and fit.',
+            showAt: (point) => /sleeve (hem|cuff)/i.test(point.label),
+            showFor: (ctx) => isHoodieVariant(ctx.variantKey) || (ctx.variantKey || '').startsWith('sweatshirt')
+        }
+        // NOTE: 'hood_attachment' moved out of this catalog — it now lives
+        // in HOOD_ATTACHMENT_OPTIONS below, rendered as its own dedicated
+        // section (same treatment as Collar Style), since it's gated by
+        // product type (Hoodie/Zip hoodie) rather than being a general
+        // pickable stitch.
     ];
 
     const BOTTOMWEAR_STITCHES = [
-        // ── General stitching ──
+        // ── Unchanged — bottomwear keeps showing at every annotation ──
         {
-            key: 'plain_seam',
-            name: 'Plain Seam',
-            img: '/images/plain-seam.png',
-            group: 'general',
-            code: '301',
-            desc: 'Standard seam for general construction.'
+            key: 'plain_seam', name: 'Plain Seam', img: '/images/plain-seam.png',
+            group: 'general', code: '301', desc: 'Standard seam for general construction.'
         },
         {
-            key: 'overlock_seam',
-            name: 'Overlock Seam',
-            img: '/images/overlockseam.png',
-            group: 'general',
-            code: '504/514',
-            desc: 'Overlock for durability and a clean finish.'
+            key: 'overlock_seam', name: 'Overlock Seam', img: '/images/overlockseam.png',
+            group: 'general', code: '504/514', desc: 'Overlock for durability and a clean finish.'
         },
         {
-            key: 'flatlock_seam_b',
-            name: 'Flatlock Seam',
-            img: '/images/flatlock-seam.png',
-            group: 'general',
-            code: '514',
-            desc: 'Flat, strong and comfortable seam.'
+            key: 'flatlock_seam_b', name: 'Flatlock Seam', img: '/images/flatlock-seam.png',
+            group: 'general', code: '514', desc: 'Flat, strong and comfortable seam.'
         },
         {
-            key: 'french_seam',
-            name: 'French Seam',
-            img: '/images/french-seam.png',
-            group: 'general',
-            desc: 'Enclosed seam for a premium finish.'
+            key: 'french_seam', name: 'French Seam', img: '/images/french-seam.png',
+            group: 'general', desc: 'Enclosed seam for a premium finish.'
         },
         {
-            key: 'bound_seam',
-            name: 'Bound Seam',
-            img: '/images/bound-seam.png',
-            group: 'general',
-            desc: 'Bound edge for a clean and durable inside finish.'
+            key: 'bound_seam', name: 'Bound Seam', img: '/images/bound-seam.png',
+            group: 'general', desc: 'Bound edge for a clean and durable inside finish.'
         },
         {
-            key: 'felled_seam',
-            name: 'Felled Seam',
-            img: '/images/felled-seam.png',
-            group: 'general',
-            desc: 'Strong seam with an enclosed raw edge.'
+            key: 'felled_seam', name: 'Felled Seam', img: '/images/felled-seam.png',
+            group: 'general', desc: 'Strong seam with an enclosed raw edge.'
         },
         {
-            key: 'single_needle_hem',
-            name: 'Single Needle Hem',
-            img: '/images/single-needle-hem.png',
-            group: 'general',
-            desc: 'Clean hem with single needle stitching.'
+            key: 'single_needle_hem', name: 'Single Needle Hem', img: '/images/single-needle-hem.png',
+            group: 'general', desc: 'Clean hem with single needle stitching.'
         },
         {
-            key: 'double_needle_hem',
-            name: 'Double Needle Hem',
-            img: '/images/double-needle-hem.png',
-            group: 'general',
-            code: '602',
-            desc: 'Durable hem with double needle stitching.'
+            key: 'double_needle_hem', name: 'Double Needle Hem', img: '/images/double-needle-hem.png',
+            group: 'general', code: '602', desc: 'Durable hem with double needle stitching.'
         },
         {
-            key: 'cover_stitch_hem',
-            name: 'Cover Stitch Hem',
-            img: '/images/cover-stich-hem.png',
-            group: 'general',
-            code: '605',
-            desc: 'Professional finish with cover stitching.'
+            key: 'cover_stitch_hem', name: 'Cover Stitch Hem', img: '/images/cover-stich-hem.png',
+            group: 'general', code: '605', desc: 'Professional finish with cover stitching.'
         },
         {
-            key: 'rib_hem',
-            name: 'Rib Hem',
-            img: '/images/wristband-rib.png',
-            group: 'general',
-            desc: 'Rib attached at the hem for a better fit — used as a jogger/sweatpant waistband or ankle cuff.'
+            key: 'rib_hem', name: 'Rib Hem', img: '/images/wristband-rib.png',
+            group: 'general', desc: 'Rib attached at the hem for a better fit — used as a jogger/sweatpant waistband or ankle cuff.'
         },
-
-        // ── Pockets / special ──
         {
-            key: 'side_pocket',
-            name: 'Side Pocket',
-            img: '/images/side-pocket.png',
-            group: 'special',
-            usedFor: ['Sweat pants', 'Joggers', 'Sweat shorts'],
+            key: 'side_pocket', name: 'Side Pocket', img: '/images/side-pocket.png',
+            group: 'special', usedFor: ['Sweat pants', 'Joggers', 'Sweat shorts'],
             desc: 'Regular side pocket with clean finish.'
         },
         {
-            key: 'back_pocket',
-            name: 'Back Pocket',
-            img: '/images/back-pocket.png',
-            group: 'special',
-            usedFor: ['Sweat pants', 'Joggers'],
+            key: 'back_pocket', name: 'Back Pocket', img: '/images/back-pocket.png',
+            group: 'special', usedFor: ['Sweat pants', 'Joggers'],
             desc: 'Patch pocket on the back with top stitch.'
         },
         {
-            key: 'zipper_pocket',
-            name: 'Zipper Pocket',
-            img: '/images/zipper-pocket.png',
-            group: 'special',
-            usedFor: ['Sweat pants', 'Joggers'],
+            key: 'zipper_pocket', name: 'Zipper Pocket', img: '/images/zipper-pocket.png',
+            group: 'special', usedFor: ['Sweat pants', 'Joggers'],
             desc: 'Zipper pocket for secure storage.'
         },
         {
-            key: 'cargo_pocket',
-            name: 'Cargo Pocket',
-            img: '/images/cargo-pocket.png',
-            group: 'special',
-            usedFor: ['Sweat pants', 'Joggers'],
+            key: 'cargo_pocket', name: 'Cargo Pocket', img: '/images/cargo-pocket.png',
+            group: 'special', usedFor: ['Sweat pants', 'Joggers'],
             desc: 'Cargo pocket with flap and stitch.'
         }
     ];
@@ -367,301 +258,290 @@ window.TPStep7 = (function () {
     };
 
     /* ═══════════════════════════════════════════════════════
-       CONSTRUCTION DATA — keyed by VARIANT, exactly matching the
-       keys used in step-2.js's MEASUREMENT_SETS (regularfit,
-       boxyfit, raglonfit, polofit, polo_oversized, polo_raglan,
-       hoodiefit, zipHoodie, etc). Each entry has:
-         - label     : display name (for reference only)
-         - category  : 'topwear' | 'bottomwear' — picks the stitch catalog
-         - chart     : PLACEHOLDER path to the pre-made construction
-                       chart image for this exact variant. Replace
-                       with your real files — put them in
-                       /public/images/construction-charts/ (or wherever
-                       you like) and just update the path string.
-         - points    : [{id, label}] — right-hand annotation list AND
-                       stitch-modal title for this variant. Labels are
-                       written per-variant so a Raglan garment shows
-                       "Raglan seam" instead of "Shoulder seam", etc.
+       COLLAR STYLES — topwear only. Placeholder images live under
+       /public/images/collars/ — drop in a real file with the SAME
+       filename shown below and it replaces the placeholder
+       automatically (onerror hides it gracefully until then).
+       ═══════════════════════════════════════════════════════ */
+
+    const COLLAR_STYLES = [
+        { id: 'crew_neck', name: 'Crew Neck', img: '/images/collar-crew-neck.jpg',
+          desc: 'Round, close-fitting neckline finished with rib knit — the classic T-shirt collar.' },
+        { id: 'v_neck', name: 'V-Neck', img: '/images/collar-v-neck.jpg',
+          desc: 'V-shaped neckline that elongates the chest line; a versatile alternative to crew neck.' },
+        { id: 'polo_collar', name: 'Polo Collar', img: '/images/collar-polo.jpg',
+          desc: 'Folded knit collar with a short button placket — signature of the polo shirt.' },
+        { id: 'ribbed_collar', name: 'Ribbed Collar', img: '/images/collar-ribbed.jpg',
+          desc: 'Stretch rib-knit collar that holds its shape and recovers well over repeated wear.' },
+        { id: 'mock_neck', name: 'Mock Neck', img: '/images/collar-mock-neck.jpg',
+          desc: 'Short, unfolded standing collar that sits close to the neck without turning over.' },
+        { id: 'turtleneck', name: 'Turtleneck', img: '/images/collar-turtleneck.jpg',
+          desc: 'Tall, folded-over collar that covers the neck for warmth and a sleek silhouette.' },
+        { id: 'mandarin_collar', name: 'Mandarin Collar', img: '/images/collar-mandarin.jpg',
+          desc: 'Short standing collar with no fold, giving a clean, contemporary finish.' },
+        { id: 'henley_collar', name: 'Henley Collar', img: '/images/collar-henley.jpg',
+          desc: 'Round placket neckline with a short button closure — casual, sporty look.' },
+        { id: 'spread_collar', name: 'Spread Collar', img: '/images/collar-spread.jpg',
+          desc: 'Shirt collar with points spread wide apart, suited to wider tie knots and a formal look.' },
+        { id: 'point_collar', name: 'Deep V-Neck Collar', img: '/images/collar-deepvneck.jpg',
+          desc: 'Traditional shirt collar with narrow, straight points — neat and versatile.' },
+        { id: 'button_down_collar', name: 'Button-Down Collar', img: '/images/collar-button-down.jpg',
+          desc: 'Collar points fasten to the shirt body with small buttons for a neat, casual look.' },
+        { id: 'cuban_collar', name: 'Cuban Collar', img: '/images/collar-cuban.jpg',
+          desc: 'Open, relaxed camp-style collar that lies flat against the shoulders.' },
+        { id: 'camp_collar', name: 'Camp Collar', img: '/images/collar-camp.jpg',
+          desc: 'Open, unstructured collar with a notch, worn unbuttoned at the top — resort style.' },
+        { id: 'peter_pan_collar', name: 'Peter Pan Collar', img: '/images/collar-peter-pan.jpg',
+          desc: 'Small, rounded flat collar with a soft, youthful silhouette.' },
+        { id: 'shawl_collar', name: 'Shawl Collar', img: '/images/collar-shawl.jpg',
+          desc: 'Rounded collar that folds back continuously into the front — common on cardigans and jackets.' }
+    ];
+
+    /* ═══════════════════════════════════════════════════════
+       HOOD ATTACHMENT — hoodie / zip hoodie only.
+       Same placeholder-swap convention as collars.
+       ═══════════════════════════════════════════════════════ */
+
+    const HOOD_ATTACHMENT_OPTIONS = [
+        {
+            key: 'hood_attachment',
+            name: 'Hood Attachment',
+            img: '/images/hood-attachment.png',
+            desc: 'Hood joined to the body with cover stitch for strength — hoodie / zip hoodie only.'
+        }
+    ];
+
+    /* ═══════════════════════════════════════════════════════
+       CONSTRUCTION DATA — unchanged from the existing file.
+       (kept in full so this file is a drop-in replacement)
        ═══════════════════════════════════════════════════════ */
 
     const CONSTRUCTION_DATA = {
-
-        // ── T-Shirt family ──────────────────────────────────
         regularfit: {
-            label: 'Regular Fit',
-            category: 'topwear',
-            chart: '/images/T-regularfit-chart.png',
+            label: 'Regular Fit', category: 'topwear', chart: '/images/T-regularfit-chart.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Front Neck Drop (or Neck Rib)' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Armhole Seam' },
-    { id: 'E', label: 'Sleeve Hem' },
-    { id: 'F', label: 'Bottom Hem' },
-    { id: 'G', label: 'Side Seam' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Front Neck Drop (or Neck Rib)' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Armhole Seam' },
+                { id: 'E', label: 'Sleeve Hem' },
+                { id: 'F', label: 'Bottom Hem' },
+                { id: 'G', label: 'Side Seam' },
+            ],
         },
         boxyfit: {
-            label: 'Boxy / Oversized Fit',
-            category: 'topwear',
-            chart: '/images/boxyfit-construction.jpeg',
+            label: 'Boxy / Oversized Fit', category: 'topwear', chart: '/images/boxyfit-construction.jpeg',
             points: [
-    { id: 'A', label: 'Neck Rib' },
-    { id: 'B', label: 'Front Neck Drop' },
-    { id: 'C', label: 'Raglan Sleeve Panel' },
-    { id: 'D', label: 'Raglan Seam' },
-    { id: 'E', label: 'Side Seam' },
-    { id: 'F', label: 'Sleeve Hem' },
-    { id: 'G', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Neck Rib' },
+                { id: 'B', label: 'Front Neck Drop' },
+                { id: 'C', label: 'Raglan Sleeve Panel' },
+                { id: 'D', label: 'Raglan Seam' },
+                { id: 'E', label: 'Side Seam' },
+                { id: 'F', label: 'Sleeve Hem' },
+                { id: 'G', label: 'Bottom Hem' },
+            ],
         },
         raglonfit: {
-            label: 'Raglan Fit',
-            category: 'topwear',
-            chart: '/images/T-raglanfit-chart.png',
+            label: 'Raglan Fit', category: 'topwear', chart: '/images/T-raglanfit-chart.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Front Neck Drop (or Neck Rib)' },
-    { id: 'C', label: 'Raglan Sleeve Panel' },
-    { id: 'D', label: 'Raglan Seam' },
-    { id: 'E', label: 'Sleeve Hem' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Front Neck Drop (or Neck Rib)' },
+                { id: 'C', label: 'Raglan Sleeve Panel' },
+                { id: 'D', label: 'Raglan Seam' },
+                { id: 'E', label: 'Sleeve Hem' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Bottom Hem' },
+            ],
         },
-
-        // ── Polo family ──────────────────────────────────────
         polofit: {
-            label: 'Polo Regular',
-            category: 'topwear',
-            chart: '/images/polo-regular-con.png',
+            label: 'Polo Regular', category: 'topwear', chart: '/images/polo-regular-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Collar' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Front Placket' },
-    { id: 'E', label: 'Sleeve Cuff (Sleeve Hem)' },
-    { id: 'F', label: 'Armhole Seam' },
-    { id: 'G', label: 'Side Seam' },
-    { id: 'H', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Collar' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Front Placket' },
+                { id: 'E', label: 'Sleeve Cuff (Sleeve Hem)' },
+                { id: 'F', label: 'Armhole Seam' },
+                { id: 'G', label: 'Side Seam' },
+                { id: 'H', label: 'Bottom Hem' },
+            ],
         },
         polo_oversized: {
-            label: 'Polo Oversized',
-            category: 'topwear',
-            chart: '/images/polo-oversize-con.png',
+            label: 'Polo Oversized', category: 'topwear', chart: '/images/polo-oversize-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Collar' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Front Placket' },
-    { id: 'E', label: 'Armhole Seam (Drop Shoulder Seam)' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Sleeve Hem' },
-    { id: 'H', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Collar' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Front Placket' },
+                { id: 'E', label: 'Armhole Seam (Drop Shoulder Seam)' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Sleeve Hem' },
+                { id: 'H', label: 'Bottom Hem' },
+            ],
         },
         polo_raglan: {
-            label: 'Polo Raglan',
-            category: 'topwear',
-            chart: '/images/polo-raglan-con.png',
+            label: 'Polo Raglan', category: 'topwear', chart: '/images/polo-raglan-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Collar' },
-    { id: 'C', label: 'Raglan Sleeve Panel' },
-    { id: 'D', label: 'Raglan Seam' },
-    { id: 'E', label: 'Front Placket' },
-    { id: 'F', label: 'Sleeve Hem' },
-    { id: 'G', label: 'Side Seam' },
-    { id: 'H', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Collar' },
+                { id: 'C', label: 'Raglan Sleeve Panel' },
+                { id: 'D', label: 'Raglan Seam' },
+                { id: 'E', label: 'Front Placket' },
+                { id: 'F', label: 'Sleeve Hem' },
+                { id: 'G', label: 'Side Seam' },
+                { id: 'H', label: 'Bottom Hem' },
+            ],
         },
-
-        // ── Long Sleeve ──────────────────────────────────────
         longseleevefit: {
-            label: 'Long Sleeve Regular',
-            category: 'topwear',
-            chart: '/images/long-sleeve-con.png',
+            label: 'Long Sleeve Regular', category: 'topwear', chart: '/images/long-sleeve-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop (Center Back Neck)' },
-    { id: 'B', label: 'Front Neck Drop' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Armhole Seam' },
-    { id: 'E', label: 'Sleeve Hem' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Underarm Seam' },
-    { id: 'H', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop (Center Back Neck)' },
+                { id: 'B', label: 'Front Neck Drop' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Armhole Seam' },
+                { id: 'E', label: 'Sleeve Hem' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Underarm Seam' },
+                { id: 'H', label: 'Bottom Hem' },
+            ],
         },
         longsleeve_oversized: {
-            label: 'Long Sleeve Oversized',
-            category: 'topwear',
-            chart: '/images/longsleeve-oversized-construction.jpeg',
+            label: 'Long Sleeve Oversized', category: 'topwear', chart: '/images/longsleeve-oversized-construction.jpeg',
             points: [
-    { id: 'A', label: 'Neck Rib' },
-    { id: 'B', label: 'Front Neck Drop' },
-    { id: 'C', label: 'Raglan Seam' },
-    { id: 'D', label: 'Drop Shoulder Seam' },
-    { id: 'E', label: 'Side Seam' },
-    { id: 'F', label: 'Sleeve Cuff' },
-    { id: 'G', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Neck Rib' },
+                { id: 'B', label: 'Front Neck Drop' },
+                { id: 'C', label: 'Raglan Seam' },
+                { id: 'D', label: 'Drop Shoulder Seam' },
+                { id: 'E', label: 'Side Seam' },
+                { id: 'F', label: 'Sleeve Cuff' },
+                { id: 'G', label: 'Bottom Hem' },
+            ],
         },
         longsleeve_raglan: {
-            label: 'Long Sleeve Raglan',
-            category: 'topwear',
-            chart: '/images/longsleeve-vneck-construction.jpeg',
+            label: 'Long Sleeve Raglan', category: 'topwear', chart: '/images/longsleeve-vneck-construction.jpeg',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'V-Neck Rib' },
-    { id: 'C', label: 'Raglan Seam' },
-    { id: 'D', label: 'Raglan Sleeve Panel' },
-    { id: 'E', label: 'Side Seam' },
-    { id: 'F', label: 'Sleeve Cuff' },
-    { id: 'G', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'V-Neck Rib' },
+                { id: 'C', label: 'Raglan Seam' },
+                { id: 'D', label: 'Raglan Sleeve Panel' },
+                { id: 'E', label: 'Side Seam' },
+                { id: 'F', label: 'Sleeve Cuff' },
+                { id: 'G', label: 'Bottom Hem' },
+            ],
         },
-
-        // ── Hoodie / Zip Hoodie ──────────────────────────────
         hoodiefit: {
-            label: 'Hoodie',
-            category: 'topwear',
-            chart: '/images/hoodie-con.png',
+            label: 'Hoodie', category: 'topwear', chart: '/images/hoodie-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop (Center Back Neck)' },
-    { id: 'B', label: 'Front Neck Drop' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Armhole Seam' },
-    { id: 'E', label: 'Underarm Seam' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Sleeve Cuff' },
-    { id: 'H', label: 'Bottom Band (Bottom Hem)' },
-],
+                { id: 'A', label: 'Back Neck Drop (Center Back Neck)' },
+                { id: 'B', label: 'Front Neck Drop' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Armhole Seam' },
+                { id: 'E', label: 'Underarm Seam' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Sleeve Cuff' },
+                { id: 'H', label: 'Bottom Band (Bottom Hem)' },
+            ],
         },
         zipHoodie: {
-            label: 'Zip Hoodie',
-            category: 'topwear',
-            chart: '/images/zipper-hoodie-con.png',
+            label: 'Zip Hoodie', category: 'topwear', chart: '/images/zipper-hoodie-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Shoulder Seam' },
-    { id: 'C', label: 'Center Front Zipper' },
-    { id: 'D', label: 'Armhole Seam' },
-    { id: 'E', label: 'Sleeve Cuff' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Underarm Seam' },
-    { id: 'H', label: 'Bottom Band' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Shoulder Seam' },
+                { id: 'C', label: 'Center Front Zipper' },
+                { id: 'D', label: 'Armhole Seam' },
+                { id: 'E', label: 'Sleeve Cuff' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Underarm Seam' },
+                { id: 'H', label: 'Bottom Band' },
+            ],
         },
-
-        // ── Sweatshirt family ────────────────────────────────
         sweatshirt_regular: {
-            label: 'Sweatshirt Regular',
-            category: 'topwear',
-            chart: '/images/sweatshirt-regular-con.png',
-           points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Neck Rib' },
-    { id: 'C', label: 'Armhole Seam' },
-    { id: 'D', label: 'Side Seam' },
-    { id: 'E', label: 'Sleeve Cuff' },
-    { id: 'F', label: 'Bottom Band' },
-],
+            label: 'Sweatshirt Regular', category: 'topwear', chart: '/images/sweatshirt-regular-con.png',
+            points: [
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Neck Rib' },
+                { id: 'C', label: 'Armhole Seam' },
+                { id: 'D', label: 'Side Seam' },
+                { id: 'E', label: 'Sleeve Cuff' },
+                { id: 'F', label: 'Bottom Band' },
+            ],
         },
         sweatshirt_oversized: {
-            label: 'Sweatshirt Oversized',
-            category: 'topwear',
-            chart: '/images/sweatshirt-oversize-con.png',
+            label: 'Sweatshirt Oversized', category: 'topwear', chart: '/images/sweatshirt-oversize-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Neck Rib' },
-    { id: 'C', label: 'Drop Shoulder Seam' },
-    { id: 'D', label: 'Side Seam' },
-    { id: 'E', label: 'Sleeve Cuff' },
-    { id: 'F', label: 'Bottom Band (or Bottom Hem)' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Neck Rib' },
+                { id: 'C', label: 'Drop Shoulder Seam' },
+                { id: 'D', label: 'Side Seam' },
+                { id: 'E', label: 'Sleeve Cuff' },
+                { id: 'F', label: 'Bottom Band (or Bottom Hem)' },
+            ],
         },
         sweatshirt_raglan: {
-            label: 'Sweatshirt Raglan',
-            category: 'topwear',
-            chart: '/images/sweatshirt-raglan-con.png',
+            label: 'Sweatshirt Raglan', category: 'topwear', chart: '/images/sweatshirt-raglan-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Neck Rib' },
-    { id: 'C', label: 'Raglan Sleeve Panel' },
-    { id: 'D', label: 'Raglan Seam' },
-    { id: 'E', label: 'Sleeve Cuff' },
-    { id: 'F', label: 'Bottom Band' },
-    { id: 'G', label: 'Side Seam' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Neck Rib' },
+                { id: 'C', label: 'Raglan Sleeve Panel' },
+                { id: 'D', label: 'Raglan Seam' },
+                { id: 'E', label: 'Sleeve Cuff' },
+                { id: 'F', label: 'Bottom Band' },
+                { id: 'G', label: 'Side Seam' },
+            ],
         },
-
-        // ── V Neck family ────────────────────────────────────
         vneck_regular: {
-            label: 'V-Neck Regular',
-            category: 'topwear',
-            chart: '/images/vneck-regular-con.png',
-           points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'V-Neck Rib' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Armhole Seam' },
-    { id: 'E', label: 'Sleeve Hem' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Underarm Seam' },
-    { id: 'H', label: 'Bottom Hem' },
-],
+            label: 'V-Neck Regular', category: 'topwear', chart: '/images/vneck-regular-con.png',
+            points: [
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'V-Neck Rib' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Armhole Seam' },
+                { id: 'E', label: 'Sleeve Hem' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Underarm Seam' },
+                { id: 'H', label: 'Bottom Hem' },
+            ],
         },
         vneck_oversized: {
-            label: 'V-Neck Oversized',
-            category: 'topwear',
-            chart: '/images/vneck-oversized-con.png',
+            label: 'V-Neck Oversized', category: 'topwear', chart: '/images/vneck-oversized-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'V-Neck Rib' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Armhole Seam' },
-    { id: 'E', label: 'Sleeve Hem' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Underarm Seam' },
-    { id: 'H', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'V-Neck Rib' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Armhole Seam' },
+                { id: 'E', label: 'Sleeve Hem' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Underarm Seam' },
+                { id: 'H', label: 'Bottom Hem' },
+            ],
         },
         vneck_raglan: {
-            label: 'V-Neck Raglan',
-            category: 'topwear',
-            chart: '/images/vneck-raglan-con.png',
+            label: 'V-Neck Raglan', category: 'topwear', chart: '/images/vneck-raglan-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'V-Neck Rib' },
-    { id: 'C', label: 'Drop Shoulder Seam' },
-    { id: 'D', label: 'Raglan Seam' },
-    { id: 'E', label: 'Sleeve Hem' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'V-Neck Rib' },
+                { id: 'C', label: 'Drop Shoulder Seam' },
+                { id: 'D', label: 'Raglan Seam' },
+                { id: 'E', label: 'Sleeve Hem' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Bottom Hem' },
+            ],
         },
-
-        // ── Drop Shoulder family ─────────────────────────────
         dropshoulderfit: {
-            label: 'Drop Shoulder Regular',
-            category: 'topwear',
-            chart: '/images/dropshoulder-regular-chart.png',
+            label: 'Drop Shoulder Regular', category: 'topwear', chart: '/images/dropshoulder-regular-chart.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Front Neck Drop' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Armhole Seam (Drop Shoulder Seam)' },
-    { id: 'E', label: 'Sleeve Hem' },
-    { id: 'F', label: 'Underarm' },
-    { id: 'G', label: 'Side Seam' },
-    { id: 'H', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Front Neck Drop' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Armhole Seam (Drop Shoulder Seam)' },
+                { id: 'E', label: 'Sleeve Hem' },
+                { id: 'F', label: 'Underarm' },
+                { id: 'G', label: 'Side Seam' },
+                { id: 'H', label: 'Bottom Hem' },
+            ],
         },
         dropshoulder_oversized: {
-            label: 'Drop Shoulder Oversized',
-            category: 'topwear',
-            chart: '/images/dropshoulder-oversized-chart.png',
+            label: 'Drop Shoulder Oversized', category: 'topwear', chart: '/images/dropshoulder-oversized-chart.png',
             points: [
                 { id: 'A', label: 'Neckline finish' },
                 { id: 'B', label: 'Extra-dropped shoulder seam' },
@@ -673,98 +553,108 @@ window.TPStep7 = (function () {
             ],
         },
         dropshoulder_raglan: {
-            label: 'Drop Shoulder Raglan',
-            category: 'topwear',
-            chart: '/images/dropshoulder-raglan-con.png',
+            label: 'Drop Shoulder Raglan', category: 'topwear', chart: '/images/dropshoulder-raglan-con.png',
             points: [
-    { id: 'A', label: 'Neck Rib' },
-    { id: 'B', label: 'Front Neck Drop' },
-    { id: 'C', label: 'Drop Shoulder Seam' },
-    { id: 'D', label: 'Raglan Seam' },
-    { id: 'E', label: 'Side Seam' },
-    { id: 'F', label: 'Bottom Hem' },
-    { id: 'G', label: 'Sleeve Hem' },
-],
+                { id: 'A', label: 'Neck Rib' },
+                { id: 'B', label: 'Front Neck Drop' },
+                { id: 'C', label: 'Drop Shoulder Seam' },
+                { id: 'D', label: 'Raglan Seam' },
+                { id: 'E', label: 'Side Seam' },
+                { id: 'F', label: 'Bottom Hem' },
+                { id: 'G', label: 'Sleeve Hem' },
+            ],
         },
-
-        // ── Tank Top ─────────────────────────────────────────
         tanktopfit: {
-            label: 'Tank Top',
-            category: 'topwear',
-            chart: '/images/tank-con.png',
+            label: 'Tank Top', category: 'topwear', chart: '/images/tank-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Front Neck Drop (or Neck Binding)' },
-    { id: 'C', label: 'Armhole (or Armhole Binding)' },
-    { id: 'D', label: 'Side Seam' },
-    { id: 'E', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Front Neck Drop (or Neck Binding)' },
+                { id: 'C', label: 'Armhole (or Armhole Binding)' },
+                { id: 'D', label: 'Side Seam' },
+                { id: 'E', label: 'Bottom Hem' },
+            ],
         },
-
-        // ── Bottoms ──────────────────────────────────────────
         sweatpantsfit: {
-            label: 'Sweatpants',
-            category: 'bottomwear',
-            chart: '/images/sweatpant-con.png',
+            label: 'Sweatpants', category: 'bottomwear', chart: '/images/sweatpant-con.png',
             points: [
-    { id: 'A', label: 'Waistband' },
-    { id: 'B', label: 'Front Rise (or Crotch Seam)' },
-    { id: 'C', label: 'Side Pocket' },
-    { id: 'D', label: 'Inseam' },
-    { id: 'E', label: 'Outseam (or Side Seam)' },
-    { id: 'F', label: 'Bottom Hem' },
-],
+                { id: 'A', label: 'Waistband' },
+                { id: 'B', label: 'Front Rise (or Crotch Seam)' },
+                { id: 'C', label: 'Side Pocket' },
+                { id: 'D', label: 'Inseam' },
+                { id: 'E', label: 'Outseam (or Side Seam)' },
+                { id: 'F', label: 'Bottom Hem' },
+            ],
         },
         joggersfit: {
-            label: 'Joggers',
-            category: 'bottomwear',
-            chart: '/images/jogger-con.png',
+            label: 'Joggers', category: 'bottomwear', chart: '/images/jogger-con.png',
             points: [
-    { id: 'A', label: 'Waistband' },
-    { id: 'B', label: 'Side Pocket (Zipper Pocket)' },
-    { id: 'C', label: 'Outseam (Side Seam)' },
-    { id: 'D', label: 'Front Rise (Crotch Seam)' },
-    { id: 'E', label: 'Inseam' },
-    { id: 'F', label: 'Leg Cuff (Ankle Cuff)' },
-],
+                { id: 'A', label: 'Waistband' },
+                { id: 'B', label: 'Side Pocket (Zipper Pocket)' },
+                { id: 'C', label: 'Outseam (Side Seam)' },
+                { id: 'D', label: 'Front Rise (Crotch Seam)' },
+                { id: 'E', label: 'Inseam' },
+                { id: 'F', label: 'Leg Cuff (Ankle Cuff)' },
+            ],
         },
         shortsfit: {
-            label: 'Sweat Shorts',
-            category: 'bottomwear',
-            chart: '/images/sweatshort-con.png',
-           points: [
-    { id: 'A', label: 'Waistband' },
-    { id: 'B', label: 'Side Pocket (or Zipper Pocket)' },
-    { id: 'C', label: 'Front Rise (or Crotch Seam)' },
-    { id: 'D', label: 'Outseam (or Side Seam)' },
-    { id: 'E', label: 'Inseam' },
-    { id: 'F', label: 'Leg Opening Hem (or Bottom Hem)' },
-],
+            label: 'Sweat Shorts', category: 'bottomwear', chart: '/images/sweatshort-con.png',
+            points: [
+                { id: 'A', label: 'Waistband' },
+                { id: 'B', label: 'Side Pocket (or Zipper Pocket)' },
+                { id: 'C', label: 'Front Rise (or Crotch Seam)' },
+                { id: 'D', label: 'Outseam (or Side Seam)' },
+                { id: 'E', label: 'Inseam' },
+                { id: 'F', label: 'Leg Opening Hem (or Bottom Hem)' },
+            ],
         },
     };
 
     const DEFAULT_VARIANT_KEY = 'regularfit';
 
     /* ═══════════════════════════════════════════════════════
+       PRODUCT / ANNOTATION CLASSIFICATION HELPERS
+       Centralized here so filtering logic isn't scattered.
+       ═══════════════════════════════════════════════════════ */
+
+    function isRaglanVariant(variantKey) {
+        return variantKey === 'raglonfit' || /_raglan$/.test(variantKey || '');
+    }
+
+    function isHoodieVariant(variantKey) {
+        return variantKey === 'hoodiefit' || variantKey === 'zipHoodie';
+    }
+
+    /** Neckline-type annotation — gate for Collar Style / Hood Attachment. */
+    function isNeckAnnotation(point) {
+        return /neck|collar/i.test(point.label);
+    }
+
+    /** Does this special-construction item apply at this point, for this product? */
+    function specialStitchAvailable(item, point, ctx) {
+        if (typeof item.showFor === 'function' && !item.showFor(ctx)) return false;
+        if (typeof item.showAt === 'function' && !item.showAt(point)) return false;
+        return true;
+    }
+
+    /* ═══════════════════════════════════════════════════════
        STATE
+       assignments[pointId] = { stitch, special, collar, hood }
+       — any subset of these keys can be set at once, letting a
+       general stitch + a special construction (± collar/hood)
+       coexist in the same annotation box.
        ═══════════════════════════════════════════════════════ */
 
     let state = {
-        productType: null,     // set via setProductType() — only used for
-                                // "Recommended" stitch sorting now
-        variantKey: null,      // drives chart image + point labels
+        productType: null,
+        variantKey: null,
         category: 'topwear',
         chartImg: null,
-        points: [],             // [{id,label}]
-        assignments: {}          // { pointId: stitchKey }
+        points: [],
+        assignments: {}
     };
 
     let els = {};
     let activePointId = null;
-
-    /* ═══════════════════════════════════════════════════════
-       DOM CACHING
-       ═══════════════════════════════════════════════════════ */
 
     function cacheElements() {
         els.imageWrap = document.getElementById('tp-con-image-wrap');
@@ -774,18 +664,29 @@ window.TPStep7 = (function () {
         els.emptyState = document.getElementById('tp-con-empty');
     }
 
+    function getAssignment(pointId) {
+        if (!state.assignments[pointId]) state.assignments[pointId] = {};
+        return state.assignments[pointId];
+    }
+
     function findStitch(key) {
         if (!key) return null;
         const list = STITCH_CATALOG[state.category] || [];
         return list.find(s => s.key === key) || null;
     }
 
+    function findCollar(key) {
+        if (!key) return null;
+        return COLLAR_STYLES.find(c => c.id === key) || null;
+    }
+
+    function findHoodOption(key) {
+        if (!key) return null;
+        return HOOD_ATTACHMENT_OPTIONS.find(h => h.key === key) || null;
+    }
+
     /* ═══════════════════════════════════════════════════════
-       VARIANT DETECTION
-       Same mechanism as step-2.js's detectVariantKey(): reads the
-       stamped data-variant-key off #tp-product-variant first (set by
-       techpeck.js the moment a product is selected), then falls back
-       to fuzzy text/image matching for older/unstamped data.
+       VARIANT DETECTION — unchanged from the existing file
        ═══════════════════════════════════════════════════════ */
 
     function detectVariantKey() {
@@ -844,36 +745,20 @@ window.TPStep7 = (function () {
     }
 
     /* ═══════════════════════════════════════════════════════
-       PUBLIC: PRODUCT / VARIANT SYNC (called from techpeck.js)
+       PUBLIC: PRODUCT / VARIANT SYNC
        ═══════════════════════════════════════════════════════ */
 
-    /**
-     * Still called from techpeck.js right after intake submit — kept
-     * for the "Recommended" stitch-sort in the modal (which matches
-     * against product type labels like 'Hoodie', 'T-Shirt' in each
-     * stitch's usedFor array). No longer drives the chart or points —
-     * that's now handled by buildForVariant()/detectVariantKey(),
-     * mirroring step-2.js.
-     */
     function setProductType(productType) {
         state.productType = productType || null;
     }
 
-    /**
-     * KEPT FOR BACKWARD COMPATIBILITY ONLY.
-     * The left-side image is driven entirely by CONSTRUCTION_DATA via
-     * variant detection now, not by the product's uploaded/variant
-     * photo. This function is now a no-op so any existing call to it
-     * from techpeck.js doesn't error.
-     */
     function setProductImage(imgSrc) {
-        // Intentionally does nothing now.
+        // Intentionally a no-op — kept for backward compatibility.
     }
 
     function buildForVariant(variantKey) {
         const data = CONSTRUCTION_DATA[variantKey] || CONSTRUCTION_DATA[DEFAULT_VARIANT_KEY];
         const resolvedKey = CONSTRUCTION_DATA[variantKey] ? variantKey : DEFAULT_VARIANT_KEY;
-
         const changed = state.variantKey !== resolvedKey;
 
         state.variantKey = resolvedKey;
@@ -881,8 +766,6 @@ window.TPStep7 = (function () {
         state.chartImg = data.chart;
         state.points = data.points.map(p => ({ ...p }));
 
-        // Reset assignments only when the variant actually changed, so a
-        // stale stitch from a different garment/variant can't linger.
         if (changed) {
             state.assignments = {};
         }
@@ -896,9 +779,7 @@ window.TPStep7 = (function () {
 
     function init() {
         cacheElements();
-
         const detected = detectVariantKey();
-
         if (detected !== state.variantKey) {
             buildForVariant(detected);
         } else if (!state.points.length) {
@@ -919,10 +800,19 @@ window.TPStep7 = (function () {
             variant: state.variantKey,
             category: state.category,
             points: state.points.map(p => {
-                const stitch = findStitch(state.assignments[p.id]);
+                const a = state.assignments[p.id] || {};
+                const stitch = findStitch(a.stitch);
+                const special = findStitch(a.special);
+                const collar = findCollar(a.collar);
+                const hood = findHoodOption(a.hood);
                 return {
                     id: p.id,
                     label: p.label,
+                    stitch: stitch ? { key: stitch.key, name: stitch.name, img: stitch.img } : null,
+                    special: special ? { key: special.key, name: special.name, img: special.img } : null,
+                    collar: collar ? { key: collar.id, name: collar.name, img: collar.img } : null,
+                    hood: hood ? { key: hood.key, name: hood.name, img: hood.img } : null,
+                    // Legacy fields — kept so any older code reading these still works.
                     stitchKey: stitch ? stitch.key : null,
                     stitchName: stitch ? stitch.name : null,
                     stitchImg: stitch ? stitch.img : null
@@ -932,13 +822,26 @@ window.TPStep7 = (function () {
     }
 
     /* ═══════════════════════════════════════════════════════
-       RENDER — construction chart image + right-hand annotation list
+       RENDER — chart image + right-hand annotation list
        ═══════════════════════════════════════════════════════ */
+
+    function buildTags(point) {
+        const a = state.assignments[point.id] || {};
+        const tags = [];
+        const stitch = findStitch(a.stitch);
+        if (stitch) tags.push({ cat: 'stitch', name: stitch.name, img: stitch.img });
+        const special = findStitch(a.special);
+        if (special) tags.push({ cat: 'special', name: special.name, img: special.img });
+        const collar = findCollar(a.collar);
+        if (collar) tags.push({ cat: 'collar', name: collar.name, img: collar.img });
+        const hood = findHoodOption(a.hood);
+        if (hood) tags.push({ cat: 'hood', name: hood.name, img: hood.img });
+        return tags;
+    }
 
     function render() {
         if (!els.list) return;
 
-        // Construction chart image
         if (els.chartImg) {
             if (state.chartImg) {
                 els.chartImg.src = state.chartImg;
@@ -955,15 +858,13 @@ window.TPStep7 = (function () {
             }
         }
 
-        // Empty state (no product/variant selected yet)
         if (els.emptyState) {
             els.emptyState.style.display = state.points.length ? 'none' : 'flex';
         }
 
-        // Right-hand annotation list
         els.list.innerHTML = '';
         state.points.forEach(point => {
-            const stitch = findStitch(state.assignments[point.id]);
+            const tags = buildTags(point);
 
             const row = document.createElement('div');
             row.className = 'tp-con-row';
@@ -971,27 +872,46 @@ window.TPStep7 = (function () {
 
             row.innerHTML = `
                 <div class="tp-con-row-badge">${point.id}</div>
-                <div class="tp-con-row-thumb${stitch ? '' : ' empty'}">
-                    ${stitch
-                        ? `<img src="${stitch.img}" alt="${stitch.name}" onerror="this.style.display='none'">`
-                        : ''}
-                </div>
-                <div class="tp-con-row-text">
+                <div class="tp-con-row-body">
                     <div class="tp-con-row-label">${point.label}</div>
-                    <div class="tp-con-row-value${stitch ? '' : ' placeholder'}">
-                        ${stitch ? stitch.name : 'Tap to select a stitch'}
-                    </div>
+                    ${tags.length
+                        ? `<div class="tp-con-row-tags">
+                            ${tags.map(t => `
+                                <span class="tp-con-tag">
+                                    <img class="tp-con-tag-thumb" src="${t.img}" alt="${t.name}" onerror="this.style.display='none'">
+                                    <span class="tp-con-tag-name">${t.name}</span>
+                                    <button type="button" class="tp-con-tag-remove" data-cat="${t.cat}" data-point="${point.id}" aria-label="Remove ${t.name}">&times;</button>
+                                </span>
+                            `).join('')}
+                           </div>`
+                        : `<div class="tp-con-row-value placeholder">Tap to select construction</div>`}
                 </div>
                 <div class="tp-con-row-arrow">›</div>
             `;
 
-            row.addEventListener('click', () => openStitchModal(point.id));
+            row.addEventListener('click', (e) => {
+                if (e.target.closest('.tp-con-tag-remove')) return;
+                openStitchModal(point.id);
+            });
+
+            row.querySelectorAll('.tp-con-tag-remove').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const cat = btn.dataset.cat;
+                    const pid = btn.dataset.point;
+                    if (state.assignments[pid]) {
+                        delete state.assignments[pid][cat];
+                    }
+                    render();
+                });
+            });
+
             els.list.appendChild(row);
         });
     }
 
     /* ═══════════════════════════════════════════════════════
-       STITCH PICKER MODAL
+       STITCH / CONSTRUCTION PICKER MODAL
        ═══════════════════════════════════════════════════════ */
 
     function closeModal() {
@@ -1006,21 +926,21 @@ window.TPStep7 = (function () {
 
     function openStitchModal(pointId) {
         if (!els.modalRoot) return;
+        document.removeEventListener('keydown', handleModalKeydown); // avoid stacking on re-render
         activePointId = pointId;
 
         const point = state.points.find(p => p.id === pointId);
         if (!point) return;
 
+        const a = getAssignment(pointId);
+        const ctx = { variantKey: state.variantKey, productType: state.productType };
+
+        const showCollar = state.category === 'topwear' && isNeckAnnotation(point);
+        const showHood = state.category === 'topwear' && isHoodieVariant(state.variantKey) && isNeckAnnotation(point);
+
         const catalog = STITCH_CATALOG[state.category] || [];
         const generalStitches = catalog.filter(s => s.group === 'general');
-        const specialStitches = catalog.filter(s => s.group === 'special')
-            .sort((a, b) => {
-                const aRec = a.usedFor && a.usedFor.includes(state.productType) ? 0 : 1;
-                const bRec = b.usedFor && b.usedFor.includes(state.productType) ? 0 : 1;
-                return aRec - bRec;
-            });
-
-        const currentKey = state.assignments[point.id] || null;
+        const specialStitches = catalog.filter(s => s.group === 'special' && specialStitchAvailable(s, point, ctx));
 
         const overlay = document.createElement('div');
         overlay.className = 'tp-con-modal-overlay';
@@ -1032,16 +952,17 @@ window.TPStep7 = (function () {
             <div class="tp-con-modal" role="dialog" aria-modal="true">
                 <div class="tp-con-modal-head">
                     <div>
-                        <h4>Select stitch — ${point.id}. ${point.label}</h4>
-                        <p>Choose the stitch type to use at this point.</p>
+                        <h4>Select construction — ${point.id}. ${point.label}</h4>
+                        <p>Pick everything that applies here — a stitch/seam style and a special construction can both be selected.</p>
                     </div>
                     <button type="button" class="tp-con-modal-close" aria-label="Close">&times;</button>
                 </div>
                 <div class="tp-con-modal-body">
-                    ${sectionHtml('General Stitching', generalStitches, currentKey)}
-                    ${specialStitches.length ? sectionHtml('Special Construction', specialStitches, currentKey, state.productType) : ''}
+                    ${showCollar ? categorySectionHtml('collar', 'Collar Style', COLLAR_STYLES.map(c => ({ key: c.id, name: c.name, img: c.img, desc: c.desc })), a.collar) : ''}
+                    ${showHood ? categorySectionHtml('hood', 'Hood Attachment', HOOD_ATTACHMENT_OPTIONS.map(h => ({ key: h.key, name: h.name, img: h.img, desc: h.desc })), a.hood) : ''}
+                    ${sectionHtml('General Stitching', generalStitches, a.stitch, 'stitch')}
+                    ${specialStitches.length ? sectionHtml('Special Construction', specialStitches, a.special, 'special') : ''}
                 </div>
-                ${currentKey ? `<div class="tp-con-modal-foot"><button type="button" class="btn-outline" id="tp-con-clear-btn">Clear selection</button></div>` : ''}
             </div>
         `;
 
@@ -1050,19 +971,19 @@ window.TPStep7 = (function () {
 
         overlay.querySelector('.tp-con-modal-close').addEventListener('click', closeModal);
 
-        const clearBtn = overlay.querySelector('#tp-con-clear-btn');
-        if (clearBtn) {
-            clearBtn.addEventListener('click', () => {
-                delete state.assignments[point.id];
-                closeModal();
+        overlay.querySelectorAll('[data-clear-cat]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                delete a[btn.dataset.clearCat];
                 render();
+                openStitchModal(pointId); // refresh modal contents in place
             });
-        }
+        });
 
         overlay.querySelectorAll('.tp-con-stitch-card').forEach(card => {
             card.addEventListener('click', () => {
+                const cat = card.dataset.cat;
                 const key = card.dataset.stitchKey;
-                state.assignments[point.id] = key;
+                a[cat] = key;
                 closeModal();
                 render();
             });
@@ -1071,11 +992,11 @@ window.TPStep7 = (function () {
         document.addEventListener('keydown', handleModalKeydown);
     }
 
-    function sectionHtml(title, stitches, currentKey, productType) {
+    function sectionHtml(title, stitches, currentKey, cat) {
         const cards = stitches.map(s => {
-            const recommended = productType && s.usedFor && s.usedFor.includes(productType);
+            const recommended = !s.showAt && !s.showFor && s.usedFor && s.usedFor.includes(state.productType);
             return `
-                <div class="tp-con-stitch-card${s.key === currentKey ? ' selected' : ''}" data-stitch-key="${s.key}" role="button" tabindex="0">
+                <div class="tp-con-stitch-card${s.key === currentKey ? ' selected' : ''}" data-stitch-key="${s.key}" data-cat="${cat}" role="button" tabindex="0">
                     ${recommended ? '<div class="tp-con-stitch-badge">Recommended</div>' : ''}
                     <div class="tp-con-stitch-img">
                         <img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.style.display='none'">
@@ -1088,7 +1009,28 @@ window.TPStep7 = (function () {
 
         return `
             <div class="tp-con-modal-section">
-                <h5>${title}</h5>
+                <h5>${title}${currentKey ? `<button type="button" class="tp-con-modal-section-clear" data-clear-cat="${cat}">&times; Clear</button>` : ''}</h5>
+                <div class="tp-con-stitch-grid">${cards}</div>
+            </div>
+        `;
+    }
+
+    /** Same card markup as sectionHtml, for Collar Style / Hood Attachment
+     *  (plain {key,name,img,desc} items, no code/recommended badge). */
+    function categorySectionHtml(cat, title, items, currentKey) {
+        const cards = items.map(it => `
+            <div class="tp-con-stitch-card${it.key === currentKey ? ' selected' : ''}" data-stitch-key="${it.key}" data-cat="${cat}" role="button" tabindex="0">
+                <div class="tp-con-stitch-img">
+                    <img src="${it.img}" alt="${it.name}" loading="lazy" onerror="this.style.display='none'">
+                </div>
+                <div class="tp-con-stitch-name">${it.name}</div>
+                <div class="tp-con-stitch-desc">${it.desc}</div>
+            </div>
+        `).join('');
+
+        return `
+            <div class="tp-con-modal-section">
+                <h5>${title}${currentKey ? `<button type="button" class="tp-con-modal-section-clear" data-clear-cat="${cat}">&times; Clear</button>` : ''}</h5>
                 <div class="tp-con-stitch-grid">${cards}</div>
             </div>
         `;

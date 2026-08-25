@@ -147,6 +147,7 @@ window.TPStep1 = (function () {
         placements: [
             'Body/Main',
             'Rib',
+            'Collar',
         ],
     };
 
@@ -160,6 +161,7 @@ window.TPStep1 = (function () {
             'Rib',
             'Cuffs',
             'Rib/Cuffs',
+            'Collar',
         ],
     };
 
