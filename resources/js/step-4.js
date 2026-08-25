@@ -8,9 +8,10 @@
  *
  * Exposes a single global module: window.TPStep4
  * Called from resources/js/techpeck.js:
- *   - TPStep4.init()     → every time the user lands on this tab
- *   - TPStep4.reset()    → when a brand new tech pack is started
- *   - TPStep4.getData()  → when saving the tech pack
+ *   - TPStep4.init()             → every time the user lands on this tab
+ *   - TPStep4.reset()            → when a brand new tech pack is started
+ *   - TPStep4.getData()          → when saving the tech pack
+ *   - TPStep4.setProductType(t)  → whenever the product type is known/changes
  *   (getPayload() is kept as an alias of getData() for compatibility
  *   with the original placeholder's naming.)
  *
@@ -20,6 +21,21 @@
  *   finishes the intake form (see populateBuilderHeader() /
  *   updateBuilderImages()). This module simply reads those <img> src
  *   values each time init() runs — no extra wiring needed elsewhere.
+ *
+ * Placement guide:
+ *   A static reference photo is shown in the right column so users can
+ *   see common logo/print placement zones before they start dragging.
+ *   Two variants exist — one for top wear, one for bottom wear — and
+ *   the correct one is chosen based on the product type passed in via
+ *   setProductType(). It's shown in full (object-fit: contain — never
+ *   cropped) and can be clicked to open a full-size lightbox.
+ *   Purely visual — not tied to any design/state data.
+ *
+ *   NOTE: setProductType() currently does simple keyword matching on
+ *   whatever string is passed in (see isBottomWear() below) to decide
+ *   top vs. bottom. If techpeck.js actually passes a fixed enum/ID
+ *   instead of a free-text label, swap that function for an exact
+ *   match against your real values.
  *
  * Markup lives in: resources/views/techpeck-partials/step-4.blade.php
  * That file only provides an empty mount point (#tp-step4-content) —
@@ -51,6 +67,20 @@ window.TPStep4 = (function () {
     const RENDERABLE_EXT = ['png', 'jpg', 'jpeg', 'svg'];
     const REFERENCE_ONLY_EXT = ['ai', 'eps'];
 
+    // Static reference photos showing common logo/print placement zones.
+    // Which one is displayed depends on the product type (see
+    // setProductType() / isBottomWear() / getGuideImgSrc() below).
+    const PLACEMENT_GUIDE_IMG_TOP = '/images/embellishment-example.jpeg';
+    const PLACEMENT_GUIDE_IMG_BOTTOM = '/images/bottom-embellishments.jpeg';
+
+    // Keywords used to detect a "bottom wear" product type string.
+    // Adjust this list (or replace isBottomWear() entirely) to match
+    // whatever values techpeck.js actually passes into setProductType().
+    const BOTTOM_WEAR_KEYWORDS = [
+        'bottom', 'pant', 'trouser', 'short', 'skirt', 'jean', 'jogger', 'legging',
+        'sweatpant', 'sweat pant', 'sweat short', 'sweatshort'
+    ];
+
     /* ═══════════════════════════════════════════════════════
        STATE
        ═══════════════════════════════════════════════════════ */
@@ -64,6 +94,10 @@ window.TPStep4 = (function () {
     let idCounter = 0;
     let lockAspect = true;
     let selectedDesignId = null;
+
+    // Product type as last reported via setProductType(); drives which
+    // placement-guide image is shown.
+    let currentProductType = null;
 
     const sides = {
         front: { imgSrc: '', designs: [], referenceFiles: [] },
@@ -90,6 +124,7 @@ window.TPStep4 = (function () {
             initKonva();
             bindEvents();
             mounted = true;
+            updateGuideImage(); // in case setProductType() was already called before this tab was opened
         }
 
         syncProductImages();
@@ -170,6 +205,20 @@ window.TPStep4 = (function () {
                     <p>The <strong>Width &amp; Height</strong> values and the <strong>Horizontal &amp; Vertical</strong> positioning (in cm) are the source of truth. The canvas preview is for visual reference only.</p>
                 </div>
 
+                <div class="tp-editor-guide" id="tp-editor-guide">
+                            <p class="tp-editor-guide-title">Placement guide</p>
+                            <div class="tp-editor-guide-img-wrap" id="tp-editor-guide-img-wrap" role="button" tabindex="0" aria-label="View placement guide full size">
+                                <img src="${getGuideImgSrc()}" alt="Example logo and print placement zones on a garment" id="tp-editor-guide-img" loading="lazy">
+                                <span class="tp-editor-guide-zoom">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                        <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <p class="tp-editor-guide-sub">Common placement zones for logos &amp; prints. Tap the image to enlarge.</p>
+                        </div>
+
                 <div class="tp-editor-body">
                     <div class="tp-editor-canvas-col">
                         <div class="tp-editor-side-tabs" id="tp-editor-side-tabs">
@@ -206,6 +255,8 @@ window.TPStep4 = (function () {
                             <button type="button" class="btn-primary" id="tp-editor-browse-btn">Browse files</button>
                             <input type="file" id="tp-editor-file-input" accept=".png,.jpg,.jpeg,.svg,.ai,.eps" multiple hidden>
                         </div>
+
+                        
 
                         <div class="tp-editor-props" id="tp-editor-props" style="display:none;">
                             <div class="tp-editor-props-head">
@@ -270,6 +321,17 @@ window.TPStep4 = (function () {
                         </div>
                     </div>
                 </div>
+
+                <div class="tp-editor-guide-modal-overlay" id="tp-editor-guide-modal-overlay">
+                    <div class="tp-editor-guide-modal">
+                        <button type="button" class="tp-editor-guide-modal-close" id="tp-editor-guide-modal-close" aria-label="Close placement guide">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                        <img src="${getGuideImgSrc()}" alt="Example logo and print placement zones on a garment — full size" id="tp-editor-guide-modal-img">
+                    </div>
+                </div>
             </div>`;
 
         cacheElements();
@@ -289,6 +351,12 @@ window.TPStep4 = (function () {
         els.browseBtn = document.getElementById('tp-editor-browse-btn');
         els.fileInput = document.getElementById('tp-editor-file-input');
 
+        els.guideImgWrap = document.getElementById('tp-editor-guide-img-wrap');
+        els.guideImg = document.getElementById('tp-editor-guide-img');
+        els.guideModalOverlay = document.getElementById('tp-editor-guide-modal-overlay');
+        els.guideModalImg = document.getElementById('tp-editor-guide-modal-img');
+        els.guideModalClose = document.getElementById('tp-editor-guide-modal-close');
+
         els.props = document.getElementById('tp-editor-props');
         els.propsThumb = document.getElementById('tp-editor-props-thumb');
         els.propsName = document.getElementById('tp-editor-props-name');
@@ -303,6 +371,69 @@ window.TPStep4 = (function () {
 
         els.layersCount = document.getElementById('tp-editor-layers-count');
         els.layersList = document.getElementById('tp-editor-layers-list');
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       PLACEMENT GUIDE — image selection (top vs. bottom wear)
+       and full-size lightbox
+       ═══════════════════════════════════════════════════════ */
+
+    /**
+     * Pulls a plain, comparable string out of whatever setProductType()
+     * was handed. Handles the common cases:
+     *   - a plain string:              "Sweatpants"
+     *   - a number/ID:                 12
+     *   - an object with a label prop: { id: 12, name: "Sweatpants" }
+     * Add more property names to the fallback chain below if your
+     * product-type object uses a different key.
+     */
+    function extractTypeString(type) {
+        if (type === null || type === undefined) return '';
+        if (typeof type === 'string') return type;
+        if (typeof type === 'number') return String(type);
+        if (typeof type === 'object') {
+            return String(
+                type.slug || type.value || type.name || type.label || type.type || type.category || ''
+            );
+        }
+        return String(type);
+    }
+
+    /**
+     * Decides whether a given product-type value counts as "bottom wear".
+     * Matches case-insensitively against BOTTOM_WEAR_KEYWORDS as a
+     * substring, so it tolerates values like "Bottoms", "bottom-wear",
+     * "Sweatpants", "Sweat Shorts", "Joggers", "Cargo Pants", etc.
+     *
+     * If techpeck.js instead passes a fixed category ID/enum with no
+     * usable text (e.g. just the number 3), replace this with a direct
+     * equality/lookup check against your real category IDs instead.
+     */
+    function isBottomWear(type) {
+        const raw = extractTypeString(type).toLowerCase();
+        if (!raw) return false;
+        return BOTTOM_WEAR_KEYWORDS.some((kw) => raw.includes(kw));
+    }
+
+    function getGuideImgSrc() {
+        return isBottomWear(currentProductType) ? PLACEMENT_GUIDE_IMG_BOTTOM : PLACEMENT_GUIDE_IMG_TOP;
+    }
+
+    /** Re-points both the inline guide image and the lightbox image at the correct src */
+    function updateGuideImage() {
+        const src = getGuideImgSrc();
+        if (els.guideImg) els.guideImg.src = src;
+        if (els.guideModalImg) els.guideModalImg.src = src;
+    }
+
+    function openGuideModal() {
+        els.guideModalOverlay.classList.add('tp-open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeGuideModal() {
+        els.guideModalOverlay.classList.remove('tp-open');
+        document.body.style.overflow = '';
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -406,10 +537,15 @@ window.TPStep4 = (function () {
         if (mounted) loadBackground(currentSide);
     }
 
-    function setProductType() {
-        // No product-type-specific behaviour needed here today, but the
-        // hook is kept so techpeck.js can call it unconditionally like
-        // it does for Step 1 / Step 3 / Step 7 without extra branching.
+    /**
+     * Called by techpeck.js whenever the product type is known or
+     * changes (e.g. from the Step 1 intake form). Used only to pick the
+     * correct placement-guide reference photo (top wear vs. bottom
+     * wear) — has no effect on garment images, designs, or saved data.
+     */
+    function setProductType(type) {
+        currentProductType = type;
+        if (mounted) updateGuideImage();
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -792,6 +928,19 @@ window.TPStep4 = (function () {
             handleFiles(e.dataTransfer.files, dropPoint);
         });
 
+        // Placement guide — open/close the full-size lightbox
+        els.guideImgWrap.addEventListener('click', openGuideModal);
+        els.guideImgWrap.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openGuideModal();
+            }
+        });
+        els.guideModalClose.addEventListener('click', closeGuideModal);
+        els.guideModalOverlay.addEventListener('click', (e) => {
+            if (e.target === els.guideModalOverlay) closeGuideModal();
+        });
+
         els.widthInput.addEventListener('input', () => applyDimensionChange('width'));
         els.heightInput.addEventListener('input', () => applyDimensionChange('height'));
         els.hInput.addEventListener('input', () => applyPositionChange('x'));
@@ -806,7 +955,14 @@ window.TPStep4 = (function () {
         });
 
         document.addEventListener('keydown', (e) => {
-            if (!mounted || !selectedDesignId) return;
+            if (!mounted) return;
+
+            if (e.key === 'Escape' && els.guideModalOverlay.classList.contains('tp-open')) {
+                closeGuideModal();
+                return;
+            }
+
+            if (!selectedDesignId) return;
             const tag = (e.target.tagName || '').toLowerCase();
             if (tag === 'input' || tag === 'textarea') return;
             if (e.key === 'Delete' || e.key === 'Backspace') {

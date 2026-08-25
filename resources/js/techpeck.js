@@ -339,10 +339,10 @@
     }
 
     /**
- * Push the currently selected product_type into Step 4 (Construction)
- * so its annotation points and stitch catalog match the chosen
- * product (Topwear vs Bottomwear, hoodie vs tee, etc). Safe to call
- * even if TPStep7 hasn't finished loading yet.
+ * Push the currently selected product_type into Step 7 (Construction
+ * annotation tool) so its annotation points and stitch catalog match
+ * the chosen product (Topwear vs Bottomwear, hoodie vs tee, etc).
+ * Safe to call even if TPStep7 hasn't finished loading yet.
  */
 function syncStep7ProductType(productType) {
     if (window.TPStep7 && typeof window.TPStep7.setProductType === 'function') {
@@ -362,6 +362,23 @@ function syncStep7ProductType(productType) {
     function syncStep3ProductType(productType) {
         if (window.TPStep3 && typeof window.TPStep3.setProductType === 'function') {
             window.TPStep3.setProductType(productType || null);
+        }
+    }
+
+    /**
+     * Push the currently selected product_type into Step 4
+     * (Embellishment) so it can pick the correct placement-guide
+     * reference photo (top wear vs. bottom wear). Safe to call even
+     * if TPStep4 hasn't finished loading yet.
+     *
+     * NOTE: this was previously missing — TPStep4.setProductType()
+     * existed but nothing ever called it, so the Embellishment tab's
+     * placement guide always fell back to the top-wear image
+     * regardless of the selected product.
+     */
+    function syncStep4ProductType(productType) {
+        if (window.TPStep4 && typeof window.TPStep4.setProductType === 'function') {
+            window.TPStep4.setProductType(productType || null);
         }
     }
 
@@ -535,13 +552,18 @@ function syncStep7ProductType(productType) {
         syncStep3ProductType(data.product_type);
 
 
-        // Let Step 4 (Construction) know the product type + the front
+        // Let Step 7 (Construction) know the product type + the front
         // photo so it can render the right annotation points and use
         // the actual garment photo as the pin background.
         syncStep7ProductType(data.product_type);
         if (window.TPStep7 && typeof window.TPStep7.setProductImage === 'function') {
             window.TPStep7.setProductImage(data.variant ? data.variant.frontImg : null);
         }
+
+        // Let Step 4 (Embellishment) know the product type so its
+        // placement guide shows the correct top-wear/bottom-wear
+        // reference photo.
+        syncStep4ProductType(data.product_type);
 
         // Populate builder header
         populateBuilderHeader(data);
@@ -749,11 +771,13 @@ function syncStep7ProductType(productType) {
             els.productVariant.dataset.productType = '';
         }
 
-        // Clear Step 1's and Step 3's product-specific field config so
-        // they fall back to defaults until a new product is selected.
+        // Clear Step 1's, Step 3's, Step 4's, and Step 7's product-
+        // specific field config so they fall back to defaults until a
+        // new product is selected.
         syncStep1ProductType(null);
         syncStep3ProductType(null);
         syncStep7ProductType(null);
+        syncStep4ProductType(null);
         updateProgress();
         updateStepperButtons();
     }
@@ -869,13 +893,23 @@ function syncStep7ProductType(productType) {
        ═══════════════════════════════════════════════════════ */
 
     function saveTechPack() {
-        // Mark all tabs as completed
-                STEP_MODULE_ORDER.forEach((moduleName) => {
+        // Gather all step data
+        const payload = {
+            intake: state.intakeData,
+            steps: {}
+        };
+
+        STEP_MODULE_ORDER.forEach((moduleName) => {
             const stepModule = window[moduleName];
             if (stepModule && typeof stepModule.getData === 'function') {
                 payload.steps[moduleName] = stepModule.getData();
             }
         });
+
+        // Mark all tabs as completed
+        for (let i = 0; i < state.totalTabs; i++) {
+            state.completedTabs.add(i);
+        }
 
         // Update UI
         els.tabButtons.forEach((btn, i) => {
@@ -883,19 +917,6 @@ function syncStep7ProductType(productType) {
                 btn.classList.add('completed');
             }
         });
-
-        // Gather all step data
-        const payload = {
-            intake: state.intakeData,
-            steps: {}
-        };
-
-        for (let i = 1; i <= 6; i++) {
-            const stepModule = window['TPStep' + i];
-            if (stepModule && typeof stepModule.getData === 'function') {
-                payload.steps['step' + i] = stepModule.getData();
-            }
-        }
 
         console.log('[TechPeck] Saving tech pack:', payload);
 

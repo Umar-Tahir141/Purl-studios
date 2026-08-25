@@ -202,6 +202,128 @@
     margin: 0 0 14px;
 }
 
+/* ── Placement guide card ── */
+.tp-editor-guide {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    padding: 14px 14px 16px;
+    max-width: 60%;
+    margin:  auto;
+}
+.tp-editor-guide-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin: 0 0 10px;
+}
+.tp-editor-guide-img-wrap {
+    position: relative;
+    width: 100%;
+    /* Full image, never cropped — box sizes to fit, image is contained within it */
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s ease;
+}
+.tp-editor-guide-img-wrap:hover {
+    border-color: rgba(124, 58, 237, 0.4);
+}
+.tp-editor-guide-img-wrap:focus-visible {
+    outline: none;
+    border-color: var(--purple-main);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+.tp-editor-guide-img-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 340px;
+    object-fit: contain;
+}
+.tp-editor-guide-zoom {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(17, 24, 39, 0.65);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+.tp-editor-guide-sub {
+    font-size: 11px;
+    color: var(--text-light);
+    margin: 8px 2px 0;
+    line-height: 1.5;
+}
+
+/* Placement guide — full-size lightbox */
+.tp-editor-guide-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 15, 20, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    z-index: 2000;
+}
+.tp-editor-guide-modal-overlay.tp-open {
+    display: flex;
+}
+.tp-editor-guide-modal {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tp-editor-guide-modal img {
+    display: block;
+    max-width: 90vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+    background: #fff;
+}
+.tp-editor-guide-modal-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #fff;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    transition: all 0.2s ease;
+}
+.tp-editor-guide-modal-close:hover {
+    background: var(--purple-main);
+    color: #fff;
+}
+
 /* Properties panel */
 .tp-editor-props {
     border: 1px solid var(--border);
@@ -407,6 +529,9 @@
 @media (max-width: 900px) {
     .tp-editor-body {
         grid-template-columns: 1fr;
+    }
+    .tp-editor-side-col {
+        margin-top: 0;
     }
 }
 </style>
