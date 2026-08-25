@@ -869,8 +869,14 @@ function syncStep7ProductType(productType) {
        ═══════════════════════════════════════════════════════ */
 
     function saveTechPack() {
+        // Gather all step data
+        const payload = {
+            intake: state.intakeData,
+            steps: {}
+        };
+
         // Mark all tabs as completed
-                STEP_MODULE_ORDER.forEach((moduleName) => {
+        STEP_MODULE_ORDER.forEach((moduleName) => {
             const stepModule = window[moduleName];
             if (stepModule && typeof stepModule.getData === 'function') {
                 payload.steps[moduleName] = stepModule.getData();
@@ -883,19 +889,6 @@ function syncStep7ProductType(productType) {
                 btn.classList.add('completed');
             }
         });
-
-        // Gather all step data
-        const payload = {
-            intake: state.intakeData,
-            steps: {}
-        };
-
-        for (let i = 1; i <= 6; i++) {
-            const stepModule = window['TPStep' + i];
-            if (stepModule && typeof stepModule.getData === 'function') {
-                payload.steps['step' + i] = stepModule.getData();
-            }
-        }
 
         console.log('[TechPeck] Saving tech pack:', payload);
 
