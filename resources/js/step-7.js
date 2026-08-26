@@ -24,6 +24,17 @@
  *    { stitch, special, collar, hood } so a general stitch/seam
  *    style and a special construction item (± collar/hood) can
  *    coexist in the same annotation box, each with its own X/remove.
+ * 4. NEW — "Y — WASHES AND FINISHES" annotation added. It is
+ *    appended to state.points for every variant (topwear AND
+ *    bottomwear — CONSTRUCTION_DATA only has those two categories,
+ *    so no per-category branching is needed). Clicking it opens a
+ *    dedicated wash modal (openWashModal) built with the exact same
+ *    modal shell/classes as the existing stitch-picker modal. Wash
+ *    selection is single-select (assignments[pointId].wash is a
+ *    single string key, same storage shape as collar/hood/special),
+ *    reuses the existing assignments/getData/render pipeline, and
+ *    is scoped to this annotation only — see WASH_TYPES,
+ *    WASH_RECOMMENDATIONS, findWash(), openWashModal().
  * ─────────────────────────────────────────────────────────
  */
 
@@ -310,6 +321,168 @@ window.TPStep7 = (function () {
             desc: 'Hood joined to the body with cover stitch for strength — hoodie / zip hoodie only.'
         }
     ];
+
+    /* ═══════════════════════════════════════════════════════
+       WASHES & FINISHES — the 10 fixed wash types for the new
+       "Y — WASHES AND FINISHES" annotation. Available for every
+       topwear AND bottomwear product (see buildForVariant below —
+       the Y point is appended unconditionally, since CONSTRUCTION_DATA
+       only ever has category 'topwear' or 'bottomwear').
+
+       Same placeholder-swap convention as collars/hood: drop a real
+       file in with the exact filename below and it replaces the
+       placeholder automatically (onerror hides it gracefully).
+       Centralized here so images can be swapped in one place later.
+
+       detailLabel distinguishes the two content styles requested:
+       'Description' (washes 1–7) vs 'Specifications' (washes 8–10).
+       ═══════════════════════════════════════════════════════ */
+
+    const WASH_TYPES = [
+        {
+            id: 'basic',
+            name: 'Basic / Standard Wash',
+            image: '/images/wash-basic-standard.jpg',
+            detailLabel: 'Description',
+            details: [
+                'Removes impurities and gives a clean, soft hand feel.',
+                'Common for cotton T-shirts, polos and sweatshirts.',
+                'Gives relatively even color.'
+            ]
+        },
+        {
+            id: 'enzyme',
+            name: 'Enzyme Wash',
+            image: '/images/wash-enzyme.jpg',
+            detailLabel: 'Description',
+            details: [
+                'Makes fabric softer and smoother.',
+                'Gives a slightly worn-in appearance.',
+                'Very common for cotton jersey and fleece.'
+            ]
+        },
+        {
+            id: 'stone',
+            name: 'Stone Wash',
+            image: '/images/wash-stone.jpg',
+            detailLabel: 'Description',
+            details: [
+                'Creates a vintage/faded look.',
+                'Gives more variation and character to the garment.',
+                'Often used for fashion T-shirts and sweatshirts.'
+            ]
+        },
+        {
+            id: 'acid',
+            name: 'Acid Wash',
+            image: '/images/wash-acid.jpg',
+            detailLabel: 'Description',
+            details: [
+                'Produces a strong cloudy, high-low or marble effect.',
+                'Popular for oversized and streetwear garments.',
+                'Can be done in different levels of contrast.'
+            ]
+        },
+        {
+            id: 'pigment',
+            name: 'Pigment Wash',
+            image: '/images/wash-pigment.jpg',
+            detailLabel: 'Description',
+            details: [
+                'Creates a soft, faded/vintage appearance.',
+                'Color gradually becomes lighter with washing and wear.',
+                'Excellent for casual and premium-looking garments.'
+            ]
+        },
+        {
+            id: 'garment_dye',
+            name: 'Garment Dye + Wash',
+            image: '/images/wash-garment-dye.jpg',
+            detailLabel: 'Description',
+            details: [
+                'Garment is dyed after stitching.',
+                'Gives a unique, slightly uneven fashion appearance.',
+                'Common in premium casualwear.'
+            ]
+        },
+        {
+            id: 'bleach',
+            name: 'Bleach Wash',
+            image: '/images/wash-bleach.jpg',
+            detailLabel: 'Description',
+            details: [
+                'Lightens the original color.',
+                'Can create overall fading or controlled effects.',
+                'Needs careful processing to avoid fabric damage.'
+            ]
+        },
+        {
+            id: 'light',
+            name: 'Light Wash',
+            image: '/images/wash-light.jpg',
+            detailLabel: 'Specifications',
+            details: [
+                'Enzyme: 0.5–1%',
+                'Softener: 1–2%',
+                'Low fading / soft hand feel'
+            ]
+        },
+        {
+            id: 'medium',
+            name: 'Medium Wash',
+            image: '/images/wash-medium.jpg',
+            detailLabel: 'Specifications',
+            details: [
+                'Enzyme: 1–1.5%',
+                'Stone: 10–20%',
+                'Softener: 1.5–2.5%',
+                'Noticeable vintage/faded effect'
+            ]
+        },
+        {
+            id: 'heavy',
+            name: 'Heavy Wash',
+            image: '/images/wash-heavy.jpg',
+            detailLabel: 'Specifications',
+            details: [
+                'Enzyme: 1.5–2%',
+                'Stone: 20–30%',
+                'Stronger fading and worn appearance',
+                'Higher risk of GSM loss, strength loss and shade variation'
+            ]
+        }
+    ];
+
+    /**
+     * Product-specific RECOMMENDATION info shown inside the wash
+     * modal. This never filters WASH_TYPES — all 10 cards always
+     * render regardless of product. Keyed by a normalized group,
+     * resolved from state.productType (set via setProductType(),
+     * the same product-type string techpeck.js already pushes into
+     * this module for the Construction annotation logic above).
+     */
+    const WASH_RECOMMENDATIONS = {
+        tshirt_polo: {
+            title: 'Recommended / Common Washes for T-Shirts & Polos',
+            items: [
+                'Enzyme wash – 1%',
+                'Enzyme + softener – 1% + 2%',
+                'Stone wash – 15–20% stone',
+                'Pigment/vintage wash – for fashion effect',
+                'Acid wash – for strong streetwear effect'
+            ]
+        },
+        sweatshirt_hoodie: {
+            title: 'Recommended / Common Washes for Sweatshirts & Hoodies',
+            items: [
+                'Enzyme wash – 1–1.5%',
+                'Stone wash – 15–25%',
+                'Acid wash – for marble effect',
+                'Vintage wash – enzyme + softener combination',
+                'Pigment/garment dye wash – for premium faded appearance'
+            ]
+        }
+    };
 
     /* ═══════════════════════════════════════════════════════
        CONSTRUCTION DATA — unchanged from the existing file.
@@ -638,12 +811,32 @@ window.TPStep7 = (function () {
         return true;
     }
 
+    /**
+     * Resolve which WASH_RECOMMENDATIONS group (if any) applies to the
+     * currently active product. Reuses state.productType exactly as
+     * pushed in by techpeck.js (syncStep7ProductType → setProductType),
+     * the same product-type source the rest of this module already
+     * relies on — no second classification system introduced.
+     * Returns null when there's no specific recommendation list for
+     * this product (caller shows a neutral "Available wash options"
+     * label instead of fabricating one).
+     */
+    function getWashRecommendationGroup() {
+        const pt = (state.productType || '').trim().toLowerCase();
+        if (pt === 't-shirt' || pt === 'polo') return WASH_RECOMMENDATIONS.tshirt_polo;
+        if (pt === 'sweatshirt' || pt === 'hoodie' || pt === 'zip hoodie') return WASH_RECOMMENDATIONS.sweatshirt_hoodie;
+        return null;
+    }
+
     /* ═══════════════════════════════════════════════════════
        STATE
-       assignments[pointId] = { stitch, special, collar, hood }
+       assignments[pointId] = { stitch, special, collar, hood, wash }
        — any subset of these keys can be set at once, letting a
        general stitch + a special construction (± collar/hood)
-       coexist in the same annotation box.
+       coexist in the same annotation box. `wash` follows the exact
+       same single-value-per-key shape as collar/hood, which is what
+       gives it single-select behavior for free: assigning a new wash
+       simply overwrites the old key, it never becomes an array.
        ═══════════════════════════════════════════════════════ */
 
     let state = {
@@ -685,6 +878,11 @@ window.TPStep7 = (function () {
     function findHoodOption(key) {
         if (!key) return null;
         return HOOD_ATTACHMENT_OPTIONS.find(h => h.key === key) || null;
+    }
+
+    function findWash(key) {
+        if (!key) return null;
+        return WASH_TYPES.find(w => w.id === key) || null;
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -768,6 +966,14 @@ window.TPStep7 = (function () {
         state.chartImg = data.chart;
         state.points = data.points.map(p => ({ ...p }));
 
+        // NEW — append the "Y — WASHES AND FINISHES" annotation.
+        // Unconditional: CONSTRUCTION_DATA only ever has category
+        // 'topwear' or 'bottomwear', and this annotation must appear
+        // for both, so no category check is needed here. `isWash`
+        // flags it for the row click dispatcher (openStitchModal)
+        // and the empty-state placeholder text in render().
+        state.points.push({ id: 'Y', label: 'WASHES AND FINISHES', isWash: true });
+
         if (changed) {
             state.assignments = {};
         }
@@ -807,6 +1013,7 @@ window.TPStep7 = (function () {
                 const special = findStitch(a.special);
                 const collar = findCollar(a.collar);
                 const hood = findHoodOption(a.hood);
+                const wash = findWash(a.wash);
                 return {
                     id: p.id,
                     label: p.label,
@@ -814,6 +1021,7 @@ window.TPStep7 = (function () {
                     special: special ? { key: special.key, name: special.name, img: special.img } : null,
                     collar: collar ? { key: collar.id, name: collar.name, img: collar.img } : null,
                     hood: hood ? { key: hood.key, name: hood.name, img: hood.img } : null,
+                    wash: wash ? { key: wash.id, name: wash.name, img: wash.image } : null,
                     // Legacy fields — kept so any older code reading these still works.
                     stitchKey: stitch ? stitch.key : null,
                     stitchName: stitch ? stitch.name : null,
@@ -838,6 +1046,8 @@ window.TPStep7 = (function () {
         if (collar) tags.push({ cat: 'collar', name: collar.name, img: collar.img });
         const hood = findHoodOption(a.hood);
         if (hood) tags.push({ cat: 'hood', name: hood.name, img: hood.img });
+        const wash = findWash(a.wash);
+        if (wash) tags.push({ cat: 'wash', name: wash.name, img: wash.image });
         return tags;
     }
 
@@ -867,6 +1077,7 @@ window.TPStep7 = (function () {
         els.list.innerHTML = '';
         state.points.forEach(point => {
             const tags = buildTags(point);
+            const placeholderText = point.isWash ? 'Tap to select a wash' : 'Tap to select construction';
 
             const row = document.createElement('div');
             row.className = 'tp-con-row';
@@ -886,7 +1097,7 @@ window.TPStep7 = (function () {
                                 </span>
                             `).join('')}
                            </div>`
-                        : `<div class="tp-con-row-value placeholder">Tap to select construction</div>`}
+                        : `<div class="tp-con-row-value placeholder">${placeholderText}</div>`}
                 </div>
                 <div class="tp-con-row-arrow">›</div>
             `;
@@ -927,12 +1138,21 @@ window.TPStep7 = (function () {
     }
 
     function openStitchModal(pointId) {
+        const point = state.points.find(p => p.id === pointId);
+        if (!point) return;
+
+        // NEW — the Y annotation opens its own dedicated wash modal
+        // instead of the general stitch-picker modal. Dispatched here
+        // so the row click handler / markup stays identical for every
+        // annotation, wash included — same UI entry point as before.
+        if (point.isWash) {
+            openWashModal(pointId);
+            return;
+        }
+
         if (!els.modalRoot) return;
         document.removeEventListener('keydown', handleModalKeydown); // avoid stacking on re-render
         activePointId = pointId;
-
-        const point = state.points.find(p => p.id === pointId);
-        if (!point) return;
 
         const a = getAssignment(pointId);
         const ctx = { variantKey: state.variantKey, productType: state.productType };
@@ -986,6 +1206,116 @@ window.TPStep7 = (function () {
                 const cat = card.dataset.cat;
                 const key = card.dataset.stitchKey;
                 a[cat] = key;
+                closeModal();
+                render();
+            });
+        });
+
+        document.addEventListener('keydown', handleModalKeydown);
+    }
+
+    /**
+     * NEW — dedicated "WASHES AND FINISHES" modal for the Y annotation.
+     * Built from the exact same modal shell/classes as the stitch
+     * picker above (.tp-con-modal-overlay / .tp-con-modal / etc) so it
+     * looks and behaves like part of the same system, per spec.
+     *
+     * Single-select: a.wash is a single string key (same storage shape
+     * used for collar/hood/special above), so picking a new wash just
+     * overwrites the previous value — there is no way for two washes
+     * to coexist on the same annotation. Scoping to "this product +
+     * this annotation only" falls out of the existing architecture:
+     * this whole module's `state` represents the single product
+     * currently open in the builder, and `a` here is
+     * state.assignments['Y'] specifically — nothing here ever touches
+     * another point's assignment or another product's data.
+     */
+    function openWashModal(pointId) {
+        if (!els.modalRoot) return;
+        document.removeEventListener('keydown', handleModalKeydown);
+        activePointId = pointId;
+
+        const point = state.points.find(p => p.id === pointId);
+        if (!point) return;
+
+        const a = getAssignment(pointId);
+        const recommendation = getWashRecommendationGroup();
+
+        const overlay = document.createElement('div');
+        overlay.className = 'tp-con-modal-overlay';
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModal();
+        });
+
+        const recommendationHtml = recommendation
+            ? `
+                <div class="tp-con-wash-recommend">
+                    <p class="tp-con-wash-recommend-title">${recommendation.title}</p>
+                    <ol class="tp-con-wash-recommend-list">
+                        ${recommendation.items.map(i => `<li>${i}</li>`).join('')}
+                    </ol>
+                </div>
+            `
+            : `
+                <div class="tp-con-wash-recommend tp-con-wash-recommend-neutral">
+                    <p class="tp-con-wash-recommend-title">Available wash options</p>
+                </div>
+            `;
+
+        const cardsHtml = WASH_TYPES.map(w => {
+            const selected = w.id === a.wash;
+            return `
+                <div class="tp-con-stitch-card tp-con-wash-card${selected ? ' selected' : ''}" data-wash-key="${w.id}" role="button" tabindex="0" aria-pressed="${selected}">
+                    <div class="tp-con-stitch-img">
+                        <img src="${w.image}" alt="${w.name}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('tp-con-stitch-img-broken')">
+                    </div>
+                    <div class="tp-con-stitch-name">${w.name}</div>
+                    <div class="tp-con-wash-detail-label">${w.detailLabel}</div>
+                    <ul class="tp-con-wash-detail-list">
+                        ${w.details.map(d => `<li>${d}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }).join('');
+
+        overlay.innerHTML = `
+            <div class="tp-con-modal tp-con-wash-modal" role="dialog" aria-modal="true">
+                <div class="tp-con-modal-head">
+                    <div>
+                        <h4>WASHES AND FINISHES</h4>
+                        <p>${point.id}. ${point.label} — select one wash. Only a single wash can be applied per product.</p>
+                    </div>
+                    <button type="button" class="tp-con-modal-close" aria-label="Close">&times;</button>
+                </div>
+                <div class="tp-con-modal-body">
+                    ${recommendationHtml}
+                    <div class="tp-con-modal-section">
+                        <h5>All Wash Options${a.wash ? `<button type="button" class="tp-con-modal-section-clear" data-clear-cat="wash">&times; Clear</button>` : ''}</h5>
+                        <div class="tp-con-stitch-grid tp-con-wash-grid">${cardsHtml}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        els.modalRoot.innerHTML = '';
+        els.modalRoot.appendChild(overlay);
+
+        overlay.querySelector('.tp-con-modal-close').addEventListener('click', closeModal);
+
+        overlay.querySelectorAll('[data-clear-cat]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                delete a[btn.dataset.clearCat];
+                render();
+                openWashModal(pointId); // refresh modal contents in place, same pattern as stitch modal
+            });
+        });
+
+        overlay.querySelectorAll('.tp-con-wash-card').forEach(card => {
+            card.addEventListener('click', () => {
+                // Single-select: overwrite whatever wash (if any) was
+                // previously assigned to this annotation. There is no
+                // append/toggle here, so two washes can never coexist.
+                a.wash = card.dataset.washKey;
                 closeModal();
                 render();
             });

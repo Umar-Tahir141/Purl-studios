@@ -8,6 +8,16 @@
     (currently 4th) is controlled purely by include order in
     techpeck.blade.php + state.tabIds in techpeck.js — not by this
     filename. See the comments in those two files for details.
+
+    NOTE ON THE "Y — WASHES AND FINISHES" ANNOTATION: it's rendered
+    by step-7.js into the same #tp-con-list / .tp-con-row markup as
+    every other annotation (see render() there) — no new mount point
+    was added to this file. Its dedicated modal (openWashModal in
+    step-7.js) reuses the exact same .tp-con-modal-overlay /
+    .tp-con-modal / .tp-con-modal-head / .tp-con-modal-body /
+    .tp-con-stitch-card classes defined below. Only new, wash-specific
+    classes (.tp-con-wash-*) were appended at the bottom of this
+    <style> block — nothing existing was modified.
 --}}
 
 <div class="tp-panel" data-panel="garment-construction">
@@ -40,7 +50,7 @@
 
     </div>
 
-    {{-- Stitch-picker popup is injected here by step-7.js --}}
+    {{-- Stitch-picker popup (and the Washes & Finishes modal) is injected here by step-7.js --}}
     <div id="tp-con-modal-root"></div>
 
 </div>
@@ -509,5 +519,92 @@
 }
 .tp-con-modal-section-clear:hover {
     background: rgba(192, 35, 63, 0.08);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADDED — "Y — WASHES AND FINISHES" modal
+   Reuses .tp-con-modal / .tp-con-modal-head / .tp-con-modal-body /
+   .tp-con-stitch-card / .tp-con-stitch-grid / .tp-con-stitch-img /
+   .tp-con-stitch-name from the stitch-picker modal above — these
+   rules only ADD what's specific to wash cards (the detail list
+   in place of a single description line) and the recommendation
+   box, they don't override anything existing.
+   ═══════════════════════════════════════════════════════ */
+
+.tp-con-wash-modal {
+    max-width: 900px;
+}
+
+.tp-con-wash-recommend {
+    border: 1px solid var(--border);
+    background: rgba(124, 58, 237, 0.05);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+}
+.tp-con-wash-recommend-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--purple-main);
+    margin: 0 0 8px;
+}
+.tp-con-wash-recommend-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.tp-con-wash-recommend-list li {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+.tp-con-wash-recommend-neutral {
+    background: var(--bg);
+}
+.tp-con-wash-recommend-neutral .tp-con-wash-recommend-title {
+    color: var(--text-light);
+    margin: 0;
+}
+
+.tp-con-wash-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.tp-con-wash-card {
+    padding-bottom: 12px;
+}
+
+.tp-con-stitch-img-broken {
+    background: var(--bg);
+}
+
+.tp-con-wash-detail-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin: 2px 0 4px;
+}
+
+.tp-con-wash-detail-list {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.tp-con-wash-detail-list li {
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+    .tp-con-wash-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
 }
 </style>
