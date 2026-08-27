@@ -20,6 +20,13 @@
  * and the literal double-dot in "tissuepaper..extra.jpg" — nothing
  * was renamed or normalized. Two items could not be resolved
  * confidently from the reference and are called out inline below.
+ *
+ * UPLOAD PREVIEW NOTE: when a user uploads their own file for a
+ * card, the card's image is replaced with a live preview of that
+ * upload (via a blob object URL) for image file types. Non-image
+ * uploads (.pdf, .ai, .eps) can't be rendered as <img>, so those
+ * cards keep showing the catalog image, with the filename chip
+ * confirming the upload underneath.
  * ─────────────────────────────────────────────────────────
  */
 
@@ -170,7 +177,11 @@ window.TPStep6 = (function () {
 
     /* ═══════════════════════════════════════════════════════
        STATE
-       selections[stateKey] = { selected: bool, uploadName: string|null }
+       selections[stateKey] = {
+         selected: bool,
+         uploadName: string|null,
+         uploadPreviewUrl: string|null   // blob: URL for image uploads
+       }
        stateKey is namespaced so section items and basic-packing-set
        items (which repeat across products) never collide:
          "sec:<sectionKey>:<itemKey>"
@@ -191,6 +202,9 @@ window.TPStep6 = (function () {
     }
 
     function reset() {
+        // Revoke any live preview object URLs before wiping state,
+        // otherwise they leak for the lifetime of the page.
+        revokeAllPreviewUrls();
         state = { activeProduct: 'hoodie', selections: {} };
         render();
     }
@@ -242,7 +256,7 @@ window.TPStep6 = (function () {
 
     function getEntry(key) {
         if (!state.selections[key]) {
-            state.selections[key] = { selected: false, uploadName: null };
+            state.selections[key] = { selected: false, uploadName: null, uploadPreviewUrl: null };
         }
         return state.selections[key];
     }
@@ -253,10 +267,34 @@ window.TPStep6 = (function () {
         render();
     }
 
-    function setUpload(key, filename) {
+    function setUpload(key, file) {
         const entry = getEntry(key);
-        entry.uploadName = filename;
+
+        // Revoke the previous preview URL (if any) before creating a new
+        // one, so re-uploading on the same card doesn't leak blob URLs.
+        if (entry.uploadPreviewUrl) {
+            URL.revokeObjectURL(entry.uploadPreviewUrl);
+        }
+
+        entry.uploadName = file.name;
+
+        // Only image files can be rendered as an <img> preview. Other
+        // accepted types (.pdf, .ai, .eps) fall back to the catalog
+        // image — the filename chip still confirms the upload.
+        entry.uploadPreviewUrl = (file.type && file.type.startsWith('image/'))
+            ? URL.createObjectURL(file)
+            : null;
+
         render();
+    }
+
+    function revokeAllPreviewUrls() {
+        Object.keys(state.selections).forEach(key => {
+            const entry = state.selections[key];
+            if (entry && entry.uploadPreviewUrl) {
+                URL.revokeObjectURL(entry.uploadPreviewUrl);
+            }
+        });
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -331,9 +369,13 @@ window.TPStep6 = (function () {
         const entry = getEntry(stateKey);
         const selected = entry.selected;
         const uploadName = entry.uploadName;
+        const previewUrl = entry.uploadPreviewUrl;
 
-        const imgInner = item.img
-            ? `<img src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('tp-pkg-img-broken')">`
+        // Prefer the user's uploaded preview over the catalog image.
+        const displaySrc = previewUrl || item.img;
+
+        const imgInner = displaySrc
+            ? `<img src="${displaySrc}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('tp-pkg-img-broken')">`
             : `<div class="tp-pkg-card-img-missing">Image pending</div>`;
 
         return `
@@ -400,7 +442,7 @@ window.TPStep6 = (function () {
                 const file = e.target.files && e.target.files[0];
                 if (!file) return;
                 const key = input.dataset.uploadInputFor;
-                setUpload(key, file.name);
+                setUpload(key, file);
             });
         });
     }

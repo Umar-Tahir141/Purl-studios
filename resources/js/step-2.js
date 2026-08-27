@@ -16,6 +16,8 @@
  *   - Toggle between inches / cm for display, WITHOUT losing
  *     precision — all values are stored internally in inches;
  *     cm is a display+edit conversion layer only.
+ *   - Let the user enter an order quantity (piece count) per
+ *     selected size, and show a running total.
  */
 
 (function () {
@@ -842,11 +844,11 @@ rows: [
         label: "Sweatshirt Raglan",
         image: "/images/raglonfit-shirt-measurement-sweat.jpeg",
         rows: [
-            { key: "chest_width",   label: "(A) Chest (1\" below armhole)", values: { XS: 0.00, S: 21.26, M: 22.05, L: 22.83, XL: 23.62, XXL: 24.41 } },
-            { key: "total_length",  label: "(B) Body Length (HPS)",          values: { XS: 0.00, S: 26.77, M: 27.56, L: 28.35, XL: 29.13, XXL: 29.92 } },
-            { key: "shoulder_width",label: "(C) Shoulder Width (Raglan)",    values: { XS: 0.00, S: 0.00,  M: 0.00,  L: 0.00,  XL: 0.00,  XXL: 0.00  } },
-            { key: "sleeve_length", label: "(D) Sleeve Length (From neck)",  values: { XS: 0.00, S: 30.31, M: 31.10, L: 31.89, XL: 32.68, XXL: 33.46 } },
-            { key: "bottom_width",  label: "(E) Hem Width (Relaxed)",        values: { XS: 0.00, S: 16.54, M: 17.32, L: 18.11, XL: 18.90, XXL: 19.69 } },
+            { key: "chest_width",   label: "Chest (1\" below armhole)", values: { XS: 0.00, S: 21.26, M: 22.05, L: 22.83, XL: 23.62, XXL: 24.41 } },
+            { key: "total_length",  label: "Body Length (HPS)",          values: { XS: 0.00, S: 26.77, M: 27.56, L: 28.35, XL: 29.13, XXL: 29.92 } },
+            { key: "shoulder_width",label: "Shoulder Width (Raglan)",    values: { XS: 0.00, S: 0.00,  M: 0.00,  L: 0.00,  XL: 0.00,  XXL: 0.00  } },
+            { key: "sleeve_length", label: "Sleeve Length (From neck)",  values: { XS: 0.00, S: 30.31, M: 31.10, L: 31.89, XL: 32.68, XXL: 33.46 } },
+            { key: "bottom_width",  label: "Hem Width (Relaxed)",        values: { XS: 0.00, S: 16.54, M: 17.32, L: 18.11, XL: 18.90, XXL: 19.69 } },
         ],
     };
 
@@ -863,6 +865,7 @@ rows: [
         allSizes: SIZES.slice(), // base sizes + any custom sizes the user has added
         selectedSizes: new Set(SIZES),
         rows: [], // working copy of the active variant's rows (canonical inches)
+        quantities: {}, // size -> integer piece count for the order
         eventsBound: false,
     };
 
@@ -894,6 +897,9 @@ rows: [
 
         els.tableHead = document.getElementById("tp-ms-table-head");
         els.tableBody = document.getElementById("tp-ms-table-body");
+
+        els.qtyGrid = document.getElementById("tp-ms-qty-grid");
+        els.qtyTotalValue = document.getElementById("tp-ms-qty-total-value");
 
         return true;
     }
@@ -1105,8 +1111,9 @@ rows: [
     /**
      * Adds a user-defined size (e.g. "3XL"). It's appended to
      * allSizes, auto-selected so it shows up as a table column
-     * immediately, and every existing row gets a 0.00 placeholder
-     * value for it so the user can fill it in.
+     * (and a quantity box) immediately, and every existing row
+     * gets a 0.00 placeholder value for it so the user can fill
+     * it in.
      */
     function handleAddSize(inputEl) {
         const raw = inputEl.value.trim();
@@ -1117,6 +1124,7 @@ rows: [
         if (state.allSizes.includes(size)) {
             // Already exists — just make sure it's checked/visible.
             state.selectedSizes.add(size);
+            if (!(size in state.quantities)) state.quantities[size] = 0;
             inputEl.value = "";
             renderSizeCheckboxes();
             renderTable();
@@ -1125,6 +1133,7 @@ rows: [
 
         state.allSizes.push(size);
         state.selectedSizes.add(size);
+        state.quantities[size] = 0;
 
         state.rows.forEach((row) => {
             row.values[size] = 0;
@@ -1146,6 +1155,7 @@ rows: [
         state.rows.forEach((row) => {
             delete row.values[size];
         });
+        delete state.quantities[size];
         renderSizeCheckboxes();
         renderTable();
     }
@@ -1168,6 +1178,7 @@ rows: [
 
         if (sizes.length === 0) {
             els.tableBody.innerHTML = `<tr><td style="text-align:center;color:var(--text-light);padding:24px;">Select at least one size above to edit measurements.</td></tr>`;
+            renderQuantities();
             return;
         }
 
@@ -1190,6 +1201,10 @@ rows: [
         els.tableBody.querySelectorAll(".tp-ms-cell-input").forEach((input) => {
             input.addEventListener("change", handleCellChange);
         });
+
+        // Keep the quantity grid's columns in sync with whatever
+        // sizes are currently selected/visible.
+        renderQuantities();
     }
 
     function handleCellChange(e) {
@@ -1213,6 +1228,70 @@ rows: [
     }
 
     /* ═══════════════════════════════════════════════════════
+       ORDER QUANTITY (pieces per size)
+       ═══════════════════════════════════════════════════════ */
+
+    /**
+     * Renders one quantity input per currently visible/selected
+     * size, e.g. "how many Small, how many Medium...". Values are
+     * kept in state.quantities and are never affected by the
+     * inches/cm toggle.
+     */
+    function renderQuantities() {
+        if (!els.qtyGrid) return;
+
+        const sizes = visibleSizes();
+
+        if (sizes.length === 0) {
+            els.qtyGrid.innerHTML = `<div class="tp-ms-qty-empty">Select at least one size above to enter quantities.</div>`;
+            if (els.qtyTotalValue) els.qtyTotalValue.textContent = "0";
+            return;
+        }
+
+        els.qtyGrid.innerHTML = sizes
+            .map((size) => {
+                const qty = state.quantities[size] ?? 0;
+                const id =
+                    "tp-ms-qty-" +
+                    size.toLowerCase().replace(/[^a-z0-9]/g, "");
+                return `
+                    <div class="tp-ms-qty-item">
+                        <label for="${id}">${size}</label>
+                        <input type="number" min="0" step="1" inputmode="numeric"
+                               class="tp-ms-qty-input" id="${id}"
+                               data-size="${size}" value="${qty}">
+                    </div>
+                `;
+            })
+            .join("");
+
+        els.qtyGrid.querySelectorAll(".tp-ms-qty-input").forEach((input) => {
+            input.addEventListener("input", updateQtyTotal);
+            input.addEventListener("change", handleQtyChange);
+        });
+
+        updateQtyTotal();
+    }
+
+    function handleQtyChange(e) {
+        const input = e.target;
+        let val = parseInt(input.value, 10);
+        if (isNaN(val) || val < 0) val = 0;
+        input.value = val;
+        state.quantities[input.dataset.size] = val;
+        updateQtyTotal();
+    }
+
+    function updateQtyTotal() {
+        if (!els.qtyTotalValue || !els.qtyGrid) return;
+        let total = 0;
+        els.qtyGrid.querySelectorAll(".tp-ms-qty-input").forEach((input) => {
+            total += parseInt(input.value, 10) || 0;
+        });
+        els.qtyTotalValue.textContent = total;
+    }
+
+    /* ═══════════════════════════════════════════════════════
        UNIT TOGGLE
        ═══════════════════════════════════════════════════════ */
 
@@ -1232,6 +1311,7 @@ rows: [
         }
 
         // Re-render so every cell converts to the newly selected unit.
+        // (Quantities are unit-independent and stay untouched.)
         renderTable();
     }
 
@@ -1249,6 +1329,11 @@ rows: [
         state.rows = cloneRows(set.rows);
         state.allSizes = SIZES.slice();
         state.selectedSizes = new Set(SIZES);
+
+        state.quantities = {};
+        SIZES.forEach((s) => {
+            state.quantities[s] = 0;
+        });
 
         updateImage(set.image, set.label);
         renderSizeCheckboxes();
@@ -1293,19 +1378,37 @@ rows: [
             // Same variant, same data — just make sure the diagram is in sync.
             const set = MEASUREMENT_SETS[state.variantKey];
             if (set) updateImage(set.image, set.label);
+            // Also make sure the qty grid reflects current selection
+            // (covers cases where init() is re-called without a
+            // full rebuild, e.g. switching tabs back and forth).
+            renderQuantities();
         }
     }
 
     function getData() {
+        const sizes = Array.from(state.selectedSizes);
+
+        const quantities = sizes.reduce((acc, size) => {
+            acc[size] = state.quantities[size] ?? 0;
+            return acc;
+        }, {});
+
+        const totalQuantity = sizes.reduce(
+            (sum, size) => sum + (state.quantities[size] ?? 0),
+            0,
+        );
+
         return {
             variant: state.variantKey,
             unit: state.unit,
-            selectedSizes: Array.from(state.selectedSizes),
+            selectedSizes: sizes,
             measurements: state.rows.map((r) => ({
                 key: r.key,
                 label: r.label,
                 values_in: { ...r.values },
             })),
+            quantities: quantities,
+            totalQuantity: totalQuantity,
         };
     }
 

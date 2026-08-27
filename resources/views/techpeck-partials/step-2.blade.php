@@ -14,6 +14,10 @@
         toggle (inches selected by default). All values are stored
         internally in inches and converted for display only, so
         toggling units never loses precision.
+      - Renders an "Order Quantity" section below the table where
+        the user enters how many pieces they need per selected
+        size (e.g. 40 Small, 60 Medium, 30 Large), plus a running
+        total piece count.
 
     Do NOT hardcode table rows here — they are injected by JS so
     the same markup works for any variant/product type added later.
@@ -71,6 +75,20 @@
     <div class="tp-dev-note">
         Values shown in <strong id="tp-ms-unit-label">inches</strong>. Switching units converts every
         number automatically — your edits are kept.
+    </div>
+
+    {{-- Order quantity per size --}}
+    <div class="tp-ms-qty-wrap" id="tp-ms-qty-wrap">
+        <div class="tp-ms-qty-head">
+            <h4>Order Quantity</h4>
+            <p>Enter how many pieces you need for each selected size.</p>
+        </div>
+        <div class="tp-ms-qty-grid" id="tp-ms-qty-grid">
+            {{-- Quantity inputs injected by JS, one per visible/selected size --}}
+        </div>
+        <div class="tp-ms-qty-total">
+            Total pieces: <strong id="tp-ms-qty-total-value">0</strong>
+        </div>
     </div>
 
 </div>{{-- /tp-panel[data-panel=measurements] --}}
@@ -329,6 +347,82 @@
     box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
 }
 
+/* Order Quantity section */
+.tp-ms-qty-wrap {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+.tp-ms-qty-head h4 {
+    margin: 0 0 2px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+.tp-ms-qty-head p {
+    margin: 0 0 14px;
+    font-size: 12px;
+    color: var(--text-light);
+}
+.tp-ms-qty-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.tp-ms-qty-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    min-width: 64px;
+    transition: border-color 0.2s ease;
+}
+.tp-ms-qty-item:focus-within {
+    border-color: var(--purple-main);
+}
+.tp-ms-qty-item label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+}
+.tp-ms-qty-input {
+    width: 60px;
+    padding: 6px 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: center;
+    transition: border-color 0.2s ease;
+}
+.tp-ms-qty-input:focus {
+    outline: none;
+    border-color: var(--purple-main);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+.tp-ms-qty-empty {
+    font-size: 12px;
+    color: var(--text-light);
+    padding: 8px 0;
+}
+.tp-ms-qty-total {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.tp-ms-qty-total strong {
+    color: var(--purple-main);
+}
+
 @media (max-width: 640px) {
     .tp-ms-controls {
         flex-direction: column;
@@ -342,6 +436,13 @@
     }
     .tp-ms-add-size-input {
         width: 70px;
+    }
+    .tp-ms-qty-item {
+        min-width: 56px;
+        padding: 8px 10px;
+    }
+    .tp-ms-qty-input {
+        width: 50px;
     }
 }
 </style>
