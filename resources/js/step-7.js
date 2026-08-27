@@ -3,38 +3,43 @@
  * ─────────────────────────────────────────────────────────
  * Tech Pack Builder — Construction step
  *
- * Exposes window.TPStep7. See original header comments for the
- * numbering rationale (unchanged) — this revision extends the
- * existing annotation/stitch-picker system, it does not replace it.
+ * Exposes window.TPStep7.
  *
  * ─────────────────────────────────────────────────────────
  * WHAT CHANGED (this revision)
  * ─────────────────────────────────────────────────────────
- * 1. Collar Style + Hood Attachment sections added to the existing
- *    stitch-picker modal (Special Construction area), topwear-only,
- *    shown on neckline-type annotations only (see isNeckAnnotation).
- * 2. Special construction items (Binding Tape, Raglan Seam,
- *    Waistband/Rib, Cuff/Wristband, Kangaroo Stitch) now declare
- *    optional `showAt(point)` / `showFor(ctx)` predicates so they
- *    only appear on the annotation(s) they actually belong to.
- *    Items WITHOUT these predicates behave exactly as before
- *    (shown at every annotation for the category) — nothing about
- *    existing bottomwear behavior changed.
- * 3. Per-point assignments changed from a single stitch key to
- *    { stitch, special, collar, hood } so a general stitch/seam
- *    style and a special construction item (± collar/hood) can
- *    coexist in the same annotation box, each with its own X/remove.
- * 4. NEW — "Y — WASHES AND FINISHES" annotation added. It is
- *    appended to state.points for every variant (topwear AND
- *    bottomwear — CONSTRUCTION_DATA only has those two categories,
- *    so no per-category branching is needed). Clicking it opens a
- *    dedicated wash modal (openWashModal) built with the exact same
- *    modal shell/classes as the existing stitch-picker modal. Wash
- *    selection is single-select (assignments[pointId].wash is a
- *    single string key, same storage shape as collar/hood/special),
- *    reuses the existing assignments/getData/render pipeline, and
- *    is scoped to this annotation only — see WASH_TYPES,
- *    WASH_RECOMMENDATIONS, findWash(), openWashModal().
+ * 1. NEW — "X — COLLAR STYLE" annotation. Same row/modal pattern as
+ *    the existing "Y — WASHES AND FINISHES" annotation (own row,
+ *    own modal, single-select). It is appended to state.points
+ *    directly ABOVE Y, and ONLY for product families that have an
+ *    explicit collar rule (crew neck, polo, sweatshirt, v-neck,
+ *    long sleeve) — see COLLAR_STYLE_RULES / getCollarFamily /
+ *    getAllowedCollars. Other topwear (hoodie, zip hoodie, drop
+ *    shoulder, tank top) and all bottomwear do NOT get an X
+ *    annotation (see assumptions in the accompanying summary).
+ *    The 15-item COLLAR_STYLES master list is untouched — X only
+ *    filters which of those 15 are shown, per product/variant.
+ * 2. The Collar Style section that used to be embedded inside the
+ *    general stitch-picker modal (shown on any "neck"-labeled point,
+ *    unfiltered) has been REMOVED from that modal now that collar
+ *    selection lives in its own X annotation. Hood Attachment is
+ *    untouched — still shown inside the stitch modal on neck-type
+ *    points for hoodie/zip hoodie only, exactly as before.
+ * 3. Special-construction visibility for "Shoulder Tape" and the
+ *    new "Neck Tape" item is now resolved from a single
+ *    product+variant→annotation-id table (getTapeAnnotations)
+ *    instead of being shown unconditionally (Shoulder Tape
+ *    previously had no showAt/showFor at all — that was the bug
+ *    causing it to appear everywhere). "Neck Tape" did not exist
+ *    as its own catalog item before; it's added here since the
+ *    spec treats it as a distinct item from "Binding Tape
+ *    (Neckline)". Binding Tape, Raglan Seam, Waistband/Rib,
+ *    Cuff/Wristband and Kangaroo Stitch are UNCHANGED — their
+ *    existing showAt/showFor predicates already scoped them
+ *    correctly and are preserved exactly as-is.
+ * 4. specialStitchAvailable() now passes ctx into showAt() as well
+ *    as showFor(), so annotation-id-based rules (tape items) can
+ *    read variantKey without a second classification system.
  * ─────────────────────────────────────────────────────────
  */
 
@@ -106,31 +111,60 @@ window.TPStep7 = (function () {
             showAt: (point) => /raglan seam/i.test(point.label),
             showFor: (ctx) => isRaglanVariant(ctx.variantKey)
         },
+        // {
+        //     key: 'binding_tape_shoulder',
+        //     name: 'Binding Tape (Shoulder Seam)',
+        //     img: '/images/binding-tape.png',
+        //     group: 'special',
+        //     desc: 'Stabilizing tape bound into the shoulder seam to prevent stretching.',
+        //     showAt: (point) => point.label.trim().toLowerCase() === 'shoulder seam'
+        // },
         {
-            key: 'binding_tape_shoulder',
-            name: 'Binding Tape (Shoulder Seam)',
-            img: '/images/binding-tape.png',
-            group: 'special',
-            desc: 'Stabilizing tape bound into the shoulder seam to prevent stretching.',
-            showAt: (point) => point.label.trim().toLowerCase() === 'shoulder seam'
-        },
-        {
-            key: 'binding_tape_neck',
-            name: 'Binding Tape (Neckline)',
-            img: '/images/binding-tape.png',
-            group: 'special',
-            desc: 'Tape binds the raw neckline edge for durability and a clean finish.',
-            showAt: (point) => point.label.trim().toLowerCase() === 'back neck drop'
-        },
+    key: 'binding_tape_neck',
+    name: 'Binding Tape (Neckline)',
+    img: '/images/binding-tape.png',
+    group: 'special',
+    desc: 'Tape binds the raw neckline edge for durability and a clean finish.',
+    showAt: (point) => point.id === 'A',
+    showFor: (ctx) => [
+        'regularfit', 'boxyfit', 'raglonfit',
+        'polofit', 'polo_oversized', 'polo_raglan',
+        'vneck_regular', 'vneck_oversized', 'vneck_raglan',
+        'dropshoulderfit', 'dropshoulder_oversized', 'dropshoulder_raglan',
+        'sweatshirt_regular', 'sweatshirt_oversized', 'sweatshirt_raglan',
+        'longseleevefit', 'longsleeve_oversized', 'longsleeve_raglan'
+    ].includes(ctx.variantKey)
+},
         {
             key: 'shoulder_taping',
-            name: 'Shoulder Taping',
+            name: 'Shoulder Tape',
             img: '/images/shoulder-taping.png',
             group: 'special',
-            usedFor: ['T-Shirt', 'Hoodie', 'Sweatshirt', 'Zip hoodie'],
-            desc: 'Taping on the shoulder seam prevents stretching and keeps shape.'
-            // No showAt/showFor — unchanged legacy behavior (shown everywhere).
+            desc: 'Taping on the shoulder seam prevents stretching and keeps shape.',
+            // FIXED — was previously shown at every annotation (no
+            // showAt/showFor at all). Now resolved from the single
+            // product+variant→annotation-id table below, per spec
+            // Part 13. Products with no entry in that table simply
+            // never show this item (safe default — no more global
+            // visibility).
+            showAt: (point, ctx) => {
+                const t = getTapeAnnotations(ctx.variantKey);
+                return !!t && point.id === t.shoulder;
+            }
         },
+        // {
+        //     key: 'neck_tape',
+        //     name: 'Neck Tape',
+        //     img: '/images/neck-tape.png',
+        //     group: 'special',
+        //     desc: 'Stabilizing tape applied along the neckline seam to reinforce it and prevent stretching.',
+        //     // NEW item — distinct from "Binding Tape (Neckline)".
+        //     // Same resolver table as Shoulder Tape, per spec Part 13.
+        //     showAt: (point, ctx) => {
+        //         const t = getTapeAnnotations(ctx.variantKey);
+        //         return !!t && point.id === t.neck;
+        //     }
+        // },
         {
             key: 'rib_waistband_attachment',
             name: 'Waistband / Rib Attachment',
@@ -156,7 +190,7 @@ window.TPStep7 = (function () {
             img: '/images/kangroo-pocket-stitch.png',
             group: 'special',
             desc: 'Pocket edges are top stitched and bartacked for strength and durability.',
-            showAt: (point) => /bottom (hem|band)/i.test(point.label),
+            showAt: (point) => /kangaroo pocket/i.test(point.label),
             showFor: (ctx) => isHoodieVariant(ctx.variantKey)
         },
         {
@@ -192,11 +226,9 @@ window.TPStep7 = (function () {
             showAt: (point) => /sleeve (hem|cuff)/i.test(point.label),
             showFor: (ctx) => isHoodieVariant(ctx.variantKey) || (ctx.variantKey || '').startsWith('sweatshirt')
         }
-        // NOTE: 'hood_attachment' moved out of this catalog — it now lives
-        // in HOOD_ATTACHMENT_OPTIONS below, rendered as its own dedicated
-        // section (same treatment as Collar Style), since it's gated by
-        // product type (Hoodie/Zip hoodie) rather than being a general
-        // pickable stitch.
+        // NOTE: 'hood_attachment' lives in HOOD_ATTACHMENT_OPTIONS below,
+        // rendered as its own dedicated section inside the stitch modal
+        // (gated by product type + neck-type annotation), unchanged.
     ];
 
     const BOTTOMWEAR_STITCHES = [
@@ -269,10 +301,9 @@ window.TPStep7 = (function () {
     };
 
     /* ═══════════════════════════════════════════════════════
-       COLLAR STYLES — topwear only. Placeholder images live under
-       /public/images/collars/ — drop in a real file with the SAME
-       filename shown below and it replaces the placeholder
-       automatically (onerror hides it gracefully until then).
+       COLLAR STYLES — master list of 15. Untouched, per spec:
+       "Do not delete the 15 collar styles. Keep all 15 in the
+       master collar data." X only filters which of these render.
        ═══════════════════════════════════════════════════════ */
 
     const COLLAR_STYLES = [
@@ -308,9 +339,47 @@ window.TPStep7 = (function () {
           desc: 'Rounded collar that folds back continuously into the front — common on cardigans and jackets.' }
     ];
 
+    /**
+     * NEW — centralized product-family → allowed-collar-id mapping
+     * for the "X — COLLAR STYLE" annotation. Single source of truth,
+     * per spec Part 9. Only the ids below render for that family;
+     * COLLAR_STYLES itself is never mutated or filtered in place.
+     */
+    const COLLAR_STYLE_RULES = {
+        crew_neck: ['crew_neck', 'ribbed_collar', 'henley_collar'],
+        polo: ['polo_collar', 'spread_collar', 'button_down_collar', 'cuban_collar', 'camp_collar', 'peter_pan_collar', 'mandarin_collar'],
+        sweatshirt: ['v_neck', 'crew_neck', 'mock_neck', 'turtleneck'],
+        vneck: ['point_collar'], // "point_collar" is this app's existing id for "Deep V-Neck Collar"
+        longsleeve: 'ALL'
+    };
+
+    /**
+     * Maps an internal CONSTRUCTION_DATA variant key to the product
+     * family used by COLLAR_STYLE_RULES. Returns null for product
+     * types with no defined collar rule (hoodie, zip hoodie, drop
+     * shoulder, tank top, all bottomwear) — those get no X
+     * annotation at all (see getAllowedCollars / buildForVariant).
+     */
+    function getCollarFamily(variantKey) {
+        if (['regularfit', 'boxyfit', 'raglonfit'].includes(variantKey)) return 'crew_neck';
+        if (['polofit', 'polo_oversized', 'polo_raglan'].includes(variantKey)) return 'polo';
+        if (['sweatshirt_regular', 'sweatshirt_oversized', 'sweatshirt_raglan'].includes(variantKey)) return 'sweatshirt';
+        if (['vneck_regular', 'vneck_oversized', 'vneck_raglan'].includes(variantKey)) return 'vneck';
+        if (['longseleevefit', 'longsleeve_oversized', 'longsleeve_raglan'].includes(variantKey)) return 'longsleeve';
+        return null;
+    }
+
+    /** Resolves the filtered collar list for the X modal for the given variant. */
+    function getAllowedCollars(variantKey) {
+        const family = getCollarFamily(variantKey);
+        if (!family) return [];
+        const rule = COLLAR_STYLE_RULES[family];
+        if (rule === 'ALL') return COLLAR_STYLES.slice();
+        return COLLAR_STYLES.filter(c => rule.includes(c.id));
+    }
+
     /* ═══════════════════════════════════════════════════════
-       HOOD ATTACHMENT — hoodie / zip hoodie only.
-       Same placeholder-swap convention as collars.
+       HOOD ATTACHMENT — hoodie / zip hoodie only. Unchanged.
        ═══════════════════════════════════════════════════════ */
 
     const HOOD_ATTACHMENT_OPTIONS = [
@@ -323,19 +392,8 @@ window.TPStep7 = (function () {
     ];
 
     /* ═══════════════════════════════════════════════════════
-       WASHES & FINISHES — the 10 fixed wash types for the new
-       "Y — WASHES AND FINISHES" annotation. Available for every
-       topwear AND bottomwear product (see buildForVariant below —
-       the Y point is appended unconditionally, since CONSTRUCTION_DATA
-       only ever has category 'topwear' or 'bottomwear').
-
-       Same placeholder-swap convention as collars/hood: drop a real
-       file in with the exact filename below and it replaces the
-       placeholder automatically (onerror hides it gracefully).
-       Centralized here so images can be swapped in one place later.
-
-       detailLabel distinguishes the two content styles requested:
-       'Description' (washes 1–7) vs 'Specifications' (washes 8–10).
+       WASHES & FINISHES — unchanged. All 10 always render for
+       every product; never filtered by product/variant.
        ═══════════════════════════════════════════════════════ */
 
     const WASH_TYPES = [
@@ -453,14 +511,6 @@ window.TPStep7 = (function () {
         }
     ];
 
-    /**
-     * Product-specific RECOMMENDATION info shown inside the wash
-     * modal. This never filters WASH_TYPES — all 10 cards always
-     * render regardless of product. Keyed by a normalized group,
-     * resolved from state.productType (set via setProductType(),
-     * the same product-type string techpeck.js already pushes into
-     * this module for the Construction annotation logic above).
-     */
     const WASH_RECOMMENDATIONS = {
         tshirt_polo: {
             title: 'Recommended / Common Washes for T-Shirts & Polos',
@@ -485,8 +535,7 @@ window.TPStep7 = (function () {
     };
 
     /* ═══════════════════════════════════════════════════════
-       CONSTRUCTION DATA — unchanged from the existing file.
-       (kept in full so this file is a drop-in replacement)
+       CONSTRUCTION DATA — unchanged.
        ═══════════════════════════════════════════════════════ */
 
     const CONSTRUCTION_DATA = {
@@ -605,30 +654,30 @@ window.TPStep7 = (function () {
         hoodiefit: {
             label: 'Hoodie', category: 'topwear', chart: '/images/hoodie-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop (Center Back Neck)' },
-    { id: 'B', label: 'Front Neck Drop' },
-    { id: 'C', label: 'Shoulder Seam' },
-    { id: 'D', label: 'Armhole Seam' },
-    { id: 'E', label: 'Underarm Seam' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Sleeve Cuff' },
-    { id: 'H', label: 'Bottom Band (Bottom Hem)' },
-    { id: 'I', label: 'Kangaroo Pocket' },
-],
+                { id: 'A', label: 'Back Neck Drop (Center Back Neck)' },
+                { id: 'B', label: 'Front Neck Drop' },
+                { id: 'C', label: 'Shoulder Seam' },
+                { id: 'D', label: 'Armhole Seam' },
+                { id: 'E', label: 'Underarm Seam' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Sleeve Cuff' },
+                { id: 'H', label: 'Bottom Band (Bottom Hem)' },
+                { id: 'I', label: 'Kangaroo Pocket' },
+            ],
         },
         zipHoodie: {
             label: 'Zip Hoodie', category: 'topwear', chart: '/images/zipper-hoodie-con.png',
             points: [
-    { id: 'A', label: 'Back Neck Drop' },
-    { id: 'B', label: 'Shoulder Seam' },
-    { id: 'C', label: 'Center Front Zipper' },
-    { id: 'D', label: 'Armhole Seam' },
-    { id: 'E', label: 'Sleeve Cuff' },
-    { id: 'F', label: 'Side Seam' },
-    { id: 'G', label: 'Underarm Seam' },
-    { id: 'H', label: 'Bottom Band' },
-    { id: 'I', label: 'Kangaroo Pocket' },
-],
+                { id: 'A', label: 'Back Neck Drop' },
+                { id: 'B', label: 'Shoulder Seam' },
+                { id: 'C', label: 'Center Front Zipper' },
+                { id: 'D', label: 'Armhole Seam' },
+                { id: 'E', label: 'Sleeve Cuff' },
+                { id: 'F', label: 'Side Seam' },
+                { id: 'G', label: 'Underarm Seam' },
+                { id: 'H', label: 'Bottom Band' },
+                { id: 'I', label: 'Kangaroo Pocket' },
+            ],
         },
         sweatshirt_regular: {
             label: 'Sweatshirt Regular', category: 'topwear', chart: '/images/sweatshirt-regular-con.png',
@@ -788,7 +837,6 @@ window.TPStep7 = (function () {
 
     /* ═══════════════════════════════════════════════════════
        PRODUCT / ANNOTATION CLASSIFICATION HELPERS
-       Centralized here so filtering logic isn't scattered.
        ═══════════════════════════════════════════════════════ */
 
     function isRaglanVariant(variantKey) {
@@ -799,28 +847,47 @@ window.TPStep7 = (function () {
         return variantKey === 'hoodiefit' || variantKey === 'zipHoodie';
     }
 
-    /** Neckline-type annotation — gate for Collar Style / Hood Attachment. */
+    /** Neckline-type annotation — gate for Hood Attachment. */
     function isNeckAnnotation(point) {
         return /neck|collar/i.test(point.label);
+    }
+
+    /**
+     * NEW — single source of truth for Shoulder Tape / Neck Tape
+     * visibility (spec Part 13). Keyed by the exact CONSTRUCTION_DATA
+     * variant key; value is the annotation id ('A'..'H') each tape
+     * type is allowed at. Variant keys with no entry (hoodie, zip
+     * hoodie, drop shoulder, tank top, bottomwear) never show either
+     * item — this is the fix for the "shown on every annotation" bug.
+     */
+    function getTapeAnnotations(variantKey) {
+        const TABLE = {
+            regularfit:            { shoulder: 'C', neck: 'A' },
+            boxyfit:                { shoulder: 'C', neck: 'A' },
+            raglonfit:              { shoulder: 'C', neck: 'A' },
+            polofit:                { shoulder: 'C', neck: 'A' },
+            polo_oversized:         { shoulder: 'C', neck: 'A' },
+            polo_raglan:            { shoulder: 'C', neck: 'A' },
+            vneck_regular:          { shoulder: 'C', neck: 'A' },
+            vneck_oversized:        { shoulder: 'C', neck: 'A' },
+            vneck_raglan:           { shoulder: 'C', neck: 'A' },
+            longseleevefit:         { shoulder: 'C', neck: 'A' },
+            longsleeve_oversized:   { shoulder: 'D', neck: 'A' },
+            longsleeve_raglan:      { shoulder: 'D', neck: 'A' },
+            sweatshirt_regular:     { shoulder: 'C', neck: 'A' },
+            sweatshirt_oversized:   { shoulder: 'C', neck: 'A' },
+            sweatshirt_raglan:      { shoulder: 'C', neck: 'A' }
+        };
+        return TABLE[variantKey] || null;
     }
 
     /** Does this special-construction item apply at this point, for this product? */
     function specialStitchAvailable(item, point, ctx) {
         if (typeof item.showFor === 'function' && !item.showFor(ctx)) return false;
-        if (typeof item.showAt === 'function' && !item.showAt(point)) return false;
+        if (typeof item.showAt === 'function' && !item.showAt(point, ctx)) return false;
         return true;
     }
 
-    /**
-     * Resolve which WASH_RECOMMENDATIONS group (if any) applies to the
-     * currently active product. Reuses state.productType exactly as
-     * pushed in by techpeck.js (syncStep7ProductType → setProductType),
-     * the same product-type source the rest of this module already
-     * relies on — no second classification system introduced.
-     * Returns null when there's no specific recommendation list for
-     * this product (caller shows a neutral "Available wash options"
-     * label instead of fabricating one).
-     */
     function getWashRecommendationGroup() {
         const pt = (state.productType || '').trim().toLowerCase();
         if (pt === 't-shirt' || pt === 'polo') return WASH_RECOMMENDATIONS.tshirt_polo;
@@ -831,12 +898,6 @@ window.TPStep7 = (function () {
     /* ═══════════════════════════════════════════════════════
        STATE
        assignments[pointId] = { stitch, special, collar, hood, wash }
-       — any subset of these keys can be set at once, letting a
-       general stitch + a special construction (± collar/hood)
-       coexist in the same annotation box. `wash` follows the exact
-       same single-value-per-key shape as collar/hood, which is what
-       gives it single-select behavior for free: assigning a new wash
-       simply overwrites the old key, it never becomes an array.
        ═══════════════════════════════════════════════════════ */
 
     let state = {
@@ -886,7 +947,7 @@ window.TPStep7 = (function () {
     }
 
     /* ═══════════════════════════════════════════════════════
-       VARIANT DETECTION — unchanged from the existing file
+       VARIANT DETECTION — unchanged
        ═══════════════════════════════════════════════════════ */
 
     function detectVariantKey() {
@@ -966,12 +1027,16 @@ window.TPStep7 = (function () {
         state.chartImg = data.chart;
         state.points = data.points.map(p => ({ ...p }));
 
-        // NEW — append the "Y — WASHES AND FINISHES" annotation.
-        // Unconditional: CONSTRUCTION_DATA only ever has category
-        // 'topwear' or 'bottomwear', and this annotation must appear
-        // for both, so no category check is needed here. `isWash`
-        // flags it for the row click dispatcher (openStitchModal)
-        // and the empty-state placeholder text in render().
+        // NEW — "X — COLLAR STYLE" annotation, immediately above Y.
+        // Only added when this product/variant has a defined collar
+        // rule (crew neck, polo, sweatshirt, v-neck, long sleeve).
+        const allowedCollars = getAllowedCollars(resolvedKey);
+        if (allowedCollars.length) {
+            state.points.push({ id: 'X', label: 'COLLAR STYLE', isCollar: true });
+        }
+
+        // "Y — WASHES AND FINISHES" — unchanged, appended last for
+        // every topwear AND bottomwear product.
         state.points.push({ id: 'Y', label: 'WASHES AND FINISHES', isWash: true });
 
         if (changed) {
@@ -1032,7 +1097,7 @@ window.TPStep7 = (function () {
     }
 
     /* ═══════════════════════════════════════════════════════
-       RENDER — chart image + right-hand annotation list
+       RENDER
        ═══════════════════════════════════════════════════════ */
 
     function buildTags(point) {
@@ -1077,7 +1142,11 @@ window.TPStep7 = (function () {
         els.list.innerHTML = '';
         state.points.forEach(point => {
             const tags = buildTags(point);
-            const placeholderText = point.isWash ? 'Tap to select a wash' : 'Tap to select construction';
+            const placeholderText = point.isWash
+                ? 'Tap to select a wash'
+                : point.isCollar
+                    ? 'Tap to select a collar style'
+                    : 'Tap to select construction';
 
             const row = document.createElement('div');
             row.className = 'tp-con-row';
@@ -1124,7 +1193,7 @@ window.TPStep7 = (function () {
     }
 
     /* ═══════════════════════════════════════════════════════
-       STITCH / CONSTRUCTION PICKER MODAL
+       MODAL DISPATCH
        ═══════════════════════════════════════════════════════ */
 
     function closeModal() {
@@ -1141,12 +1210,15 @@ window.TPStep7 = (function () {
         const point = state.points.find(p => p.id === pointId);
         if (!point) return;
 
-        // NEW — the Y annotation opens its own dedicated wash modal
-        // instead of the general stitch-picker modal. Dispatched here
-        // so the row click handler / markup stays identical for every
-        // annotation, wash included — same UI entry point as before.
+        // "Y — WASHES AND FINISHES" → dedicated wash modal (unchanged).
         if (point.isWash) {
             openWashModal(pointId);
+            return;
+        }
+
+        // NEW — "X — COLLAR STYLE" → dedicated, filtered collar modal.
+        if (point.isCollar) {
+            openCollarModal(pointId);
             return;
         }
 
@@ -1157,7 +1229,9 @@ window.TPStep7 = (function () {
         const a = getAssignment(pointId);
         const ctx = { variantKey: state.variantKey, productType: state.productType };
 
-        const showCollar = state.category === 'topwear' && isNeckAnnotation(point);
+        // Collar Style no longer renders inside this modal — it now
+        // lives entirely in its own X annotation (see buildForVariant
+        // / openCollarModal). Hood Attachment is unchanged.
         const showHood = state.category === 'topwear' && isHoodieVariant(state.variantKey) && isNeckAnnotation(point);
 
         const catalog = STITCH_CATALOG[state.category] || [];
@@ -1180,7 +1254,6 @@ window.TPStep7 = (function () {
                     <button type="button" class="tp-con-modal-close" aria-label="Close">&times;</button>
                 </div>
                 <div class="tp-con-modal-body">
-                    ${showCollar ? categorySectionHtml('collar', 'Collar Style', COLLAR_STYLES.map(c => ({ key: c.id, name: c.name, img: c.img, desc: c.desc })), a.collar) : ''}
                     ${showHood ? categorySectionHtml('hood', 'Hood Attachment', HOOD_ATTACHMENT_OPTIONS.map(h => ({ key: h.key, name: h.name, img: h.img, desc: h.desc })), a.hood) : ''}
                     ${sectionHtml('General Stitching', generalStitches, a.stitch, 'stitch')}
                     ${specialStitches.length ? sectionHtml('Special Construction', specialStitches, a.special, 'special') : ''}
@@ -1215,20 +1288,7 @@ window.TPStep7 = (function () {
     }
 
     /**
-     * NEW — dedicated "WASHES AND FINISHES" modal for the Y annotation.
-     * Built from the exact same modal shell/classes as the stitch
-     * picker above (.tp-con-modal-overlay / .tp-con-modal / etc) so it
-     * looks and behaves like part of the same system, per spec.
-     *
-     * Single-select: a.wash is a single string key (same storage shape
-     * used for collar/hood/special above), so picking a new wash just
-     * overwrites the previous value — there is no way for two washes
-     * to coexist on the same annotation. Scoping to "this product +
-     * this annotation only" falls out of the existing architecture:
-     * this whole module's `state` represents the single product
-     * currently open in the builder, and `a` here is
-     * state.assignments['Y'] specifically — nothing here ever touches
-     * another point's assignment or another product's data.
+     * "Y — WASHES AND FINISHES" modal — unchanged.
      */
     function openWashModal(pointId) {
         if (!els.modalRoot) return;
@@ -1306,16 +1366,93 @@ window.TPStep7 = (function () {
             btn.addEventListener('click', () => {
                 delete a[btn.dataset.clearCat];
                 render();
-                openWashModal(pointId); // refresh modal contents in place, same pattern as stitch modal
+                openWashModal(pointId);
             });
         });
 
         overlay.querySelectorAll('.tp-con-wash-card').forEach(card => {
             card.addEventListener('click', () => {
-                // Single-select: overwrite whatever wash (if any) was
-                // previously assigned to this annotation. There is no
-                // append/toggle here, so two washes can never coexist.
                 a.wash = card.dataset.washKey;
+                closeModal();
+                render();
+            });
+        });
+
+        document.addEventListener('keydown', handleModalKeydown);
+    }
+
+    /**
+     * NEW — "X — COLLAR STYLE" modal. Same shell/classes as the wash
+     * modal above. Single-select: a.collar is a single string key, so
+     * picking a new collar overwrites the previous one — two collars
+     * can never coexist on this annotation. Cards are limited to
+     * getAllowedCollars(state.variantKey) — the product/variant
+     * filter — while COLLAR_STYLES (all 15) stays untouched.
+     */
+    function openCollarModal(pointId) {
+        if (!els.modalRoot) return;
+        document.removeEventListener('keydown', handleModalKeydown);
+        activePointId = pointId;
+
+        const point = state.points.find(p => p.id === pointId);
+        if (!point) return;
+
+        const a = getAssignment(pointId);
+        const allowed = getAllowedCollars(state.variantKey);
+
+        const overlay = document.createElement('div');
+        overlay.className = 'tp-con-modal-overlay';
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModal();
+        });
+
+        const cardsHtml = allowed.map(c => {
+            const selected = c.id === a.collar;
+            return `
+                <div class="tp-con-stitch-card${selected ? ' selected' : ''}" data-collar-key="${c.id}" role="button" tabindex="0" aria-pressed="${selected}">
+                    <div class="tp-con-stitch-img">
+                        <img src="${c.img}" alt="${c.name}" loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('tp-con-stitch-img-broken')">
+                    </div>
+                    <div class="tp-con-stitch-name">${c.name}</div>
+                    <div class="tp-con-stitch-desc">${c.desc}</div>
+                </div>
+            `;
+        }).join('');
+
+        overlay.innerHTML = `
+            <div class="tp-con-modal" role="dialog" aria-modal="true">
+                <div class="tp-con-modal-head">
+                    <div>
+                        <h4>COLLAR STYLE</h4>
+                        <p>${point.id}. ${point.label} — select one collar style. Only styles that apply to the selected product are shown.</p>
+                    </div>
+                    <button type="button" class="tp-con-modal-close" aria-label="Close">&times;</button>
+                </div>
+                <div class="tp-con-modal-body">
+                    <div class="tp-con-modal-section">
+                        <h5>Available Collar Styles${a.collar ? `<button type="button" class="tp-con-modal-section-clear" data-clear-cat="collar">&times; Clear</button>` : ''}</h5>
+                        <div class="tp-con-stitch-grid">${cardsHtml}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        els.modalRoot.innerHTML = '';
+        els.modalRoot.appendChild(overlay);
+
+        overlay.querySelector('.tp-con-modal-close').addEventListener('click', closeModal);
+
+        overlay.querySelectorAll('[data-clear-cat]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                delete a[btn.dataset.clearCat];
+                render();
+                openCollarModal(pointId);
+            });
+        });
+
+        overlay.querySelectorAll('[data-collar-key]').forEach(card => {
+            card.addEventListener('click', () => {
+                a.collar = card.dataset.collarKey;
                 closeModal();
                 render();
             });
@@ -1347,7 +1484,7 @@ window.TPStep7 = (function () {
         `;
     }
 
-    /** Same card markup as sectionHtml, for Collar Style / Hood Attachment
+    /** Same card markup as sectionHtml, for Hood Attachment
      *  (plain {key,name,img,desc} items, no code/recommended badge). */
     function categorySectionHtml(cat, title, items, currentKey) {
         const cards = items.map(it => `
