@@ -6,40 +6,41 @@
  * Exposes window.TPStep7.
  *
  * ─────────────────────────────────────────────────────────
- * WHAT CHANGED (this revision)
+ * WHAT CHANGED (this revision — UI restructuring only)
  * ─────────────────────────────────────────────────────────
- * 1. NEW — "X — COLLAR STYLE" annotation. Same row/modal pattern as
- *    the existing "Y — WASHES AND FINISHES" annotation (own row,
- *    own modal, single-select). It is appended to state.points
- *    directly ABOVE Y, and ONLY for product families that have an
- *    explicit collar rule (crew neck, polo, sweatshirt, v-neck,
- *    long sleeve) — see COLLAR_STYLE_RULES / getCollarFamily /
- *    getAllowedCollars. Other topwear (hoodie, zip hoodie, drop
- *    shoulder, tank top) and all bottomwear do NOT get an X
- *    annotation (see assumptions in the accompanying summary).
- *    The 15-item COLLAR_STYLES master list is untouched — X only
- *    filters which of those 15 are shown, per product/variant.
- * 2. The Collar Style section that used to be embedded inside the
- *    general stitch-picker modal (shown on any "neck"-labeled point,
- *    unfiltered) has been REMOVED from that modal now that collar
- *    selection lives in its own X annotation. Hood Attachment is
- *    untouched — still shown inside the stitch modal on neck-type
- *    points for hoodie/zip hoodie only, exactly as before.
- * 3. Special-construction visibility for "Shoulder Tape" and the
- *    new "Neck Tape" item is now resolved from a single
- *    product+variant→annotation-id table (getTapeAnnotations)
- *    instead of being shown unconditionally (Shoulder Tape
- *    previously had no showAt/showFor at all — that was the bug
- *    causing it to appear everywhere). "Neck Tape" did not exist
- *    as its own catalog item before; it's added here since the
- *    spec treats it as a distinct item from "Binding Tape
- *    (Neckline)". Binding Tape, Raglan Seam, Waistband/Rib,
- *    Cuff/Wristband and Kangaroo Stitch are UNCHANGED — their
- *    existing showAt/showFor predicates already scoped them
- *    correctly and are preserved exactly as-is.
- * 4. specialStitchAvailable() now passes ctx into showAt() as well
- *    as showFor(), so annotation-id-based rules (tape items) can
- *    read variantKey without a second classification system.
+ * "X — Collar Style" and "Y — Washes & Finishes" used to sit
+ * together inside one combined "Garment Style & Finishing" card
+ * grid. They are now two fully separate sections in
+ * step-7.blade.php:
+ *   - "Washes & Finishes" (Y) is its own standalone, more
+ *     prominent section (#tp-con-wash-section) placed above
+ *     everything else.
+ *   - "Collar Style" (X) is its own standalone section
+ *     (#tp-con-collar-section) placed below the "Construction
+ *     Details" headline and above the annotation layout.
+ * Both cards now show a round blue badge with an icon (instead
+ * of a plain "X"/"Y" letter).
+ *
+ * Nothing about the underlying data or business logic changed:
+ *   - They are still entries in state.points (ids 'X' and 'Y')
+ *     and state.assignments (keys 'collar' / 'wash').
+ *   - buildForVariant() still appends them exactly as before, so
+ *     collar-family filtering (getAllowedCollars) and the
+ *     unconditional-for-every-product wash annotation are both
+ *     unchanged.
+ *   - getData() output is byte-for-byte the same shape as before.
+ *   - openCollarModal() / openWashModal() are UNCHANGED — same
+ *     modal shell, same single-select-by-overwrite behavior. The
+ *     cards just call them directly instead of going through a
+ *     row click.
+ * Only new/changed code: the ICON_COLLAR / ICON_WASH constants,
+ * buildStyleCardInnerHtml() now takes an icon + a size variant
+ * instead of a plain badge letter, and renderStyleCards() now
+ * also toggles the two wrapping section elements. render()'s
+ * split of state.points into "annotation points" vs the X/Y
+ * points is unchanged. Everything else — catalogs,
+ * getTapeAnnotations, collar rules, hood attachment, all special
+ * construction predicates — is unchanged from your last version.
  * ─────────────────────────────────────────────────────────
  */
 
@@ -111,14 +112,6 @@ window.TPStep7 = (function () {
             showAt: (point) => /raglan seam/i.test(point.label),
             showFor: (ctx) => isRaglanVariant(ctx.variantKey)
         },
-        // {
-        //     key: 'binding_tape_shoulder',
-        //     name: 'Binding Tape (Shoulder Seam)',
-        //     img: '/images/binding-tape.png',
-        //     group: 'special',
-        //     desc: 'Stabilizing tape bound into the shoulder seam to prevent stretching.',
-        //     showAt: (point) => point.label.trim().toLowerCase() === 'shoulder seam'
-        // },
         {
     key: 'binding_tape_neck',
     name: 'Binding Tape (Neckline)',
@@ -141,30 +134,13 @@ window.TPStep7 = (function () {
             img: '/images/shoulder-taping.png',
             group: 'special',
             desc: 'Taping on the shoulder seam prevents stretching and keeps shape.',
-            // FIXED — was previously shown at every annotation (no
-            // showAt/showFor at all). Now resolved from the single
-            // product+variant→annotation-id table below, per spec
-            // Part 13. Products with no entry in that table simply
-            // never show this item (safe default — no more global
-            // visibility).
+            // Resolved from the single product+variant→annotation-id
+            // table below.
             showAt: (point, ctx) => {
                 const t = getTapeAnnotations(ctx.variantKey);
                 return !!t && point.id === t.shoulder;
             }
         },
-        // {
-        //     key: 'neck_tape',
-        //     name: 'Neck Tape',
-        //     img: '/images/neck-tape.png',
-        //     group: 'special',
-        //     desc: 'Stabilizing tape applied along the neckline seam to reinforce it and prevent stretching.',
-        //     // NEW item — distinct from "Binding Tape (Neckline)".
-        //     // Same resolver table as Shoulder Tape, per spec Part 13.
-        //     showAt: (point, ctx) => {
-        //         const t = getTapeAnnotations(ctx.variantKey);
-        //         return !!t && point.id === t.neck;
-        //     }
-        // },
         {
             key: 'rib_waistband_attachment',
             name: 'Waistband / Rib Attachment',
@@ -301,9 +277,7 @@ window.TPStep7 = (function () {
     };
 
     /* ═══════════════════════════════════════════════════════
-       COLLAR STYLES — master list of 15. Untouched, per spec:
-       "Do not delete the 15 collar styles. Keep all 15 in the
-       master collar data." X only filters which of these render.
+       COLLAR STYLES — master list of 15. Untouched.
        ═══════════════════════════════════════════════════════ */
 
     const COLLAR_STYLES = [
@@ -340,10 +314,8 @@ window.TPStep7 = (function () {
     ];
 
     /**
-     * NEW — centralized product-family → allowed-collar-id mapping
-     * for the "X — COLLAR STYLE" annotation. Single source of truth,
-     * per spec Part 9. Only the ids below render for that family;
-     * COLLAR_STYLES itself is never mutated or filtered in place.
+     * Centralized product-family → allowed-collar-id mapping for the
+     * "X — COLLAR STYLE" card. Single source of truth. Unchanged.
      */
     const COLLAR_STYLE_RULES = {
         crew_neck: ['crew_neck', 'ribbed_collar', 'henley_collar'],
@@ -357,8 +329,8 @@ window.TPStep7 = (function () {
      * Maps an internal CONSTRUCTION_DATA variant key to the product
      * family used by COLLAR_STYLE_RULES. Returns null for product
      * types with no defined collar rule (hoodie, zip hoodie, drop
-     * shoulder, tank top, all bottomwear) — those get no X
-     * annotation at all (see getAllowedCollars / buildForVariant).
+     * shoulder, tank top, all bottomwear) — those get no Collar
+     * Style card at all (see getAllowedCollars / renderStyleCards).
      */
     function getCollarFamily(variantKey) {
         if (['regularfit', 'boxyfit', 'raglonfit'].includes(variantKey)) return 'crew_neck';
@@ -369,7 +341,7 @@ window.TPStep7 = (function () {
         return null;
     }
 
-    /** Resolves the filtered collar list for the X modal for the given variant. */
+    /** Resolves the filtered collar list for the given variant. */
     function getAllowedCollars(variantKey) {
         const family = getCollarFamily(variantKey);
         if (!family) return [];
@@ -836,6 +808,27 @@ window.TPStep7 = (function () {
     const DEFAULT_VARIANT_KEY = 'regularfit';
 
     /* ═══════════════════════════════════════════════════════
+       STYLE CARD ICONS — used on the round badges of the
+       standalone "Collar Style" (X) and "Washes & Finishes" (Y)
+       cards. Plain inline SVG, currentColor-based so they inherit
+       whatever text color the badge sets.
+       ═══════════════════════════════════════════════════════ */
+
+    const ICON_COLLAR = `
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 4L12 7L16 4L20 8L17 10.2V20H7V10.2L4 8L8 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M9.5 5.2L12 7L14.5 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    `;
+
+    const ICON_WASH = `
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3C12 3 6 10.7 6 15.2A6 6 0 0 0 18 15.2C18 10.7 12 3 12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 15.2A3 3 0 0 0 12 18.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+    `;
+
+    /* ═══════════════════════════════════════════════════════
        PRODUCT / ANNOTATION CLASSIFICATION HELPERS
        ═══════════════════════════════════════════════════════ */
 
@@ -853,12 +846,11 @@ window.TPStep7 = (function () {
     }
 
     /**
-     * NEW — single source of truth for Shoulder Tape / Neck Tape
-     * visibility (spec Part 13). Keyed by the exact CONSTRUCTION_DATA
-     * variant key; value is the annotation id ('A'..'H') each tape
-     * type is allowed at. Variant keys with no entry (hoodie, zip
-     * hoodie, drop shoulder, tank top, bottomwear) never show either
-     * item — this is the fix for the "shown on every annotation" bug.
+     * Single source of truth for Shoulder Tape visibility. Keyed by
+     * the exact CONSTRUCTION_DATA variant key; value is the
+     * annotation id it's allowed at. Variant keys with no entry
+     * (hoodie, zip hoodie, drop shoulder, tank top, bottomwear)
+     * never show it.
      */
     function getTapeAnnotations(variantKey) {
         const TABLE = {
@@ -918,6 +910,13 @@ window.TPStep7 = (function () {
         els.list = document.getElementById('tp-con-list');
         els.modalRoot = document.getElementById('tp-con-modal-root');
         els.emptyState = document.getElementById('tp-con-empty');
+        // "Washes & Finishes" (Y) — standalone, prominent section.
+        els.washSection = document.getElementById('tp-con-wash-section');
+        els.styleY = document.getElementById('tp-con-style-y');
+        // "Collar Style" (X) — standalone section, below the
+        // "Construction Details" headline.
+        els.collarSection = document.getElementById('tp-con-collar-section');
+        els.styleX = document.getElementById('tp-con-style-x');
     }
 
     function getAssignment(pointId) {
@@ -1027,16 +1026,18 @@ window.TPStep7 = (function () {
         state.chartImg = data.chart;
         state.points = data.points.map(p => ({ ...p }));
 
-        // NEW — "X — COLLAR STYLE" annotation, immediately above Y.
-        // Only added when this product/variant has a defined collar
-        // rule (crew neck, polo, sweatshirt, v-neck, long sleeve).
+        // "X — COLLAR STYLE" — still an entry in state.points (id
+        // 'X'), same as before. Only added when this product/variant
+        // has a defined collar rule. It is no longer rendered by the
+        // annotation loop — render() pulls it out and hands it to
+        // renderStyleCards() instead (see below).
         const allowedCollars = getAllowedCollars(resolvedKey);
         if (allowedCollars.length) {
             state.points.push({ id: 'X', label: 'COLLAR STYLE', isCollar: true });
         }
 
-        // "Y — WASHES AND FINISHES" — unchanged, appended last for
-        // every topwear AND bottomwear product.
+        // "Y — WASHES AND FINISHES" — same treatment, appended last
+        // for every topwear AND bottomwear product, still id 'Y'.
         state.points.push({ id: 'Y', label: 'WASHES AND FINISHES', isWash: true });
 
         if (changed) {
@@ -1116,6 +1117,90 @@ window.TPStep7 = (function () {
         return tags;
     }
 
+    /**
+     * Builds the inner HTML for one standalone style card ("Collar
+     * Style" or "Washes & Finishes"). `title` is the card heading,
+     * `info` is { selected, name, img } describing the current
+     * selection (or lack of one), `iconSvg` is the SVG markup shown
+     * inside the round badge, and `variant` ('collar' | 'wash')
+     * picks the size/layout modifier class.
+     */
+    function buildStyleCardInnerHtml(title, info, iconSvg, variant) {
+        const variantClass = variant === 'wash'
+            ? 'tp-con-style-card-inner--wash'
+            : 'tp-con-style-card-inner--collar';
+        return `
+            <div class="tp-con-style-card-inner ${variantClass}${info.selected ? ' has-selection' : ''}">
+                <div class="tp-con-style-card-top">
+                    <div class="tp-con-style-badge">${iconSvg}</div>
+                    <div class="tp-con-style-title">${title}</div>
+                </div>
+                <div class="tp-con-style-body">
+                    ${info.selected
+                        ? `<img class="tp-con-style-thumb" src="${info.img}" alt="${info.name}" onerror="this.style.display='none'">
+                           <div>
+                               <div class="tp-con-style-selected-label">Selected</div>
+                               <div class="tp-con-style-selected-name">${info.name}</div>
+                           </div>`
+                        : `<div class="tp-con-style-empty">Not selected yet</div>`}
+                </div>
+                <button type="button" class="tp-con-style-btn">${info.selected ? 'Edit Selection' : 'Configure'}</button>
+            </div>
+        `;
+    }
+
+    /**
+     * Paints the two standalone style cards and shows/hides their
+     * wrapping sections. collarPoint / washPoint are the 'X' / 'Y'
+     * entries pulled out of state.points by render() (collarPoint is
+     * null when this product/variant has no collar rule — the whole
+     * "Collar Style" section is hidden in that case; washPoint is
+     * always present, per buildForVariant()).
+     */
+    function renderStyleCards(collarPoint, washPoint) {
+        // "Collar Style" (X) — its own section below the
+        // "Construction Details" headline.
+        if (els.collarSection) {
+            els.collarSection.style.display = collarPoint ? '' : 'none';
+        }
+        if (els.styleX) {
+            if (collarPoint) {
+                const a = getAssignment(collarPoint.id);
+                const collar = findCollar(a.collar);
+                els.styleX.innerHTML = buildStyleCardInnerHtml('Collar Style', {
+                    selected: !!collar,
+                    name: collar ? collar.name : null,
+                    img: collar ? collar.img : null
+                }, ICON_COLLAR, 'collar');
+                els.styleX.onclick = () => openCollarModal(collarPoint.id);
+            } else {
+                els.styleX.innerHTML = '';
+                els.styleX.onclick = null;
+            }
+        }
+
+        // "Washes & Finishes" (Y) — standalone, more prominent
+        // section placed above everything else.
+        if (els.washSection) {
+            els.washSection.style.display = washPoint ? '' : 'none';
+        }
+        if (els.styleY) {
+            if (washPoint) {
+                const a = getAssignment(washPoint.id);
+                const wash = findWash(a.wash);
+                els.styleY.innerHTML = buildStyleCardInnerHtml('Washes & Finishes', {
+                    selected: !!wash,
+                    name: wash ? wash.name : null,
+                    img: wash ? wash.image : null
+                }, ICON_WASH, 'wash');
+                els.styleY.onclick = () => openWashModal(washPoint.id);
+            } else {
+                els.styleY.innerHTML = '';
+                els.styleY.onclick = null;
+            }
+        }
+    }
+
     function render() {
         if (!els.list) return;
 
@@ -1135,18 +1220,23 @@ window.TPStep7 = (function () {
             }
         }
 
+        // Split state.points: X/Y go to the standalone style cards,
+        // every other point (A, B, C...) keeps rendering into
+        // #tp-con-list exactly as before.
+        const annotationPoints = state.points.filter(p => !p.isCollar && !p.isWash);
+        const collarPoint = state.points.find(p => p.isCollar) || null;
+        const washPoint = state.points.find(p => p.isWash) || null;
+
+        renderStyleCards(collarPoint, washPoint);
+
         if (els.emptyState) {
-            els.emptyState.style.display = state.points.length ? 'none' : 'flex';
+            els.emptyState.style.display = annotationPoints.length ? 'none' : 'flex';
         }
 
         els.list.innerHTML = '';
-        state.points.forEach(point => {
+        annotationPoints.forEach(point => {
             const tags = buildTags(point);
-            const placeholderText = point.isWash
-                ? 'Tap to select a wash'
-                : point.isCollar
-                    ? 'Tap to select a collar style'
-                    : 'Tap to select construction';
+            const placeholderText = 'Tap to select construction';
 
             const row = document.createElement('div');
             row.className = 'tp-con-row';
@@ -1210,13 +1300,13 @@ window.TPStep7 = (function () {
         const point = state.points.find(p => p.id === pointId);
         if (!point) return;
 
-        // "Y — WASHES AND FINISHES" → dedicated wash modal (unchanged).
+        // Kept as a safety net in case anything else still calls
+        // openStitchModal('X'/'Y') directly — routes to the same
+        // modals the style cards use.
         if (point.isWash) {
             openWashModal(pointId);
             return;
         }
-
-        // NEW — "X — COLLAR STYLE" → dedicated, filtered collar modal.
         if (point.isCollar) {
             openCollarModal(pointId);
             return;
@@ -1229,9 +1319,6 @@ window.TPStep7 = (function () {
         const a = getAssignment(pointId);
         const ctx = { variantKey: state.variantKey, productType: state.productType };
 
-        // Collar Style no longer renders inside this modal — it now
-        // lives entirely in its own X annotation (see buildForVariant
-        // / openCollarModal). Hood Attachment is unchanged.
         const showHood = state.category === 'topwear' && isHoodieVariant(state.variantKey) && isNeckAnnotation(point);
 
         const catalog = STITCH_CATALOG[state.category] || [];
@@ -1288,7 +1375,10 @@ window.TPStep7 = (function () {
     }
 
     /**
-     * "Y — WASHES AND FINISHES" modal — unchanged.
+     * "Y — WASHES AND FINISHES" modal — unchanged. Opened directly
+     * from the standalone Washes & Finishes card instead of a row
+     * click, but the modal itself, its single-select behavior and
+     * its DOM/classes are identical to before.
      */
     function openWashModal(pointId) {
         if (!els.modalRoot) return;
@@ -1382,12 +1472,8 @@ window.TPStep7 = (function () {
     }
 
     /**
-     * NEW — "X — COLLAR STYLE" modal. Same shell/classes as the wash
-     * modal above. Single-select: a.collar is a single string key, so
-     * picking a new collar overwrites the previous one — two collars
-     * can never coexist on this annotation. Cards are limited to
-     * getAllowedCollars(state.variantKey) — the product/variant
-     * filter — while COLLAR_STYLES (all 15) stays untouched.
+     * "X — COLLAR STYLE" modal — unchanged. Opened directly from the
+     * standalone Collar Style card instead of a row click.
      */
     function openCollarModal(pointId) {
         if (!els.modalRoot) return;
@@ -1518,4 +1604,4 @@ window.TPStep7 = (function () {
         setProductType,
         setProductImage
     };
-})();
+})();ngrok 

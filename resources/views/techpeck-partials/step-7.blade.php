@@ -9,15 +9,24 @@
     techpeck.blade.php + state.tabIds in techpeck.js — not by this
     filename. See the comments in those two files for details.
 
-    NOTE ON THE "Y — WASHES AND FINISHES" ANNOTATION: it's rendered
-    by step-7.js into the same #tp-con-list / .tp-con-row markup as
-    every other annotation (see render() there) — no new mount point
-    was added to this file. Its dedicated modal (openWashModal in
-    step-7.js) reuses the exact same .tp-con-modal-overlay /
-    .tp-con-modal / .tp-con-modal-head / .tp-con-modal-body /
-    .tp-con-stitch-card classes defined below. Only new, wash-specific
-    classes (.tp-con-wash-*) were appended at the bottom of this
-    <style> block — nothing existing was modified.
+    NOTE ON "WASHES & FINISHES" / "COLLAR STYLE" (X — Collar Style /
+    Y — Washes & Finishes): these used to render as rows inside
+    #tp-con-list, then later as two cards sitting side by side in one
+    combined "Garment Style & Finishing" section. They are now two
+    fully separate sections, in this order:
+      1. "Washes & Finishes" (Y) — its own standalone, more prominent
+         section (#tp-con-wash-section), placed above everything else.
+      2. "Construction Details" headline.
+      3. "Collar Style" (X) — its own standalone section
+         (#tp-con-collar-section), placed right below that headline
+         and above the annotation layout.
+    Nothing about the underlying data changed: they are still entries
+    in state.points / state.assignments (ids 'X' and 'Y'), still
+    opened via the exact same openCollarModal() / openWashModal(),
+    which reuse the exact same .tp-con-modal-overlay / .tp-con-modal /
+    .tp-con-stitch-card classes as before. Only the row markup that
+    used to represent them in #tp-con-list is gone — the annotation
+    loop still skips any point with isCollar/isWash set.
 --}}
 
 <div class="tp-panel" data-panel="garment-construction">
@@ -25,6 +34,34 @@
     <div class="tp-panel-head">
         <h3>Construction</h3>
         <p>Tap a point on the garment (or a row on the right) to assign the stitch that should be used there.</p>
+    </div>
+
+    {{-- WASHES & FINISHES — standalone, more prominent section (Y).
+         Sits above everything else, including "Construction
+         Details". Card markup is filled in entirely by step-7.js
+         (renderStyleCards); this file only provides the mount point.
+         Hidden automatically by JS if there's ever no wash point for
+         the current product/variant (in practice this always shows —
+         a wash is appended for every topwear AND bottomwear product). --}}
+    <div class="tp-con-wash-section" id="tp-con-wash-section">
+        <div class="tp-con-wash-section-head">
+            <h4>Washes &amp; Finishes</h4>
+            <p>Select the wash / finish treatment for this product.</p>
+        </div>
+        <div class="tp-con-style-card" id="tp-con-style-y"></div>
+    </div>
+
+    <div class="tp-con-details-head">
+        <h4>Construction Details</h4>
+    </div>
+
+    {{-- COLLAR STYLE — standalone section (X). Sits right below the
+         "Construction Details" headline and above the annotation
+         layout. Hidden by JS when the current product/variant has no
+         collar rule (bottomwear, hoodie, zip hoodie, drop shoulder,
+         tank top). --}}
+    <div class="tp-con-collar-section" id="tp-con-collar-section">
+        <div class="tp-con-style-card" id="tp-con-style-x"></div>
     </div>
 
     <div class="tp-con-layout">
@@ -41,7 +78,8 @@
             </div>
         </div>
 
-        {{-- RIGHT — annotation list --}}
+        {{-- RIGHT — annotation list (A, B, C... only — X and Y no
+             longer render here, see the two sections above) --}}
         <div class="tp-con-right">
             <h4>Annotation</h4>
             <p class="tp-con-sub">Add the stitch for each point below</p>
@@ -50,7 +88,8 @@
 
     </div>
 
-    {{-- Stitch-picker popup (and the Washes & Finishes modal) is injected here by step-7.js --}}
+    {{-- Stitch-picker popup (and the Collar Style / Washes & Finishes
+         modals) is injected here by step-7.js --}}
     <div id="tp-con-modal-root"></div>
 
 </div>
@@ -522,13 +561,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════
-   ADDED — "Y — WASHES AND FINISHES" modal
-   Reuses .tp-con-modal / .tp-con-modal-head / .tp-con-modal-body /
-   .tp-con-stitch-card / .tp-con-stitch-grid / .tp-con-stitch-img /
-   .tp-con-stitch-name from the stitch-picker modal above — these
-   rules only ADD what's specific to wash cards (the detail list
-   in place of a single description line) and the recommendation
-   box, they don't override anything existing.
+   ADDED — wash modal specifics (unchanged from before)
    ═══════════════════════════════════════════════════════ */
 
 .tp-con-wash-modal {
@@ -605,6 +638,213 @@
 @media (max-width: 640px) {
     .tp-con-wash-grid {
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+}
+
+/* ═══════════════════════════════════════════════════════
+   WASHES & FINISHES — standalone, more prominent section (Y).
+   Sits above everything else, including "Construction Details".
+   Card inner HTML is generated by step-7.js (renderStyleCards) —
+   these rules only style the wrapper + the shared card shell.
+   ═══════════════════════════════════════════════════════ */
+
+.tp-con-wash-section {
+    margin-bottom: 28px;
+    padding: 22px 26px;
+    border-radius: 24px;
+    border: 2px solid #bfdbfe;
+    background: linear-gradient(135deg, #eff6ff 0%, #ffffff 70%);
+}
+
+.tp-con-wash-section-head h4 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    color: #1d4ed8;
+    letter-spacing: 0.2px;
+}
+.tp-con-wash-section-head p {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin: 0 0 16px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   COLLAR STYLE — standalone section (X). Sits right below the
+   "Construction Details" headline and above the annotation layout.
+   ═══════════════════════════════════════════════════════ */
+
+.tp-con-collar-section {
+    margin: 0 0 22px;
+    max-width: 460px;
+}
+
+/* ── Shared style-card shell (used by both X and Y mounts) ── */
+
+.tp-con-style-card:empty {
+    display: none;
+}
+
+.tp-con-style-card-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tp-con-style-card-inner:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(0,0,0,0.08);
+}
+.tp-con-style-card-inner.has-selection {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* "Washes & Finishes" card — bigger / more prominent, laid out
+   horizontally so it reads as the standout section on the page. */
+.tp-con-style-card-inner--wash {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 22px 26px;
+    border-radius: 22px;
+    background: #fff;
+}
+.tp-con-style-card-inner--wash .tp-con-style-card-top {
+    flex: 1;
+    min-width: 220px;
+}
+.tp-con-style-card-inner--wash .tp-con-style-badge {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+}
+.tp-con-style-card-inner--wash .tp-con-style-title {
+    font-size: 15px;
+}
+.tp-con-style-card-inner--wash .tp-con-style-body {
+    flex: 1.4;
+    min-width: 220px;
+}
+.tp-con-style-card-inner--wash .tp-con-style-btn {
+    align-self: center;
+}
+
+.tp-con-style-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Round badge — blue, holds an icon instead of a plain letter. */
+.tp-con-style-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+}
+.tp-con-style-badge svg {
+    width: 55%;
+    height: 55%;
+}
+
+.tp-con-style-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-primary);
+}
+
+.tp-con-style-body {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+}
+
+.tp-con-style-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.tp-con-style-selected-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin-bottom: 2px;
+}
+.tp-con-style-selected-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.tp-con-style-empty {
+    font-size: 12.5px;
+    color: var(--text-light);
+}
+
+.tp-con-style-btn {
+    align-self: flex-start;
+    border: 1px solid #2563eb;
+    background: #fff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+.tp-con-style-card-inner:hover .tp-con-style-btn,
+.tp-con-style-card-inner.has-selection .tp-con-style-btn {
+    background: #2563eb;
+    color: #fff;
+}
+
+.tp-con-details-head {
+    margin: 4px 0 14px;
+}
+.tp-con-details-head h4 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+@media (max-width: 640px) {
+    .tp-con-style-card-inner--wash {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .tp-con-collar-section {
+        max-width: none;
+    }
+    .tp-con-wash-section {
+        padding: 18px 18px;
     }
 }
 </style>
