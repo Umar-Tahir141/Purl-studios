@@ -194,7 +194,7 @@
                 <span class="tp-tab-num">3</span> Trims and Accessories
             </button>
             <button class="tp-tab" data-tab="garment-construction" data-tab-index="3">
-                <span class="tp-tab-num">4</span> Construction
+                <span class="tp-tab-num">4</span> Washes & Construction
             </button>
             <button class="tp-tab" data-tab="construction" data-tab-index="4">
                 <span class="tp-tab-num">5</span> Embelishtment 

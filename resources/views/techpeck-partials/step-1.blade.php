@@ -20,6 +20,17 @@
     {{-- Fabric + merged Custom Material rows render here --}}
     <div class="tp-fabric-rows" id="tp-fabric-rows"></div>
 
+    {{-- Rib — separate from the Fabric rows above. Uses the same
+         Fabric / Composition / GSM option sets as the product, but its
+         own Placement list (Cuffs / Collar only). A single row is shown
+         by default, just like the Fabric section — no "Add" click needed. --}}
+    <div class="tp-panel-head" style="margin-top:28px;">
+        <h3>Rib</h3>
+        <p>Add the rib fabric used for this product's cuffs or collar.</p>
+    </div>
+
+    <div class="tp-fabric-rows" id="tp-rib-rows"></div>
+
     {{-- Trigger for the Custom Material draft --}}
     <div class="tp-custom-material-toggle">
         <button type="button" class="btn-custom-request" onclick="TPStep1.toggleCustomMaterialDraft()">

@@ -141,7 +141,7 @@
                     <div style="width:52px;height:52px;border-radius:12px;background:var(--purple-pale);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                     </div>
-                    <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">Build from scratch</h3>
+                    <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">Pre Developed Fits</h3>
                     <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:16px;">Create your techpack step by step with full control over every detail.</p>
                     <span style="color:var(--purple-main);font-size:13px;font-weight:600;">Get started →</span>
                 </div>
@@ -150,7 +150,7 @@
                     <div style="width:52px;height:52px;border-radius:12px;background:var(--purple-pale);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     </div>
-                    <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">Upload your own</h3>
+                    <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">Build from Scratch</h3>
                     <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:16px;">Upload an existing design or techpack. Supports JPG, PNG and PDF up to 20MB.</p>
                     <span style="color:var(--purple-main);font-size:13px;font-weight:600;">Get started →</span>
                 </div>
@@ -207,7 +207,7 @@
                             <option value="Accessories">Track suit</option>
                             <option value="Accessories">Sweat shorts</option>
                             <option value="Accessories">Sweat pants</option>
-                            <option value="Other">Other</option>
+                            
                         </select>
                     </div>
 

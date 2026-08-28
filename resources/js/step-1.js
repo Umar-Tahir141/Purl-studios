@@ -107,6 +107,15 @@ window.TPStep1 = (function () {
         'Others',
     ];
 
+    // Rib is its own dedicated section (separate from the Fabric rows
+    // above), so it only ever needs these two placement options.
+    // Rib-only Composition select — rib is described by its ratio,
+    // not the fabric composition list used for regular Fabric rows.
+    const RIB_COMPOSITIONS = [
+        '1x1',
+        '2x2',
+    ];
+
     // ── Per-product Fabric / Composition / Placement config ─
     //
     // HOW TO ADD A NEW PRODUCT:
@@ -146,7 +155,6 @@ window.TPStep1 = (function () {
         ],
         placements: [
             'Body/Main',
-            'Rib',
             'Collar',
         ],
     };
@@ -158,9 +166,7 @@ window.TPStep1 = (function () {
         compositions: CONFIG_TOPS_BASIC.compositions,
         placements: [
             'Body/Main',
-            'Rib',
             'Cuffs',
-            'Rib/Cuffs',
             'Collar',
         ],
     };
@@ -581,17 +587,24 @@ window.TPStep1 = (function () {
 
     // ── State ───────────────────────────────────────────────
     let rows = [];              // committed Fabric + Custom Material rows
+    let ribRows = [];           // committed Rib rows (separate section from Fabric)
     let draft = null;           // in-progress Custom Material row (not yet submitted)
     let draftOpen = false;
     let openPaletteId = null;   // id of the row whose color palette is open
     let rowIdCounter = 1;
+    let ribRowIdCounter = 1;
     let currentProductType = null; // set via TPStep1.setProductType()
 
     function newRow(kind) {
+        let id;
+        if (kind === 'draft-custom') id = 'draft';
+        else if (kind === 'rib') id = 'rib_' + (ribRowIdCounter++);
+        else id = 'row_' + (rowIdCounter++);
+
         return {
-            id: (kind === 'draft-custom' ? 'draft' : 'row_' + (rowIdCounter++)),
-            kind: kind === 'draft-custom' ? 'custom' : kind, // 'fabric' | 'custom'
-            name: '',          // fabric type (select) OR custom material name (text)
+            id,
+            kind: kind === 'draft-custom' ? 'custom' : kind, // 'fabric' | 'custom' | 'rib'
+            name: '',          // fabric/rib type (select) OR custom material name (text)
             composition: '',   // e.g. "100% Cotton"
             gsm: '',           // fabric weight
             placement: '',
@@ -601,13 +614,14 @@ window.TPStep1 = (function () {
 
     function getRowRef(id) {
         if (draft && draft.id === id) return draft;
-        return rows.find(r => r.id === id) || null;
+        return rows.find(r => r.id === id) || ribRows.find(r => r.id === id) || null;
     }
 
     // ── Public: lifecycle ──────────────────────────────────
 
     function init() {
         rows = [newRow('fabric')];
+        ribRows = [newRow('rib')];
         draft = null;
         draftOpen = false;
         openPaletteId = null;
@@ -637,8 +651,8 @@ window.TPStep1 = (function () {
 
     /** Data handed to saveTechPack() in techpeck.blade.php */
     function getPayload() {
-        return rows.map(r => ({
-            kind: r.kind,               // 'fabric' | 'custom'
+        return [...rows, ...ribRows].map(r => ({
+            kind: r.kind,               // 'fabric' | 'custom' | 'rib'
             name: r.name,
             composition: r.composition,
             gsm: r.gsm,
@@ -654,8 +668,20 @@ window.TPStep1 = (function () {
         render();
     }
 
+    function addRibRow() {
+        ribRows.push(newRow('rib'));
+        render();
+    }
+
+    // Works for Fabric/Custom rows and Rib rows — figures out which
+    // array the id belongs to and removes it from there.
     function removeRow(id) {
-        rows = rows.filter(r => r.id !== id);
+        const isRib = ribRows.some(r => r.id === id);
+        if (isRib) {
+            ribRows = ribRows.filter(r => r.id !== id);
+        } else {
+            rows = rows.filter(r => r.id !== id);
+        }
         if (openPaletteId === id) openPaletteId = null;
         render();
     }
@@ -668,6 +694,14 @@ window.TPStep1 = (function () {
         const row = getRowRef(id);
         if (!row) return;
         row[field] = value;
+
+        // Rib's Fabric + GSM mirror the main Fabric row, so when either
+        // of those change up there, re-render to refresh Rib's synced
+        // (disabled) display. Other field changes stay render-free so
+        // text inputs don't lose focus while typing.
+        if (row.kind === 'fabric' && (field === 'name' || field === 'gsm')) {
+            render();
+        }
     }
 
     // Placement changes need a re-render, since every other row's
@@ -797,6 +831,16 @@ window.TPStep1 = (function () {
         return html;
     }
 
+    // Rib-only Composition select.
+    function ribCompositionOptionsHtml(row) {
+        let html = '<option value="">Select composition…</option>';
+        RIB_COMPOSITIONS.forEach(c => {
+            const selected = row.composition === c ? 'selected' : '';
+            html += `<option value="${c}" ${selected}>${c}</option>`;
+        });
+        return html;
+    }
+
     function colorButtonHtml(row) {
         if (!row.color) {
             return `
@@ -860,6 +904,7 @@ window.TPStep1 = (function () {
 
     function rowHtml(row, deletable) {
         const isCustom = row.kind === 'custom';
+        const isRib = row.kind === 'rib';
 
         const nameFieldHtml = isCustom
             ? `<div>
@@ -868,12 +913,51 @@ window.TPStep1 = (function () {
                        placeholder="e.g. Recycled Poly Mesh"
                        oninput="TPStep1.updateField('${row.id}','name',this.value)">
                </div>`
-            : `<div>
-                   <label class="form-label">Fabric <span style="color:#ef4444;">*</span></label>
-                   <select class="form-input" onchange="TPStep1.updateField('${row.id}','name',this.value)">
-                       ${fabricTypeOptionsHtml(row)}
-                   </select>
-               </div>`;
+            : isRib
+                ? `<div>
+                       <label class="form-label">Rib Fabric <span style="font-size:11px;color:var(--text-light);">(same as main fabric)</span></label>
+                       <select class="form-input" disabled>
+                           <option selected>${row.name || 'Select fabric above…'}</option>
+                       </select>
+                   </div>`
+                : `<div>
+                       <label class="form-label">Fabric <span style="color:#ef4444;">*</span></label>
+                       <select class="form-input" onchange="TPStep1.updateField('${row.id}','name',this.value)">
+                           ${fabricTypeOptionsHtml(row)}
+                       </select>
+                   </div>`;
+
+        // Custom Material rows let the user type their own composition
+        // and GSM info directly instead of picking from the standard
+        // Fabric-row select lists (those lists don't necessarily apply
+        // to a one-off custom material). Rib rows use their own short
+        // ratio list (1x1 / 2x2) instead of the full composition list.
+        const compositionFieldHtml = isCustom
+            ? `<input type="text" class="form-input" value="${row.composition}"
+                   placeholder="e.g. 80% Recycled Poly / 20% Elastane"
+                   oninput="TPStep1.updateField('${row.id}','composition',this.value)">`
+            : isRib
+                ? `<select class="form-input" onchange="TPStep1.updateField('${row.id}','composition',this.value)">
+                       ${ribCompositionOptionsHtml(row)}
+                   </select>`
+                : `<select class="form-input" onchange="TPStep1.updateField('${row.id}','composition',this.value)">
+                       ${compositionOptionsHtml(row)}
+                   </select>`;
+
+        // Rib's GSM mirrors whatever GSM was picked on the main Fabric
+        // row above, so it renders as a disabled/synced select rather
+        // than an independent choice.
+        const gsmFieldHtml = isCustom
+            ? `<input type="text" class="form-input" value="${row.gsm}"
+                   placeholder="e.g. 240"
+                   oninput="TPStep1.updateField('${row.id}','gsm',this.value)">`
+            : isRib
+                ? `<select class="form-input" disabled>
+                       <option selected>${(GSM_OPTIONS.find(g => g.value === row.gsm) || {}).label || 'Select GSM above…'}</option>
+                   </select>`
+                : `<select class="form-input" onchange="TPStep1.updateField('${row.id}','gsm',this.value)">
+                       ${gsmOptionsHtml(row)}
+                   </select>`;
 
         return `
             <div class="tp-fabric-row" data-row-id="${row.id}">
@@ -882,24 +966,21 @@ window.TPStep1 = (function () {
 
                     <div>
                         <label class="form-label">Composition <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
-                        <select class="form-input" onchange="TPStep1.updateField('${row.id}','composition',this.value)">
-                            ${compositionOptionsHtml(row)}
-                        </select>
+                        ${compositionFieldHtml}
                     </div>
 
                     <div>
                         <label class="form-label">GSM <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
-                        <select class="form-input" onchange="TPStep1.updateField('${row.id}','gsm',this.value)">
-                            ${gsmOptionsHtml(row)}
-                        </select>
+                        ${gsmFieldHtml}
                     </div>
 
+                    ${!isRib ? `
                     <div>
                         <label class="form-label">Placement <span style="color:#ef4444;">*</span></label>
                         <select class="form-input" onchange="TPStep1.updatePlacement('${row.id}', this.value)">
                             ${placementOptionsHtml(row)}
                         </select>
-                    </div>
+                    </div>` : ''}
 
                     <div>
                         <label class="form-label">Color</label>
@@ -944,13 +1025,32 @@ window.TPStep1 = (function () {
     function render() {
         const rowsContainer = document.getElementById('tp-fabric-rows');
         const draftContainer = document.getElementById('tp-custom-material-draft');
+        const ribRowsContainer = document.getElementById('tp-rib-rows');
         if (!rowsContainer || !draftContainer) return; // Step 1 markup not mounted yet
+
+        // Keep Rib's Fabric + GSM mirrored to the main (first) Fabric
+        // row, so Rib never drifts out of sync with whatever was
+        // picked up there.
+        const mainFabricRow = rows.find(r => r.kind === 'fabric');
+        if (mainFabricRow) {
+            ribRows.forEach(r => {
+                r.name = mainFabricRow.name;
+                r.gsm = mainFabricRow.gsm;
+            });
+        }
 
         const deletable = rows.length > 1;
         rowsContainer.innerHTML = rows.map(r => rowHtml(r, deletable)).join('');
 
         draftContainer.innerHTML = draftHtml();
         draftContainer.style.display = draftOpen ? 'block' : 'none';
+
+        // Rib rows follow the same rule as Fabric rows: the delete
+        // button only appears once there's more than one row.
+        if (ribRowsContainer) {
+            const ribDeletable = ribRows.length > 1;
+            ribRowsContainer.innerHTML = ribRows.map(r => rowHtml(r, ribDeletable)).join('');
+        }
     }
 
     // ── Boot ────────────────────────────────────────────────
@@ -962,6 +1062,7 @@ window.TPStep1 = (function () {
         setProductType,
         getPayload,
         addFabricRow,
+        addRibRow,
         removeRow,
         updateField,
         updatePlacement,
