@@ -1,5 +1,56 @@
 @vite(['resources/css/userdash.css'])
 
+@php
+    // ── Existing required counts (unchanged data contract) ──
+    $productsCount    = $productsCount ?? 0;
+    $quotationsCount  = $quotationsCount ?? 0;
+    $samplesCount     = $samplesCount ?? 0;
+    $productionCount  = $productionCount ?? 0;
+
+    // ── New optional counts. Pass these from the controller when ready;
+    //    they safely fall back so nothing breaks if they're not sent. ──
+    $billingCount = $billingCount ?? 0;
+    $quotedCount  = $quotedCount ?? 0;
+
+    // ── Trend badges (% up/down shown top-right of each stat card).
+    //    Optional — wire real analytics later, these are safe fallbacks. ──
+    $productsTrend   = $productsTrend   ?? 14;
+    $reviewTrend     = $reviewTrend     ?? 14;
+    $samplingTrend   = $samplingTrend   ?? -12;
+    $productionTrend = $productionTrend ?? 25;
+    $billingTrend    = $billingTrend    ?? 25;
+
+    $productsDelta   = $productsDelta   ?? '+' . max(0, (int) round($productsCount * 0.12)) . ' this month';
+    $reviewDelta     = $reviewDelta     ?? $quotationsCount . ' awaiting';
+    $samplingDelta   = $samplingDelta   ?? $samplesCount . ' awaiting';
+    $productionDelta = $productionDelta ?? '1 dispatched';
+    $billingDelta    = $billingDelta    ?? '1 ready to pay';
+
+    // ── Per-card sparkline series (8 points). Optional. ──
+    $productsSparkline   = $productsSparkline   ?? [4, 6, 5, 7, 6, 8, 7, 9];
+    $reviewSparkline     = $reviewSparkline     ?? [10, 9, 11, 8, 10, 7, 9, 8];
+    $samplingSparkline   = $samplingSparkline   ?? [2, 3, 2, 4, 3, 5, 4, 4];
+    $productionSparkline = $productionSparkline ?? [1, 2, 2, 3, 2, 3, 3, 3];
+    $billingSparkline    = $billingSparkline    ?? [1, 1, 2, 1, 2, 1, 2, 1];
+
+    // ── Order volume line chart. Optional. ──
+    $orderVolumeWeeks      = $orderVolumeWeeks      ?? ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
+    $orderVolumeData       = $orderVolumeData       ?? [10, 18, 14, 22, 20, 30, 26, 36];
+    $orderVolumeTrendLabel = $orderVolumeTrendLabel ?? '+18% vs prev';
+
+    // ── Pipeline breakdown donut. Under Review / Sampling / In Production
+    //    use the real counts you already pass in; Quoted / Billing are
+    //    optional until a controller value exists for them. ──
+    $pipeline = [
+        ['label' => 'Under Review',  'value' => (int) $quotationsCount, 'color' => '#b45309'],
+        ['label' => 'Quoted',        'value' => (int) $quotedCount,     'color' => '#22c55e'],
+        ['label' => 'Sampling',      'value' => (int) $samplesCount,    'color' => '#7c3aed'],
+        ['label' => 'In Production', 'value' => (int) $productionCount, 'color' => '#3b82f6'],
+        ['label' => 'Billing',       'value' => (int) $billingCount,    'color' => '#f59e0b'],
+    ];
+    $pipelineTotal = max(1, array_sum(array_column($pipeline, 'value')));
+@endphp
+
 <style>
 :root {
     --cs-gold: #c9a15a;
@@ -13,115 +64,333 @@
     --cs-subtitle: #767089;
 }
 
-.cat-showcase {
-    margin-bottom: 24px;
+/* ═══════════════════ OVERVIEW HEADER ═══════════════════ */
+.ov-title {
+    font-family: "Poppins", sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
 }
 
-.cat-showcase-head {
+/* ═══════════════════ STAT CARDS ═══════════════════ */
+.ov-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+.ov-stat-card {
+    background: var(--card);
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius);
+    padding: 16px 16px 14px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    margin-bottom: 14px;
+    gap: 14px;
+    box-shadow: var(--cs-shadow);
 }
-
-.cat-showcase-eyebrow {
+.ov-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.ov-stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft, var(--purple-pale));
+    color: var(--accent, var(--purple-main));
+    flex-shrink: 0;
+}
+.ov-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.09em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.ov-trend.up {
+    color: #1a7d3a;
+    background: rgba(34, 197, 94, 0.14);
+}
+.ov-trend.down {
+    color: #c0392b;
+    background: rgba(239, 68, 68, 0.14);
+}
+.ov-stat-body {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+}
+.ov-stat-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--purple-main);
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+.ov-stat-value {
+    font-family: "Poppins", sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+.ov-stat-delta {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 4px;
+    white-space: nowrap;
+}
+.ov-spark {
+    flex-shrink: 0;
+    width: 84px !important;
+    height: 38px !important;
 }
 
-.cat-showcase-title {
-    font-family: "Poppins", sans-serif;
-    font-size: 20px;
+/* ═══════════════════ CHART ROW ═══════════════════ */
+.ov-chart-row {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.ov-chart-card {
+    background: var(--card);
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius);
+    padding: 18px 20px;
+    box-shadow: var(--cs-shadow);
+}
+.ov-chart-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.ov-chart-title {
+    font-size: 18px;
     font-weight: 700;
     color: var(--text-primary);
 }
-
-.cat-showcase-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: 18px;
+.ov-chart-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+.ov-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #1a7d3a;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.ov-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+}
+.ov-chart-card--line canvas {
+    max-height: 230px;
 }
 
-/* ── CARD SHELL ── */
-.cat-card {
+.ov-donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.ov-donut-wrap canvas {
+    flex-shrink: 0;
+    width: 140px !important;
+    height: 140px !important;
+}
+.ov-legend {
+    list-style: none;
+    flex: 1;
     display: flex;
     flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.ov-legend li {
+    display: grid;
+    grid-template-columns: 10px 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+}
+.ov-legend-row2 {
+    grid-column: 2 / -1;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--bg);
+    overflow: hidden;
+    margin-top: 4px;
+}
+.ov-legend-bar {
+    height: 100%;
+    border-radius: 4px;
+}
+.ov-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.ov-legend-label {
+    font-size: 12.5px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+.ov-legend-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.ov-legend-pct {
+    font-size: 11px;
+    color: var(--text-light);
+    min-width: 30px;
+    text-align: right;
+}
+
+/* ═══════════════════ CATEGORY SHOWCASE HEADER ═══════════════════ */
+.cat-showcase {
+    margin-bottom: 24px;
+}
+.cat-showcase-head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+.cat-showcase-title {
+    font-family: "Poppins", sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.cat-showcase-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: inline;
+    margin-left: 6px;
+    font-weight: 400;
+}
+.cat-viewall {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--purple-main);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.cat-viewall:hover {
+    text-decoration: underline;
+}
+
+/* ── FEATURED (active) CARD ── */
+.cat-card--featured {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 0;
     background: #fff;
     border-radius: var(--cs-radius);
     overflow: hidden;
     border: 1px solid var(--cs-border);
     box-shadow: var(--cs-shadow);
     transition: transform 0.35s var(--cs-ease), box-shadow 0.35s var(--cs-ease);
-}
-
-.cat-card--active {
     cursor: pointer;
+    margin-bottom: 16px;
 }
-
-.cat-card--active:hover,
-.cat-card--active:focus-visible {
-    transform: translateY(-5px);
+.cat-card--featured:hover,
+.cat-card--featured:focus-visible {
+    transform: translateY(-4px);
     box-shadow: var(--cs-shadow-hover);
 }
-
-.cat-card--active:hover .cat-card-slide img,
-.cat-card--active:focus-visible .cat-card-slide img {
-    transform: scale(1.06);
-}
-
-.cat-card--active:hover .cs-nav {
-    opacity: 1;
-    transform: translateY(-50%) scale(1);
-}
-
-.cat-card--active:focus-visible {
+.cat-card--featured:focus-visible {
     outline: 3px solid var(--purple-light);
     outline-offset: 3px;
 }
-
-.cat-card--disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-}
-
-.cat-card--disabled .cat-card-slide img {
-    filter: grayscale(0.45) brightness(0.85);
-}
-
-/* ── HEADER (title / subtitle / badges) ── */
-.cat-card-header {
-    padding: 30px 22px;
+.cat-featured-left {
+    padding: 34px 30px;
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 14px;
+    min-width: 0;
 }
-
-.cat-card-title {
+.cat-featured-title {
     font-family: "Poppins", sans-serif;
-    font-size: 20px;
+    font-size: 34px;
     font-weight: 700;
-    letter-spacing: -0.01em;
     color: var(--text-primary);
+    letter-spacing: -0.01em;
 }
-
-.cat-card-subtitle {
-    font-size: 12.5px;
-    line-height: 1.4;
+.cat-featured-sub {
+    font-size: 14px;
     color: var(--cs-subtitle);
+    margin-top: -8px;
 }
-
-.cat-card-actions {
+.cat-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+.cat-tag {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 13px;
+}
+.cat-featured-cta {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 2px;
-    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: auto;
+    padding-top: 18px;
+}
+.cat-featured-note {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+.cat-featured-grid {
+    display: block;
+    min-height: 320px;
+    height: 100%;
+}
+.cat-featured-grid img {
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    object-fit: cover;
+    display: block;
+    border-radius: 18px;
 }
 
+/* ── PILLS (shared) ── */
 .cat-pill {
     display: inline-flex;
     align-items: center;
@@ -133,14 +402,13 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
+    width: fit-content;
 }
-
 .cat-pill--live {
     color: #1a7d3a;
     background: rgba(34, 197, 94, 0.12);
     border: 1px solid rgba(34, 197, 94, 0.3);
 }
-
 .cat-pill-dot {
     width: 6px;
     height: 6px;
@@ -148,7 +416,6 @@
     background: var(--green);
     animation: csPulseDot 1.8s ease-in-out infinite;
 }
-
 .cat-pill--soon {
     color: #8a6d1d;
     background: rgba(201, 161, 90, 0.14);
@@ -156,13 +423,12 @@
 }
 
 .cat-explore-btn {
-    margin-left: auto;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 14px;
+    padding: 11px 20px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 600;
     color: #fff;
     background: var(--purple-main);
@@ -170,371 +436,446 @@
     cursor: pointer;
     transition: background 0.2s ease, transform 0.2s ease;
 }
-
 .cat-explore-btn svg {
     transition: transform 0.2s ease;
 }
-
-.cat-card--active:hover .cat-explore-btn {
+.cat-card--featured:hover .cat-explore-btn {
     background: var(--purple-dark, #3b1479);
 }
-
-.cat-card--active:hover .cat-explore-btn svg {
+.cat-card--featured:hover .cat-explore-btn svg {
     transform: translateX(2px);
 }
 
-.cat-locked-tag {
-    margin-left: auto;
-    font-size: 11px;
-    font-weight: 600;
-    color: #a09bb0;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+/* ── MINI (disabled/locked) CARDS ── */
+.cat-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
 }
-
-/* ── IMAGE SLIDER SECTION — continuously scrolling marquee ── */
-.cat-card-slider-section {
-    overflow: hidden;
-    padding: 3px;
+.cat-card--disabled {
     background: #fff;
-}
-
-.cat-marquee-track {
-    display: flex;
-    gap: 3px;
-    width: max-content;
-    animation: cs-marquee 22s linear infinite;
-}
-
-.cat-card-slider-section:hover .cat-marquee-track {
-    animation-play-state: paused;
-}
-
-.cat-card-slide {
-    position: relative;
-    flex: 0 0 auto;
-    width: 110px;
-    height: 115px;
-    border-radius: 8px;
+    border-radius: var(--cs-radius);
     overflow: hidden;
-    background: #12102b;
+    border: 1px solid var(--cs-border);
+    box-shadow: var(--cs-shadow);
+    cursor: not-allowed;
 }
-
-.cat-card-slide img {
+.cat-mini-imgs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 96px;
+}
+.cat-mini-imgs img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    user-select: none;
-    -webkit-user-drag: none;
-    border: 1px solid #3b1479;
-    border-radius: 8px;
+    filter: grayscale(0.4) brightness(0.82);
 }
-
-@keyframes cs-marquee {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(-50%);
-    }
+.cat-mini-lock {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
-
-@media (max-width: 480px) {
-    .cat-card-slide {
-        width: 78px;
-        height: 78px;
-    }
+.cat-mini-foot {
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+.cat-mini-foot h4 {
+    font-family: "Poppins", sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+.cat-mini-foot p {
+    font-size: 11.5px;
+    color: var(--cs-subtitle);
 }
 
 @keyframes csPulseDot {
-
-    0%,
-    100% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
-    }
-
-    50% {
-        box-shadow: 0 0 0 5px rgba(34, 197, 94, 0);
-    }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    .cat-card,
-    .cat-marquee-track,
-    .cat-pill-dot {
+    .cat-card--featured, .cat-pill-dot {
         animation: none !important;
         transition-duration: 0.01ms !important;
     }
 }
 
+/* ── RESPONSIVE ── */
+@media (max-width: 1200px) {
+    .ov-stat-grid { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 1024px) {
-    .cat-showcase-grid {
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: none;
-    }
+    .ov-chart-row { grid-template-columns: 1fr; }
+    .cat-card--featured { grid-template-columns: 1fr; }
+    .cat-featured-grid { min-height: 240px; }
 }
-
 @media (max-width: 768px) {
-    .cat-showcase-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .cat-card-title {
-        font-size: 18px;
-    }
+    .ov-stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .cat-mini-grid { grid-template-columns: 1fr; }
+    .cat-featured-title { font-size: 26px; }
 }
-
 @media (max-width: 480px) {
-    .cat-showcase-title {
-        font-size: 17px;
-    }
-
-    .cat-card-header {
-        padding: 16px 16px 14px;
-    }
-
-    .cat-card-title {
-        font-size: 17px;
-    }
-
-    .cs-nav {
-        width: 28px;
-        height: 28px;
-    }
+    .ov-stat-grid { grid-template-columns: 1fr; }
+    .ov-title { font-size: 19px; }
+    .cat-featured-left { padding: 22px 18px; }
 }
 </style>
 
 <!-- ── DASHBOARD ── -->
 <div class="panel active" id="panel-dashboard" data-turbo="false">
-    <div class="stat-grid">
-        <div class="stat-card">
-            <div class="stat-label">Products</div>
-            <div class="stat-value" id="productsCount">{{$productsCount}}</div>
+
+    <h2 class="ov-title">Overview</h2>
+
+    <!-- ═══ STAT CARDS ═══ -->
+    <div class="ov-stat-grid">
+
+        <div class="ov-stat-card" style="--accent:#5b2fd4; --accent-soft:#ede9fe;">
+            <div class="ov-stat-top">
+                <div class="ov-stat-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>
+                </div>
+                <span class="ov-trend {{ $productsTrend >= 0 ? 'up' : 'down' }}">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        @if($productsTrend >= 0)<polyline points="3 17 10 10 15 15 21 7"/><polyline points="14 7 21 7 21 14"/>@else<polyline points="3 7 10 14 15 9 21 17"/><polyline points="14 17 21 17 21 10"/>@endif
+                    </svg>
+                    {{ abs($productsTrend) }}%
+                </span>
+            </div>
+            <div class="ov-stat-body">
+                <div>
+                    <p class="ov-stat-label">Products</p>
+                    <h3 class="ov-stat-value" id="productsCount">{{ $productsCount }}</h3>
+                    <p class="ov-stat-delta">{{ $productsDelta }}</p>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="112" height="40" viewBox="0 0 112 40" fill="none">
+<g clip-path="url(#clip0_2035_6167)">
+<path d="M18.1604 37.483L31.5314 33.2104L44.9806 34.6346L58.3516 26.0894L71.8008 23.241L85.1718 17.5442L98.621 14.6958L111.992 8.99902V39.9962H18.1604V37.483Z" fill="url(#paint0_linear_2035_6167)"/>
+<path d="M18.1604 37.483L31.5314 33.2104L44.9806 34.6346L58.3516 26.0894L71.8008 23.241L85.1718 17.5442L98.621 14.6958L111.992 8.99902" stroke="#6D4AFF" stroke-width="1.61873" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_2035_6167" x1="18.1604" y1="8.99902" x2="18.1604" y2="39.9962" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5A44E6" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#5A44E6" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_2035_6167">
+<rect width="111.992" height="39.9962" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+            </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Under Review</div>
-            <div class="stat-value" id="quotationsCount">{{$quotationsCount}}</div>
+
+        <div class="ov-stat-card" style="--accent:#c2540a; --accent-soft:#fdead9;">
+            <div class="ov-stat-top">
+                <div class="ov-stat-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z"/><rect x="5" y="4" width="14" height="18" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+                </div>
+                <span class="ov-trend {{ $reviewTrend >= 0 ? 'up' : 'down' }}">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        @if($reviewTrend >= 0)<polyline points="3 17 10 10 15 15 21 7"/><polyline points="14 7 21 7 21 14"/>@else<polyline points="3 7 10 14 15 9 21 17"/><polyline points="14 17 21 17 21 10"/>@endif
+                    </svg>
+                    {{ abs($reviewTrend) }}%
+                </span>
+            </div>
+            <div class="ov-stat-body">
+                <div>
+                    <p class="ov-stat-label">Under Review</p>
+                    <h3 class="ov-stat-value" id="quotationsCount">{{ $quotationsCount }}</h3>
+                    <p class="ov-stat-delta">{{ $reviewDelta }}</p>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="112" height="40" viewBox="0 0 112 40" fill="none">
+<g clip-path="url(#clip0_2035_6178)">
+<path d="M18.1604 37.483L31.5314 28.0162L44.9806 32.7077L58.3516 20.8953L71.8008 23.241L85.1718 13.7743L98.621 18.4657L111.992 8.99902V39.9962H18.1604V37.483Z" fill="url(#paint0_linear_2035_6178)"/>
+<path d="M18.1604 37.483L31.5314 28.0162L44.9806 32.7077L58.3516 20.8953L71.8008 23.241L85.1718 13.7743L98.621 18.4657L111.992 8.99902" stroke="#B45309" stroke-width="1.61873" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_2035_6178" x1="18.1604" y1="8.99902" x2="18.1604" y2="39.9962" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B45309" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#B45309" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_2035_6178">
+<rect width="111.992" height="39.9962" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+            </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Sampling</div>
-            <div class="stat-value" id="samplesCount">{{$samplesCount}}</div>
+
+        <div class="ov-stat-card" style="--accent:#2563eb; --accent-soft:#dbeafe;">
+            <div class="ov-stat-top">
+                <div class="ov-stat-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M4 6.5 12 11l8-4.5"/><line x1="12" y1="11" x2="12" y2="20"/></svg>
+                </div>
+                <span class="ov-trend {{ $samplingTrend >= 0 ? 'up' : 'down' }}">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        @if($samplingTrend >= 0)<polyline points="3 17 10 10 15 15 21 7"/><polyline points="14 7 21 7 21 14"/>@else<polyline points="3 7 10 14 15 9 21 17"/><polyline points="14 17 21 17 21 10"/>@endif
+                    </svg>
+                    {{ abs($samplingTrend) }}%
+                </span>
+            </div>
+            <div class="ov-stat-body">
+                <div>
+                    <p class="ov-stat-label">Sampling</p>
+                    <h3 class="ov-stat-value" id="samplesCount">{{ $samplesCount }}</h3>
+                    <p class="ov-stat-delta">{{ $samplingDelta }}</p>
+                </div>
+               <svg xmlns="http://www.w3.org/2000/svg" width="112" height="40" viewBox="0 0 112 40" fill="none">
+<g clip-path="url(#clip0_2035_6187)">
+<path d="M15.1333 37.4019L28.9356 27.6298L42.8187 32.4726L56.6211 20.279L70.5042 22.7004L84.3065 12.9283L98.1896 17.7711L111.992 7.99902V39.9962H15.1333V37.4019Z" fill="url(#paint0_linear_2035_6187)"/>
+<path d="M15.1333 37.4019L28.9356 27.6297L42.8187 32.4726L56.6211 20.279L70.5042 22.7004L84.3065 12.9283L98.1896 17.7711L111.992 7.99902" stroke="#2563EB" stroke-width="1.67095" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_2035_6187" x1="15.1333" y1="7.99902" x2="15.1333" y2="39.9962" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2563EB" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#C4D5FB" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_2035_6187">
+<rect width="111.992" height="39.9962" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+            </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Production</div>
-            <div class="stat-value" id="productionCount">{{$productionCount}}</div>
+
+        <div class="ov-stat-card" style="--accent:#7c3aed; --accent-soft:#ede9fe;">
+            <div class="ov-stat-top">
+                <div class="ov-stat-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </div>
+                <span class="ov-trend {{ $productionTrend >= 0 ? 'up' : 'down' }}">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        @if($productionTrend >= 0)<polyline points="3 17 10 10 15 15 21 7"/><polyline points="14 7 21 7 21 14"/>@else<polyline points="3 7 10 14 15 9 21 17"/><polyline points="14 17 21 17 21 10"/>@endif
+                    </svg>
+                    {{ abs($productionTrend) }}%
+                </span>
+            </div>
+            <div class="ov-stat-body">
+                <div>
+                    <p class="ov-stat-label">Production</p>
+                    <h3 class="ov-stat-value" id="productionCount">{{ $productionCount }}</h3>
+                    <p class="ov-stat-delta">{{ $productionDelta }}</p>
+                </div>
+               <svg xmlns="http://www.w3.org/2000/svg" width="112" height="40" viewBox="0 0 112 40" fill="none">
+<g clip-path="url(#clip0_2035_6194)">
+<path d="M15.9917 34.7834H29.6717L43.4318 20.2123H57.1118L70.8719 5.64118L84.5519 20.2123L98.312 5.64118H111.992V37.3548H15.9917V34.7834Z" fill="url(#paint0_linear_2035_6194)"/>
+<path d="M15.9917 34.7834H29.6717L43.4318 20.2123H57.1118L70.8719 5.64118L84.5519 20.2123L98.312 5.64118H111.992" stroke="#AF52DE" stroke-width="1.65614" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_2035_6194" x1="15.9917" y1="5.64118" x2="15.9917" y2="37.3548" gradientUnits="userSpaceOnUse">
+<stop stop-color="#AF52DE" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#AF52DE" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_2035_6194">
+<rect width="111.992" height="39.9962" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+            </div>
         </div>
+
+        <div class="ov-stat-card" style="--accent:#16a34a; --accent-soft:#dcfce7;">
+            <div class="ov-stat-top">
+                <div class="ov-stat-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.4 1.1-2 2.5-2s2.5.7 2.5 2-1.1 1.7-2.5 2-2.5.7-2.5 2 1.1 2 2.5 2 2.5-.6 2.5-2"/></svg>
+                </div>
+                <span class="ov-trend {{ $billingTrend >= 0 ? 'up' : 'down' }}">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        @if($billingTrend >= 0)<polyline points="3 17 10 10 15 15 21 7"/><polyline points="14 7 21 7 21 14"/>@else<polyline points="3 7 10 14 15 9 21 17"/><polyline points="14 17 21 17 21 10"/>@endif
+                    </svg>
+                    {{ abs($billingTrend) }}%
+                </span>
+            </div>
+            <div class="ov-stat-body">
+                <div>
+                    <p class="ov-stat-label">Billing</p>
+                    <h3 class="ov-stat-value" id="billingCount">{{ $billingCount }}</h3>
+                    <p class="ov-stat-delta">{{ $billingDelta }}</p>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="112" height="40" viewBox="0 0 112 40" fill="none">
+<g clip-path="url(#clip0_2035_6203)">
+<path d="M21.1875 37.564H34.1271L47.1424 23.7815H60.0821L73.0974 9.99902L86.037 23.7815L99.0524 9.99902H111.992V39.9962H21.1875V37.564Z" fill="url(#paint0_linear_2035_6203)"/>
+<path d="M21.1875 37.564H34.1271L47.1424 23.7815H60.0821L73.0974 9.99902L86.037 23.7815L99.0524 9.99902H111.992" stroke="#16A34A" stroke-width="1.56651" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_2035_6203" x1="21.1875" y1="9.99902" x2="21.1875" y2="39.9962" gradientUnits="userSpaceOnUse">
+<stop stop-color="#16A34A" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#16A34A" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_2035_6203">
+<rect width="111.992" height="39.9962" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+            </div>
+        </div>
+
     </div>
 
-    <section class="cat-showcase" aria-label="Product categories">
-        <div class="cat-showcase-head">
-            <span class="cat-showcase-eyebrow">Start a new product</span>
-            <h2 class="cat-showcase-title">Choose a category</h2>
+    <!-- ═══ CHART ROW ═══ -->
+    <div class="ov-chart-row">
+
+        <div class="ov-chart-card ov-chart-card--line">
+            <div class="ov-chart-head">
+                <div>
+                    <p class="ov-chart-title">Order volume</p>
+                    <p class="ov-chart-subtitle">Units ordered · last 8 weeks</p>
+                </div>
+                <span class="ov-badge-pill"><span class="ov-badge-dot"></span>{{ $orderVolumeTrendLabel }}</span>
+            </div>
+            <canvas id="orderVolumeChart"></canvas>
         </div>
 
-        <div class="cat-showcase-grid">
+        <div class="ov-chart-card ov-chart-card--donut">
+            <div class="ov-chart-head">
+                <div>
+                    <p class="ov-chart-title">Pipeline breakdown</p>
+                    <p class="ov-chart-subtitle">{{ $productsCount }} active products</p>
+                </div>
+            </div>
+            <div class="ov-donut-wrap">
+                <canvas id="pipelineDonutChart"></canvas>
+                <ul class="ov-legend">
+                    @foreach($pipeline as $slice)
+                        @php $pct = round(($slice['value'] / $pipelineTotal) * 100); @endphp
+                        <li>
+                            <span class="ov-legend-dot" style="background:{{ $slice['color'] }};"></span>
+                            <span class="ov-legend-label">{{ $slice['label'] }}</span>
+                            <span class="ov-legend-value">{{ $slice['value'] }}</span>
+                            <span class="ov-legend-pct">{{ $pct }}%</span>
+                            <span class="ov-legend-row2"><span class="ov-legend-bar" style="width:{{ $pct }}%; background:{{ $slice['color'] }};"></span></span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
 
-            <!-- Knitwear -->
-            <article class="cat-card cat-card--active" data-category="knitwear" data-active="true"
-                data-href="/dashboard/products/new" role="button" tabindex="0"
-                aria-label="Knitwear — start building a new product">
-                <div class="cat-card-header">
-                    <h3 class="cat-card-title">Knitwear</h3>
-                    <p class="cat-card-subtitle">Premium apparel collection</p>
-                    <div class="cat-card-actions">
-                        <span class="cat-pill cat-pill--live"><span class="cat-pill-dot"></span> Available Now</span>
-                        <button type="button" class="cat-explore-btn" tabindex="-1">
-                            Explore
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                <polyline points="12 5 19 12 12 19"></polyline>
-                            </svg>
-                        </button>
+    </div>
+
+    <!-- ═══ CATEGORY SHOWCASE ═══ -->
+    <section class="cat-showcase" aria-label="Product categories">
+        <div class="cat-showcase-head-row">
+            <div>
+                <span class="cat-showcase-title">Want to Start a New Product?</span>
+                <span class="cat-showcase-sub">(Explore Categories)</span>
+            </div>
+            <a href="{{ route('dashboard.products') }}" class="cat-viewall">
+                View all
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+        </div>
+
+        <!-- Featured / active card -->
+        <!-- Featured / active card -->
+<article class="cat-card cat-card--active cat-card--featured" data-category="knitwear" data-active="true"
+    data-href="/dashboard/products/new" role="button" tabindex="0"
+    aria-label="Knitwear — start building a new product">
+    <div class="cat-featured-left">
+        <span class="cat-pill cat-pill--live"><span class="cat-pill-dot"></span> Available now</span>
+        <h3 class="cat-featured-title">Knitwear</h3>
+        <p class="cat-featured-sub">Premium apparel collection</p>
+        <div class="cat-tag-row">
+            <span class="cat-tag">Tees</span>
+            <span class="cat-tag">Hoodies</span>
+            <span class="cat-tag">Polos</span>
+            <span class="cat-tag">Trousers</span>
+            <span class="cat-tag">and more</span>
+        </div>
+        <div class="cat-featured-cta">
+            <button type="button" class="cat-explore-btn" tabindex="-1">
+                Explore collection
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+            <span class="cat-featured-note">10+ styles ready</span>
+        </div>
+    </div>
+    <div class="cat-featured-grid">
+        <img src="/images/knitwear-category.png" alt="Knitwear collection" loading="lazy">
+    </div>
+</article>
+
+        <!-- Locked / coming soon cards -->
+        <div class="cat-mini-grid">
+
+            <article class="cat-card cat-card--disabled" data-category="denim" aria-disabled="true" aria-label="Denim — coming soon">
+                <div class="cat-mini-imgs">
+                    <img src="/images/slider-denim1.png" alt="" loading="lazy">
+                    <img src="/images/slider-denim2.png" alt="" loading="lazy">
+                    <img src="/images/slider-denim3.png" alt="" loading="lazy">
+                    <img src="/images/slider-denim4.png" alt="" loading="lazy">
+                    <div class="cat-mini-lock">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>
                 </div>
-                <div class="cat-card-slider-section">
-                    <div class="cat-marquee-track">
-                        <div class="cat-card-slide"><img src="/images/slider-img1.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img2.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img3.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img4.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img5.webp" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img6.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <!-- duplicate set — required for the seamless -50% loop, hidden from a11y tree -->
-                        <div class="cat-card-slide"><img src="/images/slider-img1.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img2.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img3.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img4.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img5.webp" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-img6.png" alt="Knitwear garment swatch"
-                                loading="lazy"></div>
+                <div class="cat-mini-foot">
+                    <div>
+                        <h4>Denim</h4>
+                        <p>Rugged textile craftsmanship</p>
                     </div>
+                    <span class="cat-pill cat-pill--soon">Coming soon</span>
                 </div>
             </article>
 
-            <!-- Denim -->
-            <article class="cat-card cat-card--disabled" data-category="denim" aria-disabled="true"
-                aria-label="Denim — coming soon">
-                <div class="cat-card-header">
-                    <h3 class="cat-card-title">Denim</h3>
-                    <p class="cat-card-subtitle">Rugged textile craftsmanship</p>
-                    <div class="cat-card-actions">
-                        <span class="cat-pill cat-pill--soon">Coming Soon</span>
-                        <span class="cat-locked-tag">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="3" y="11" width="18" height="11" rx="2" />
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                            </svg>
-                            Locked
-                        </span>
+            <article class="cat-card cat-card--disabled" data-category="home-textile" aria-disabled="true" aria-label="Home Textile — coming soon">
+                <div class="cat-mini-imgs">
+                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <div class="cat-mini-lock">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>
                 </div>
-                <div class="cat-card-slider-section">
-                    <div class="cat-marquee-track">
-                        <div class="cat-card-slide"><img src="/images/slider-denim1.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim3.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim2.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim4.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim5.jpg" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim2.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim1.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim3.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim2.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim4.png" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim5.jpg" alt="Denim swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/slider-denim2.png" alt="Denim swatch"
-                                loading="lazy"></div>
+                <div class="cat-mini-foot">
+                    <div>
+                        <h4>Home Textile</h4>
+                        <p>Interior fabric essentials</p>
                     </div>
+                    <span class="cat-pill cat-pill--soon">Coming soon</span>
                 </div>
             </article>
 
-            <!-- Home Textile -->
-            <article class="cat-card cat-card--disabled" data-category="home-textile" aria-disabled="true"
-                aria-label="Home Textile — coming soon">
-                <div class="cat-card-header">
-                    <h3 class="cat-card-title">Home Textile</h3>
-                    <p class="cat-card-subtitle">Interior fabric essentials</p>
-                    <div class="cat-card-actions">
-                        <span class="cat-pill cat-pill--soon">Coming Soon</span>
-                        <span class="cat-locked-tag">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="3" y="11" width="18" height="11" rx="2" />
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                            </svg>
-                            Locked
-                        </span>
+            <article class="cat-card cat-card--disabled" data-category="hidelab" aria-disabled="true" aria-label="Hidelab — coming soon">
+                <div class="cat-mini-imgs">
+                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <div class="cat-mini-lock">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>
                 </div>
-                <div class="cat-card-slider-section">
-                    <div class="cat-marquee-track">
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Home textile swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Home textile swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Home textile swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Home textile swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Home textile swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Home textile swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
+                <div class="cat-mini-foot">
+                    <div>
+                        <h4>Hidelab</h4>
+                        <p>Leather material innovation</p>
                     </div>
-                </div>
-            </article>
-
-            <!-- Hidelab -->
-            <article class="cat-card cat-card--disabled" data-category="hidelab" aria-disabled="true"
-                aria-label="Hidelab — coming soon">
-                <div class="cat-card-header">
-                    <h3 class="cat-card-title">Hidelab</h3>
-                    <p class="cat-card-subtitle">Leather material innovation</p>
-                    <div class="cat-card-actions">
-                        <span class="cat-pill cat-pill--soon">Coming Soon</span>
-                        <span class="cat-locked-tag">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="3" y="11" width="18" height="11" rx="2" />
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                            </svg>
-                            Locked
-                        </span>
-                    </div>
-                </div>
-                <div class="cat-card-slider-section">
-                    <div class="cat-marquee-track">
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Hidelab swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Hidelab swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Hidelab swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Hidelab swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Hidelab swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide"><img src="/images/dummy-image.png" alt="Hidelab swatch"
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                        <div class="cat-card-slide" aria-hidden="true"><img src="/images/dummy-image.png" alt=""
-                                loading="lazy"></div>
-                    </div>
+                    <span class="cat-pill cat-pill--soon">Coming soon</span>
                 </div>
             </article>
 
         </div>
     </section>
 
-    <!-- Upload Drop Zone -->
+    <!-- Upload Drop Zone (unchanged — still used by the Quick Start flow) -->
     <div class="upload-zone-wrapper" id="uploadZoneWrapper">
         <div class="upload-zone" id="uploadZone" onclick="document.getElementById('techpackInput').click()"
             ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
@@ -571,16 +912,17 @@
             onchange="handleFileSelect(event)">
     </div>
 
-    
 </div>
+
+
+
 
 <script>
 (function() {
     'use strict';
 
-    // Delegated click/keyboard handler for active cards — navigates to the
-    // category's start-product page. Clicks on a thumbnail still count,
-    // since the filmstrip has no independent nav/dots to exclude anymore.
+    // Delegated click/keyboard handler for the active card — navigates to the
+    // category's start-product page. Unchanged from before.
     if (!window.__catShowcaseRedirectBound) {
         window.__catShowcaseRedirectBound = true;
 
@@ -603,6 +945,171 @@
             e.preventDefault();
             const href = card.dataset.href;
             if (href) window.location.assign(href);
+        });
+    }
+})();
+</script>
+
+<script>
+(function() {
+    'use strict';
+
+    // Chart payload rendered from Blade (safe fallbacks already applied above).
+    window.__ovChartData = {
+        sparklines: {
+            products:   @json($productsSparkline),
+            review:     @json($reviewSparkline),
+            sampling:   @json($samplingSparkline),
+            production: @json($productionSparkline),
+            billing:    @json($billingSparkline),
+        },
+        orderVolume: {
+            labels: @json($orderVolumeWeeks),
+            data:   @json($orderVolumeData),
+        },
+        pipeline: @json($pipeline),
+    };
+
+    // Chart.js v2 used `cutoutPercentage` (0-100 number), v3+ uses `cutout`
+    // (string percentage or px). Detecting the major version lets this same
+    // script produce a real donut hole either way, instead of silently
+    // rendering a solid pie on older versions.
+    function getChartMajorVersion() {
+        const v = window.Chart && window.Chart.version;
+        if (!v) return null;
+        return parseInt(String(v).split('.')[0], 10);
+    }
+
+    function makeSparkline(ctx, data, color) {
+        return new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map((_, i) => i),
+                datasets: [{
+                    data: data,
+                    borderColor: color,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.4,
+                    fill: false,
+                }],
+            },
+            options: {
+                responsive: false,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                scales: {
+                    x: { display: false },
+                    y: { display: false },
+                },
+                elements: { line: { borderJoinStyle: 'round' } },
+            },
+        });
+    }
+
+    function initCharts() {
+        if (window.__ovChartsInitialized) return;
+        window.__ovChartsInitialized = true;
+
+        const d = window.__ovChartData;
+
+        const sparkMap = [
+            ['sparkProducts',   d.sparklines.products,   '#5b2fd4'],
+            ['sparkReview',     d.sparklines.review,     '#c2540a'],
+            ['sparkSampling',   d.sparklines.sampling,   '#2563eb'],
+            ['sparkProduction', d.sparklines.production, '#7c3aed'],
+            ['sparkBilling',    d.sparklines.billing,    '#16a34a'],
+        ];
+        sparkMap.forEach(([id, data, color]) => {
+            const el = document.getElementById(id);
+            if (el && !el.__chartInstance) {
+                el.__chartInstance = makeSparkline(el.getContext('2d'), data, color);
+            }
+        });
+
+        const lineCtx = document.getElementById('orderVolumeChart');
+        if (lineCtx && !lineCtx.__chartInstance) {
+            const gradient = lineCtx.getContext('2d').createLinearGradient(0, 0, 0, 220);
+            gradient.addColorStop(0, 'rgba(91,47,212,0.28)');
+            gradient.addColorStop(1, 'rgba(91,47,212,0)');
+
+            lineCtx.__chartInstance = new Chart(lineCtx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: d.orderVolume.labels,
+                    datasets: [{
+                        data: d.orderVolume.data,
+                        borderColor: '#5b2fd4',
+                        backgroundColor: gradient,
+                        borderWidth: 2.5,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#5b2fd4',
+                        pointBorderWidth: 2,
+                        tension: 0.35,
+                        fill: true,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 11 } } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f0eefb' },
+                            ticks: { color: '#9ca3af', font: { size: 11 }, stepSize: 18 },
+                        },
+                    },
+                },
+            });
+        }
+
+        const donutCtx = document.getElementById('pipelineDonutChart');
+        if (donutCtx && !donutCtx.__chartInstance) {
+            const majorVersion = getChartMajorVersion();
+
+            const donutOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+            };
+
+            if (majorVersion !== null && majorVersion < 3) {
+                // Chart.js v2 API
+                donutOptions.cutoutPercentage = 58;
+            } else {
+                // Chart.js v3+ API
+                donutOptions.cutout = '58%';
+            }
+
+            donutCtx.__chartInstance = new Chart(donutCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: d.pipeline.map(p => p.label),
+                    datasets: [{
+                        data: d.pipeline.map(p => p.value),
+                        backgroundColor: d.pipeline.map(p => p.color),
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                    }],
+                },
+                options: donutOptions,
+            });
+        }
+    }
+
+    // Chart.js is already loaded on this page elsewhere — no dynamic script
+    // injection needed. Just wait for it to exist, then init once.
+    if (window.Chart) {
+        initCharts();
+    } else {
+        document.addEventListener('DOMContentLoaded', function poll() {
+            const wait = setInterval(() => {
+                if (window.Chart) { clearInterval(wait); initCharts(); }
+            }, 50);
         });
     }
 })();

@@ -58,13 +58,15 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
 
-    <!-- Desktop collapse toggle -->
-    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
-        <svg data-testid="DockToRightOutlinedIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="MuiSvgIcon-root MuiSvgIcon-fontSizeInherit css-zysrwz-MuiSvgIcon-root" focusable="false" aria-hidden="true"><path fill="currentColor" d="M5 19h3V5H5zm5 0h9V5h-9zm-7 2V3h18v18z"></path></svg>
-    </button>
+    <div class="sidebar-top-row">
+        <div class="sidebar-logo">
+            <img src={{ asset('images/purl-studios-final.png') }} alt="Purl Studios">
+        </div>
 
-    <div class="sidebar-logo">
-        <img src={{ asset('images/purl-studios-final.png') }} alt="Purl Studios">
+        <!-- Desktop collapse toggle -->
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+            <svg data-testid="DockToRightOutlinedIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="MuiSvgIcon-root MuiSvgIcon-fontSizeInherit css-zysrwz-MuiSvgIcon-root" focusable="false" aria-hidden="true"><path fill="currentColor" d="M5 19h3V5H5zm5 0h9V5h-9zm-7 2V3h18v18z"></path></svg>
+        </button>
     </div>
 
     <nav class="nav-group">
@@ -162,6 +164,16 @@
         </svg>
     </button>
 </form>
+
+    <div class="topbar-user">
+        <div class="avatar avatar-sm">
+            {{ strtoupper(substr($profile->first_name ?? '', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+        </div>
+        <div class="topbar-user-info">
+            <div class="topbar-user-name">{{$profile->first_name ?? ''}} {{$profile->last_name ?? ''}}</div>
+            <div class="topbar-user-email">{{$user->email}}</div>
+        </div>
+    </div>
         </div>
     </header>
 
