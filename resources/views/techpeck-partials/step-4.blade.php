@@ -442,6 +442,291 @@
     height: 15px;
 }
 
+/* ═══════════════════════════════════════════════════════
+   NEW — PRINTING / EMBELLISHMENT TYPE
+   Right-side selection card (below Width & Height) + modal
+   ═══════════════════════════════════════════════════════ */
+
+.tp-editor-printing-section {
+    margin-bottom: 14px;
+}
+.tp-editor-printing-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+}
+
+.tp-editor-printing-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font: inherit;
+    color: inherit;
+}
+.tp-editor-printing-card:hover {
+    border-color: rgba(124, 58, 237, 0.45);
+    background: rgba(124, 58, 237, 0.03);
+}
+.tp-editor-printing-card:focus-visible {
+    outline: none;
+    border-color: var(--purple-main);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+.tp-editor-printing-card.has-selection {
+    border-color: rgba(124, 58, 237, 0.35);
+    padding: 10px 14px;
+}
+.tp-editor-printing-card-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.tp-editor-printing-placeholder {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.tp-editor-printing-arrow {
+    flex-shrink: 0;
+    color: var(--text-light);
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+.tp-editor-printing-card:hover .tp-editor-printing-arrow {
+    color: var(--purple-main);
+    transform: translateX(2px);
+}
+
+.tp-editor-printing-card-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.tp-editor-printing-card-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.tp-editor-printing-card-desc {
+    font-size: 11px;
+    color: var(--text-light);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.tp-editor-printing-card-change {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--purple-main);
+    margin-top: 2px;
+}
+
+/* Shared thumbnail styles — used in the right-side card AND modal cards */
+.tp-editor-printing-thumb {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tp-editor-printing-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.tp-editor-printing-thumb-fallback {
+    position: relative;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(124, 58, 237, 0.05));
+}
+.tp-editor-printing-thumb-fallback::before {
+    content: attr(data-fallback);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--purple-main);
+    letter-spacing: 0.3px;
+}
+
+/* Modal */
+.tp-editor-printing-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 15, 20, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 2100;
+}
+.tp-editor-printing-modal-overlay.tp-open {
+    display: flex;
+}
+.tp-editor-printing-modal {
+    width: 100%;
+    max-width: 640px;
+    max-height: 85vh;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.tp-editor-printing-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.tp-editor-printing-modal-head h4 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+.tp-editor-printing-modal-head p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-light);
+}
+.tp-editor-printing-modal-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+.tp-editor-printing-modal-close:hover {
+    background: var(--purple-main);
+    border-color: var(--purple-main);
+    color: #fff;
+}
+
+.tp-editor-printing-modal-body {
+    padding: 18px 22px 22px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.tp-editor-printing-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin: 18px 0 10px;
+}
+.tp-editor-printing-group-label:first-child {
+    margin-top: 0;
+}
+
+.tp-editor-printing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.tp-editor-printing-method-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font: inherit;
+    color: inherit;
+}
+.tp-editor-printing-method-card:hover {
+    border-color: rgba(124, 58, 237, 0.4);
+    background: rgba(124, 58, 237, 0.03);
+    transform: translateY(-1px);
+}
+.tp-editor-printing-method-card:focus-visible {
+    outline: none;
+    border-color: var(--purple-main);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+.tp-editor-printing-method-card.selected {
+    border-color: var(--purple-main);
+    background: rgba(124, 58, 237, 0.06);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+.tp-editor-printing-method-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+}
+.tp-editor-printing-method-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-right: 14px;
+}
+.tp-editor-printing-method-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.tp-editor-printing-method-desc {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-light);
+}
+.tp-editor-printing-method-check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--purple-main);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
 /* Layers list */
 .tp-editor-layers-title {
     font-size: 11px;
@@ -532,6 +817,21 @@
     }
     .tp-editor-side-col {
         margin-top: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .tp-editor-printing-grid {
+        grid-template-columns: 1fr;
+    }
+    .tp-editor-printing-modal {
+        max-height: 90vh;
+    }
+    .tp-editor-printing-modal-head {
+        padding: 16px 16px 14px;
+    }
+    .tp-editor-printing-modal-body {
+        padding: 14px 16px 18px;
     }
 }
 </style>
