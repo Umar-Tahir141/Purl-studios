@@ -37,6 +37,15 @@
  *   instead of a free-text label, swap that function for an exact
  *   match against your real values.
  *
+ * Printing / Embellishment Type (NEW):
+ *   Each individually placed artwork can now carry its own
+ *   `printingType` (e.g. Screen Printing, Embroidery, DTF...), picked
+ *   from a dedicated modal. This is stored per-artwork — not globally
+ *   for the garment — and is completely independent of position,
+ *   size, rotation and the uploaded image itself. See PRINTING_METHODS
+ *   below for the master list, and openPrintingModal() /
+ *   selectPrintingType() / updatePrintingCardUI() for the UI wiring.
+ *
  * Markup lives in: resources/views/techpeck-partials/step-4.blade.php
  * That file only provides an empty mount point (#tp-step4-content) —
  * all HTML for this step is generated here, same pattern as
@@ -79,6 +88,73 @@ window.TPStep4 = (function () {
     const BOTTOM_WEAR_KEYWORDS = [
         'bottom', 'pant', 'trouser', 'short', 'skirt', 'jean', 'jogger', 'legging',
         'sweatpant', 'sweat pant', 'sweat short', 'sweatshort'
+    ];
+
+    // ── Printing / Embellishment Type — central methods config ──
+    // Single source of truth for every selectable method. Artworks only
+    // store a small { id, name } reference (see createDesign()) — the
+    // image/description/category live here so nothing is duplicated
+    // per-artwork. Swap/extend `image` paths to match wherever you keep
+    // real thumbnails; a text-initials fallback renders automatically
+    // if an image 404s (see methodImageSrc() / methodInitials()).
+    const PRINTING_METHODS = [
+        // Printing methods
+        { id: 'screen-printing', name: 'Screen Printing', category: 'Printing',
+            description: 'High-quality ink printing for bold designs and large production runs.',
+            image: '/images/printing-methods/screen-printing.jpg' },
+        { id: 'dtg', name: 'DTG (Direct-to-Garment)', category: 'Printing',
+            description: 'Digital printing directly onto fabric, ideal for detailed, full-color artwork.',
+            image: '/images/printing-methods/dtg.jpg' },
+        { id: 'dtf', name: 'DTF (Direct-to-Film)', category: 'Printing',
+            description: 'Printed onto film and transferred to the garment with excellent detail and versatility.',
+            image: '/images/printing-methods/dtf.jpg' },
+        { id: 'heat-transfer-vinyl', name: 'Heat Transfer / Vinyl', category: 'Printing',
+            description: 'Heat-applied transfer suitable for graphics, names, numbers and custom designs.',
+            image: '/images/printing-methods/heat-transfer-vinyl.jpg' },
+        { id: 'sublimation', name: 'Sublimation Printing', category: 'Printing',
+            description: 'Dye-based printing ideal for polyester garments and vibrant all-over designs.',
+            image: '/images/printing-methods/sublimation.jpg' },
+        { id: 'discharge-printing', name: 'Discharge Printing', category: 'Printing',
+            description: 'Removes the garment dye and replaces it with ink for a soft, integrated finish.',
+            image: '/images/printing-methods/discharge-printing.jpg' },
+        { id: 'plastisol-printing', name: 'Plastisol Printing', category: 'Printing',
+            description: 'Durable ink printing with vibrant colors and strong opacity.',
+            image: '/images/printing-methods/plastisol-printing.jpg' },
+        { id: 'water-based-printing', name: 'Water-Based Printing', category: 'Printing',
+            description: 'Soft-feel printing where the ink absorbs naturally into the fabric.',
+            image: '/images/printing-methods/water-based-printing.jpg' },
+        { id: 'puff-printing', name: 'Puff Printing', category: 'Printing',
+            description: 'Special ink that expands when heated to create a raised 3D effect.',
+            image: '/images/printing-methods/puff-printing.jpg' },
+        { id: 'foil-printing', name: 'Foil Printing', category: 'Printing',
+            description: 'Metallic foil finish applied to selected artwork areas.',
+            image: '/images/printing-methods/foil-printing.jpg' },
+        { id: 'reflective-printing', name: 'Reflective Printing', category: 'Printing',
+            description: 'Special printing that reflects light for visibility and visual effects.',
+            image: '/images/printing-methods/reflective-printing.jpg' },
+
+        // Embellishment methods
+        { id: 'embroidery', name: 'Embroidery', category: 'Embellishment',
+            description: 'Thread-based stitching that creates a premium, durable, textured finish.',
+            image: '/images/printing-methods/embroidery.jpg' },
+        { id: '3d-puff-embroidery', name: '3D Puff Embroidery', category: 'Embellishment',
+            description: 'Raised embroidery using foam underneath the stitching for a three-dimensional effect.',
+            image: '/images/printing-methods/3d-puff-embroidery.jpg' },
+        { id: 'chenille-embroidery', name: 'Chenille Embroidery', category: 'Embellishment',
+            description: 'Soft, textured embroidery commonly used for varsity and premium fashion designs.',
+            image: '/images/printing-methods/chenille-embroidery.jpg' },
+        { id: 'applique', name: 'Appliqué', category: 'Embellishment',
+            description: 'Fabric pieces stitched onto the garment to create layered designs.',
+            image: '/images/printing-methods/applique.jpg' },
+        { id: 'patch-woven-patch', name: 'Patch / Woven Patch', category: 'Embellishment',
+            description: 'A separate embroidered or woven patch attached to the garment.',
+            image: '/images/printing-methods/patch-woven-patch.jpg' },
+        { id: 'rhinestones-crystals', name: 'Rhinestones / Crystals', category: 'Embellishment',
+            description: 'Decorative stones or crystals applied to create a premium, sparkling effect.',
+            image: '/images/printing-methods/rhinestones-crystals.jpg' },
+        { id: 'sequins', name: 'Sequins', category: 'Embellishment',
+            description: 'Decorative reflective elements stitched or attached to the garment.',
+            image: '/images/printing-methods/sequins.jpg' }
     ];
 
     /* ═══════════════════════════════════════════════════════
@@ -165,7 +241,9 @@ window.TPStep4 = (function () {
                 heightCm: round1(d.height / PX_PER_CM),
                 horizontalCm: round1(d.x / PX_PER_CM),
                 verticalCm: round1(d.y / PX_PER_CM),
-                rotation: Math.round(d.rotation || 0)
+                rotation: Math.round(d.rotation || 0),
+                // NEW — per-artwork printing/embellishment method (safe default: null)
+                printingType: d.printingType || null
             }));
 
         return {
@@ -287,6 +365,18 @@ window.TPStep4 = (function () {
                                 </div>
                             </div>
 
+                            <div class="tp-editor-printing-section">
+                                <label class="tp-editor-printing-label">Printing / Embellishment Type</label>
+                                <button type="button" class="tp-editor-printing-card" id="tp-editor-printing-card">
+                                    <div class="tp-editor-printing-card-content" id="tp-editor-printing-card-content">
+                                        <span class="tp-editor-printing-placeholder">Select Printing / Embellishment Type</span>
+                                    </div>
+                                    <svg class="tp-editor-printing-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                                    </svg>
+                                </button>
+                            </div>
+
                             <label class="tp-editor-lock-row">
                                 <input type="checkbox" id="tp-editor-lock-aspect" checked>
                                 Lock aspect ratio
@@ -332,6 +422,23 @@ window.TPStep4 = (function () {
                         <img src="${getGuideImgSrc()}" alt="Example logo and print placement zones on a garment — full size" id="tp-editor-guide-modal-img">
                     </div>
                 </div>
+
+                <div class="tp-editor-printing-modal-overlay" id="tp-editor-printing-modal-overlay">
+                    <div class="tp-editor-printing-modal">
+                        <div class="tp-editor-printing-modal-head">
+                            <div>
+                                <h4>Printing / Embellishment Type</h4>
+                                <p>Choose the production method for this artwork</p>
+                            </div>
+                            <button type="button" class="tp-editor-printing-modal-close" id="tp-editor-printing-modal-close" aria-label="Close">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="tp-editor-printing-modal-body" id="tp-editor-printing-modal-body"></div>
+                    </div>
+                </div>
             </div>`;
 
         cacheElements();
@@ -371,6 +478,13 @@ window.TPStep4 = (function () {
 
         els.layersCount = document.getElementById('tp-editor-layers-count');
         els.layersList = document.getElementById('tp-editor-layers-list');
+
+        // NEW — Printing / Embellishment Type card + modal
+        els.printingCard = document.getElementById('tp-editor-printing-card');
+        els.printingCardContent = document.getElementById('tp-editor-printing-card-content');
+        els.printingModalOverlay = document.getElementById('tp-editor-printing-modal-overlay');
+        els.printingModalClose = document.getElementById('tp-editor-printing-modal-close');
+        els.printingModalBody = document.getElementById('tp-editor-printing-modal-body');
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -434,6 +548,130 @@ window.TPStep4 = (function () {
     function closeGuideModal() {
         els.guideModalOverlay.classList.remove('tp-open');
         document.body.style.overflow = '';
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       PRINTING / EMBELLISHMENT TYPE — card + modal (NEW)
+       Everything below only ever touches design.printingType.
+       It never reads or writes x/y/width/height/rotation/image.
+       ═══════════════════════════════════════════════════════ */
+
+    function methodImageSrc(method) {
+        return method.image || `/images/printing-methods/${method.id}.jpg`;
+    }
+
+    function methodInitials(name) {
+        return name
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((w) => w[0].toUpperCase())
+            .join('');
+    }
+
+    function methodThumbMarkup(method, extraClass) {
+        return `
+            <span class="tp-editor-printing-thumb${extraClass ? ' ' + extraClass : ''}" data-fallback="${escapeHtml(methodInitials(method.name))}">
+                <img src="${methodImageSrc(method)}" alt="" loading="lazy"
+                     onerror="this.onerror=null;this.remove();this.parentElement.classList.add('tp-editor-printing-thumb-fallback');">
+            </span>`;
+    }
+
+    /** Right-side card: placeholder state, or populated state with thumb/name/desc + "Change Method" */
+    function updatePrintingCardUI(design) {
+        if (!els.printingCard) return;
+
+        const method = design && design.printingType
+            ? PRINTING_METHODS.find((m) => m.id === design.printingType.id)
+            : null;
+
+        els.printingCard.classList.toggle('has-selection', !!method);
+
+        if (!method) {
+            els.printingCardContent.innerHTML =
+                '<span class="tp-editor-printing-placeholder">Select Printing / Embellishment Type</span>';
+            return;
+        }
+
+        els.printingCardContent.innerHTML = `
+            ${methodThumbMarkup(method)}
+            <span class="tp-editor-printing-card-text">
+                <span class="tp-editor-printing-card-name">${escapeHtml(method.name)}</span>
+                <span class="tp-editor-printing-card-desc">${escapeHtml(method.description)}</span>
+                <span class="tp-editor-printing-card-change">Change Method</span>
+            </span>`;
+    }
+
+    function renderPrintingModalBody(design) {
+        const selectedId = design && design.printingType ? design.printingType.id : null;
+
+        const groupMarkup = (label, category) => {
+            const items = PRINTING_METHODS.filter((m) => m.category === category);
+            return `
+                <p class="tp-editor-printing-group-label">${label}</p>
+                <div class="tp-editor-printing-grid">
+                    ${items.map((m) => `
+                        <button type="button"
+                                class="tp-editor-printing-method-card${m.id === selectedId ? ' selected' : ''}"
+                                data-method-id="${m.id}">
+                            ${methodThumbMarkup(m, 'tp-editor-printing-method-thumb')}
+                            <span class="tp-editor-printing-method-info">
+                                <span class="tp-editor-printing-method-name">${escapeHtml(m.name)}</span>
+                                <span class="tp-editor-printing-method-desc">${escapeHtml(m.description)}</span>
+                            </span>
+                            ${m.id === selectedId ? `
+                                <span class="tp-editor-printing-method-check">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                </span>` : ''}
+                        </button>
+                    `).join('')}
+                </div>`;
+        };
+
+        els.printingModalBody.innerHTML =
+            groupMarkup('Printing Methods', 'Printing') +
+            groupMarkup('Embellishment Methods', 'Embellishment');
+
+        Array.from(els.printingModalBody.querySelectorAll('.tp-editor-printing-method-card')).forEach((card) => {
+            card.addEventListener('click', () => selectPrintingType(card.dataset.methodId));
+        });
+    }
+
+    function openPrintingModal() {
+        const design = getSelectedDesign();
+        if (!design) return; // card is only visible/clickable while an artwork is selected
+
+        renderPrintingModalBody(design);
+        els.printingModalOverlay.classList.add('tp-open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePrintingModal() {
+        els.printingModalOverlay.classList.remove('tp-open');
+        document.body.style.overflow = '';
+    }
+
+    /**
+     * Selection handler. Deliberately touches ONLY design.printingType —
+     * position, size, rotation, image and node all stay exactly as they
+     * were, and no re-render of the Konva layer happens here.
+     */
+    function selectPrintingType(methodId) {
+        const design = getSelectedDesign();
+        if (!design) {
+            closePrintingModal();
+            return;
+        }
+
+        const method = PRINTING_METHODS.find((m) => m.id === methodId);
+        if (!method) return;
+
+        design.printingType = { id: method.id, name: method.name };
+
+        updatePrintingCardUI(design);
+        closePrintingModal();
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -644,6 +882,11 @@ window.TPStep4 = (function () {
             width,
             height,
             rotation: 0,
+            // NEW — per-artwork printing/embellishment method. Old saved
+            // artworks that predate this feature simply won't have this
+            // key set on load, and every read path (updatePrintingCardUI,
+            // getPayload) already treats a missing/null value as "none".
+            printingType: null,
             node: null
         };
     }
@@ -744,6 +987,7 @@ window.TPStep4 = (function () {
     function syncPropsPanel(design) {
         if (!design) {
             els.props.style.display = 'none';
+            updatePrintingCardUI(null); // reset card to placeholder state
             return;
         }
         els.props.style.display = 'block';
@@ -754,6 +998,7 @@ window.TPStep4 = (function () {
         els.hInput.value = round1(design.x / PX_PER_CM);
         els.vInput.value = round1(design.y / PX_PER_CM);
         els.rotInput.value = Math.round(design.rotation || 0);
+        updatePrintingCardUI(design); // NEW — reflect this artwork's own printing type
     }
 
     function applyDimensionChange(which) {
@@ -941,6 +1186,13 @@ window.TPStep4 = (function () {
             if (e.target === els.guideModalOverlay) closeGuideModal();
         });
 
+        // NEW — Printing / Embellishment Type card + modal
+        els.printingCard.addEventListener('click', openPrintingModal);
+        els.printingModalClose.addEventListener('click', closePrintingModal);
+        els.printingModalOverlay.addEventListener('click', (e) => {
+            if (e.target === els.printingModalOverlay) closePrintingModal();
+        });
+
         els.widthInput.addEventListener('input', () => applyDimensionChange('width'));
         els.heightInput.addEventListener('input', () => applyDimensionChange('height'));
         els.hInput.addEventListener('input', () => applyPositionChange('x'));
@@ -956,6 +1208,11 @@ window.TPStep4 = (function () {
 
         document.addEventListener('keydown', (e) => {
             if (!mounted) return;
+
+            if (e.key === 'Escape' && els.printingModalOverlay.classList.contains('tp-open')) {
+                closePrintingModal();
+                return;
+            }
 
             if (e.key === 'Escape' && els.guideModalOverlay.classList.contains('tp-open')) {
                 closeGuideModal();
