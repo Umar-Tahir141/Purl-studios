@@ -42,4 +42,4 @@
 
      @include('facultydash-partials.shared-styles')
 
-</turbo-frame>
+</turbo-frame>  

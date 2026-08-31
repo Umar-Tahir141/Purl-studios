@@ -53,12 +53,12 @@
     <div class="rq-wrapper" style="padding:15px 0; display:flex; justify-content:center;">
         @if($isPaid)
             {{-- Paid → open the SAME invoice/receipt renderer with the PAID watermark --}}
-            <button style="width:100%; border-top-right-radius:8px"
+            <button style="width:100%; "
                 class="rq-btn pq-btn pq-btn--billing"
                 onclick="viewReceipt({{ $product->id }}, '{{ $invoiceType }}')">VIEW RECEIPT</button>
         @else
             {{-- Pending payment → unchanged existing behavior --}}
-            <button style="width:100%; border-top-right-radius:8px"
+            <button style="width:100%;"
                 class="rq-btn pq-btn pq-btn--billing"
                 onclick="viewInvoice({{ $product->id }}, '{{ $invoiceType }}')">VIEW INVOICE</button>
         @endif

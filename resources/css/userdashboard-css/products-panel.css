@@ -1,106 +1,38 @@
 /* ════════════════════════════════════════════════════════════════
-   PRODUCT CARD — FIGMA REDESIGN
-   Paste this AFTER your existing products-panel.css (or use it to
-   replace the matching selectors below). Nothing here touches JS
-   hooks, data-attributes, onclick handlers or PHP — visuals only.
+   PRODUCTS TAB — SCOPED OVERRIDES ONLY
+   Every rule here is scoped to #panel-products. The shared card
+   shell, badges, hover-icon buttons, and .rq-btn/.pq-btn base
+   design now live in sharedstyles.css so every tab looks the same.
+   This file only holds what's UNIQUE to the Products tab's card
+   markup (product-card.blade.php): the #id label, category-row,
+   subname, list-view layout, and the status→color mapping for the
+   `.rq-wrapper[data-status]` buttons.
    ════════════════════════════════════════════════════════════════ */
 
-/* ── Card shell ───────────────────────────────────────────────── */
-#panel-products .product-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 14px;
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-    transition: box-shadow .18s, transform .15s;
-}
-#panel-products .product-card:hover {
-    box-shadow: 0 10px 26px rgba(92,47,212,0.14);
-    transform: translateY(-3px);
+#panel-products .fac-results-meta,
+#panel-products .products-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: -8px 0 14px;
 }
 
-/* ── #ID label above the image ───────────────────────────────── */
-.product-card-topid {
+/* ── #ID label above the image (grid view only) ── */
+#panel-products .product-card-topid {
     font-size: 12px;
     font-weight: 600;
     color: var(--text-light, #9ca3af);
     margin-bottom: 10px;
 }
 
-/* ── Hover action icons: vertical stack, top-right, over image ── */
-.product-card-actions {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    opacity: 0;
-    transform: translateX(6px);
-    transition: opacity .18s ease, transform .18s ease;
-    z-index: 10;
-}
-.product-card:hover .product-card-actions {
-    opacity: 1;
-    transform: translateX(0);
-}
-.product-action-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: none;
-    background: #fff;
-    color: var(--text-secondary, #6b7280);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0,0,0,.14);
-    transition: background .15s ease, color .15s ease, transform .15s ease;
-}
-.product-action-btn:hover { transform: scale(1.08); }
-.product-action-btn.edit:hover     { background: var(--purple-main, #7c3aed); color: #fff; }
-.product-action-btn.delete:hover   { background: #ef4444; color: #fff; }
-.product-action-btn.download:hover { background: #2563eb; color: #fff; }
-.product-action-btn.chat:hover     { background: #16a34a; color: #fff; }
-.product-action-btn[disabled] {
-    opacity: .35;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-
-/* ── Image area — inset, contained, rounded ──────────────────── */
-#panel-products .product-card-img {
-    width: 100%;
-    aspect-ratio: 1;
-    background: #fff;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    padding: 10px;
-    box-sizing: border-box;
-}
-#panel-products .product-card-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-/* ── Body ─────────────────────────────────────────────────────── */
-.product-card-body { padding: 14px 2px 0; }
-
-.product-card-category-row {
+/* ── Category row: type on the left, status badge on the right ── */
+#panel-products .product-card-category-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 4px;
 }
-.product-card-category {
+#panel-products .product-card-category {
     font-size: 14px;
     font-weight: 800;
     letter-spacing: .3px;
@@ -110,7 +42,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.product-card-subname {
+#panel-products .product-card-subname {
     font-size: 13px;
     color: var(--text-secondary, #6b7280);
     margin-bottom: 14px;
@@ -119,128 +51,24 @@
     text-overflow: ellipsis;
 }
 
-/* ── Status badge — small colored dot + label, no pill bg ───────
-   (keeps every existing badge-* color class — badge-complete,
-   badge-draft, badge-quoted, badge-production, badge-sampling,
-   badge-quoting, badge-pending — only strips the chip styling and
-   adds a dot using currentColor so colors stay exactly as-is) ── */
-.product-card-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .4px;
-    background: none !important;
-    border: none !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
-    white-space: nowrap;
-}
-.product-card-badge::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-    flex-shrink: 0;
-}
-/* list view badge keeps its own row, same treatment */
-.js-status-badge--list { font-size: 11px; }
+/* ── rq-wrapper padding + status → color (button structure itself
+   now comes from the shared .rq-btn rule in sharedstyles.css) ── */
+#panel-products .rq-wrapper { padding: 4px 0 0 !important; }
 
-/* ── CTA button — outline pill that fills bottom-up on hover ────
-   Status → color is driven by data-status on .rq-wrapper, mirroring
-   the exact same color logic your rq-btn--* classes already encode
-   (pending = purple, every procurement stage = green). ── */
-.rq-wrapper { padding: 4px 0 0 !important; }
+#panel-products .rq-wrapper[data-status="pending"]        { --rq-color: var(--purple-main, #7c3aed); }
+#panel-products .rq-wrapper[data-status="request_quote"],
+#panel-products .rq-wrapper[data-status="quoted"],
+#panel-products .rq-wrapper[data-status="sampling"],
+#panel-products .rq-wrapper[data-status="production"]     { --rq-color: #16a34a; }
 
-.rq-wrapper[data-status="pending"]        { --rq-color: var(--purple-main, #7c3aed); }
-.rq-wrapper[data-status="request_quote"],
-.rq-wrapper[data-status="quoted"],
-.rq-wrapper[data-status="sampling"],
-.rq-wrapper[data-status="production"]     { --rq-color: #16a34a; }
+/* ── List view ── */
+#panel-products .product-grid.list-view { display: block; }
+#panel-products .product-grid.list-view .product-card {
+    display: flex; align-items: center; border-radius: 0;
+    border-left: none; border-right: none; border-top: none; padding: 0;
+}
+#panel-products .product-grid.list-view .product-card:first-child { border-top: 1px solid var(--border); }
 
-/* ── CTA button — circle expand from bottom center ───────────── */
-
-.rq-btn {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    width: 100% !important;
-    height: 48px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border-radius: 999px;
-    background: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
-    border: 1.5px solid var(--rq-color, var(--purple-main, #7c3aed));
-    color: var(--rq-color, var(--purple-main, #7c3aed));
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: .6px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: color .4s ease, transform .15s ease;
-}
-
-/* Purple circle sitting at bottom-center, mostly hidden outside */
-.rq-btn::before {
-        content: '';
-    position: absolute;
-    left: 28%;
-    bottom: -60px;
-    width: 200px;
-    height: 100px;
-    margin-left: -50px;         /* 3. pull back half width */
-    background: var(--rq-color, var(--purple-main, #7c3aed));
-    border-radius: 50%;           /* 4. perfect circle */
-    transform: scale(0.35);       /* 5. small bump at rest — tweak this */
-    transform-origin: center center;
-    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
-    z-index: -1;
-}
-
-.rq-btn-label,
-.rq-btn-arrow {
-    position: relative;
-    z-index: 1;
-    transition: transform .3s ease;
-}
-
-/* Hover: circle scales up from bottom center to fill button */
-.rq-btn:not(.disabled):hover {
-    color: #fff;
-    transform: translateY(-1px);
-}
-.rq-btn:not(.disabled):hover::before {
-    transform: scale(5);          /* 6. explodes to fill entire pill */
-}
-.rq-btn:not(.disabled):hover .rq-btn-arrow {
-    transform: translate(1px, -1px);
-}
-
-.rq-btn:not(.disabled):active {
-    transform: translateY(0);
-}
-
-.rq-btn.disabled {
-    opacity: .38;
-    filter: grayscale(.25);
-    cursor: not-allowed;
-    pointer-events: none;
-}
-/* status-change pulse still works the same on the new pill */
-.rq-btn.status-pulse,
-.product-card-badge.status-pulse {
-    animation: statusPulseRing 1.4s ease-out, statusPulseFlash 1.4s ease-out;
-}
-
-/* ── List view: hide the new grid-only elements too ──────────── */
 #panel-products .product-grid.list-view .product-card > .product-card-img:not(.lv-thumb),
 #panel-products .product-grid.list-view .product-card > .product-card-topid,
 #panel-products .product-grid.list-view .product-card > .product-card-actions,
@@ -248,27 +76,29 @@
     display: none;
 }
 
+#panel-products .product-card-list-meta { display: none !important; }
+#panel-products .product-grid.list-view .product-card-list-meta { display: grid !important; }
 
-/* ════════════════════════════════════════════════════════════════
-   FIX: list-view row was showing on top of the grid card.
-   Force it hidden by default, and only let it show inside
-   .product-grid.list-view — with !important so nothing earlier
-   in the cascade (or a mismatched #panel-products id) can beat it.
-   ════════════════════════════════════════════════════════════════ */
-
-.product-card-list-meta {
-    display: none !important;
+#panel-products .product-grid.list-view .product-card-list-meta {
+    grid-template-columns: 2.2fr 1fr 1.4fr 1.2fr 1fr;
+    align-items: center; gap: 10px; width: 100%; padding: 14px 18px;
 }
+#panel-products .product-grid.list-view .lv-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#panel-products .product-grid.list-view .lv-thumb { width: 48px; height: 48px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--border); }
+#panel-products .product-grid.list-view .lv-name-text { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel-products .product-grid.list-view .lv-sku { font-size: 11px; color: var(--text-light); }
+#panel-products .product-grid.list-view .lv-col { font-size: 13px; color: var(--text-secondary); }
 
-.product-grid.list-view .product-card-list-meta {
-    display: grid !important;
-}
-
-/* belt & braces: in grid mode also guarantee the grid-only pieces
-   are visible and not accidentally caught by the rule above */
-.product-grid:not(.list-view) .product-card-topid,
-.product-grid:not(.list-view) .product-card-img:not(.lv-thumb),
-.product-grid:not(.list-view) .product-card-actions,
-.product-grid:not(.list-view) .product-card-body {
+/* Belt & braces: guarantee grid-only pieces show when NOT list-view,
+   scoped so this can never affect any other tab. */
+#panel-products .product-grid:not(.list-view) .product-card-topid,
+#panel-products .product-grid:not(.list-view) .product-card-img:not(.lv-thumb),
+#panel-products .product-grid:not(.list-view) .product-card-actions,
+#panel-products .product-grid:not(.list-view) .product-card-body {
     display: revert;
+}
+
+@media (max-width: 768px) {
+    #panel-products .product-grid.list-view .product-card-list-meta { grid-template-columns: 1fr auto; }
+    #panel-products .product-grid.list-view .lv-col:not(.lv-name) { display: none; }
 }

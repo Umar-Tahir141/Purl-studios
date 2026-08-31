@@ -42,45 +42,7 @@
     .product-grid { grid-template-columns: repeat(2,1fr); gap:10px; }
 }
 
-/* RQ / PQ BUTTON FAMILY */
-.rq-btn {
-    align-items: center;
-    appearance: none;
-    background-image: radial-gradient(100% 100% at 100% 0, #5adaff 0, #5468ff 100%);
-    border: 0;
-    border-radius: 6px;
-    box-shadow: rgba(45, 35, 66, .4) 0 2px 4px,rgba(45, 35, 66, .3) 0 7px 13px -3px,rgba(58, 65, 111, .5) 0 -3px 0 inset !important;
-    box-sizing: border-box;
-    color: #fff;
-    cursor: pointer;
-    display: inline-flex;
-    font-family: "poppins",sans-serif;
-    height: 48px;
-    width: 95% !important;
-    justify-content: center;
-    line-height: 1;
-    letter-spacing: 1px;
-    overflow: hidden;
-    padding-left: 16px;
-    padding-right: 16px;
-    position: relative;
-    text-align: left;
-    transition: box-shadow .15s,transform .15s;
-    user-select: none;
-    white-space: nowrap;
-    font-size: 15px;
-    font-weight: 600;
-}
-.rq-btn:not(.disabled) { cursor: pointer; }
-.rq-btn:not(.disabled):hover { transform: translateY(-2px); }
-.rq-btn:not(.disabled):active { transform: translateY(2px); }
-.rq-btn.disabled {
-    filter: grayscale(.35) brightness(.9);
-    opacity: .5;
-    cursor: not-allowed;
-    pointer-events: none;
-    box-shadow: none !important;
-}
+
 
 .pq-btn--in_process   { background:#f59e0b; }
 .pq-btn--dispatched   { background:#2563eb; }

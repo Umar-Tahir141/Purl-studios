@@ -44,7 +44,7 @@
 
     <div class="rq-wrapper" data-procurement-status="{{ $product->procurement_status }}"
          style="padding: 15px 0px; display:flex;justify-content:center;">
-        <button style="width:100%; border-top-right-radius:8px"
+        <button style="width:100%; "
              class="rq-btn pq-btn pq-btn--{{ $product->procurement_status }} {{ $pqDisabled ? 'disabled' : '' }}"
             {{ $pqDisabled ? 'disabled' : '' }}
             @if($product->procurement_status === 'dispatched')

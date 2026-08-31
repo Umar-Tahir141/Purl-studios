@@ -41,10 +41,10 @@
 
     <div class="rq-wrapper" style="padding:15px 0; display:flex; justify-content:center;">
     @if(($product->production_quote_status ?? '') === 'pending' || $product->sampling_status === 'dispatched')
-        <button style="width:100%; border-top-right-radius:8px"
+        <button style="width:100%; "
             class="rq-btn disabled" disabled>AWAITING PROD QUOTE</button>
     @else
-        <button style="width:100%; border-top-right-radius:8px"
+        <button style="width:100%; "
             class="rq-btn pq-btn pq-btn--sampling"
             onclick="viewTracking({{ $product->id }})">VIEW STATUS</button>
     @endif
