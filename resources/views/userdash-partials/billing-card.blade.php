@@ -2,12 +2,20 @@
 @php
     $invoiceType  = $product->status === 'quoted' ? 'sampling' : 'production';
     $invoiceLabel = $invoiceType === 'sampling' ? 'Sampling Invoice' : 'Production Invoice';
+
+    // Paid ⇔ the product has moved past billing into production.
+    // This is the SAME source of truth the Faculty Dashboard uses
+    // (faculty-billing.js: `isPaid = e.procurement_status === 'production'`).
+    $isPaid   = $product->procurement_status === 'production';
+    $payLabel = $isPaid ? 'Paid' : 'Pending Payment';
+    $payClass = $isPaid ? 'badge-production' : 'badge-review';
 @endphp
 
 <div class="product-card"
      data-product-id="{{ $product->id }}"
      data-name="{{ $product->name }}"
-     data-invoice-type="{{ $invoiceType }}">
+     data-invoice-type="{{ $invoiceType }}"
+     data-paid="{{ $isPaid ? '1' : '0' }}">
 
      <div class="product-card-actions">
         <button type="button" class="product-action-btn chat" title="Chat about this product"
@@ -39,11 +47,20 @@
             <span class="product-card-id">#{{ $product->id }}</span>
         </div>
         <span class="product-card-badge badge-quoting">{{ $invoiceLabel }}</span>
+        <span class="product-card-badge {{ $payClass }}">{{ $payLabel }}</span>
     </div>
 
     <div class="rq-wrapper" style="padding:15px 0; display:flex; justify-content:center;">
-        <button style="width:100%; border-top-right-radius:8px"
-            class="rq-btn pq-btn pq-btn--billing"
-            onclick="viewInvoice({{ $product->id }}, '{{ $invoiceType }}')">VIEW INVOICE</button>
+        @if($isPaid)
+            {{-- Paid → open the SAME invoice/receipt renderer with the PAID watermark --}}
+            <button style="width:100%; border-top-right-radius:8px"
+                class="rq-btn pq-btn pq-btn--billing"
+                onclick="viewReceipt({{ $product->id }}, '{{ $invoiceType }}')">VIEW RECEIPT</button>
+        @else
+            {{-- Pending payment → unchanged existing behavior --}}
+            <button style="width:100%; border-top-right-radius:8px"
+                class="rq-btn pq-btn pq-btn--billing"
+                onclick="viewInvoice({{ $product->id }}, '{{ $invoiceType }}')">VIEW INVOICE</button>
+        @endif
     </div>
 </div>

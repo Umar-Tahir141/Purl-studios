@@ -10,7 +10,6 @@
     // ── New optional counts. Pass these from the controller when ready;
     //    they safely fall back so nothing breaks if they're not sent. ──
     $billingCount = $billingCount ?? 0;
-    $quotedCount  = $quotedCount ?? 0;
 
     // ── Trend badges (% up/down shown top-right of each stat card).
     //    Optional — wire real analytics later, these are safe fallbacks. ──
@@ -39,11 +38,11 @@
     $orderVolumeTrendLabel = $orderVolumeTrendLabel ?? '+18% vs prev';
 
     // ── Pipeline breakdown donut. Under Review / Sampling / In Production
-    //    use the real counts you already pass in; Quoted / Billing are
-    //    optional until a controller value exists for them. ──
+    //    use the real counts you already pass in; Billing is optional until
+    //    a controller value exists for it. "Quoted" removed per design —
+    //    not tracked as its own pipeline stage. ──
     $pipeline = [
         ['label' => 'Under Review',  'value' => (int) $quotationsCount, 'color' => '#b45309'],
-        ['label' => 'Quoted',        'value' => (int) $quotedCount,     'color' => '#22c55e'],
         ['label' => 'Sampling',      'value' => (int) $samplesCount,    'color' => '#7c3aed'],
         ['label' => 'In Production', 'value' => (int) $productionCount, 'color' => '#3b82f6'],
         ['label' => 'Billing',       'value' => (int) $billingCount,    'color' => '#f59e0b'],
@@ -215,11 +214,15 @@
     display: flex;
     align-items: center;
     gap: 18px;
+    width: 160px;
+    margin-top: 2.5rem;
 }
+/* Fixed 160×160 per design spec — was 140×140 and rendering slightly
+   smaller/softer than the Figma frame. */
 .ov-donut-wrap canvas {
     flex-shrink: 0;
-    width: 140px !important;
-    height: 140px !important;
+    width: 160px !important;
+    height: 160px !important;
 }
 .ov-legend {
     list-style: none;
@@ -236,7 +239,11 @@
     gap: 8px;
 }
 .ov-legend-row2 {
+    /* Fixed 196.12px per design spec — was stretching to fill the full
+       remaining grid width instead of a set track width. */
+    display: block; /* was inline (default for <span>) — width/height were being ignored */
     grid-column: 2 / -1;
+    width: 196.12px;
     height: 4px;
     border-radius: 4px;
     background: var(--bg);
@@ -244,6 +251,7 @@
     margin-top: 4px;
 }
 .ov-legend-bar {
+    display: block; /* was inline (default for <span>) — width % and height were being ignored */
     height: 100%;
     border-radius: 4px;
 }
@@ -462,8 +470,6 @@
 }
 .cat-mini-imgs {
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
     height: 96px;
 }
 .cat-mini-imgs img {
@@ -817,10 +823,7 @@
 
             <article class="cat-card cat-card--disabled" data-category="denim" aria-disabled="true" aria-label="Denim — coming soon">
                 <div class="cat-mini-imgs">
-                    <img src="/images/slider-denim1.png" alt="" loading="lazy">
-                    <img src="/images/slider-denim2.png" alt="" loading="lazy">
-                    <img src="/images/slider-denim3.png" alt="" loading="lazy">
-                    <img src="/images/slider-denim4.png" alt="" loading="lazy">
+                    <img src="/images/denim-gallery.png" alt="" loading="lazy">
                     <div class="cat-mini-lock">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>
@@ -836,10 +839,7 @@
 
             <article class="cat-card cat-card--disabled" data-category="home-textile" aria-disabled="true" aria-label="Home Textile — coming soon">
                 <div class="cat-mini-imgs">
-                    <img src="/images/dummy-image.png" alt="" loading="lazy">
-                    <img src="/images/dummy-image.png" alt="" loading="lazy">
-                    <img src="/images/dummy-image.png" alt="" loading="lazy">
-                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <img src="/images/home-textile.png" alt="" loading="lazy">
                     <div class="cat-mini-lock">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>
@@ -855,10 +855,7 @@
 
             <article class="cat-card cat-card--disabled" data-category="hidelab" aria-disabled="true" aria-label="Hidelab — coming soon">
                 <div class="cat-mini-imgs">
-                    <img src="/images/dummy-image.png" alt="" loading="lazy">
-                    <img src="/images/dummy-image.png" alt="" loading="lazy">
-                    <img src="/images/dummy-image.png" alt="" loading="lazy">
-                    <img src="/images/dummy-image.png" alt="" loading="lazy">
+                    <img src="/images/hide-lab.png" alt="" loading="lazy">
                     <div class="cat-mini-lock">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>

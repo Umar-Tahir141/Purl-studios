@@ -204,6 +204,35 @@ window.TPStep1 = (function () {
         ],
     };
 
+    const CONFIG_SWEATSHIRTS = {
+        fabrics: [
+            'Fleece',
+            'French Terry',
+            'LSF',
+            'Double Jersey',
+            '3-Thread Fleece',
+            '2-Thread Fleece',
+            'Polyester Performance',
+            'Cotton/Polyester Blend',
+            'Rib Fabric',
+        ],
+        compositions: [
+            '80% Cotton / 20% Polyester',
+            '100% Cotton',
+            '95% Cotton / 5% Elastane',
+            '70% Cotton / 30% Polyester',
+            '60% Cotton / 40% Polyester',
+            '100% Cotton Fleece',
+            '100% Polyester',
+        ],
+        placements: [
+            'Body / Main',
+            'Sleeves',
+            'Cuffs',
+            'Waistband / Hem',
+        ],
+    };
+
     const CONFIG_BOTTOMS = {
         // Bottom wears (shorts / sweatpants / joggers) share the same
         // fabric & composition list as the Hoodie config above — point
@@ -225,7 +254,7 @@ window.TPStep1 = (function () {
         'V Neck': CONFIG_TOPS_BASIC,
         'Drop Shoulder': CONFIG_TOPS_BASIC,
         'Longsleeve shirt': CONFIG_TOPS_BASIC,
-        'Sweatshirt': CONFIG_TOPS_BASIC,       // "Sweat shirt"
+        'Sweatshirt': CONFIG_SWEATSHIRTS,       // "Sweat shirt"
         'Polo': CONFIG_POLO,
         'Hoodie': CONFIG_HOODIE,
         'Zip hoodie': CONFIG_HOODIE,           // shares the same set as Hoodie

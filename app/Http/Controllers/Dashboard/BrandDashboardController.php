@@ -20,10 +20,16 @@ class BrandDashboardController extends Controller
         $userId = $user->id;
         $profile = $user->profile;
 
-        $productsCount = Product::where('user_id', $userId)->count();
+        $productsCount   = Product::where('user_id', $userId)->count();
         $quotationsCount = Quotation::where('user_id', $userId)->count();
-        $samplesCount = Sample::where('user_id', $userId)->count();
-        $productionCount = ProductionOrder::where('user_id', $userId)->count();
+
+        // ── FIX: Sampling / Production / Billing are tracked via
+        // Product.procurement_status (the tab-selector column), not via
+        // the separate Sample / ProductionOrder tables — those aren't
+        // populated for every product, which is why these were showing 0. ──
+        $samplesCount    = Product::where('user_id', $userId)->where('procurement_status', 'sampling')->count();
+        $productionCount = Product::where('user_id', $userId)->where('procurement_status', 'production')->count();
+        $billingCount    = Product::where('user_id', $userId)->where('procurement_status', 'billing')->count();
 
         return view('userdashfull', [
             'user' => $user,
@@ -32,6 +38,7 @@ class BrandDashboardController extends Controller
             'quotationsCount' => $quotationsCount,
             'samplesCount' => $samplesCount,
             'productionCount' => $productionCount,
+            'billingCount' => $billingCount,
             'initialTab'    => $request->query('tab', 'dashboard'),
             'initialScreen' => $request->query('screen'),
         ]);

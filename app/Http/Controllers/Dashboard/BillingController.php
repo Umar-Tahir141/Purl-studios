@@ -11,8 +11,14 @@ class BillingController extends Controller
 {
     public function index(Request $request)
     {
+        // Pending payment  → procurement_status = 'billing'
+        // Paid (receipt)   → procurement_status = 'production'
+        //   (same source of truth the Faculty Dashboard uses: a billing card is
+        //    "Paid" once its procurement_status becomes 'production'.)
+        // Still scoped to the authenticated user so users only ever see their own
+        // billing / payment records.
         $billingProducts = Product::where('user_id', Auth::id())
-            ->where('procurement_status', 'billing')
+            ->whereIn('procurement_status', ['billing', 'production'])
             ->orderByDesc('updated_at')
             ->get();
 

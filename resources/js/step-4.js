@@ -12,6 +12,9 @@
  *   - TPStep4.reset()            → when a brand new tech pack is started
  *   - TPStep4.getData()          → when saving the tech pack
  *   - TPStep4.setProductType(t)  → whenever the product type is known/changes
+ *   - TPStep4.setGarmentVariant(v) → whenever the garment fit/variant is
+ *     known/changes (Regular / Oversized / Raglan). Used only to pick the
+ *     correct Sleeve Right / Sleeve Left images — see SLEEVE IMAGES below.
  *   (getPayload() is kept as an alias of getData() for compatibility
  *   with the original placeholder's naming.)
  *
@@ -36,6 +39,19 @@
  *   top vs. bottom. If techpeck.js actually passes a fixed enum/ID
  *   instead of a free-text label, swap that function for an exact
  *   match against your real values.
+ *
+ * Sleeve images (NEW):
+ *   The editor now has four views: Front, Back, Sleeve Right and
+ *   Sleeve Left. Sleeve Right/Left are just two more entries in the
+ *   same `sides` state object used by Front/Back — same designs array,
+ *   same referenceFiles array, same Konva rendering path, same
+ *   getPayload() shape. The only thing unique to them is how their
+ *   background image is picked: instead of coming from the intake-form
+ *   header photos, it's looked up from SLEEVE_IMAGE_RULES using the
+ *   garment type (from setProductType()) and the garment variant/fit
+ *   (from setGarmentVariant() — or, if techpeck.js instead passes the
+ *   variant as part of the setProductType() object/second argument,
+ *   that's read too). See getSleeveImages() / updateSleeveImages().
  *
  * Printing / Embellishment Type (NEW):
  *   Each individually placed artwork can now carry its own
@@ -88,6 +104,83 @@ window.TPStep4 = (function () {
     const BOTTOM_WEAR_KEYWORDS = [
         'bottom', 'pant', 'trouser', 'short', 'skirt', 'jean', 'jogger', 'legging',
         'sweatpant', 'sweat pant', 'sweat short', 'sweatshort'
+    ];
+
+    // ── Sleeve images — garment type + variant → { right, left } (NEW) ──
+    // `types` and `variants` are matched case/space/hyphen-insensitively
+    // (see normalizeKey()). `variants: null` means "matches every variant
+    // for this garment type" (used for Polo, Sweatshirt and Hoodie, which
+    // are "ALL variants" per the spec). Rules are checked in order and the
+    // first full match wins, so keep more specific rules above broader
+    // catch-alls if this list ever grows.
+    //
+    // IMPORTANT — garment-type naming: the design spec talks about "Crew
+    // Neck" and "Long Sleeves", but PRODUCT_VARIANTS in techpeck.js
+    // actually calls those product types "T-Shirt" and "Longsleeve shirt"
+    // respectively. Both spellings are listed below so this keeps working
+    // however the product type ends up being labeled.
+    //
+    // IMPORTANT — with-rib-halfright.png: the file that actually exists
+    // in /public/images is named "with-rib-halftright.png" (note the
+    // extra "t" after "half"). Pointed at that exact filename below so
+    // the image actually loads. If that's an unintentional typo on disk,
+    // either rename the file to "with-rib-halfright.png" or update the
+    // path below to match — just keep the two in sync.
+    const SLEEVE_IMAGE_RULES = [
+        // A) Half sleeve WITH rib — Polo (all variants), and Crew Neck /
+        //    V-Neck / Drop Shoulder when the variant is Raglan.
+        {
+            types: ['polo'],
+            variants: null,
+            right: '/images/with-rib-halftright.png',
+            left: '/images/with-rib-halfleft.png'
+        },
+        {
+            types: ['crewneck', 'tshirt', 'vneck', 'dropshoulder'],
+            variants: ['raglan'],
+            right: '/images/with-rib-halftright.png',
+            left: '/images/with-rib-halfleft.png'
+        },
+        // B) Half sleeve WITHOUT rib — Crew Neck / V-Neck / Drop Shoulder
+        //    when the variant is Regular or Oversized.
+        {
+            types: ['crewneck', 'tshirt', 'vneck', 'dropshoulder'],
+            variants: ['regular', 'oversized'],
+            right: '/images/without-rib-halfright.png',
+            left: '/images/without-rib-halfleft.png'
+        },
+        // C) Full long sleeve WITHOUT rib — Long Sleeves, Regular variant.
+        {
+            types: ['longsleeves', 'longsleeveshirt'],
+            variants: ['regular'],
+            right: '/images/without-rib-fullright.png',
+            left: '/images/without-rib-fullleft.png'
+        },
+        // D) Full long sleeve WITH rib — Long Sleeves (Raglan/Oversized)
+        //    and Sweatshirts (all variants).
+        {
+            types: ['longsleeves', 'longsleeveshirt'],
+            variants: ['raglan', 'oversized'],
+            right: '/images/with-rib-fullright.png',
+            left: '/images/with-rib-fullleft.png'
+        },
+        {
+            types: ['sweatshirts', 'sweatshirt'],
+            variants: null,
+            right: '/images/with-rib-fullright.png',
+            left: '/images/with-rib-fullleft.png'
+        },
+        // NEW — Hoodie (single "Hoodie" variant in PRODUCT_VARIANTS, so
+        // this matches regardless of variant, same as Polo/Sweatshirt).
+        // Filenames as provided: hoodie-right.png exists on disk already;
+        // hoode-left.png is spelled exactly as given — rename either the
+        // file or this path if that's actually meant to say "hoodie-left".
+        {
+            types: ['hoodie', 'ziphoodie'],
+            variants: null,
+            right: '/images/hoodie-right.png',
+            left: '/images/hoode-left.png'
+        }
     ];
 
     // ── Printing / Embellishment Type — central methods config ──
@@ -175,9 +268,24 @@ window.TPStep4 = (function () {
     // placement-guide image is shown.
     let currentProductType = null;
 
+    // NEW — garment type/variant used only to resolve which Sleeve
+    // Right / Sleeve Left images to load (see SLEEVE_IMAGE_RULES).
+    // currentGarmentType is derived from setProductType() (same value
+    // used for the placement guide); currentGarmentVariant comes from
+    // setGarmentVariant(), or from setProductType()'s optional second
+    // argument / object shape if techpeck.js prefers to send both at once.
+    let currentGarmentType = null;
+    let currentGarmentVariant = null;
+
+    // Views: front/back keep their original data contract exactly.
+    // sleeveRight/sleeveLeft reuse the SAME shape (imgSrc/designs/
+    // referenceFiles) so every existing render/save/switch code path
+    // already works for them without any special-casing.
     const sides = {
         front: { imgSrc: '', designs: [], referenceFiles: [] },
-        back: { imgSrc: '', designs: [], referenceFiles: [] }
+        back: { imgSrc: '', designs: [], referenceFiles: [] },
+        sleeveRight: { imgSrc: '', designs: [], referenceFiles: [] },
+        sleeveLeft: { imgSrc: '', designs: [], referenceFiles: [] }
     };
 
     let els = {};
@@ -201,6 +309,7 @@ window.TPStep4 = (function () {
             bindEvents();
             mounted = true;
             updateGuideImage(); // in case setProductType() was already called before this tab was opened
+            updateSleeveImages(); // same idea, for the sleeve views (NEW)
         }
 
         syncProductImages();
@@ -210,7 +319,7 @@ window.TPStep4 = (function () {
     /** Call whenever a fresh tech pack is opened so Step 4 starts clean */
     function reset() {
         if (mounted) {
-            ['front', 'back'].forEach((side) => {
+            ['front', 'back', 'sleeveRight', 'sleeveLeft'].forEach((side) => {
                 sides[side].designs.forEach((d) => d.node && d.node.destroy());
             });
             if (transformer) transformer.nodes([]);
@@ -219,6 +328,8 @@ window.TPStep4 = (function () {
 
         sides.front = { imgSrc: '', designs: [], referenceFiles: [] };
         sides.back = { imgSrc: '', designs: [], referenceFiles: [] };
+        sides.sleeveRight = { imgSrc: '', designs: [], referenceFiles: [] };
+        sides.sleeveLeft = { imgSrc: '', designs: [], referenceFiles: [] };
         selectedDesignId = null;
         currentSide = 'front';
 
@@ -227,6 +338,7 @@ window.TPStep4 = (function () {
             syncPropsPanel(null);
             renderLayers();
             loadBackground('front');
+            updateSleeveImages(); // repopulate sleeveRight/sleeveLeft imgSrc for later switching (NEW)
         }
     }
 
@@ -249,9 +361,14 @@ window.TPStep4 = (function () {
         return {
             front: buildSide('front'),
             back: buildSide('back'),
+            // NEW — same shape as front/back
+            sleeveRight: buildSide('sleeveRight'),
+            sleeveLeft: buildSide('sleeveLeft'),
             referenceOnlyFiles: {
                 front: sides.front.referenceFiles.map((f) => f.name),
-                back: sides.back.referenceFiles.map((f) => f.name)
+                back: sides.back.referenceFiles.map((f) => f.name),
+                sleeveRight: sides.sleeveRight.referenceFiles.map((f) => f.name),
+                sleeveLeft: sides.sleeveLeft.referenceFiles.map((f) => f.name)
             }
         };
     }
@@ -308,9 +425,13 @@ window.TPStep4 = (function () {
                                 <img id="tp-editor-thumb-back" alt="Back">
                                 <span>Back</span>
                             </button>
-                            <button type="button" class="tp-editor-side-tab" data-side="sleeves" disabled title="Sleeve placement is coming soon">
-                                <img alt="Sleeves">
-                                <span>Sleeves</span>
+                            <button type="button" class="tp-editor-side-tab" data-side="sleeveRight">
+                                <img id="tp-editor-thumb-sleeveRight" alt="Sleeve Right">
+                                <span>Sleeve Right</span>
+                            </button>
+                            <button type="button" class="tp-editor-side-tab" data-side="sleeveLeft">
+                                <img id="tp-editor-thumb-sleeveLeft" alt="Sleeve Left">
+                                <span>Sleeve Left</span>
                             </button>
                         </div>
 
@@ -453,6 +574,9 @@ window.TPStep4 = (function () {
         els.sideTabs = Array.from(els.sideTabsWrap.querySelectorAll('.tp-editor-side-tab'));
         els.thumbFront = document.getElementById('tp-editor-thumb-front');
         els.thumbBack = document.getElementById('tp-editor-thumb-back');
+        // NEW
+        els.thumbSleeveRight = document.getElementById('tp-editor-thumb-sleeveRight');
+        els.thumbSleeveLeft = document.getElementById('tp-editor-thumb-sleeveLeft');
 
         els.uploadZone = document.getElementById('tp-editor-upload');
         els.browseBtn = document.getElementById('tp-editor-browse-btn');
@@ -548,6 +672,59 @@ window.TPStep4 = (function () {
     function closeGuideModal() {
         els.guideModalOverlay.classList.remove('tp-open');
         document.body.style.overflow = '';
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SLEEVE IMAGES — garment type + variant → Sleeve Right /
+       Sleeve Left background images (NEW)
+       ═══════════════════════════════════════════════════════ */
+
+    /** Lowercases and strips spaces/hyphens/underscores for loose matching */
+    function normalizeKey(str) {
+        return String(str || '').toLowerCase().replace(/[\s\-_]/g, '');
+    }
+
+    /**
+     * Looks up the Right/Left sleeve image pair for a garment type +
+     * variant against SLEEVE_IMAGE_RULES. Returns null if the
+     * combination isn't recognized yet (e.g. garment type/variant not
+     * set) so callers can safely no-op instead of showing a broken image.
+     */
+    function getSleeveImages(garmentType, garmentVariant) {
+        const typeKey = normalizeKey(garmentType);
+        const variantKey = normalizeKey(garmentVariant);
+        if (!typeKey) return null;
+
+        for (let i = 0; i < SLEEVE_IMAGE_RULES.length; i++) {
+            const rule = SLEEVE_IMAGE_RULES[i];
+            if (rule.types.indexOf(typeKey) === -1) continue;
+            if (rule.variants && rule.variants.indexOf(variantKey) === -1) continue;
+            return { right: rule.right, left: rule.left };
+        }
+        return null;
+    }
+
+    /**
+     * Resolves sides.sleeveRight.imgSrc / sides.sleeveLeft.imgSrc from
+     * the current garment type + variant and, if one of the sleeve
+     * views is on screen right now, repaints the canvas background to
+     * match. Safe to call any time (before mount, before the garment
+     * type/variant is known, etc.) — it just no-ops until it has enough
+     * information to resolve a real image pair.
+     */
+    function updateSleeveImages() {
+        const imgs = getSleeveImages(currentGarmentType, currentGarmentVariant);
+        if (!imgs) return;
+
+        sides.sleeveRight.imgSrc = imgs.right;
+        sides.sleeveLeft.imgSrc = imgs.left;
+
+        if (els.thumbSleeveRight) els.thumbSleeveRight.src = imgs.right;
+        if (els.thumbSleeveLeft) els.thumbSleeveLeft.src = imgs.left;
+
+        if (mounted && (currentSide === 'sleeveRight' || currentSide === 'sleeveLeft')) {
+            loadBackground(currentSide);
+        }
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -777,13 +954,41 @@ window.TPStep4 = (function () {
 
     /**
      * Called by techpeck.js whenever the product type is known or
-     * changes (e.g. from the Step 1 intake form). Used only to pick the
+     * changes (e.g. from the Step 1 intake form). Used to pick the
      * correct placement-guide reference photo (top wear vs. bottom
      * wear) — has no effect on garment images, designs, or saved data.
+     *
+     * NEW — also drives Sleeve Right/Left image selection. Pass the
+     * garment variant/fit as the optional second argument if you have
+     * it at the same time (`setProductType(type, variant)`); otherwise
+     * this also accepts a `type` object that already carries the
+     * variant under `variant`/`fit`/`style`/`subtype`, and you can call
+     * setGarmentVariant() separately whenever it becomes known.
      */
-    function setProductType(type) {
+    function setProductType(type, variant) {
         currentProductType = type;
-        if (mounted) updateGuideImage();
+        currentGarmentType = extractTypeString(type);
+
+        if (variant !== undefined) {
+            currentGarmentVariant = variant;
+        } else if (type && typeof type === 'object') {
+            currentGarmentVariant = type.variant || type.fit || type.style || type.subtype || currentGarmentVariant;
+        }
+
+        if (mounted) {
+            updateGuideImage();
+            updateSleeveImages();
+        }
+    }
+
+    /**
+     * Called by techpeck.js whenever the garment variant/fit (Regular /
+     * Oversized / Raglan) is known or changes, independently of
+     * setProductType(). Only affects Sleeve Right/Left image selection.
+     */
+    function setGarmentVariant(variant) {
+        currentGarmentVariant = variant;
+        if (mounted) updateSleeveImages();
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -791,7 +996,7 @@ window.TPStep4 = (function () {
        ═══════════════════════════════════════════════════════ */
 
     function switchSide(side) {
-        if (side === 'sleeves' || side === currentSide) return;
+        if (side === currentSide || !sides[side]) return;
 
         sides[currentSide].designs.forEach((d) => {
             if (d.node) {
@@ -1244,6 +1449,8 @@ window.TPStep4 = (function () {
         getData: getPayload,
         getPayload,
         setProductImages,
-        setProductType
+        setProductType,
+        // NEW
+        setGarmentVariant
     };
 })();

@@ -29,6 +29,14 @@ window.TPStep3 = (function () {
         { key: 'tipping', label: 'Tipping', image: 'tipping', children: [
             { key: 'rubber', label: 'Rubber', image: 'tipping-rubber' },
             { key: 'metal', label: 'Metal', image: 'tipping-metal' }
+        ]},
+        // NEW — Draw Cords. Visibility is scoped via CATEGORIES_HOODIE /
+        // PRODUCT_TRIM_CONFIG below (Hoodie + Zip hoodie only) — this
+        // master list entry alone does not make it visible everywhere.
+        { key: 'draw_cords', label: 'Draw Cords', image: 'draw-cords', children: [
+            { key: 'flat_braided', label: 'Flat Braided Cord', image: 'draw-cords-flat-braided' },
+            { key: 'round_cotton', label: 'Round Cotton Cord', image: 'draw-cords-round-cotton' },
+            { key: 'elastic_bungee', label: 'Elastic Bungee Cord', image: 'draw-cords-elastic-bungee' }
         ]}
     ];
 
@@ -57,11 +65,15 @@ window.TPStep3 = (function () {
 
     const CATEGORIES_POLO = ['zippers', 'buttons', 'rubber_badge', 'fabric_badge', 'shoulder_pad', 'hooks'];
 
-    const CATEGORIES_HOODIE = ['zippers', 'buttons', 'rubber_badge', 'fabric_badge', 'shoulder_pad', 'eyelets', 'hooks', 'elastics', 'tipping'];
+    // NEW — 'draw_cords' added here only. This array is used by both
+    // 'Hoodie' and 'Zip hoodie' in PRODUCT_TRIM_CONFIG below, so Draw
+    // Cords will only ever appear for those two product types, via the
+    // exact same existing filtering mechanism (getActiveCategories()).
+    const CATEGORIES_HOODIE = ['zippers', 'buttons', 'rubber_badge', 'fabric_badge', 'shoulder_pad', 'eyelets', 'hooks', 'elastics', 'tipping', 'draw_cords'];
 
     const CATEGORIES_TANKTOP = ['fabric_badge'];
 
-    const CATEGORIES_BOTTOMS = ['zippers', 'rubber_badge', 'eyelets', 'tipping', 'elastics', 'hooks'];
+    const CATEGORIES_BOTTOMS = ['zippers', 'rubber_badge', 'eyelets', 'tipping', 'elastics', 'hooks', 'draw_cords'];
 
     const PRODUCT_TRIM_CONFIG = {
         'T-Shirt': CATEGORIES_SHIRTS,          // Crew Neck Tee
@@ -110,7 +122,19 @@ window.TPStep3 = (function () {
         'eyelets': 'eyelets',
         'tipping': 'metal-tipping',
         'tipping-rubber': 'plastic-tipping',
-        'tipping-metal': 'metal-tipping'
+        'tipping-metal': 'metal-tipping',
+        // NEW — Draw Cords images. imageSrc() builds the final URL as
+        // IMAGE_BASE + filename + IMAGE_EXT, i.e. '/images/' + filename + '.jpeg',
+        // so these filenames resolve to exactly the paths requested:
+        //   /images/flat-braided-cord.jpeg
+        //   /images/round-cotton-cord.jpeg
+        //   /images/elastic-bungee-cord.jpeg
+        // The category header tile reuses the first option's image since
+        // no separate "group" icon was provided.
+        'draw-cords': 'flat-braided-cord',
+        'draw-cords-flat-braided': 'flat-braided-cord',
+        'draw-cords-round-cotton': 'round-cotton-cord',
+        'draw-cords-elastic-bungee': 'elastic-bungee-cord'
     };
 
     var IMAGE_BASE = '/images/';

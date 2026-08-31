@@ -376,11 +376,21 @@ function syncStep7ProductType(productType) {
      * placement guide always fell back to the top-wear image
      * regardless of the selected product.
      */
-    function syncStep4ProductType(productType) {
-        if (window.TPStep4 && typeof window.TPStep4.setProductType === 'function') {
-            window.TPStep4.setProductType(productType || null);
-        }
+    function syncStep4Product(productType, variant) {
+    if (!window.TPStep4) return;
+
+    const variantName = variant
+        ? (variant.name || null)
+        : null;
+
+    if (typeof window.TPStep4.setProductType === 'function') {
+        window.TPStep4.setProductType(productType || null);
     }
+
+    if (typeof window.TPStep4.setGarmentVariant === 'function') {
+        window.TPStep4.setGarmentVariant(variantName);
+    }
+}
 
     /* ═══════════════════════════════════════════════════════
        CATEGORY / TYPE FILTERING
@@ -563,7 +573,7 @@ function syncStep7ProductType(productType) {
         // Let Step 4 (Embellishment) know the product type so its
         // placement guide shows the correct top-wear/bottom-wear
         // reference photo.
-        syncStep4ProductType(data.product_type);
+        syncStep4Product(data.product_type, data.variant);
 
         // Populate builder header
         populateBuilderHeader(data);
@@ -777,7 +787,7 @@ function syncStep7ProductType(productType) {
         syncStep1ProductType(null);
         syncStep3ProductType(null);
         syncStep7ProductType(null);
-        syncStep4ProductType(null);
+        syncStep4Product(null, null);
         updateProgress();
         updateStepperButtons();
     }

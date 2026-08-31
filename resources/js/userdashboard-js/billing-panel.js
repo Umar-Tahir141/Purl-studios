@@ -18,12 +18,18 @@ function escHtmlBill(str) {
     return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// ── VIEW INVOICE MODAL ────────────────────────────────────────────────────
+// ── VIEW INVOICE MODAL (pending payment — unchanged behavior) ───────────────
 async function viewInvoice(productId, type = 'sampling') {
     openModal('modal-invoice');
     const body = document.getElementById('invoice-body');
+    const watermark = document.getElementById('invoice-watermark');
     if (!body) return;
-    body.innerHTML = `<div class="qr-loading">Loading your invoice…</div>`;
+
+    // Guard: make sure the PAID watermark is hidden for a (pending) invoice,
+    // in case a receipt was viewed just before this.
+    if (watermark) watermark.style.display = 'none';
+
+    body.innerHTML = `<div class="qr-loading">Loading your invoice...</div>`;
 
     const endpoint = type === 'production'
         ? `/dashboard/products/${productId}/production-quote`
@@ -43,12 +49,49 @@ async function viewInvoice(productId, type = 'sampling') {
     }
 }
 
-function renderInvoice(data, type = 'sampling') {
+// ── VIEW RECEIPT MODAL (paid) ───────────────────────────────────────────────
+// Reuses the SAME invoice endpoints + renderer as the pending flow. The only
+// difference is receipt mode: the PAID watermark is shown and the checkout /
+// payment-terms block is omitted (a paid order has nothing left to pay).
+async function viewReceipt(productId, type = 'production') {
+    openModal('modal-invoice');
+    const body = document.getElementById('invoice-body');
+    const watermark = document.getElementById('invoice-watermark');
+    if (!body) return;
+
+    if (watermark) watermark.style.display = 'none';
+    body.innerHTML = `<div class="qr-loading">Loading your receipt...</div>`;
+
+    const endpoint = type === 'production'
+        ? `/dashboard/products/${productId}/production-quote`
+        : `/dashboard/products/${productId}/quote`;
+
+    try {
+        const res = await fetch(endpoint, { headers: { 'Accept': 'application/json' } });
+        const data = await res.json();
+
+        if (!data.success) {
+            body.innerHTML = `<div class="qr-empty">${escHtmlBill(data.message || 'Receipt not found.')}</div>`;
+            return;
+        }
+
+        renderInvoice(data, type, true); // isReceipt = true
+        if (watermark) watermark.style.display = 'block';
+    } catch (e) {
+        body.innerHTML = `<div class="qr-empty">Network error — please try again.</div>`;
+    }
+}
+
+function renderInvoice(data, type = 'sampling', isReceipt = false) {
     const body = document.getElementById('invoice-body');
     if (!body) return;
 
     const titleEl = document.querySelector('#modal-invoice .modal-title');
-    if (titleEl) titleEl.textContent = type === 'production' ? 'Production Invoice' : 'Sampling Invoice';
+    if (titleEl) {
+        titleEl.textContent = isReceipt
+            ? (type === 'production' ? 'Production Receipt' : 'Sampling Receipt')
+            : (type === 'production' ? 'Production Invoice' : 'Sampling Invoice');
+    }
 
     const rows = data.items.map((item, i) => `
         <tr>
@@ -61,6 +104,37 @@ function renderInvoice(data, type = 'sampling') {
         </tr>
     `).join('');
 
+    // ── RECEIPT (paid): same layout, no checkout / no payment terms ──────────
+    if (isReceipt) {
+        body.innerHTML = `
+            <div class="qr-header">
+                <div class="qr-header-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </div>
+                <div>
+                    <h3>${escHtmlBill(data.product.name)}</h3>
+                    <p>${escHtmlBill(data.product.type ?? '—')} · Qty ${escHtmlBill(String(data.product.quantity ?? '—'))}</p>
+                </div>
+            </div>
+
+            <table class="qr-table">
+                <thead><tr><th>#</th><th>Item</th><th style="text-align:right;">Price</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+
+            <div class="qr-total-row">
+                <span>Total Paid</span>
+                <strong>$${data.total.toFixed(2)}</strong>
+            </div>
+
+            <div class="qr-meta" style="margin-top:12px;">
+                ${data.quoted_at ? 'Quoted on ' + escHtmlBill(data.quoted_at) : 'Payment complete'}
+            </div>
+        `;
+        return;
+    }
+
+    // ── PENDING INVOICE (unchanged) ──────────────────────────────────────────
     const estCostHtml = (type === 'sampling' && data.est_prod_cost_per_piece !== null && data.est_prod_cost_per_piece !== undefined)
         ? `
         <div class="qr-estcost-row" style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-top:1px dashed var(--border);margin-top:6px;font-size:13px;color:var(--text-secondary);">
@@ -104,7 +178,7 @@ function renderInvoice(data, type = 'sampling') {
             <p style="margin:0 0 6px;">Payment method: Stripe</p>
             <ul><li>Terms: Net 30</li></ul>
             <div class="inv-instr">
-                <span>ⓘ</span>
+                <span>i</span>
                 <div><strong>Payment Instructions:</strong><br>
                 A link to your secure checkout is below. Please complete payment by ${dueDateStr}.</div>
             </div>
@@ -134,7 +208,7 @@ async function proceedInvoiceCheckout(productId, amount) {
     const spinner = document.getElementById('inv-proceed-spinner');
 
     btn.disabled = true;
-    text.textContent = 'Redirecting to checkout…';
+    text.textContent = 'Redirecting to checkout...';
     spinner.style.display = 'inline-block';
 
     try {
@@ -181,7 +255,10 @@ function bindBillingSearch() {
     });
 }
 
-// ── Live: remove card once it leaves Billing (paid) ─────────────────────────
+// ── Live: convert card to "Paid / VIEW RECEIPT" once payment completes ──────
+// (Previously this simply removed the card when it left billing, which is why a
+//  freshly-paid order vanished. It now stays as a paid receipt card, matching
+//  the Faculty Dashboard behavior.)
 let _billingChannelInitialized = false;
 function initBillingChannel() {
     if (_billingChannelInitialized) return;
@@ -190,15 +267,46 @@ function initBillingChannel() {
 
     window.Echo.private(`product.${window.currentUserId}`)
         .listen('.procurement.status.updated', (e) => {
-            if (e.procurement_status === 'billing') return;
             const card = document.querySelector(`#billing-panel .product-card[data-product-id="${e.id}"]`);
-            if (card) card.remove();
+            if (!card) return;
+
+            // Paid → convert the pending card into a paid receipt card in place.
+            if (e.procurement_status === 'production') {
+                const type = card.dataset.invoiceType || 'production';
+                card.dataset.paid = '1';
+
+                // update (or create) the payment-status badge
+                const bodyEl = card.querySelector('.product-card-body');
+                let payBadge = card.querySelector('.product-card-badge.badge-production, .product-card-badge.badge-review');
+                if (!payBadge && bodyEl) {
+                    payBadge = document.createElement('span');
+                    bodyEl.appendChild(payBadge);
+                }
+                if (payBadge) {
+                    payBadge.className = 'product-card-badge badge-production';
+                    payBadge.textContent = 'Paid';
+                }
+
+                // swap the action button to VIEW RECEIPT
+                const wrapper = card.querySelector('.rq-wrapper');
+                if (wrapper) {
+                    wrapper.innerHTML =
+                        `<button style="width:100%; border-top-right-radius:8px" class="rq-btn pq-btn pq-btn--billing" onclick="viewReceipt(${e.id}, '${type}')">VIEW RECEIPT</button>`;
+                }
+                return;
+            }
+
+            // Still pending payment → leave the existing card untouched.
+            if (e.procurement_status === 'billing') return;
+
+            // Any other status → drop it from the Billing tab (original behavior).
+            card.remove();
         });
 }
 document.addEventListener('DOMContentLoaded', initBillingChannel);
 
 // ── GLOBAL EXPORTS ─── (see products-panel.js for why this is needed) ──────
 Object.assign(window, {
-    csrfTokenBill, billApiRequest, escHtmlBill, viewInvoice, renderInvoice,
+    csrfTokenBill, billApiRequest, escHtmlBill, viewInvoice, viewReceipt, renderInvoice,
     proceedInvoiceCheckout, closeInvoice, bindBillingSearch, initBillingChannel,
 });
