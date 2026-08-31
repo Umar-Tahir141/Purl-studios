@@ -50,9 +50,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;" onclick="event.stopPropagation()">
                         <div class="collection-menu-wrap" style="position:relative;">
-                            <button class="icon-btn" onclick="toggleCollectionMenu(this, {{ $col->id }})">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-                            </button>
+                           
                             <div class="collection-dropdown" id="col-menu-{{ $col->id }}" style="display:none;position:absolute;right:0;top:32px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:200;min-width:160px;">
                                 <button onclick="openEditCollection({{ $col->id }}, '{{ addslashes($col->name) }}')" style="display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border:none;background:none;font-size:13px;cursor:pointer;color:var(--text-primary);">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -66,7 +64,7 @@
                         </div>
                        <!-- AFTER (fixed) -->
                       <!-- AFTER (fixed) -->
-<svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+<svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
                 </div>
                 <div class="collection-body">
@@ -102,7 +100,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;">
                         <!-- AFTER (fixed) -->
-<svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+<svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
                 </div>
                 <div class="collection-body">

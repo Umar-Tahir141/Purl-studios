@@ -891,18 +891,19 @@ body {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px 18px;
+    padding: 18px 22px;
     cursor: pointer;
 }
 .collection-header-left {
     display: flex;
-    align-items: center;
+    align-items: start;
+    flex-direction: column;
     gap: 10px;
     min-width: 0;
 }
 .collection-name {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 20px;
 }
 .count-badge {
     background: var(--bg);
@@ -917,6 +918,9 @@ body {
     color: var(--text-secondary);
     transition: transform 0.2s;
     flex-shrink: 0;
+    border: 1px solid #9ca3af;
+    padding: 0px;
+    border-radius: 50%;
 }
 .chevron.open {
     transform: rotate(180deg);

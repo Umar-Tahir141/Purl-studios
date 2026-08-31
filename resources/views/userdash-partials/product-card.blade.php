@@ -45,32 +45,27 @@
     </div>
 </div>
 
-    {{-- Hover action buttons --}}
+    {{-- Product ID label — sits above the image, top-left (grid view only) --}}
+    <div class="product-card-topid">#{{ $product->id }}</div>
+
+    {{-- Hover action buttons — vertical stack, top-right, over the image --}}
     <div class="product-card-actions">
-        <button type="button" class="product-action-btn chat" title="Chat about this product"
-            onclick="event.stopPropagation(); ChatApp.startProductChat({{ $product->id }})">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    </button>
         <button class="product-action-btn edit" title="Edit"
                 onclick="event.stopPropagation(); openEditProduct(this.closest('.product-card'))"
-                 @if($product->status !== 'pending') disabled style="opacity:0.4; cursor:not-allowed;" @endif>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                 @if($product->status !== 'pending') disabled @endif>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-        <button class="product-action-btn download" 
-        title="Download"
-        onclick="event.stopPropagation(); downloadProduct({{ $product->id }})">
-
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" 
-         stroke="currentColor" stroke-width="2">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="7 10 12 15 17 10"/>
-        <line x1="12" y1="15" x2="12" y2="3"/>
-    </svg>
-
-</button>
         <button class="product-action-btn delete" title="Delete"
                 onclick="event.stopPropagation(); confirmDeleteProduct({{ $product->id }}, '{{ addslashes($product->name) }}')">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+        <button class="product-action-btn download" title="Download"
+                onclick="event.stopPropagation(); downloadProduct({{ $product->id }})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button type="button" class="product-action-btn chat" title="Chat about this product"
+                onclick="event.stopPropagation(); ChatApp.startProductChat({{ $product->id }})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </button>
     </div>
 
@@ -101,67 +96,67 @@
 
     {{-- Card body --}}
     <div class="product-card-body">
-    <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
-    <div class="product-card-type-row">
-        <span class="product-card-type">{{ $product->product_type ?? '—' }}</span>
-        <span class="product-card-id">#{{ $product->id }}</span>
+
+        {{-- SINGLE BADGE: Shows status_label normally, but procurement_status_label when in sampling --}}
+        @php
+            $displayLabel = $product->status_label;
+            $displayClass = $product->status_class;
+
+            // When in sampling, check procurement_status
+            if ($product->status === 'sampling') {
+                if ($product->production_quote_status === 'quoted') {
+                    $displayLabel = 'Prod Quoted';
+                    $displayClass = 'badge-quoted';
+                } else {
+                    $displayLabel = $product->procurement_status_label;
+                    $displayClass = $product->procurement_status_class;
+                }
+            }
+        @endphp
+
+        <div class="product-card-category-row">
+            <span class="product-card-category" title="{{ $product->product_type }}">{{ $product->product_type ?? '—' }}</span>
+            <span class="product-card-badge js-status-badge js-status-badge--card {{ $displayClass }}">
+                {{ $displayLabel }}
+            </span>
+        </div>
+
+        <div class="product-card-subname" title="{{ $product->name }}">{{ $product->name }}</div>
+
+        @php
+            $procTabMap = [
+                'billing'           => 'IN BILLING',
+                'sampling'          => 'IN SAMPLING',
+                'production_quote'  => 'IN PRODUCTION QUOTE',
+                'production'        => 'IN PRODUCTION',
+            ];
+
+            $rqMap = [
+                'pending'       => ['REQUEST QUOTE',   false],
+                'request_quote' => ['UNDER REVIEW',    true],
+                'quoted'        => [$procTabMap['billing'], false],
+                'sampling'      => [$procTabMap[$product->procurement_status] ?? 'IN SAMPLING', false],
+                'production'    => ['IN PRODUCTION',   false],  // ← FIXED: disabled = false, label = 'IN PRODUCTION'
+            ];
+            [$rqLabel, $rqDisabled] = $rqMap[$product->status] ?? ['REQUEST QUOTE', false];
+        @endphp
+        <div class="rq-wrapper" data-status="{{ $product->status }}">
+            <button class="rq-btn rq-btn--{{ $product->status }} {{ $rqDisabled ? 'disabled' : '' }}"
+                {{ $rqDisabled ? 'disabled' : '' }}
+                @if($product->status === 'pending')
+                    onclick="requestQuote({{ $product->id }}, this)"
+                @elseif($product->status === 'quoted')
+                    onclick="goToProcurementTab({{ $product->id }}, 'billing')"
+                @elseif($product->status === 'sampling')
+                    onclick="goToProcurementTab({{ $product->id }}, '{{ $product->procurement_status ?? 'sampling' }}')"
+                @elseif($product->status === 'production')
+                    onclick="goToProcurementTab({{ $product->id }}, 'production')"
+                @endif
+            >
+                <span class="rq-btn-label">{{ $rqLabel }}</span>
+                <svg class="rq-btn-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </button>
+        </div>
+
     </div>
-    {{-- SINGLE BADGE: Shows status_label normally, but procurement_status_label when in sampling --}}
-    {{-- SINGLE BADGE --}}
-@php
-    $displayLabel = $product->status_label;
-    $displayClass = $product->status_class;
-    
-    // When in sampling, check procurement_status
-    if ($product->status === 'sampling') {
-
-    if ($product->production_quote_status === 'quoted') {
-        $displayLabel = 'Prod Quoted';
-        $displayClass = 'badge-quoted';
-    } else {
-        $displayLabel = $product->procurement_status_label;
-        $displayClass = $product->procurement_status_class;
-    }
-}
-@endphp
-   <span class="product-card-badge js-status-badge js-status-badge--card {{ $displayClass }}">
-    {{ $displayLabel }}
-</span>
-</div>
-  @php
-    $procTabMap = [
-        'billing'           => 'IN BILLING',
-        'sampling'          => 'IN SAMPLING',
-        'production_quote'  => 'IN PRODUCTION QUOTE',
-        'production'        => 'IN PRODUCTION',
-    ];
-
-    $rqMap = [
-    'pending'       => ['REQUEST QUOTE',   false],
-    'request_quote' => ['UNDER REVIEW',    true],
-    'quoted'        => [$procTabMap['billing'], false],
-    'sampling'      => [$procTabMap[$product->procurement_status] ?? 'IN SAMPLING', false],
-    'production'    => ['IN PRODUCTION',   false],  // ← FIXED: disabled = false, label = 'IN PRODUCTION'
-];
-    [$rqLabel, $rqDisabled] = $rqMap[$product->status] ?? ['REQUEST QUOTE', false];
-@endphp
-<div class="rq-wrapper" data-status="{{ $product->status }}"
-     style="display:flex; justify-content:center; padding:15px 0px;">
-    <button style="width: 100%;border-top-right-radius:8px;"
-   class="rq-btn rq-btn--{{ $product->status }} {{ $rqDisabled ? 'disabled' : '' }}"
-     {{ $rqDisabled ? 'disabled' : '' }}
-    @if($product->status === 'pending')
-        onclick="requestQuote({{ $product->id }}, this)"
-    @elseif($product->status === 'quoted')
-        onclick="goToProcurementTab({{ $product->id }}, 'billing')"
-    @elseif($product->status === 'sampling')
-        onclick="goToProcurementTab({{ $product->id }}, '{{ $product->procurement_status ?? 'sampling' }}')"
-    @elseif($product->status === 'production')  // ← ADD THIS
-        onclick="goToProcurementTab({{ $product->id }}, 'production')"
-    @endif
->
-    {{ $rqLabel }}
-</button>
-</div>
-
 </div>
