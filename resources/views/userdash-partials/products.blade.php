@@ -190,24 +190,24 @@
 
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                     <div>
-                        <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
-                        <select name="product_type" id="pf-type" class="form-input" required>
-                            <option value="">Select type…</option>
-                            <option value="T-Shirt">T-Shirt</option>
-                            <option value="Hoodie">Longsleeve shirt</option>
-                            <option value="Jacket">Hoodie</option>
-                            <option value="Pants">Polo</option>
-                            <option value="Shorts">Henly</option>
-                            <option value="Dress">Zip hoodie</option>
-                            <option value="Skirt">Crew neck</option>
-                            <option value="Outerwear">Tank top</option>
-                            <option value="Activewear">Tube top</option>
-                            <option value="Accessories">Track suit</option>
-                            <option value="Accessories">Sweat shorts</option>
-                            <option value="Accessories">Sweat pants</option>
-                            
-                        </select>
-                    </div>
+    <label class="form-label">Product Type <span style="color:#ef4444;">*</span></label>
+    <select name="product_type" id="pf-type" class="form-input" required>
+        <option value="">Select type…</option>
+        <option value="T-Shirt">T-Shirt</option>
+        <option value="Hoodie">Longsleeve shirt</option>
+        <option value="Jacket">Hoodie</option>
+        <option value="Pants">Polo</option>
+        <option value="Shorts">Henly</option>
+        <option value="Dress">Zip hoodie</option>
+        <option value="Skirt">Crew neck</option>
+        <option value="Outerwear">Tank top</option>
+        <option value="Activewear">Tube top</option>
+        <option value="Accessories">Track suit</option>
+        <option value="Accessories">Sweat shorts</option>
+        <option value="Accessories">Sweat pants</option>
+        <option value="Others">Others</option>
+    </select>
+</div>
 
                     <div>
     <label class="form-label">
@@ -226,17 +226,8 @@
                     
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-                        <div>
-                            <label class="form-label">Gender <span style="color:#ef4444;">*</span></label>
-                            <select name="gender" id="pf-gender" class="form-input" required>
-                                <option value="">Select…</option>
-                                <option value="Men">Men</option>
-                                <option value="Women">Women</option>
-                                <option value="Unisex">Unisex</option>
-                                <option value="Kids">Kids</option>
-                            </select>
-                        </div>
+                    <div style="display:grid;grid-template-columns:1fr ;gap:14px;">
+                       
                         <div>
                         <label class="form-label">Collection</label>
                         <select name="collection_id" id="pf-collection" class="form-input">
@@ -455,3 +446,6 @@
 
 
 </turbo-frame>
+
+
+

@@ -310,3 +310,106 @@ Object.assign(window, {
     csrfTokenBill, billApiRequest, escHtmlBill, viewInvoice, viewReceipt, renderInvoice,
     proceedInvoiceCheckout, closeInvoice, bindBillingSearch, initBillingChannel,
 });
+
+
+
+
+// ── SECTION COLLAPSE / EXPAND ────────────────────────────────────────────
+function toggleBillingSection(key) {
+    const body = document.getElementById(`billing-grid-${key}`);
+    const btn = document.getElementById(`billing-toggle-${key}`);
+    if (!body || !btn) return;
+    const collapsed = body.classList.toggle('collapsed');
+    btn.setAttribute('aria-expanded', String(!collapsed));
+    btn.classList.toggle('is-open', !collapsed);
+}
+
+function ensureBillingGrid(key) {
+    const container = document.getElementById(`billing-grid-${key}`);
+    if (!container) return null;
+    let grid = container.querySelector('.product-grid');
+    if (!grid) {
+        container.innerHTML = '';
+        grid = document.createElement('div');
+        grid.className = 'product-grid';
+        container.appendChild(grid);
+    }
+    return grid;
+}
+
+function refreshBillingCounts() {
+    ['unpaid', 'paid'].forEach(key => {
+        const container = document.getElementById(`billing-grid-${key}`);
+        const countEl = document.getElementById(`billing-count-${key}`);
+        if (!container || !countEl) return;
+
+        const cards = container.querySelectorAll('.product-card').length;
+        countEl.textContent = `${cards} ${cards === 1 ? 'invoice' : 'invoices'}`;
+
+        if (cards === 0) {
+            const grid = container.querySelector('.product-grid');
+            if (grid) grid.remove();
+            if (!container.querySelector('.billing-section-empty')) {
+                const empty = document.createElement('div');
+                empty.className = 'billing-section-empty';
+                empty.textContent = key === 'paid'
+                    ? 'No paid invoices yet.'
+                    : "No unpaid invoices — you're all caught up!";
+                container.appendChild(empty);
+            }
+        } else {
+            const empty = container.querySelector('.billing-section-empty');
+            if (empty) empty.remove();
+        }
+    });
+}
+
+function moveBillingCard(card, destKey) {
+    const grid = ensureBillingGrid(destKey);
+    if (grid) grid.prepend(card);
+    refreshBillingCounts();
+}
+
+// ── Live: move card between Unpaid / Paid sections on status change ─────
+let _billingChannelInitialized = false;
+function initBillingChannel() {
+    if (_billingChannelInitialized) return;
+    if (!window.currentUserId || !window.Echo) return;
+    _billingChannelInitialized = true;
+
+    window.Echo.private(`product.${window.currentUserId}`)
+        .listen('.procurement.status.updated', (e) => {
+            const card = document.querySelector(`#billing-panel .product-card[data-product-id="${e.id}"]`);
+            if (!card) return;
+
+            if (e.procurement_status === 'production') {
+                const type = card.dataset.invoiceType || 'production';
+                card.dataset.paid = '1';
+
+                const wrapper = card.querySelector('.rq-wrapper');
+                if (wrapper) {
+                    wrapper.innerHTML =
+                        `<button style="width:100%;" class="rq-btn pq-btn pq-btn--billing" onclick="viewReceipt(${e.id}, '${type}')">VIEW RECEIPT</button>`;
+                }
+
+                moveBillingCard(card, 'paid');
+                return;
+            }
+
+            if (e.procurement_status === 'billing') {
+                moveBillingCard(card, 'unpaid');
+                return;
+            }
+
+            card.remove();
+            refreshBillingCounts();
+        });
+}
+document.addEventListener('DOMContentLoaded', initBillingChannel);
+
+// ── GLOBAL EXPORTS ────────────────────────────────────────────────────
+Object.assign(window, {
+    csrfTokenBill, billApiRequest, escHtmlBill, viewInvoice, viewReceipt, renderInvoice,
+    proceedInvoiceCheckout, closeInvoice, bindBillingSearch, initBillingChannel,
+    toggleBillingSection, refreshBillingCounts, moveBillingCard, ensureBillingGrid,
+});

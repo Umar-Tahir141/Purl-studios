@@ -244,6 +244,17 @@ window.TPStep1 = (function () {
         ],
     };
 
+    // Tank top — same fabric & composition list as the basic tops, but
+    // placement is restricted to Body/Main only (no collar/cuffs, and
+    // no Rib section — see the `showRib` check in render() below).
+    const CONFIG_TANKTOP = {
+        fabrics: CONFIG_TOPS_BASIC.fabrics,
+        compositions: CONFIG_TOPS_BASIC.compositions,
+        placements: [
+            'Body/Main',
+        ],
+    };
+
     /**
      * Maps a product_type value (the <option value="..."> from
      * #tpf-type in the intake form) to its Fabric / Composition /
@@ -261,6 +272,7 @@ window.TPStep1 = (function () {
         'Sweat shorts': CONFIG_BOTTOMS,
         'Sweat pants': CONFIG_BOTTOMS,
         'Joggers': CONFIG_BOTTOMS,
+        'Tank top': CONFIG_TANKTOP,
 
         // Add more product types here as their data is provided.
     };
@@ -624,6 +636,13 @@ window.TPStep1 = (function () {
     let ribRowIdCounter = 1;
     let currentProductType = null; // set via TPStep1.setProductType()
 
+    // Tank top has no Rib (cuffs/collar) — used to hide the whole
+    // Rib section in render() and to keep ribRows out of the saved
+    // payload for that product.
+    function ribApplies() {
+        return currentProductType !== 'Tank top';
+    }
+
     function newRow(kind) {
         let id;
         if (kind === 'draft-custom') id = 'draft';
@@ -680,7 +699,10 @@ window.TPStep1 = (function () {
 
     /** Data handed to saveTechPack() in techpeck.blade.php */
     function getPayload() {
-        return [...rows, ...ribRows].map(r => ({
+        // Tank top has no Rib section, so its (unused/default) ribRows
+        // are excluded from the saved payload.
+        const combined = ribApplies() ? [...rows, ...ribRows] : [...rows];
+        return combined.map(r => ({
             kind: r.kind,               // 'fabric' | 'custom' | 'rib'
             name: r.name,
             composition: r.composition,
@@ -1055,7 +1077,14 @@ window.TPStep1 = (function () {
         const rowsContainer = document.getElementById('tp-fabric-rows');
         const draftContainer = document.getElementById('tp-custom-material-draft');
         const ribRowsContainer = document.getElementById('tp-rib-rows');
+        const ribSection = document.getElementById('tp-rib-section');
         if (!rowsContainer || !draftContainer) return; // Step 1 markup not mounted yet
+
+        // Tank top has no Rib (cuffs/collar) — hide the whole section.
+        const showRib = ribApplies();
+        if (ribSection) {
+            ribSection.style.display = showRib ? '' : 'none';
+        }
 
         // Keep Rib's Fabric + GSM mirrored to the main (first) Fabric
         // row, so Rib never drifts out of sync with whatever was
@@ -1075,8 +1104,9 @@ window.TPStep1 = (function () {
         draftContainer.style.display = draftOpen ? 'block' : 'none';
 
         // Rib rows follow the same rule as Fabric rows: the delete
-        // button only appears once there's more than one row.
-        if (ribRowsContainer) {
+        // button only appears once there's more than one row. Skip
+        // rendering entirely when Rib doesn't apply (e.g. Tank top).
+        if (ribRowsContainer && showRib) {
             const ribDeletable = ribRows.length > 1;
             ribRowsContainer.innerHTML = ribRows.map(r => rowHtml(r, ribDeletable)).join('');
         }

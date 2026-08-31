@@ -41,14 +41,13 @@
     </div>
 
     <div class="product-card-body">
-        <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
-        <div class="product-card-type-row">
-            <span class="product-card-type">{{ $product->product_type ?? '—' }}</span>
-            <span class="product-card-id">#{{ $product->id }}</span>
-        </div>
-        <span class="product-card-badge badge-quoting">{{ $invoiceLabel }}</span>
-        <span class="product-card-badge {{ $payClass }}">{{ $payLabel }}</span>
+    <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
+    <div class="product-card-type-row">
+        <span class="product-card-type">{{ $product->product_type ?? '—' }}</span>
+        <span class="product-card-id">#{{ $product->id }}</span>
     </div>
+    <span class="product-card-badge badge-quoting">{{ $invoiceLabel }}</span>
+</div>
 
     <div class="rq-wrapper" style="padding:15px 0; display:flex; justify-content:center;">
         @if($isPaid)
