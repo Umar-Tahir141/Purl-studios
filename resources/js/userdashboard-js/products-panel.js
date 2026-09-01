@@ -75,6 +75,7 @@ function showProductForm(type) {
         const builderScreen = document.getElementById('tp-builder-screen');
         if (intakeScreen) intakeScreen.style.display = 'block';
         if (builderScreen) builderScreen.style.display = 'none';
+        stripOtherOptionFrom('tp-intake-screen');
         const form = document.getElementById('tp-intake-form');
         if (form) form.reset();
         if (_pendingCollectionForProduct) {
@@ -108,6 +109,77 @@ function resetProductForm() {
     document.getElementById('product-form').reset();
     clearFile();
 }
+
+// ── "OTHER" OPTION VISIBILITY ────────────────────────────────────────────────
+// Pre Developed Fits (tech pack builder / "scratch") must NOT offer "Other"
+// as a product type. Build from Scratch ("upload") keeps "Others" — that
+// select (#pf-type) is untouched by this function.
+function stripOtherOptionFrom(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.querySelectorAll('select option').forEach(opt => {
+        const t = opt.textContent.trim().toLowerCase();
+        if (t === 'other' || t === 'others') {
+            opt.remove();
+        }
+    });
+}
+
+// ── HISTORY / BACK-BUTTON SYNC ──────────────────────────────────────────────
+// Root cause of "back/cancel buttons sometimes do nothing until I switch tabs
+// or refresh": this panel lives inside a <turbo-frame>, and Turbo listens for
+// the browser's native `popstate` event itself. Every openNewProductScreen /
+// backToChoice / showProductForm call above does a manual history.pushState()
+// to a URL that Turbo never actually visited (it was never fetched/rendered
+// by Turbo — we just faked the address bar). When the user then presses the
+// *browser's* back/forward button, `popstate` fires, but nothing in this file
+// was listening for it, so Turbo takes over and tries to reconcile that URL
+// itself — usually by attempting a fetch/restoration, which leaves the panel
+// in a stuck, half-updated state until a full tab switch or reload forces a
+// fresh turbo-frame load.
+//
+// This does NOT touch any of the existing onclick-driven back/cancel logic
+// above (openNewProductScreen/closeNewProductScreen/backToChoice/showProductForm
+// still work exactly as before when clicked directly) — it just makes sure
+// browser back/forward navigation is handled the same way, so the two never
+// get out of sync.
+window.addEventListener('popstate', (event) => {
+    const state = event.state;
+
+    if (!state || state.tab !== 'products') {
+        // Not one of our product-panel history entries (or we've gone back
+        // past all of them) — fall back to the default screen.
+        showScreen(PANEL_PRODUCTS);
+        return;
+    }
+
+    switch (state.screen) {
+        case 'choice':
+            showScreen(SCREEN_CHOICE);
+            break;
+
+        case 'upload':
+            showScreen(SCREEN_FORM);
+            break;
+
+        case 'scratch': {
+            showScreen(SCREEN_TECHPACK);
+            const intakeScreen = document.getElementById('tp-intake-screen');
+            const builderScreen = document.getElementById('tp-builder-screen');
+            // Only reset to the intake view if the tech pack builder hasn't
+            // already been entered for an active product — avoids yanking the
+            // user out of an in-progress builder just because history moved.
+            if (!tpActiveProduct) {
+                if (intakeScreen) intakeScreen.style.display = 'block';
+                if (builderScreen) builderScreen.style.display = 'none';
+            }
+            break;
+        }
+
+        default:
+            showScreen(PANEL_PRODUCTS);
+    }
+});
 
 // ── TECH PACK BUILDER ──────────────────────────────────────────────────────
 const TP_STEPS = ['bom', 'measurements', 'washes', 'construction', 'embellishments', 'labels'];
@@ -846,6 +918,15 @@ function escHtml(str) {
 // Init: make sure panels start in right state
 document.addEventListener('DOMContentLoaded', () => {
     showScreen(PANEL_PRODUCTS);
+    // Seed a base history entry for the products panel so the very first
+    // popstate (e.g. pressing back once) has a real state object to read
+    // instead of `null`, which previously fell through to Turbo's own
+    // handling and caused the "stuck until refresh" back-button bug.
+    if (!history.state || history.state.tab !== 'products') {
+        history.replaceState({ tab: 'products' }, '', window.location.pathname.startsWith('/dashboard/products')
+            ? window.location.pathname
+            : '/dashboard/products');
+    }
 });
 
 // Toolbar Grid/List View
@@ -1359,4 +1440,5 @@ Object.assign(window, {
     downloadProduct, goToProcurementTab, highlightProductCard, syncProductUI, requestQuote,
     initProductStatusChannel, initProductProcurementChannel, viewQuote, renderQuoteReceipt,
     proceedForSampling, closeQuoteReceipt, bindProductSearch, filterProductCards,
+    cancelTechPack, closeTechPack, submitTechPackIntake, stepTab, stripOtherOptionFrom,
 });
