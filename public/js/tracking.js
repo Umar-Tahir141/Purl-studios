@@ -62,7 +62,8 @@ async function viewTracking(productId, prefix) {
 }
 
 /**
- * Render tracking data into the modal body.
+ * Render tracking data into the modal body — two-column layout:
+ * left = order summary + overall %, right = full 7-step vertical timeline.
  * @param {object} data
  * @param {string} prefix
  */
@@ -74,40 +75,68 @@ function renderTracking(data, prefix) {
 
     const currentIndex = TRACKING_STEPS.findIndex(s => s.key === data.status);
     const idx = currentIndex === -1 ? 0 : currentIndex;
-    const pct = Math.round((idx / (TRACKING_STEPS.length - 1)) * 100);
+    const lastIdx = TRACKING_STEPS.length - 1;
+    const pct = Math.round((idx / lastIdx) * 100);
+    const isDispatched = idx === lastIdx;
+    const kind = (data.type === 'production') ? 'Production' : 'Sample';
 
-    const stepsHtml = TRACKING_STEPS.map(function(step, i) {
+    // Estimated completion — projected from real "now" reference: ~5 days per
+    // remaining stage. Presentation-only estimate, clearly labelled.
+    const remaining = Math.max(0, lastIdx - idx);
+    const estDate = new Date(Date.now() + remaining * 5 * 86400000);
+    const estStr = isDispatched
+        ? 'Completed'
+        : estDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+
+    // Vertical timeline (right column)
+    const stepsHtml = TRACKING_STEPS.map(function (step, i) {
         const state = i < idx ? 'done' : (i === idx ? 'current' : 'upcoming');
-        const circle = state === 'done'
-            ? '<div class="tl-circle tl-done">✓</div>'
-            : '<div class="tl-circle ' + (state === 'current' ? 'tl-current' : 'tl-upcoming') + '">' + (i + 1) + '</div>';
-        const connector = i < TRACKING_STEPS.length - 1
-            ? '<div class="tl-line ' + (i < idx ? 'tl-line-done' : '') + '"></div>'
-            : '';
+        const dot = state === 'done'
+            ? '<div class="trk-dot trk-dot-done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>'
+            : (state === 'current'
+                ? '<div class="trk-dot trk-dot-current"></div>'
+                : '<div class="trk-dot trk-dot-upcoming"></div>');
+        const line = i < lastIdx ? '<div class="trk-vline ' + (i < idx ? 'trk-vline-done' : '') + '"></div>' : '';
+        const sub = state === 'current'
+            ? '<span class="trk-step-status">In progress</span>'
+            : (state === 'done' ? '<span class="trk-step-status trk-done-txt">Completed</span>' : '');
         return '' +
-            '<div class="tl-step">' +
-                circle +
-                '<div class="tl-label ' + state + '">' + escHtmlTrack(step.label) + '</div>' +
-            '</div>' +
-            connector;
+            '<div class="trk-step trk-step-' + state + '">' +
+                '<div class="trk-rail">' + dot + line + '</div>' +
+                '<div class="trk-step-body">' +
+                    '<div class="trk-step-label">' + escHtmlTrack(step.label) + '</div>' +
+                    sub +
+                '</div>' +
+            '</div>';
     }).join('');
 
     body.innerHTML = '' +
-        '<div class="qr-header">' +
-            '<div class="qr-header-icon">' +
-                '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' +
+        '<div class="trk-grid">' +
+            // ── LEFT: order summary ──
+            '<div class="trk-left">' +
+                '<div class="trk-kicker">' + kind + ' Tracking</div>' +
+                '<h3 class="trk-title">' + escHtmlTrack(data.product.name) + '</h3>' +
+                '<div class="trk-sub">' + escHtmlTrack(data.product.product_type || data.product.type || '—') +
+                    ' · Qty ' + escHtmlTrack(String(data.product.quantity || '—')) + ' · Order #' + escHtmlTrack(String(data.product.id || '')) + '</div>' +
+
+                '<div class="trk-ring-wrap">' +
+                    '<div class="trk-ring" style="background:conic-gradient(#5b2fd4 ' + pct + '%, #ede9fe 0);">' +
+                        '<div class="trk-ring-hole"><span class="trk-ring-pct">' + pct + '%</span><span class="trk-ring-cap">Complete</span></div>' +
+                    '</div>' +
+                '</div>' +
+
+                '<div class="trk-info">' +
+                    '<div class="trk-info-row"><span class="trk-info-k">Current stage</span><span class="trk-info-v">' + escHtmlTrack(TRACKING_STEPS[idx].label) + '</span></div>' +
+                    '<div class="trk-info-row"><span class="trk-info-k">' + (isDispatched ? 'Status' : 'Est. completion') + '</span><span class="trk-info-v">' + estStr + '</span></div>' +
+                '</div>' +
             '</div>' +
-            '<div>' +
-                '<h3>' + escHtmlTrack(data.product.name) + '</h3>' +
-                '<p>' + escHtmlTrack(data.product.type || '—') + ' · Qty ' + escHtmlTrack(String(data.product.quantity || '—')) + '</p>' +
+
+            // ── RIGHT: full pipeline ──
+            '<div class="trk-right">' +
+                '<div class="trk-right-head">Manufacturing Timeline</div>' +
+                '<div class="trk-timeline">' + stepsHtml + '</div>' +
             '</div>' +
-        '</div>' +
-
-        '<div class="tl-progress-track"><div class="tl-progress-fill" style="width:' + pct + '%;"></div></div>' +
-
-        '<div class="tl-timeline">' + stepsHtml + '</div>' +
-
-        '<div class="qr-meta" style="margin-top:18px;">Current stage: <strong>' + escHtmlTrack(TRACKING_STEPS[idx].label) + '</strong></div>';
+        '</div>';
 }
 
 /**

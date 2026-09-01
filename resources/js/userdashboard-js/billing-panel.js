@@ -85,121 +85,228 @@ async function viewReceipt(productId, type = 'production') {
 function renderInvoice(data, type = 'sampling', isReceipt = false) {
     const body = document.getElementById('invoice-body');
     if (!body) return;
+    if (isReceipt) { renderReceiptModal(data, type); return; }
+    renderInvoiceModal(data, type);
+}
+/* __BILLING_MODAL_IMPL__ */
 
-    const titleEl = document.querySelector('#modal-invoice .modal-title');
-    if (titleEl) {
-        titleEl.textContent = isReceipt
-            ? (type === 'production' ? 'Production Receipt' : 'Sampling Receipt')
-            : (type === 'production' ? 'Production Invoice' : 'Sampling Invoice');
-    }
+// Best-effort lookups that reuse data already on the page (no new API calls).
+function billBilledToName() {
+    return window.currentUserName || window.currentUserFirstName || 'You';
+}
+function billThumbFor(productId) {
+    const img = document.querySelector(`#billing-panel .product-card[data-product-id="${productId}"] .bill-thumb img`);
+    return img ? img.getAttribute('src') : '';
+}
+function billInvoiceNo(id) { return 'PS-' + String(id).padStart(5, '0'); }
+function billReceiptNo(id) { return 'PR-' + String(id); }
+function billDateOnly(str) {
+    // data.quoted_at looks like "Aug 28, 2026 at 03:30 PM" → keep the date part.
+    if (!str) return '—';
+    return String(str).split(' at ')[0];
+}
+/* __BILLING_MODAL_IMPL_2__ */
 
-    const rows = data.items.map((item, i) => `
+const SHARE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>';
+
+function renderInvoiceModal(data, type) {
+    const body = document.getElementById('invoice-body');
+    const rows = data.items.map(item => `
         <tr>
-            <td class="qr-idx">${i + 1}</td>
-            <td>
-                <div class="qr-item-label">${escHtmlBill(item.label)}</div>
-                <div class="qr-item-asset">${escHtmlBill(item.asset_name)}</div>
+            <td class="ivx-item">
+                <div class="ivx-item-label">${escHtmlBill(item.label)}</div>
+                <div class="ivx-item-sub">${escHtmlBill(item.asset_name)}</div>
             </td>
-            <td class="qr-price">$${item.price.toFixed(2)}</td>
-        </tr>
-    `).join('');
+            <td class="ivx-num ivx-amount">$${item.price.toFixed(2)}</td>
+        </tr>`).join('');
 
-    // ── RECEIPT (paid): same layout, no checkout / no payment terms ──────────
-    if (isReceipt) {
-        body.innerHTML = `
-            <div class="qr-header">
-                <div class="qr-header-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                </div>
-                <div>
-                    <h3>${escHtmlBill(data.product.name)}</h3>
-                    <p>${escHtmlBill(data.product.type ?? '—')} · Qty ${escHtmlBill(String(data.product.quantity ?? '—'))}</p>
-                </div>
-            </div>
-
-            <table class="qr-table">
-                <thead><tr><th>#</th><th>Item</th><th style="text-align:right;">Price</th></tr></thead>
-                <tbody>${rows}</tbody>
-            </table>
-
-            <div class="qr-total-row">
-                <span>Total Paid</span>
-                <strong>$${data.total.toFixed(2)}</strong>
-            </div>
-
-            <div class="qr-meta" style="margin-top:12px;">
-                ${data.quoted_at ? 'Quoted on ' + escHtmlBill(data.quoted_at) : 'Payment complete'}
-            </div>
-        `;
-        return;
-    }
-
-    // ── PENDING INVOICE (unchanged) ──────────────────────────────────────────
-    const estCostHtml = (type === 'sampling' && data.est_prod_cost_per_piece !== null && data.est_prod_cost_per_piece !== undefined)
-        ? `
-        <div class="qr-estcost-row" style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-top:1px dashed var(--border);margin-top:6px;font-size:13px;color:var(--text-secondary);">
-            <span>Est. Production Cost / Piece</span>
-            <strong style="color:var(--text-primary);">$${data.est_prod_cost_per_piece.toFixed(2)} × ${data.product.quantity} = $${data.est_prod_cost_total.toFixed(2)}</strong>
-        </div>
-        <div style="font-size:11px;color:var(--text-light);margin:4px 0 10px;font-style:italic;">
-            This is an estimated cost only — the real production cost will be provided once the production quote is given.
-        </div>`
+    const estCostHtml = (type === 'sampling' && data.est_prod_cost_per_piece != null)
+        ? `<div class="ivx-estcost">Est. production cost / piece: <strong>$${data.est_prod_cost_per_piece.toFixed(2)} × ${data.product.quantity} = $${data.est_prod_cost_total.toFixed(2)}</strong><span>Estimated only — the real production cost is confirmed with the production quote.</span></div>`
         : '';
 
-    const dueDate = new Date();
-    dueDate.setDate(dueDate.getDate() + 7);
-    const dueDateStr = dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    const now = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const now = new Date().toLocaleString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    const invNo = billInvoiceNo(data.product.id);
 
-    body.innerHTML = `
-        <div class="qr-header">
-            <div class="qr-header-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </div>
-            <div>
-                <h3>${escHtmlBill(data.product.name)}</h3>
-                <p>${escHtmlBill(data.product.type ?? '—')} · Qty ${escHtmlBill(String(data.product.quantity ?? '—'))}</p>
-            </div>
+    let html = `
+      <div class="ivx-head">
+        <div class="ivx-brand">
+          <span class="ivx-logo">Purl Studios.</span>
+          <div class="ivx-doc"><span class="ivx-doc-title">INVOICE</span><span class="ivx-doc-no">${invNo}</span></div>
         </div>
-
-        <table class="qr-table">
-            <thead><tr><th>#</th><th>Item</th><th style="text-align:right;">Price</th></tr></thead>
-            <tbody>${rows}</tbody>
+        <button type="button" class="ivx-close" onclick="closeInvoice()">✕</button>
+      </div>
+      <div class="ivx-content">
+        <div class="ivx-meta-row">
+          <div><div class="ivx-meta-k">Billed To</div><div class="ivx-meta-v">${escHtmlBill(billBilledToName())}</div><div class="ivx-meta-sub">Order #${data.product.id}</div></div>
+          <div><div class="ivx-meta-k">Issue Date</div><div class="ivx-meta-v">${escHtmlBill(billDateOnly(data.quoted_at))}</div><div class="ivx-meta-sub">Terms: Net 30</div></div>
+          <div class="ivx-meta-right"><div class="ivx-meta-k">Status</div><span class="ivx-status-due">● Due</span></div>
+        </div>`;
+    /* __IVX_INVOICE_CONT__ */
+    html += `
+        <table class="ivx-table">
+          <thead><tr><th>Product</th><th class="ivx-num">Amount</th></tr></thead>
+          <tbody>${rows}</tbody>
         </table>
-
-        <div class="qr-total-row">
-            <span>Total</span>
-            <strong>$${data.total.toFixed(2)}</strong>
+        <div class="ivx-totals">
+          <div class="ivx-total-line"><span>Subtotal (${escHtmlBill(String(data.product.quantity ?? '—'))} units)</span><span>$${data.total.toFixed(2)}</span></div>
+          <div class="ivx-total-line"><span>Tax (0%)</span><span>$0.00</span></div>
+          <div class="ivx-total-due"><span>Total Due</span><strong>$${data.total.toFixed(2)}</strong></div>
         </div>
         ${estCostHtml}
-
-        <div class="inv-terms-box">
-            <h4>Payment Terms:</h4>
-            <p style="margin:0 0 6px;">Payment method: Stripe</p>
-            <ul><li>Terms: Net 30</li></ul>
-            <div class="inv-instr">
-                <span>i</span>
-                <div><strong>Payment Instructions:</strong><br>
-                A link to your secure checkout is below. Please complete payment by ${dueDateStr}.</div>
-            </div>
+        <div class="ivx-actions">
+          <button type="button" class="ivx-btn-share" onclick="shareInvoice(${data.product.id}, ${data.total}, '${invNo}')">${SHARE_SVG} Share</button>
         </div>
-
-        <div class="inv-total-due-row">
-            <span>Total Due</span>
-            <strong>$${data.total.toFixed(2)}</strong>
-        </div>
-
-        <button type="button" class="btn-primary" id="inv-proceed-btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:8px;">
-            <span id="inv-proceed-text">🛒 Proceed to Checkout</span>
-            <span id="inv-proceed-spinner" class="btn-spinner" style="display:none;"></span>
+        <button type="button" class="ivx-checkout" id="inv-proceed-btn">
+          <span id="inv-proceed-text">🛒 Proceed to Checkout</span>
+          <span id="inv-proceed-spinner" class="btn-spinner" style="display:none;"></span>
         </button>
+        <div class="ivx-foot">Invoice generated on ${now} · Payment via Stripe</div>
+      </div>`;
+    body.innerHTML = html;
+    const btn = document.getElementById('inv-proceed-btn');
+    if (btn) btn.addEventListener('click', () => proceedInvoiceCheckout(data.product.id, data.total));
+}
+/* __BILLING_MODAL_IMPL_3__ */
 
-        <div class="qr-meta" style="margin-top:12px;">Invoice generated on ${now}</div>
-    `;
+let _lastReceipt = null;
 
-    document.getElementById('inv-proceed-btn').addEventListener('click', () => {
-        proceedInvoiceCheckout(data.product.id, data.total);
-    });
+function renderReceiptModal(data, type) {
+    const body = document.getElementById('invoice-body');
+    const title = type === 'production' ? 'Production Receipt' : 'Sampling Receipt';
+    const recNo = billReceiptNo(data.product.id);
+    const dateStr = billDateOnly(data.quoted_at);
+    const thumb = billThumbFor(data.product.id);
+    const qty = String(data.product.quantity ?? '—');
+    _lastReceipt = { data, type, title, recNo, dateStr, thumb, qty };
+
+    const thumbHtml = thumb
+        ? `<img src="${thumb}" alt="${escHtmlBill(data.product.name)}">`
+        : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>';
+
+    const rows = data.items.map(item => `
+        <tr>
+          <td class="rcpt-item"><div class="rcpt-item-label">${escHtmlBill(item.label)}</div><div class="rcpt-item-sub">${escHtmlBill(item.asset_name)}</div></td>
+          <td class="rcpt-num">${escHtmlBill(qty)}</td>
+          <td class="rcpt-num rcpt-amount">$${item.price.toFixed(2)}</td>
+        </tr>`).join('');
+
+    let html = `
+      <div class="rcpt-head">
+        <div><h3 class="rcpt-title">${title}</h3><p class="rcpt-sub">Receipt #${recNo}</p></div>
+        <button type="button" class="rcpt-close" onclick="closeInvoice()">✕</button>
+      </div>
+      <div class="rcpt-content">
+        <div class="rcpt-product">
+          <div class="rcpt-thumb">${thumbHtml}</div>
+          <div><div class="rcpt-pname">${escHtmlBill(data.product.name)}</div>
+          <div class="rcpt-pmeta">${escHtmlBill(data.product.type ?? '—')} · Qty ${escHtmlBill(qty)} · Order #${data.product.id}</div></div>
+        </div>
+        <div class="rcpt-meta-grid">
+          <div><div class="rcpt-k">Issued</div><div class="rcpt-v">${escHtmlBill(dateStr)}</div></div>
+          <div><div class="rcpt-k">Paid On</div><div class="rcpt-v">${escHtmlBill(dateStr)}</div></div>
+          <div><div class="rcpt-k">Payment Method</div><div class="rcpt-v">Paid via Stripe</div></div>
+          <div><div class="rcpt-k">Billed To</div><div class="rcpt-v">${escHtmlBill(billBilledToName())}</div></div>
+        </div>`;
+    /* __RCPT_CONT__ */
+    html += `
+        <table class="rcpt-table">
+          <thead><tr><th>Item</th><th class="rcpt-num">Qty</th><th class="rcpt-num">Amount</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="rcpt-totals">
+          <div class="rcpt-total-line"><span>Subtotal</span><span>$${data.total.toFixed(2)}</span></div>
+          <div class="rcpt-total-line"><span>Tax (0%)</span><span>$0.00</span></div>
+        </div>
+        <div class="rcpt-total-paid"><span>Total Paid</span><strong>$${data.total.toFixed(2)}</strong></div>
+        <div class="rcpt-actions">
+          <button type="button" class="rcpt-btn-pdf" onclick="openReceiptPrint(true)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF
+          </button>
+          <button type="button" class="rcpt-btn-print" onclick="openReceiptPrint(false)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print
+          </button>
+        </div>
+        <div class="rcpt-foot">Questions about this receipt? <span class="rcpt-support">Contact support</span></div>
+      </div>`;
+    body.innerHTML = html;
+}
+/* __BILLING_MODAL_IMPL_4__ */
+
+async function shareInvoice(productId, total, invNo) {
+    const summary = `Purl Studios Invoice ${invNo} — Total Due $${Number(total).toFixed(2)}`;
+    const shareUrl = window.location.origin + '/dashboard/billing';
+    try {
+        if (navigator.share) {
+            await navigator.share({ title: 'Purl Studios Invoice ' + invNo, text: summary, url: shareUrl });
+            return;
+        }
+    } catch (e) { /* user cancelled — fall through */ if (e && e.name === 'AbortError') return; }
+    try {
+        await navigator.clipboard.writeText(summary + ' — ' + shareUrl);
+        if (typeof showToast === 'function') showToast('Invoice details copied to clipboard');
+    } catch (e) {
+        if (typeof showToast === 'function') showToast('Could not share invoice');
+    }
+}
+
+function openReceiptPrint(asPdf) {
+    const r = _lastReceipt;
+    if (!r) return;
+    const d = r.data;
+    const rows = d.items.map(item => `
+        <tr><td class="i">${escHtmlBill(item.label)}<span>${escHtmlBill(item.asset_name)}</span></td>
+        <td class="n">${escHtmlBill(r.qty)}</td><td class="n">$${item.price.toFixed(2)}</td></tr>`).join('');
+    const win = window.open('', '_blank', 'width=760,height=900');
+    if (!win) { if (typeof showToast === 'function') showToast('Please allow pop-ups to download the receipt'); return; }
+    win.document.write(receiptPrintHtml(r, d, rows));
+    win.document.close();
+    win.focus();
+    // Give the window a tick to lay out, then invoke the print/save dialog.
+    setTimeout(() => { win.print(); }, 350);
+}
+
+function receiptPrintHtml(r, d, rows) {
+    const thumb = r.thumb ? `<img src="${r.thumb}" alt="">` : '';
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${r.title} ${r.recNo}</title>
+    <style>
+      *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Inter,Arial,sans-serif;}
+      body{padding:40px;color:#1f2430;background:#fff;}
+      .wrap{max-width:600px;margin:0 auto;}
+      .brand{font-size:22px;font-weight:800;color:#5b2fd4;letter-spacing:-.5px;margin-bottom:2px;}
+      h1{font-size:22px;font-weight:800;margin-top:14px;}
+      .sub{color:#9ca3af;font-size:13px;margin-bottom:20px;}
+      .prod{display:flex;gap:14px;align-items:center;background:#f7f6fb;border-radius:12px;padding:14px;margin-bottom:22px;}
+      .prod img{width:52px;height:52px;border-radius:10px;object-fit:cover;}
+      .prod b{font-size:15px;} .prod span{display:block;color:#6b7280;font-size:12px;margin-top:3px;}
+      .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;margin-bottom:22px;}
+      .k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af;margin-bottom:3px;}
+      .v{font-size:14px;font-weight:600;}
+      table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+      th{text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af;border-bottom:1px solid #eee;padding:0 0 8px;}
+      th.n,td.n{text-align:right;} td{padding:12px 0;border-bottom:1px solid #f2f2f4;font-size:14px;vertical-align:top;}
+      td.i span{display:block;color:#9ca3af;font-size:12px;margin-top:2px;}
+      .tl{display:flex;justify-content:space-between;font-size:14px;color:#6b7280;padding:6px 0;}
+      .paid{display:flex;justify-content:space-between;align-items:center;background:#ede9fe;border-radius:12px;padding:16px 18px;margin-top:10px;}
+      .paid strong{color:#5b2fd4;font-size:24px;} .paid span{font-weight:600;}
+      .foot{text-align:center;color:#9ca3af;font-size:12px;margin-top:26px;}
+    </style></head><body><div class="wrap">
+      <div class="brand">Purl Studios.</div>
+      <h1>${r.title}</h1><div class="sub">Receipt #${r.recNo}</div>
+      <div class="prod">${thumb}<div><b>${escHtmlBill(d.product.name)}</b><span>${escHtmlBill(d.product.type ?? '—')} · Qty ${escHtmlBill(r.qty)} · Order #${d.product.id}</span></div></div>
+      <div class="grid">
+        <div><div class="k">Issued</div><div class="v">${escHtmlBill(r.dateStr)}</div></div>
+        <div><div class="k">Paid On</div><div class="v">${escHtmlBill(r.dateStr)}</div></div>
+        <div><div class="k">Payment Method</div><div class="v">Paid via Stripe</div></div>
+        <div><div class="k">Billed To</div><div class="v">${escHtmlBill(billBilledToName())}</div></div>
+      </div>
+      <table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="tl"><span>Subtotal</span><span>$${d.total.toFixed(2)}</span></div>
+      <div class="tl"><span>Tax (0%)</span><span>$0.00</span></div>
+      <div class="paid"><span>Total Paid</span><strong>$${d.total.toFixed(2)}</strong></div>
+      <div class="foot">Purl Studios · Thank you for your business.</div>
+    </div></body></html>`;
 }
 
 async function proceedInvoiceCheckout(productId, amount) {
@@ -330,8 +437,21 @@ function ensureBillingGrid(key) {
     let grid = container.querySelector('.product-grid');
     if (!grid) {
         container.innerHTML = '';
+        // Recreate the table header so a section that was empty still aligns.
+        const head = document.createElement('div');
+        head.className = 'billing-table-head';
+        head.setAttribute('aria-hidden', 'true');
+        head.innerHTML =
+            '<span class="bill-cell bill-cell-check"></span>' +
+            '<span class="bill-cell bill-cell-product">Product</span>' +
+            '<span class="bill-cell bill-cell-number">Product Number</span>' +
+            '<span class="bill-cell bill-cell-qty">Qty</span>' +
+            '<span class="bill-cell bill-cell-date">Date</span>' +
+            '<span class="bill-cell bill-cell-amount">Total Amount</span>' +
+            '<span class="bill-cell bill-cell-invoice">Invoice</span>';
+        container.appendChild(head);
         grid = document.createElement('div');
-        grid.className = 'product-grid';
+        grid.className = 'product-grid billing-table';
         container.appendChild(grid);
     }
     return grid;
@@ -349,6 +469,8 @@ function refreshBillingCounts() {
         if (cards === 0) {
             const grid = container.querySelector('.product-grid');
             if (grid) grid.remove();
+            const head = container.querySelector('.billing-table-head');
+            if (head) head.remove();
             if (!container.querySelector('.billing-section-empty')) {
                 const empty = document.createElement('div');
                 empty.className = 'billing-section-empty';
@@ -389,7 +511,7 @@ function initBillingChannel() {
                 const wrapper = card.querySelector('.rq-wrapper');
                 if (wrapper) {
                     wrapper.innerHTML =
-                        `<button style="width:100%;" class="rq-btn pq-btn pq-btn--billing" onclick="viewReceipt(${e.id}, '${type}')">VIEW RECEIPT</button>`;
+                        `<button type="button" class="bill-invoice-pill is-paid" onclick="viewReceipt(${e.id}, '${type}')">Invoice Paid</button>`;
                 }
 
                 moveBillingCard(card, 'paid');
@@ -410,6 +532,7 @@ document.addEventListener('DOMContentLoaded', initBillingChannel);
 // ── GLOBAL EXPORTS ────────────────────────────────────────────────────
 Object.assign(window, {
     csrfTokenBill, billApiRequest, escHtmlBill, viewInvoice, viewReceipt, renderInvoice,
+    renderInvoiceModal, renderReceiptModal, shareInvoice, openReceiptPrint,
     proceedInvoiceCheckout, closeInvoice, bindBillingSearch, initBillingChannel,
     toggleBillingSection, refreshBillingCounts, moveBillingCard, ensureBillingGrid,
 });
