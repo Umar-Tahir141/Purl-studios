@@ -876,3 +876,67 @@
     .trk-right { max-height: none; }
 }
 /* TRACKING-CSS-END */
+
+/* ═══════════════════════════════════════════════════════════════
+   BILLING VIEW SWITCHER — grid (cards) ⇄ list (table rows)
+   Both views are rendered server-side; only visibility changes.
+   ═══════════════════════════════════════════════════════════════ */
+.billing-viewswitch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    padding: 3px;
+    background: #f3f0fb;
+    border: 1px solid #e6e1f5;
+    border-radius: 11px;
+}
+.billing-viewbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b7280;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.billing-viewbtn svg { flex-shrink: 0; }
+.billing-viewbtn:hover { color: #5b2fd4; }
+.billing-viewbtn.is-active {
+    background: #fff;
+    color: #5b2fd4;
+    box-shadow: 0 1px 3px rgba(30, 27, 75, .12);
+}
+
+/* Only the selected view is shown. */
+#billing-panel[data-billing-view="grid"] .billing-view-list { display: none; }
+#billing-panel[data-billing-view="list"] .billing-view-grid { display: none; }
+/* No attribute yet (first paint before JS) → default to the grid. */
+#billing-panel:not([data-billing-view]) .billing-view-list { display: none; }
+
+.billing-view { animation: billingViewIn .18s ease both; }
+@keyframes billingViewIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Grid view keeps the original card look — re-asserted here because
+   `#billing-panel .billing-table { display:block }` sits in the same file. */
+#billing-panel .billing-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    padding: 16px 0;
+}
+
+@media (max-width: 640px) {
+    .billing-viewswitch { margin-left: 0; width: 100%; justify-content: center; }
+    .billing-viewbtn span { display: none; }
+    .billing-viewbtn { flex: 1; justify-content: center; padding: 8px 0; }
+}
+/* BILLING-VIEWSWITCH-CSS-END */

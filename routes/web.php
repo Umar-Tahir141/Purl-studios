@@ -440,6 +440,12 @@ Route::middleware(['auth', 'account.active'])
         Route::post('/conversations/{conversation}/messages', [ChatController::class, 'sendMessage'])->name('messages.store');
         Route::post('/conversations/{conversation}/read', [ChatController::class, 'markRead'])->name('read');
         Route::post('/conversations/{conversation}/reopen', [ChatController::class, 'reopen'])->name('reopen');
+        // Customer-side "Mark as closed" / "Delete conversation" (3-dot menu in
+        // the dashboard chat tab). Both controller methods already gate access
+        // with authorizeParticipant(), so a customer can only touch their own.
+        Route::post('/conversations/{conversation}/close', [ChatController::class, 'close'])->name('close');
+        Route::delete('/conversations/{conversation}', [ChatController::class, 'destroy'])->name('destroy');
+
         Route::get('/unread-count', [ChatController::class, 'unreadCount'])->name('unread-count');
         // FIX: removed duplicate /chat prefix
         Route::get('/attachments/{attachment}/stream', [\App\Http\Controllers\ChatController::class, 'streamAttachment'])

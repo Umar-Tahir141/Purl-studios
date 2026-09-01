@@ -421,6 +421,58 @@ function bindBillingSearch() {
 
 
 
+/* ══════════════════════════════════════════════════════════════════════════
+   VIEW SWITCHER — grid (cards) ⇄ list (table rows)
+   ─────────────────────────────────────────────────────────────────────────
+   Both views are rendered server-side from the same products; the switch
+   only changes which one is visible. The choice is remembered per device.
+   ══════════════════════════════════════════════════════════════════════════ */
+const BILLING_VIEW_KEY = 'purl.billing.view';
+
+function billingStoredView() {
+    try {
+        const v = localStorage.getItem(BILLING_VIEW_KEY);
+        return (v === 'list' || v === 'grid') ? v : 'grid';
+    } catch (e) { return 'grid'; }
+}
+
+function setBillingView(view, persist = true) {
+    const mode = view === 'list' ? 'list' : 'grid';
+    const panel = document.getElementById('billing-panel');
+    if (panel) panel.setAttribute('data-billing-view', mode);
+
+    document.querySelectorAll('#billingViewSwitch .billing-viewbtn').forEach(btn => {
+        const on = btn.dataset.view === mode;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    if (persist) {
+        try { localStorage.setItem(BILLING_VIEW_KEY, mode); } catch (e) { /* storage blocked */ }
+    }
+}
+
+function bindBillingViewSwitch() {
+    const wrap = document.getElementById('billingViewSwitch');
+    if (!wrap || wrap.dataset.bound) {
+        // Still re-apply the stored view — a turbo re-render resets the markup
+        // back to the server default.
+        setBillingView(billingStoredView(), false);
+        return;
+    }
+    wrap.dataset.bound = '1';
+    wrap.querySelectorAll('.billing-viewbtn').forEach(btn => {
+        btn.addEventListener('click', () => setBillingView(btn.dataset.view));
+    });
+    setBillingView(billingStoredView(), false);
+}
+
+document.addEventListener('DOMContentLoaded', bindBillingViewSwitch);
+document.addEventListener('turbo:frame-load', (e) => {
+    if (e.target.id !== 'billing-panel') return;
+    bindBillingViewSwitch();
+});
+
 // ── SECTION COLLAPSE / EXPAND ────────────────────────────────────────────
 function toggleBillingSection(key) {
     const body = document.getElementById(`billing-grid-${key}`);
@@ -431,28 +483,53 @@ function toggleBillingSection(key) {
     btn.classList.toggle('is-open', !collapsed);
 }
 
-function ensureBillingGrid(key) {
+/**
+ * Return (creating if needed) the card container for one section + one view.
+ * @param {string} key  'unpaid' | 'paid'
+ * @param {string} view 'grid' | 'list'
+ * @returns {HTMLElement|null}
+ */
+function ensureBillingGrid(key, view = 'list') {
     const container = document.getElementById(`billing-grid-${key}`);
     if (!container) return null;
-    let grid = container.querySelector('.product-grid');
+    const mode = view === 'grid' ? 'grid' : 'list';
+
+    let viewEl = container.querySelector(`.billing-view[data-view="${mode}"]`);
+    if (!viewEl) {
+        viewEl = document.createElement('div');
+        viewEl.className = `billing-view billing-view-${mode}`;
+        viewEl.dataset.view = mode;
+
+        if (mode === 'list') {
+            // Recreate the table header so a section that was empty still aligns.
+            const head = document.createElement('div');
+            head.className = 'billing-table-head';
+            head.setAttribute('aria-hidden', 'true');
+            head.innerHTML =
+                '<span class="bill-cell bill-cell-check"></span>' +
+                '<span class="bill-cell bill-cell-product">Product</span>' +
+                '<span class="bill-cell bill-cell-number">Product Number</span>' +
+                '<span class="bill-cell bill-cell-qty">Qty</span>' +
+                '<span class="bill-cell bill-cell-date">Date</span>' +
+                '<span class="bill-cell bill-cell-amount">Total Amount</span>' +
+                '<span class="bill-cell bill-cell-invoice">Invoice</span>';
+            viewEl.appendChild(head);
+        }
+
+        const grid = document.createElement('div');
+        grid.className = mode === 'grid' ? 'product-grid billing-cards' : 'product-grid billing-table';
+        viewEl.appendChild(grid);
+
+        // Grid view first so the DOM order matches the Blade template.
+        if (mode === 'grid') container.prepend(viewEl);
+        else container.appendChild(viewEl);
+    }
+
+    let grid = viewEl.querySelector('.product-grid');
     if (!grid) {
-        container.innerHTML = '';
-        // Recreate the table header so a section that was empty still aligns.
-        const head = document.createElement('div');
-        head.className = 'billing-table-head';
-        head.setAttribute('aria-hidden', 'true');
-        head.innerHTML =
-            '<span class="bill-cell bill-cell-check"></span>' +
-            '<span class="bill-cell bill-cell-product">Product</span>' +
-            '<span class="bill-cell bill-cell-number">Product Number</span>' +
-            '<span class="bill-cell bill-cell-qty">Qty</span>' +
-            '<span class="bill-cell bill-cell-date">Date</span>' +
-            '<span class="bill-cell bill-cell-amount">Total Amount</span>' +
-            '<span class="bill-cell bill-cell-invoice">Invoice</span>';
-        container.appendChild(head);
         grid = document.createElement('div');
-        grid.className = 'product-grid billing-table';
-        container.appendChild(grid);
+        grid.className = mode === 'grid' ? 'product-grid billing-cards' : 'product-grid billing-table';
+        viewEl.appendChild(grid);
     }
     return grid;
 }
@@ -463,14 +540,15 @@ function refreshBillingCounts() {
         const countEl = document.getElementById(`billing-count-${key}`);
         if (!container || !countEl) return;
 
-        const cards = container.querySelectorAll('.product-card').length;
+        // Count ONE view only — every product is rendered in both the grid and
+        // the list, so counting all `.product-card` would double it.
+        const listView = container.querySelector('.billing-view[data-view="list"]');
+        const gridView = container.querySelector('.billing-view[data-view="grid"]');
+        const cards = (listView || gridView || container).querySelectorAll('.product-card').length;
         countEl.textContent = `${cards} ${cards === 1 ? 'invoice' : 'invoices'}`;
 
         if (cards === 0) {
-            const grid = container.querySelector('.product-grid');
-            if (grid) grid.remove();
-            const head = container.querySelector('.billing-table-head');
-            if (head) head.remove();
+            container.querySelectorAll('.billing-view').forEach(v => v.remove());
             if (!container.querySelector('.billing-section-empty')) {
                 const empty = document.createElement('div');
                 empty.className = 'billing-section-empty';
@@ -486,8 +564,14 @@ function refreshBillingCounts() {
     });
 }
 
+/**
+ * Move a card into a destination section, keeping it in its own view.
+ * @param {HTMLElement} card
+ * @param {string} destKey 'unpaid' | 'paid'
+ */
 function moveBillingCard(card, destKey) {
-    const grid = ensureBillingGrid(destKey);
+    const view = card.dataset.view === 'grid' ? 'grid' : 'list';
+    const grid = ensureBillingGrid(destKey, view);
     if (grid) grid.prepend(card);
     refreshBillingCounts();
 }
@@ -501,29 +585,37 @@ function initBillingChannel() {
 
     window.Echo.private(`product.${window.currentUserId}`)
         .listen('.procurement.status.updated', (e) => {
-            const card = document.querySelector(`#billing-panel .product-card[data-product-id="${e.id}"]`);
-            if (!card) return;
+            // A product exists twice in the DOM — once as a grid card, once as
+            // a list row — so every copy has to be updated.
+            const cards = document.querySelectorAll(`#billing-panel .product-card[data-product-id="${e.id}"]`);
+            if (!cards.length) return;
 
-            if (e.procurement_status === 'production') {
-                const type = card.dataset.invoiceType || 'production';
-                card.dataset.paid = '1';
+            cards.forEach(card => {
+                const isGrid = card.dataset.view === 'grid';
 
-                const wrapper = card.querySelector('.rq-wrapper');
-                if (wrapper) {
-                    wrapper.innerHTML =
-                        `<button type="button" class="bill-invoice-pill is-paid" onclick="viewReceipt(${e.id}, '${type}')">Invoice Paid</button>`;
+                if (e.procurement_status === 'production') {
+                    const type = card.dataset.invoiceType || 'production';
+                    card.dataset.paid = '1';
+
+                    const wrapper = card.querySelector('.rq-wrapper');
+                    if (wrapper) {
+                        wrapper.innerHTML = isGrid
+                            ? `<button style="width:100%;" class="rq-btn pq-btn pq-btn--billing" onclick="viewReceipt(${e.id}, '${type}')">VIEW RECEIPT</button>`
+                            : `<button type="button" class="bill-invoice-pill is-paid" onclick="viewReceipt(${e.id}, '${type}')">Invoice Paid</button>`;
+                    }
+
+                    moveBillingCard(card, 'paid');
+                    return;
                 }
 
-                moveBillingCard(card, 'paid');
-                return;
-            }
+                if (e.procurement_status === 'billing') {
+                    moveBillingCard(card, 'unpaid');
+                    return;
+                }
 
-            if (e.procurement_status === 'billing') {
-                moveBillingCard(card, 'unpaid');
-                return;
-            }
+                card.remove();
+            });
 
-            card.remove();
             refreshBillingCounts();
         });
 }
@@ -535,4 +627,5 @@ Object.assign(window, {
     renderInvoiceModal, renderReceiptModal, shareInvoice, openReceiptPrint,
     proceedInvoiceCheckout, closeInvoice, bindBillingSearch, initBillingChannel,
     toggleBillingSection, refreshBillingCounts, moveBillingCard, ensureBillingGrid,
+    setBillingView, bindBillingViewSwitch, billingStoredView,
 });

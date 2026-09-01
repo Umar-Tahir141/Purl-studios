@@ -119,7 +119,9 @@
             updateChatTabBadge(badgeCount);
         } else {
             renderCustomerList(data.conversations);
-            const badgeCount = data.conversations.filter(c => c.unread_count > 0).length;
+            // Muted conversations still show their own unread pill in the list
+            // but they don't bump the tab badge.
+            const badgeCount = data.conversations.filter(c => c.unread_count > 0 && !isMuted(c.id)).length;
             updateChatTabBadge(badgeCount);
 
             if (data.conversations.length === 0) {
@@ -130,7 +132,9 @@
                     openConversation(started.conversation.id);
                 }
             } else if (!currentConversationId) {
-                openConversation(data.conversations[0].id);
+                // Prefer a conversation the user hasn't archived away.
+                const first = data.conversations.find(c => !isArchived(c.id)) || data.conversations[0];
+                openConversation(first.id);
             }
         }
     }
@@ -156,8 +160,9 @@
             return;
         }
 
-        const general = conversations.filter(c => !c.product);
-        const productChats = conversations.filter(c => c.product);
+        const general = conversations.filter(c => !c.product && !isArchived(c.id));
+        const productChats = conversations.filter(c => c.product && !isArchived(c.id));
+        const archived = conversations.filter(c => isArchived(c.id));
 
         let html = '';
         if (general.length) {
@@ -168,7 +173,15 @@
             html += `<div class="chat-queue-label">Products</div>`;
             html += productChats.map(customerListItemHtml).join('');
         }
+        if (archived.length) {
+            html += `<div class="chat-queue-label">Archived</div>`;
+            html += archived.map(customerListItemHtml).join('');
+        }
         list.innerHTML = html;
+
+        // Re-apply the active filter after a refresh so search doesn't reset.
+        const filterInput = document.getElementById('chatListFilter');
+        if (filterInput && filterInput.value.trim()) filterConversationList(filterInput.value);
     }
 
    function customerListItemHtml(c) {
@@ -179,16 +192,22 @@
     const preview = c.product
         ? `#${c.product.id} · ${c.last_message_preview || 'Say hello 👋'}`
         : (c.last_message_preview || 'Say hello 👋');
-    
+
     // FIX: Add data-admin-controlled for CSS targeting
     const adminAttr = c.admin_controlled ? 'data-admin-controlled="true"' : '';
-    
+
+    // Per-device preference indicator (see the conversation-menu block below).
+    const mutedIcon = isMuted(c.id)
+        ? `<span class="chat-item-flag" title="Muted"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>`
+        : '';
+
     return `
     <div class="chat-item ${active}" data-conversation-id="${c.id}" ${adminAttr} onclick="ChatApp.openConversation(${c.id})">
         ${avatarHtml(c)}
         <div class="chat-info">
             <div class="chat-name-row">
                 <span class="chat-name">${escHtmlChat(title)}</span>
+                ${mutedIcon}
                 ${closedTag}
             </div>
             <div class="chat-preview">${escHtmlChat(preview)}</div>
@@ -320,6 +339,10 @@
     function renderChatHeader(c) {
         toggleEmptyState(false);
 
+        // Keep the cache authoritative for the open conversation so the kebab
+        // menu and the order-details drawer always read fresh values.
+        if (c && c.id) conversationsCache[c.id] = Object.assign({}, conversationsCache[c.id] || {}, c);
+
         const nameEl = document.getElementById('chatWinName');
         const subtitleEl = document.getElementById('chatWinSubtitle');
         const avatarEl = document.getElementById('chatWinAvatar');
@@ -407,6 +430,10 @@ const canType = isFaculty
 }
 
         if (!canType) cancelReply();
+
+        // Kebab menu reflects this conversation (labels, availability, flags).
+        toggleKebabMenu(false);
+        syncKebabMenu();
     }
 
     function renderMessages(messages, replace = false) {
@@ -415,6 +442,8 @@ const canType = isFaculty
         if (replace) container.innerHTML = '';
         messages.forEach(m => appendMessage(m, false));
         bindVoicePlayers(container);
+        bindImageReveal(container);
+        container.dataset.pinned = '1';
         container.scrollTop = container.scrollHeight;
     }
 
@@ -554,9 +583,48 @@ const canType = isFaculty
         if (!container) return;
         const el = buildMessageEl(m);
         if (!el) return;
+        // `.msg-enter` drives the slide+fade keyframe; it is stripped once the
+        // animation ends so re-renders and scrolling stay cheap. Only live
+        // arrivals animate — a bulk history render is painted at rest.
+        if (scroll) {
+            el.classList.add('msg-enter');
+            el.addEventListener('animationend', () => el.classList.remove('msg-enter'), { once: true });
+        }
         container.appendChild(el);
         bindVoicePlayers(container);
-        if (scroll) container.scrollTop = container.scrollHeight;
+        bindImageReveal(el);
+        if (scroll) smoothScrollToBottom(container);
+    }
+
+    // Images fade+scale in once decoded so the bubble never "pops" mid-scroll.
+    function bindImageReveal(scope) {
+        if (!scope) return;
+        scope.querySelectorAll('.msg-attachment-image img').forEach(img => {
+            if (img.dataset.revealBound) return;
+            img.dataset.revealBound = '1';
+            const reveal = () => {
+                img.classList.add('is-loaded');
+                const container = document.getElementById('chatMessages');
+                // A late-decoding image changes the scroll height — keep the
+                // newest message in view if we were already pinned to the end.
+                if (container && container.dataset.pinned === '1') container.scrollTop = container.scrollHeight;
+            };
+            if (img.complete && img.naturalWidth) reveal();
+            else {
+                img.addEventListener('load', reveal, { once: true });
+                img.addEventListener('error', () => img.classList.add('is-loaded'), { once: true });
+            }
+        });
+    }
+
+    function smoothScrollToBottom(container) {
+        if (!container) return;
+        container.dataset.pinned = '1';
+        try {
+            container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        } catch (e) {
+            container.scrollTop = container.scrollHeight;
+        }
     }
 
     function prependMessages(messages) {
@@ -573,6 +641,7 @@ const canType = isFaculty
         });
         container.insertBefore(frag, container.firstChild);
         bindVoicePlayers(container);
+        bindImageReveal(container);
 
         container.scrollTop = container.scrollHeight - prevScrollHeight + prevScrollTop;
     }
@@ -617,6 +686,10 @@ const canType = isFaculty
         container.dataset.scrollBound = '1';
         container.addEventListener('scroll', () => {
             if (container.scrollTop < 60) loadOlderMessages();
+            // Track whether the user is sitting at the bottom; late-loading
+            // images only auto-scroll when they are.
+            const atBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 40;
+            container.dataset.pinned = atBottom ? '1' : '0';
         });
     }
 
@@ -739,11 +812,11 @@ const canType = isFaculty
         cancelReply();
 
         const sendBtn = document.getElementById('chatSendBtn');
-        if (sendBtn) sendBtn.disabled = true;
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.classList.add('is-sending'); }
 
         const data = await chatApi(`/chat/conversations/${currentConversationId}/messages`, 'POST', fd, true);
 
-        if (sendBtn) sendBtn.disabled = false;
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.remove('is-sending'); }
 
         if (data.success) {
             appendMessage(data.message);
@@ -995,6 +1068,217 @@ const canType = isFaculty
         deleteFromList(id);
     }
 
+    /* ══════════════════════════════════════════════════════════════════════
+       CONVERSATION MENU (3-dot kebab)
+       ─────────────────────────────────────────────────────────────────────
+       "View order details", "Mark as closed" and "Delete conversation" use
+       the existing endpoints. "Mute notifications" and "Archive
+       conversation" are per-device preferences — the schema has no columns
+       for them — so they persist in localStorage and only affect this
+       browser's UI (muted = no toast/badge bump, archived = collapsed to the
+       bottom of the list under an "Archived" group).
+       ══════════════════════════════════════════════════════════════════════ */
+    const CHAT_PREF_KEY = 'purl.chat.prefs.v1';
+
+    function chatPrefs() {
+        try {
+            return JSON.parse(localStorage.getItem(CHAT_PREF_KEY) || '{}') || {};
+        } catch (e) { return {}; }
+    }
+
+    function saveChatPrefs(prefs) {
+        try { localStorage.setItem(CHAT_PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* storage full/blocked */ }
+    }
+
+    function convPref(id, key) {
+        const p = chatPrefs();
+        return !!(p[String(id)] && p[String(id)][key]);
+    }
+
+    function setConvPref(id, key, value) {
+        const p = chatPrefs();
+        const k = String(id);
+        p[k] = p[k] || {};
+        p[k][key] = !!value;
+        if (!p[k].muted && !p[k].archived) delete p[k];
+        saveChatPrefs(p);
+    }
+
+    function isMuted(id)    { return convPref(id, 'muted'); }
+    function isArchived(id) { return convPref(id, 'archived'); }
+
+    function toggleKebabMenu(force) {
+        const menu = document.getElementById('chatKebabMenu');
+        const btn  = document.getElementById('chatKebabBtn');
+        if (!menu) return;
+        const show = typeof force === 'boolean' ? force : menu.style.display !== 'block';
+        menu.style.display = show ? 'block' : 'none';
+        menu.classList.toggle('is-open', show);
+        if (btn) btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+        if (show) syncKebabMenu();
+    }
+
+    // Keep the menu labels/availability in step with the current conversation.
+    function syncKebabMenu() {
+        const c = conversationsCache[currentConversationId] || null;
+        const muted    = currentConversationId ? isMuted(currentConversationId) : false;
+        const archived = currentConversationId ? isArchived(currentConversationId) : false;
+
+        const muteLabel = document.getElementById('chatMenuMuteLabel');
+        if (muteLabel) muteLabel.textContent = muted ? 'Unmute notifications' : 'Mute notifications';
+        const archLabel = document.getElementById('chatMenuArchiveLabel');
+        if (archLabel) archLabel.textContent = archived ? 'Unarchive conversation' : 'Archive conversation';
+
+        const muteItem = document.getElementById('chatMenuMute');
+        if (muteItem) muteItem.classList.toggle('is-on', muted);
+        const archItem = document.getElementById('chatMenuArchive');
+        if (archItem) archItem.classList.toggle('is-on', archived);
+
+        // Closing only makes sense while the conversation is still open.
+        const closeItem = document.getElementById('chatMenuClose');
+        if (closeItem) closeItem.style.display = (c && c.status === 'closed') ? 'none' : 'flex';
+
+        const orderItem = document.getElementById('chatMenuOrder');
+        if (orderItem) orderItem.style.display = (c && c.product) ? 'flex' : 'none';
+
+        // Reflect state next to the header title too.
+        const mFlag = document.getElementById('chatMutedFlag');
+        if (mFlag) mFlag.style.display = muted ? 'inline-flex' : 'none';
+        const aFlag = document.getElementById('chatArchivedFlag');
+        if (aFlag) aFlag.style.display = archived ? 'inline-flex' : 'none';
+    }
+
+    function toggleMute() {
+        if (!currentConversationId) return;
+        const next = !isMuted(currentConversationId);
+        setConvPref(currentConversationId, 'muted', next);
+        syncKebabMenu();
+        toggleKebabMenu(false);
+        chatToast(next ? 'Notifications muted for this conversation' : 'Notifications unmuted');
+    }
+
+    function toggleArchive() {
+        if (!currentConversationId) return;
+        const next = !isArchived(currentConversationId);
+        setConvPref(currentConversationId, 'archived', next);
+        syncKebabMenu();
+        toggleKebabMenu(false);
+        chatToast(next ? 'Conversation archived' : 'Conversation restored');
+        loadConversationList();
+    }
+
+    function markAsClosed() {
+        toggleKebabMenu(false);
+        closeConversation();
+    }
+
+    function deleteCurrentConversation() {
+        toggleKebabMenu(false);
+        if (!currentConversationId) return;
+        deleteFromList(currentConversationId);
+    }
+
+    // Lightweight toast — reuses the dashboard's showToast when it is loaded
+    // (products-panel.js), otherwise renders its own.
+    function chatToast(msg) {
+        if (typeof window.showToast === 'function') { window.showToast(msg); return; }
+        let el = document.getElementById('chatToast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'chatToast';
+            el.className = 'chat-toast';
+            document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('is-visible'), 2600);
+    }
+
+    // ── ORDER DETAILS ───────────────────────────────────────────────────────
+    function viewOrderDetails() {
+        toggleKebabMenu(false);
+        const c = conversationsCache[currentConversationId];
+        const overlay = document.getElementById('chatOrderDetails');
+        const body = document.getElementById('chatOdBody');
+        const title = document.getElementById('chatOdTitle');
+        if (!overlay || !body) return;
+
+        if (!c || !c.product) {
+            if (title) title.textContent = 'General support';
+            body.innerHTML = '<div class="chat-od-empty">This conversation isn’t linked to a specific order.</div>';
+        } else {
+            const p = c.product;
+            if (title) title.textContent = p.name || 'Order';
+            const thumb = p.image_url
+                ? `<img src="${p.image_url}" alt="${escHtmlChat(p.name)}">`
+                : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+
+            const rows = [
+                ['Order number', '#' + escHtmlChat(p.id)],
+                ['Current status', escHtmlChat(p.status_label || '—')],
+                ['Conversation', c.status === 'closed' ? 'Closed' : 'Open'],
+            ];
+            if (c.customer_email) rows.push(['Customer', escHtmlChat(c.customer_email)]);
+
+            body.innerHTML = `
+                <div class="chat-od-product">
+                    <div class="chat-od-thumb">${thumb}</div>
+                    <div class="chat-od-pinfo">
+                        <div class="chat-od-pname">${escHtmlChat(p.name)}</div>
+                        <div class="chat-od-pmeta">Order #${escHtmlChat(p.id)}</div>
+                    </div>
+                </div>
+                <div class="chat-od-rows">
+                    ${rows.map(r => `<div class="chat-od-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join('')}
+                </div>
+                <button type="button" class="chat-od-track" onclick="ChatApp.trackFromChat(${p.id})">
+                    Track this order
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>`;
+        }
+
+        overlay.style.display = 'flex';
+        requestAnimationFrame(() => overlay.classList.add('is-open'));
+    }
+
+    function closeOrderDetails() {
+        const overlay = document.getElementById('chatOrderDetails');
+        if (!overlay) return;
+        overlay.classList.remove('is-open');
+        setTimeout(() => { overlay.style.display = 'none'; }, 180);
+    }
+
+    // Hands off to the shared tracking modal (public/js/tracking.js) when the
+    // dashboard has it loaded; otherwise just closes the drawer.
+    function trackFromChat(productId) {
+        closeOrderDetails();
+        if (typeof window.viewTracking === 'function') {
+            window.viewTracking(productId, 'production');
+        } else {
+            chatToast('Open the Production tab to track this order.');
+        }
+    }
+
+    // ── LIST FILTER (client-side, customer + faculty) ────────────────────────
+    function filterConversationList(q) {
+        const needle = String(q || '').trim().toLowerCase();
+        document.querySelectorAll('.chat-list .chat-item, .chat-queue .chat-item').forEach(item => {
+            const name = (item.querySelector('.chat-name')?.textContent || '').toLowerCase();
+            const prev = (item.querySelector('.chat-preview')?.textContent || '').toLowerCase();
+            item.style.display = (!needle || name.includes(needle) || prev.includes(needle)) ? '' : 'none';
+        });
+        // Hide group labels whose whole group got filtered out.
+        document.querySelectorAll('.chat-list .chat-queue-label').forEach(label => {
+            let n = label.nextElementSibling, any = false;
+            while (n && !n.classList.contains('chat-queue-label')) {
+                if (n.classList.contains('chat-item') && n.style.display !== 'none') { any = true; break; }
+                n = n.nextElementSibling;
+            }
+            label.style.display = (!needle || any) ? '' : 'none';
+        });
+    }
+
     // ── REALTIME ────────────────────────────────────────────────────────────
     function subscribeConversation(id) {
         if (!window.Echo) return;
@@ -1086,8 +1370,9 @@ const canType = isFaculty
     function showPeerTyping(name) {
         const el = document.getElementById('chatTypingIndicator');
         if (!el) return;
-        el.textContent = `${name} is typing…`;
-        el.style.display = 'block';
+        el.innerHTML = `<span class="chat-typing-name">${escHtmlChat(name)} is typing</span>` +
+            `<span class="chat-typing-dots"><i></i><i></i><i></i></span>`;
+        el.style.display = 'flex';
         clearTimeout(peerTypingTimeout);
         peerTypingTimeout = setTimeout(hidePeerTyping, 3000);
     }
@@ -1300,6 +1585,30 @@ const canType = isFaculty
             replyCloseBtn.addEventListener('click', cancelReply);
         }
 
+        // ── Conversation kebab menu ──
+        const kebabBtn = document.getElementById('chatKebabBtn');
+        if (kebabBtn && !kebabBtn.dataset.bound) {
+            kebabBtn.dataset.bound = '1';
+            kebabBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleKebabMenu(); });
+        }
+
+        const odClose = document.getElementById('chatOdClose');
+        if (odClose && !odClose.dataset.bound) {
+            odClose.dataset.bound = '1';
+            odClose.addEventListener('click', closeOrderDetails);
+        }
+        const odOverlay = document.getElementById('chatOrderDetails');
+        if (odOverlay && !odOverlay.dataset.bound) {
+            odOverlay.dataset.bound = '1';
+            odOverlay.addEventListener('click', (e) => { if (e.target === odOverlay) closeOrderDetails(); });
+        }
+
+        const listFilter = document.getElementById('chatListFilter');
+        if (listFilter && !listFilter.dataset.bound) {
+            listFilter.dataset.bound = '1';
+            listFilter.addEventListener('input', () => filterConversationList(listFilter.value));
+        }
+
         setupDropZone();
         bindMessagesScroll();
 
@@ -1311,6 +1620,18 @@ const canType = isFaculty
                 if (panel && panel.style.display === 'block' && !panel.contains(e.target) && e.target !== btn) {
                     panel.style.display = 'none';
                 }
+                // Dismiss the kebab menu on any outside click.
+                const menu = document.getElementById('chatKebabMenu');
+                const kebab = document.getElementById('chatKebabBtn');
+                if (menu && menu.style.display === 'block' && !menu.contains(e.target) && !(kebab && kebab.contains(e.target))) {
+                    toggleKebabMenu(false);
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                toggleKebabMenu(false);
+                const od = document.getElementById('chatOrderDetails');
+                if (od && od.style.display === 'flex') closeOrderDetails();
             });
         }
 
@@ -1361,5 +1682,9 @@ const canType = isFaculty
         openConversation, assignToMe, removePendingFile, insertEmoji, startProductChat, facultyStartProductChat,
         refreshList, reopenConversation, deleteFromList, leaveChatTab,
         setReplyTarget, cancelReply, scrollToMessage,
+        // conversation menu
+        toggleKebabMenu, viewOrderDetails, closeOrderDetails, trackFromChat,
+        toggleMute, toggleArchive, markAsClosed, deleteCurrentConversation,
+        filterConversationList,
     };
 })();

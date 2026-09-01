@@ -17,6 +17,7 @@
 @endphp
 
 <div class="product-card billing-row"
+     data-view="list"
      data-product-id="{{ $product->id }}"
      data-name="{{ $product->name }}"
      data-invoice-type="{{ $invoiceType }}"
