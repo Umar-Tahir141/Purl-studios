@@ -2,7 +2,12 @@
 <div class="chat-layout">
     <aside class="chat-side">
         <div class="chat-side-head">
-            <div class="chat-side-title">Messages</div>
+            <div class="chat-side-titlerow">
+                <div class="chat-side-title">Inbox</div>
+                {{-- Total conversations with unread messages (muted ones excluded).
+                     Populated by renderCustomerList()/renderFacultyLists(). --}}
+                <span class="chat-side-count" id="chatInboxCount" style="display:none;">0</span>
+            </div>
             <div class="chat-side-search">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="chatListFilter" placeholder="Search conversations…" autocomplete="off">

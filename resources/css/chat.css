@@ -659,6 +659,116 @@
     flex-shrink: 0;
 }
 
+/* ════════════════════════════════════════════════════════════════════════
+   SIDEBAR LIST — product-first rows (product image replaces the agent
+   avatar for product conversations), id chip, padlock, inbox counter
+   ════════════════════════════════════════════════════════════════════════ */
+
+.chat-side-titlerow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 11px;
+}
+.chat-side-titlerow .chat-side-title {
+    font-size: 17px;
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 0;
+}
+.chat-side-count {
+    flex-shrink: 0;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 7px rgba(124, 58, 237, .32);
+}
+
+/* Rows sit as inset cards — no divider rules, rounded active state. */
+.chat-side .chat-list { padding: 6px 10px 10px; }
+.chat-side .chat-queue-label { margin: 12px 0 6px; padding-left: 6px; }
+.chat-side .chat-item {
+    border-bottom: none;
+    border-radius: 12px;
+    padding: 10px 10px;
+    gap: 11px;
+    position: relative;
+}
+.chat-side .chat-item:hover { background: rgba(124, 58, 237, .055); }
+.chat-side .chat-item.active {
+    background: #f1ecfe;
+    border-left: none;
+    padding-left: 10px;
+}
+.chat-side .chat-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--purple-main, #7c3aed);
+}
+
+/* Preview line: #id chip + last message, clipped as one line. */
+.chat-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    margin-top: 3px;
+}
+.chat-preview-row .chat-preview { margin-top: 0; flex: 1; min-width: 0; }
+.chat-item-chip {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #f1f0f6;
+    color: #4b5563;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .1px;
+    line-height: 1.5;
+}
+.chat-item-chip.is-muted { color: var(--text-light, #9ca3af); }
+.chat-item.active .chat-item-chip { background: #fff; color: var(--purple-main, #7c3aed); }
+
+.chat-lock {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-light, #9ca3af);
+}
+
+/* ── PRODUCT AVATAR ──────────────────────────────────────────────────────
+   A product conversation shows the PRODUCT in the avatar slot. These rules
+   must out-specify the admin-controlled yellow override above, which uses
+   !important, so the photo isn't tinted when an admin takes the chat over. */
+.chat-item .chat-avatar.chat-avatar-product,
+.chat-item[data-admin-controlled="true"] .chat-avatar.chat-avatar-product {
+    background: #f3f0fb !important;
+    color: var(--purple-main, #7c3aed) !important;
+    overflow: hidden;
+    border: 1px solid rgba(124, 58, 237, .14);
+    box-shadow: 0 1px 3px rgba(30, 27, 75, .08);
+}
+.chat-avatar.chat-avatar-product img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
+.chat-avatar.chat-avatar-noimg { align-items: center; justify-content: center; }
+
 /* ── HEADER: legacy buttons are retired into the kebab menu ──────────── */
 .chat-legacy-btn { display: none !important; }
 

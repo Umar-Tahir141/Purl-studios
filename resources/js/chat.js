@@ -69,7 +69,14 @@
     }
 
     // ── FIX: Yellow avatar for admin, normal for others ─────────────────
-    function avatarHtml(c) {
+    // preferProduct=true → a product conversation always shows the PRODUCT
+    // image (or a product glyph) in the avatar slot, even when an admin has
+    // taken the conversation over. The customer sidebar passes true: in the
+    // Products group the useful identifier is the product, not who's replying.
+    function avatarHtml(c, preferProduct) {
+        if (c.product && preferProduct) {
+            return productAvatarHtml(c.product);
+        }
         // Admin-controlled conversation → yellow "A" avatar
         if (c.admin_controlled) {
             return `<div class="chat-avatar admin-avatar">A</div>`;
@@ -78,6 +85,18 @@
             return `<div class="chat-avatar chat-avatar-img"><img src="${c.product.image_url}" alt="${escHtmlChat(c.product.name)}"></div>`;
         }
         return `<div class="chat-avatar">${escHtmlChat(c.display_initials)}</div>`;
+    }
+
+    // Product avatar with a graceful fallback: uploaded images render as a
+    // photo thumbnail; tech packs / PDFs (image_url === null) get a glyph so
+    // the row still reads as a product rather than a person.
+    function productAvatarHtml(product) {
+        if (product.image_url) {
+            return `<div class="chat-avatar chat-avatar-img chat-avatar-product"><img src="${product.image_url}" alt="${escHtmlChat(product.name)}" loading="lazy"></div>`;
+        }
+        return `<div class="chat-avatar chat-avatar-product chat-avatar-noimg" title="${escHtmlChat(product.name)}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>`;
     }
 
     function formatDuration(seconds) {
@@ -90,6 +109,12 @@
     function updateChatTabBadge(count) {
         const badgeId = isFaculty ? 'facultyChatBadge' : 'userChatBadge';
         const badge = document.getElementById(badgeId);
+        // The sidebar "Inbox" heading mirrors the same number.
+        const inbox = document.getElementById('chatInboxCount');
+        if (inbox) {
+            inbox.textContent = count > 99 ? '99+' : String(count);
+            inbox.style.display = count > 0 ? 'inline-flex' : 'none';
+        }
         if (!badge) return;
         if (count > 0) {
             badge.textContent = count > 99 ? '99+' : String(count);
@@ -187,14 +212,23 @@
    function customerListItemHtml(c) {
     const active = c.id === currentConversationId ? 'active' : '';
     const unread = (c.unread_count > 0 && c.id !== currentConversationId) ? `<span class="chat-unread-badge">${c.unread_count}</span>` : '';
-    const closedTag = c.status === 'closed' ? '<span class="chat-closed-tag">Closed</span>' : '';
+    // Closed conversations are marked with a small padlock on the meta column
+    // (see the reference design) instead of a red "Closed" word tag.
+    const closedTag = c.status === 'closed'
+        ? `<span class="chat-lock" title="Conversation closed"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>`
+        : '';
     const title = c.product ? c.product.name : c.display_name;
-    const preview = c.product
-        ? `#${c.product.id} · ${c.last_message_preview || 'Say hello 👋'}`
-        : (c.last_message_preview || 'Say hello 👋');
+    // The product number is its own chip so it stays readable next to the
+    // message preview; support chats get a neutral dash chip in the same slot
+    // so every row lines up on the same baseline.
+    const idChip = c.product
+        ? `<span class="chat-item-chip">#${c.product.id}</span>`
+        : `<span class="chat-item-chip is-muted">—</span>`;
+    const preview = c.last_message_preview || 'Say hello 👋';
 
     // FIX: Add data-admin-controlled for CSS targeting
     const adminAttr = c.admin_controlled ? 'data-admin-controlled="true"' : '';
+    const productAttr = c.product ? 'data-product="true"' : '';
 
     // Per-device preference indicator (see the conversation-menu block below).
     const mutedIcon = isMuted(c.id)
@@ -202,19 +236,22 @@
         : '';
 
     return `
-    <div class="chat-item ${active}" data-conversation-id="${c.id}" ${adminAttr} onclick="ChatApp.openConversation(${c.id})">
-        ${avatarHtml(c)}
+    <div class="chat-item ${active}" data-conversation-id="${c.id}" ${adminAttr} ${productAttr} onclick="ChatApp.openConversation(${c.id})">
+        ${avatarHtml(c, true)}
         <div class="chat-info">
             <div class="chat-name-row">
                 <span class="chat-name">${escHtmlChat(title)}</span>
                 ${mutedIcon}
-                ${closedTag}
             </div>
-            <div class="chat-preview">${escHtmlChat(preview)}</div>
+            <div class="chat-preview-row">
+                ${idChip}
+                <span class="chat-preview">${escHtmlChat(preview)}</span>
+            </div>
         </div>
         <div class="chat-item-meta">
             <div class="chat-time">${escHtmlChat(c.last_message_at || '')}</div>
             ${unread}
+            ${closedTag}
         </div>
         <button type="button" class="chat-item-delete" style="display:none !important;" title="Delete conversation" onclick="event.stopPropagation(); ChatApp.deleteFromList(${c.id})">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
