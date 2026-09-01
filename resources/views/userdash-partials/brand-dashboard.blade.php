@@ -456,7 +456,7 @@
 
 /* ── MINI (disabled/locked) CARDS ── */
 .cat-mini-grid {
-    display: grid;
+    display: none !important;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
 }
