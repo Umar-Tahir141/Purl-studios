@@ -437,7 +437,66 @@
        SCREEN MANAGEMENT
        ═══════════════════════════════════════════════════════ */
 
+    /* ═══════════════════════════════════════════════════════
+       TURBO-AWARE REHYDRATION
+
+       The sidebar tabs navigate with Turbo frames. When you leave the
+       Products tab and come back, Turbo re-fetches and swaps the
+       #products-panel frame's contents for brand-new DOM nodes. Nothing
+       told this module that happened, so every reference cached in
+       `els` still pointed at the old, now-detached nodes:
+
+         - showBuilderScreen() toggled .style.display on a detached
+           <div>, which changes nothing on screen. What you actually saw
+           was whatever the fresh Blade markup declared by default —
+           intake screen visible, builder screen display:none — i.e. the
+           empty Pre Developed Fits form.
+         - els.builderBackBtn's click listener lived on the old detached
+           button, not the new one under the cursor, so Back did nothing.
+
+       A full page refresh "fixed" it only because that is the one thing
+       that re-runs DOMContentLoaded.
+
+       Note this re-caches and re-binds; it deliberately does NOT re-run
+       init(). `els` is mutated in place rather than reassigned, so the
+       closures in window.TechPeck (and the `_internal.els` reference the
+       persistence layer holds) stay valid and immediately see the fresh
+       nodes.
+       ═══════════════════════════════════════════════════════ */
+
+    /**
+     * True only when the nodes we hold are genuinely gone/replaced.
+     * getElementById returns attached nodes only, so an identity
+     * mismatch against what we cached means the node was swapped out.
+     * A node Turbo morphed in place compares equal and is left alone —
+     * which is the whole point: we never re-bind a still-live element.
+     */
+    function domIsStale() {
+        const intake = document.getElementById('tp-intake-screen');
+        const builder = document.getElementById('tp-builder-screen');
+
+        // Neither present: the tech pack markup is not on this page at
+        // all (a different sidebar tab). Nothing to rehydrate.
+        if (!intake && !builder) return false;
+
+        return intake !== els.intakeScreen || builder !== els.builderScreen;
+    }
+
+    function rehydrate(reason) {
+        if (!domIsStale()) return false;
+        cacheElements();
+        bindEvents();
+        console.log('[TechPeck] Re-bound after DOM swap (' + reason + ')');
+        return true;
+    }
+
     function showBuilderScreen() {
+        // Safety net: if the panel was swapped since we last looked,
+        // re-point at the live nodes BEFORE touching their display.
+        // This is what makes Continue work on the second visit without
+        // a page refresh, whether or not a Turbo event fired.
+        rehydrate('showBuilderScreen');
+
         if (els.intakeScreen) {
             els.intakeScreen.style.display = 'none';
         }
@@ -452,6 +511,8 @@
     }
 
     function showIntakeScreen() {
+        rehydrate('showIntakeScreen');
+
         if (els.builderScreen) {
             els.builderScreen.style.display = 'none';
         }
@@ -475,6 +536,8 @@
     }
 
     function openTechPack() {
+        rehydrate('openTechPack');
+
         if (els.techpackScreen) {
             els.techpackScreen.style.display = 'block';
         }
@@ -955,77 +1018,129 @@
        EVENT BINDING
        ═══════════════════════════════════════════════════════ */
 
-    function bindEvents() {
-        if (els.categorySelect) {
-            els.categorySelect.addEventListener('change', handleCategoryChange);
-        }
+    /* ═══════════════════════════════════════════════════════
+       EVENT HANDLERS (stable references)
 
-        if (els.typeSelect) {
-            els.typeSelect.addEventListener('change', handleTypeChange);
-        }
+       These are deliberately module-level NAMED functions rather than
+       inline arrow functions. bindEvents() can now run more than once
+       (see rehydrate()), and bindOnce() de-duplicates by handler
+       identity — a fresh arrow function on every call would produce a
+       new identity each time and stack up duplicate listeners.
+       ═══════════════════════════════════════════════════════ */
 
-        if (els.intakeForm) {
-            els.intakeForm.addEventListener('submit', submitTechPackIntake);
-        }
-
-        if (els.intakeBackBtn) {
-            els.intakeBackBtn.addEventListener('click', cancelTechPackIntake);
-        }
-
-        if (els.intakeCancelBtn) {
-            els.intakeCancelBtn.addEventListener('click', cancelTechPackIntake);
-        }
-
-       if (els.builderBackBtn) {
-    els.builderBackBtn.addEventListener('click', () => {
+    function handleBuilderBack() {
         showIntakeScreen();
-    });
-}
+    }
 
-        // ── MODIFIED: tab-button clicks now go through the
-        // persistence layer so locked steps can't be jumped to and
-        // dirty steps are confirmed before switching, exactly like
-        // Prev/Next.
-        els.tabButtons.forEach((btn, i) => {
-            btn.addEventListener('click', () => {
-                if (window.TechPackPersistence && !window.TechPackPersistence.isTabUnlocked(i)) {
-                    return; // locked — no-op, same as a disabled button
-                }
-                if (window.TechPackPersistence) {
-                    window.TechPackPersistence.handleStepChange(i > state.currentTab ? 1 : -1, i, () => switchTab(i));
-                } else {
-                    switchTab(i);
-                }
-            });
-        });
+    function handleCancelClick() {
+        cancelTechPack();
+    }
 
-        if (els.cancelBtn) {
-            els.cancelBtn.addEventListener('click', cancelTechPack);
-        }
-        if (els.prevBtn) {
-            els.prevBtn.addEventListener('click', () => stepTab(-1));
-        }
-        if (els.nextBtn) {
-            els.nextBtn.addEventListener('click', () => {
-                if (state.currentTab === state.totalTabs - 1) {
-                    saveTechPack();
-                } else {
-                    stepTab(1);
-                }
-            });
-        }
-        if (els.saveBtn) {
-            els.saveBtn.addEventListener('click', saveTechPack);
-        }
+    function handlePrevClick() {
+        stepTab(-1);
+    }
 
-        // ── ADDED: warn on browser refresh/close if the current step
-        // has unsaved changes.
-        window.addEventListener('beforeunload', (e) => {
-            if (window.TechPackPersistence && window.TechPackPersistence.isCurrentStepDirty()) {
-                e.preventDefault();
-                e.returnValue = '';
-            }
-        });
+    function handleNextClick() {
+        if (state.currentTab === state.totalTabs - 1) {
+            saveTechPack();
+        } else {
+            stepTab(1);
+        }
+    }
+
+    function handleSaveClick() {
+        saveTechPack();
+    }
+
+    /**
+     * Delegated tab click. Bound to the #tp-tabs container instead of to
+     * each .tp-tab button, so it keeps working if the tab strip is
+     * re-rendered and there is only ever ONE listener to de-duplicate.
+     *
+     * Behaviour is unchanged from the old per-button listeners: locked
+     * steps are a no-op, and unlocked ones still route through the
+     * persistence layer so a dirty step gets confirmed first.
+     */
+    function handleTabsClick(event) {
+        if (!els.tabs) return;
+        const target = event.target;
+        const btn = target && target.closest ? target.closest('.tp-tab') : null;
+        if (!btn || !els.tabs.contains(btn)) return;
+
+        const i = Array.prototype.indexOf.call(els.tabs.querySelectorAll('.tp-tab'), btn);
+        if (i < 0) return;
+
+        if (window.TechPackPersistence && !window.TechPackPersistence.isTabUnlocked(i)) {
+            return; // locked — no-op, same as a disabled button
+        }
+        if (window.TechPackPersistence) {
+            window.TechPackPersistence.handleStepChange(i > state.currentTab ? 1 : -1, i, () => switchTab(i));
+        } else {
+            switchTab(i);
+        }
+    }
+
+    function handleBeforeUnload(e) {
+        if (window.TechPackPersistence && window.TechPackPersistence.isCurrentStepDirty()) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       BINDING
+       ═══════════════════════════════════════════════════════ */
+
+    let handlerSeq = 0;
+
+    /**
+     * addEventListener that cannot double-bind.
+     *
+     * Every element carries a Set of "eventType|handlerId" keys it has
+     * already been bound with. A node Turbo has just swapped in is a
+     * brand-new object with no Set, so it gets bound; a node Turbo
+     * morphed IN PLACE still carries its Set, so it is skipped. That is
+     * what makes bindEvents() safe to re-run without ever stacking up
+     * duplicate listeners.
+     */
+    function bindOnce(el, type, handler) {
+        if (!el || typeof handler !== 'function') return;
+        if (!handler.__tpId) handler.__tpId = ++handlerSeq;
+        const key = type + '|' + handler.__tpId;
+
+        let bound = el.__tpBound;
+        if (!bound) bound = el.__tpBound = new Set();
+        if (bound.has(key)) return;
+
+        bound.add(key);
+        el.addEventListener(type, handler);
+    }
+
+    // window/document listeners are attached to objects that are NEVER
+    // replaced by a Turbo swap, so they must be bound exactly once for
+    // the lifetime of the page — bindOnce's per-element Set would work
+    // too, but this reads more plainly.
+    let globalEventsBound = false;
+
+    function bindEvents() {
+        bindOnce(els.categorySelect, 'change', handleCategoryChange);
+        bindOnce(els.typeSelect, 'change', handleTypeChange);
+        bindOnce(els.intakeForm, 'submit', submitTechPackIntake);
+        bindOnce(els.intakeBackBtn, 'click', cancelTechPackIntake);
+        bindOnce(els.intakeCancelBtn, 'click', cancelTechPackIntake);
+        bindOnce(els.builderBackBtn, 'click', handleBuilderBack);
+        bindOnce(els.tabs, 'click', handleTabsClick);
+        bindOnce(els.cancelBtn, 'click', handleCancelClick);
+        bindOnce(els.prevBtn, 'click', handlePrevClick);
+        bindOnce(els.nextBtn, 'click', handleNextClick);
+        bindOnce(els.saveBtn, 'click', handleSaveClick);
+
+        if (!globalEventsBound) {
+            globalEventsBound = true;
+            // Warn on browser refresh/close if the current step has
+            // unsaved changes.
+            window.addEventListener('beforeunload', handleBeforeUnload);
+        }
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -1068,6 +1183,13 @@
     // TechPackPersistence.loadExisting() to fetch progress, lock/
     // unlock tabs, and land on the right step.
     openForEdit: function (productId) {
+        // The Products tab may have been re-rendered by Turbo since this
+        // module last cached its elements. Re-point at the live nodes
+        // FIRST — otherwise every screen toggle below (and the Back
+        // button) operates on detached DOM and you land on the empty
+        // intake form instead of your saved step.
+        rehydrate('openForEdit');
+
         // Take over the whole panel like the "New product → scratch"
         // flow does — hide the products list + other creation screens
         // via the shared screen switcher. Without this the builder was
@@ -1112,4 +1234,19 @@
     } else {
         init();
     }
+
+    // Re-bind whenever Turbo swaps DOM in. These listeners sit on
+    // `document`, which is never replaced, so they are registered once
+    // here rather than inside bindEvents(). rehydrate() no-ops unless the
+    // nodes were genuinely replaced, so firing on all three of these is
+    // cheap and covers frame navigations, full page visits and restores
+    // from the Turbo cache alike.
+    [
+        'turbo:frame-load',
+        'turbo:frame-render',
+        'turbo:load',
+        'turbo:render'
+    ].forEach((evt) => {
+        document.addEventListener(evt, () => rehydrate(evt));
+    });
 })();
