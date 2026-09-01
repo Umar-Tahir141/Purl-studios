@@ -77,8 +77,8 @@ window.TPStep5 = (function () {
     };
 
     const FABRICS = [
-        { key: 'polyester', name: 'Polyester', moq: '1 pcs' },
-        { key: 'cotton_canvas', name: 'Cotton Canvas', moq: '100 pcs' },
+        { key: 'polyester', name: 'Polyester', moq: '500 pcs' },
+        { key: 'cotton_canvas', name: 'Cotton Canvas', moq: '500 pcs' },
         { key: 'woven', name: 'Woven', moq: '500 pcs' }
     ];
 
