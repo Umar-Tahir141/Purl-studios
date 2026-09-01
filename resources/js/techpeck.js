@@ -19,218 +19,58 @@
        CONFIGURATION — Product Variant Definitions
        ═══════════════════════════════════════════════════════ */
 
-    /**
-     * Product variant definitions.
-     * Each product type maps to an array of variant objects.
-     * Variants contain: key, name, frontImg, backImg
-     *
-     * IMPORTANT: `key` here must exactly match a key in
-     * MEASUREMENT_SETS inside step-2.js. techpeck.js stamps this
-     * key onto the builder header (#tp-product-variant, as a data
-     * attribute) so step-2.js can load the correct size chart
-     * directly instead of guessing from the visible name/image —
-     * see detectVariantKey() in step-2.js.
-     *
-     * Images are served from the public directory.
-     * Update the extension (.png / .jpg / .webp) to match your actual files.
-     *
-     * NOTE: Several style images below are marked TODO — they
-     * currently fall back to the "Regular" photo for that product
-     * because no dedicated Oversized/Raglan photo exists yet.
-     * Swap in the real files whenever they're ready; nothing else
-     * needs to change.
-     */
     const PRODUCT_VARIANTS = {
         'T-Shirt': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/images/regularfit-front-techpeck.png',
-                backImg: '/images/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Oversized',
-                frontImg: '/images/boxyfit-front-techpeck.png',
-                backImg: '/images/boxyfit-back-techpeck.png'
-            },
-            {
-                key: 'raglonfit',
-                name: 'Raglan',
-                frontImg: '/images/raglonfit-front-teckpeck.png',
-                backImg: '/images/raglon-back-techpeck.png'
-            }
+            { key: 'regularfit', name: 'Regular', frontImg: '/images/regularfit-front-techpeck.png', backImg: '/images/regularfit-back-techpeck.png' },
+            { key: 'boxyfit', name: 'Oversized', frontImg: '/images/boxyfit-front-techpeck.png', backImg: '/images/boxyfit-back-techpeck.png' },
+            { key: 'raglonfit', name: 'Raglan', frontImg: '/images/raglonfit-front-teckpeck.png', backImg: '/images/raglon-back-techpeck.png' }
         ],
         'Longsleeve shirt': [
-            {
-                key: 'longseleevefit',
-                name: 'Regular',
-                frontImg: '/images/longseleeves-front-techpeck.png',
-                backImg: '/images/longseleeves-back-techpeck.png'
-            },
-            {
-                key: 'longsleeve_oversized',
-                name: 'Oversized',
-                // TODO: swap in the real oversized long-sleeve photo once available
-                frontImg: '/images/longsleeve-oversized-front.png',
-                backImg: '/images/longsleeve-oversized-back.png'
-            },
-            {
-                key: 'longsleeve_raglan',
-                name: 'Raglan',
-                // TODO: swap in the real raglan long-sleeve photo once available
-                frontImg: '/images/longsleeve-raglan-front.png',
-                backImg: '/images/longsleeve-raglan-back.png'
-            }
+            { key: 'longseleevefit', name: 'Regular', frontImg: '/images/longseleeves-front-techpeck.png', backImg: '/images/longseleeves-back-techpeck.png' },
+            { key: 'longsleeve_oversized', name: 'Oversized', frontImg: '/images/longsleeve-oversized-front.png', backImg: '/images/longsleeve-oversized-back.png' },
+            { key: 'longsleeve_raglan', name: 'Raglan', frontImg: '/images/longsleeve-raglan-front.png', backImg: '/images/longsleeve-raglan-back.png' }
         ],
         'Hoodie': [
-            {
-                key: 'hoodiefit',
-                name: 'Hoodie',
-                frontImg: '/images/hoodie-front-techpeck.jpeg',
-                backImg: '/images/hoodie-back-techpeck.jpeg'
-            }
+            { key: 'hoodiefit', name: 'Hoodie', frontImg: '/images/hoodie-front-techpeck.jpeg', backImg: '/images/hoodie-back-techpeck.jpeg' }
         ],
         'Polo': [
-            {
-                key: 'polofit',
-                name: 'Regular',
-                frontImg: '/images/polo-front-techpeck.jpeg',
-                backImg: '/images/polo-back-techpeck.jpeg'
-            },
-            {
-                key: 'polo_oversized',
-                name: 'Oversized',
-                // TODO: swap in the real oversized polo photo once available
-                frontImg: '/images/raglan-oversized-front.jpeg',
-                backImg: '/images/raglan-oversized-back.jpeg'
-            },
-            {
-                key: 'polo_raglan',
-                name: 'Raglan',
-                // TODO: swap in the real raglan polo photo once available
-                frontImg: '/images/polo-raglan-front.jpeg',
-                backImg: '/images/polo-raglan-back.jpeg'
-            }
+            { key: 'polofit', name: 'Regular', frontImg: '/images/polo-front-techpeck.jpeg', backImg: '/images/polo-back-techpeck.jpeg' },
+            { key: 'polo_oversized', name: 'Oversized', frontImg: '/images/raglan-oversized-front.jpeg', backImg: '/images/raglan-oversized-back.jpeg' },
+            { key: 'polo_raglan', name: 'Raglan', frontImg: '/images/polo-raglan-front.jpeg', backImg: '/images/polo-raglan-back.jpeg' }
         ],
         'Zip hoodie': [
-            {
-                key: 'zipHoodie',
-                name: 'Zip hoodie',
-                frontImg: '/images/zipper-hoodie-front.jpeg',
-                backImg: '/images/zipper-hoodie-back.jpeg'
-            }
+            { key: 'zipHoodie', name: 'Zip hoodie', frontImg: '/images/zipper-hoodie-front.jpeg', backImg: '/images/zipper-hoodie-back.jpeg' }
         ],
         'V Neck': [
-            {
-                key: 'vneck_regular',
-                name: 'Regular',
-                frontImg: '/images/vneck-front-techpeck.png',
-                backImg: '/images/vneck-back-techpeck.png'
-            },
-            {
-                key: 'vneck_oversized',
-                name: 'Oversized',
-                // TODO: swap in the real oversized v-neck photo once available
-                frontImg: '/images/vneck-front-techpeckO.png',
-                backImg: '/images/vneck-back-techpeck.png'
-            },
-            {
-                key: 'vneck_raglan',
-                name: 'Raglan',
-                // TODO: swap in the real raglan v-neck photo once available
-                frontImg: '/images/raglan-vneck-front.jpeg',
-                backImg: '/images/raglan-vneck-back.jpeg'
-            }
+            { key: 'vneck_regular', name: 'Regular', frontImg: '/images/vneck-front-techpeck.png', backImg: '/images/vneck-back-techpeck.png' },
+            { key: 'vneck_oversized', name: 'Oversized', frontImg: '/images/vneck-front-techpeckO.png', backImg: '/images/vneck-back-techpeck.png' },
+            { key: 'vneck_raglan', name: 'Raglan', frontImg: '/images/raglan-vneck-front.jpeg', backImg: '/images/raglan-vneck-back.jpeg' }
         ],
         'Tank top': [
-            {
-                key: 'tanktopfit',
-                name: 'Regular',
-                frontImg: '/images/tanktop-front-techpeck.jpeg',
-                backImg: '/images/tanktop-back-techpeck.jpeg'
-            }
+            { key: 'tanktopfit', name: 'Regular', frontImg: '/images/tanktop-front-techpeck.jpeg', backImg: '/images/tanktop-back-techpeck.jpeg' }
         ],
         'Drop Shoulder': [
-            {
-                key: 'dropshoulderfit',
-                name: 'Regular',
-                frontImg: '/images/dropshoulder-front-techpeck.png',
-                backImg: '/images/dropshoulder-back-techpeck.png'
-            },
-            {
-                key: 'dropshoulder_oversized',
-                name: 'Oversized',
-                // TODO: swap in the real oversized drop-shoulder photo once available
-                frontImg: '/images/dropshoulder-front-techpeck.png',
-                backImg: '/images/dropshoulder-back-techpeck.png'
-            },
-            {
-                key: 'dropshoulder_raglan',
-                name: 'Raglan',
-                // TODO: swap in the real raglan drop-shoulder photo once available
-                frontImg: '/images/dropshoulderR-front-techpeck.png',
-                backImg: '/images/dropshoulderR-back-techpeck.png'
-            }
+            { key: 'dropshoulderfit', name: 'Regular', frontImg: '/images/dropshoulder-front-techpeck.png', backImg: '/images/dropshoulder-back-techpeck.png' },
+            { key: 'dropshoulder_oversized', name: 'Oversized', frontImg: '/images/dropshoulder-front-techpeck.png', backImg: '/images/dropshoulder-back-techpeck.png' },
+            { key: 'dropshoulder_raglan', name: 'Raglan', frontImg: '/images/dropshoulderR-front-techpeck.png', backImg: '/images/dropshoulderR-back-techpeck.png' }
         ],
         'Sweatshirt': [
-            {
-                key: 'sweatshirt_regular',
-                name: 'Regular',
-                // TODO: swap in the real sweatshirt photos once available
-                frontImg: '/images/Sweatshirt-front-techpeck.png',
-                backImg: '/images/Sweatshirt-back-techpeck.png'
-            },
-            {
-                key: 'sweatshirt_oversized',
-                name: 'Oversized',
-                frontImg: '/images/Sweatshirt-oversized-front.png',
-                backImg: '/images/Sweatshirt-oversized-back.png'
-            },
-            {
-                key: 'sweatshirt_raglan',
-                name: 'Raglan',
-                frontImg: '/images/SWraglonfit-front-teckpeck.png',
-                backImg: '/images/SWraglon-back-techpeck.png'
-            }
+            { key: 'sweatshirt_regular', name: 'Regular', frontImg: '/images/Sweatshirt-front-techpeck.png', backImg: '/images/Sweatshirt-back-techpeck.png' },
+            { key: 'sweatshirt_oversized', name: 'Oversized', frontImg: '/images/Sweatshirt-oversized-front.png', backImg: '/images/Sweatshirt-oversized-back.png' },
+            { key: 'sweatshirt_raglan', name: 'Raglan', frontImg: '/images/SWraglonfit-front-teckpeck.png', backImg: '/images/SWraglon-back-techpeck.png' }
         ],
         'Sweat shorts': [
-            {
-                key: 'shortsfit',
-                name: 'Shorts',
-                frontImg: '/images/shorts-front-techpeck.jpeg',
-                backImg: '/images/shorts-back-techpeck.jpeg'
-            }
+            { key: 'shortsfit', name: 'Shorts', frontImg: '/images/shorts-front-techpeck.jpeg', backImg: '/images/shorts-back-techpeck.jpeg' }
         ],
         'Sweat pants': [
-            {
-                key: 'sweatpantsfit',
-                name: 'Sweatpants',
-                frontImg: '/images/sweatpants-front-techpeck.png',
-                backImg: '/images/sweatpants-back-techpeck.png'
-            }
+            { key: 'sweatpantsfit', name: 'Sweatpants', frontImg: '/images/sweatpants-front-techpeck.png', backImg: '/images/sweatpants-back-techpeck.png' }
         ],
         'Joggers': [
-            {
-                key: 'joggersfit',
-                name: 'joggers',
-                frontImg: '/images/joggers-front-techpeck.jpeg',
-                backImg: '/images/joggers-back-techpeck.jpeg'
-            }
+            { key: 'joggersfit', name: 'joggers', frontImg: '/images/joggers-front-techpeck.jpeg', backImg: '/images/joggers-back-techpeck.jpeg' }
         ],
         'Other': [
-            {
-                key: 'regularfit',
-                name: 'Regular',
-                frontImg: '/regularfit-front-techpeck.png',
-                backImg: '/regularfit-back-techpeck.png'
-            },
-            {
-                key: 'boxyfit',
-                name: 'Boxy',
-                frontImg: '/boxyfit-front-techpeck.png',
-                backImg: '/boxyfit-back-techpeck.png'
-            }
+            { key: 'regularfit', name: 'Regular', frontImg: '/regularfit-front-techpeck.png', backImg: '/regularfit-back-techpeck.png' },
+            { key: 'boxyfit', name: 'Boxy', frontImg: '/boxyfit-front-techpeck.png', backImg: '/boxyfit-back-techpeck.png' }
         ]
     };
 
@@ -238,10 +78,6 @@
        STATE
        ═══════════════════════════════════════════════════════ */
 
-        // Maps each tab position (left→right, matching the .tp-tab / .tp-panel
-    // order in techpeck.blade.php) to the TPStepN module that owns it.
-    // Construction is still "TPStep7" internally (see step-7.js header
-    // comment) but visually sits 4th, right after Trims.
     const STEP_MODULE_ORDER = ['TPStep1', 'TPStep2', 'TPStep3', 'TPStep7', 'TPStep4', 'TPStep5', 'TPStep6'];
 
     const state = {
@@ -262,14 +98,12 @@
     let els = {};
 
     function cacheElements() {
-        // Intake screen
         els.intakeScreen = document.getElementById('tp-intake-screen');
         els.intakeForm = document.getElementById('tp-intake-form');
         els.intakeBackBtn = document.getElementById('tp-intake-back-btn');
         els.intakeCancelBtn = document.getElementById('tp-intake-cancel-btn');
         els.intakeSaveBtn = document.getElementById('tp-intake-save-btn');
 
-        // Form fields
         els.categorySelect = document.getElementById('tpf-category');
         els.typeSelect = document.getElementById('tpf-type');
         els.variantSelector = document.getElementById('tp-variant-selector');
@@ -282,12 +116,10 @@
         els.collectionSelect = document.getElementById('tpf-collection');
         els.descriptionInput = document.getElementById('tpf-description');
 
-        // Builder screen
         els.builderScreen = document.getElementById('tp-builder-screen');
         els.techpackScreen = document.getElementById('techpack-screen');
         els.builderBackBtn = document.getElementById('tp-builder-back-btn');
 
-        // Product info display
         els.productName = document.getElementById('tp-product-name');
         els.productDesc = document.getElementById('tp-product-desc');
         els.productCategory = document.getElementById('tp-product-category');
@@ -300,16 +132,13 @@
         els.imgFrontWrap = document.getElementById('tp-img-front');
         els.imgBackWrap = document.getElementById('tp-img-back');
 
-        // Progress
         els.progressFill = document.getElementById('tp-progress-fill');
         els.progressPct = document.getElementById('tp-progress-pct');
 
-        // Tabs
         els.tabs = document.getElementById('tp-tabs');
         els.tabButtons = els.tabs ? els.tabs.querySelectorAll('.tp-tab') : [];
         els.panels = document.querySelectorAll('.tp-panel');
 
-        // Footer buttons
         els.cancelBtn = document.getElementById('tp-cancel-btn');
         els.prevBtn = document.getElementById('tp-prev-btn');
         els.nextBtn = document.getElementById('tp-next-btn');
@@ -321,76 +150,37 @@
        ═══════════════════════════════════════════════════════ */
 
     function getImageUrl(path) {
-        // Images are in public/ directory, served from root
-        // If path already starts with /, use as-is
         return path;
     }
 
-    /**
-     * Push the currently selected product_type into Step 1 so its
-     * Fabric / Composition / Placement dropdowns only show options
-     * relevant to that product (e.g. no "Cuffs" for a plain tee).
-     * Safe to call even if TPStep1 hasn't finished loading yet.
-     */
     function syncStep1ProductType(productType) {
         if (window.TPStep1 && typeof window.TPStep1.setProductType === 'function') {
             window.TPStep1.setProductType(productType || null);
         }
     }
 
-    /**
- * Push the currently selected product_type into Step 7 (Construction
- * annotation tool) so its annotation points and stitch catalog match
- * the chosen product (Topwear vs Bottomwear, hoodie vs tee, etc).
- * Safe to call even if TPStep7 hasn't finished loading yet.
- */
-function syncStep7ProductType(productType) {
-    if (window.TPStep7 && typeof window.TPStep7.setProductType === 'function') {
-        window.TPStep7.setProductType(productType || null);
+    function syncStep7ProductType(productType) {
+        if (window.TPStep7 && typeof window.TPStep7.setProductType === 'function') {
+            window.TPStep7.setProductType(productType || null);
+        }
     }
-}
 
-    /**
-     * Push the currently selected product_type into Step 3 (Trims)
-     * so it only shows the accessory categories relevant to that
-     * product — e.g. Tank top only shows Fabric Badge, Hoodie shows
-     * the full zippers/buttons/rubber badge/fabric badge/shoulder
-     * pad/eyelets/hooks/elastics/tipping set, and so on (see
-     * PRODUCT_TRIM_CONFIG in step-3.js). Safe to call even if
-     * TPStep3 hasn't finished loading yet.
-     */
     function syncStep3ProductType(productType) {
         if (window.TPStep3 && typeof window.TPStep3.setProductType === 'function') {
             window.TPStep3.setProductType(productType || null);
         }
     }
 
-    /**
-     * Push the currently selected product_type into Step 4
-     * (Embellishment) so it can pick the correct placement-guide
-     * reference photo (top wear vs. bottom wear). Safe to call even
-     * if TPStep4 hasn't finished loading yet.
-     *
-     * NOTE: this was previously missing — TPStep4.setProductType()
-     * existed but nothing ever called it, so the Embellishment tab's
-     * placement guide always fell back to the top-wear image
-     * regardless of the selected product.
-     */
     function syncStep4Product(productType, variant) {
-    if (!window.TPStep4) return;
-
-    const variantName = variant
-        ? (variant.name || null)
-        : null;
-
-    if (typeof window.TPStep4.setProductType === 'function') {
-        window.TPStep4.setProductType(productType || null);
+        if (!window.TPStep4) return;
+        const variantName = variant ? (variant.name || null) : null;
+        if (typeof window.TPStep4.setProductType === 'function') {
+            window.TPStep4.setProductType(productType || null);
+        }
+        if (typeof window.TPStep4.setGarmentVariant === 'function') {
+            window.TPStep4.setGarmentVariant(variantName);
+        }
     }
-
-    if (typeof window.TPStep4.setGarmentVariant === 'function') {
-        window.TPStep4.setGarmentVariant(variantName);
-    }
-}
 
     /* ═══════════════════════════════════════════════════════
        CATEGORY / TYPE FILTERING
@@ -400,11 +190,9 @@ function syncStep7ProductType(productType) {
         const category = els.categorySelect.value;
         const options = els.typeSelect.querySelectorAll('option');
 
-        // Reset type select
         els.typeSelect.value = '';
         els.typeSelect.disabled = !category;
 
-        // Show/hide options based on category
         options.forEach(opt => {
             if (!opt.value) return;
             const optCat = opt.getAttribute('data-cat');
@@ -415,7 +203,6 @@ function syncStep7ProductType(productType) {
             }
         });
 
-        // Hide variant selector when category changes
         hideVariantSelector();
     }
 
@@ -464,10 +251,6 @@ function syncStep7ProductType(productType) {
         cards.forEach(card => card.classList.remove('selected'));
     }
 
-    /**
-     * Render variant cards — shows ONLY front image + name
-     * No description text, no back image, no "Front" label
-     */
     function renderVariantCards(variants) {
         if (!els.variantGrid) return;
 
@@ -481,7 +264,6 @@ function syncStep7ProductType(productType) {
             card.setAttribute('tabindex', '0');
             card.setAttribute('aria-label', 'Select ' + variant.name);
 
-            // Only front image + name — clean like the user's reference image
             card.innerHTML = `
                 <div class="tp-variant-img-wrap">
                     <img src="${getImageUrl(variant.frontImg)}" alt="${variant.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='var(--bg)'">
@@ -502,19 +284,12 @@ function syncStep7ProductType(productType) {
     }
 
     function selectVariant(variant, cardElement) {
-        // Clear previous selection
         clearVariantSelection();
-
-        // Mark this card as selected
         cardElement.classList.add('selected');
-
-        // Store selection
         state.selectedVariant = variant;
         if (els.variantInput) {
             els.variantInput.value = variant.key;
         }
-
-        // Hide error if visible
         if (els.variantError) {
             els.variantError.style.display = 'none';
         }
@@ -527,76 +302,64 @@ function syncStep7ProductType(productType) {
     function submitTechPackIntake(event) {
         event.preventDefault();
 
-        // Validate variant selection
         if (!state.selectedVariant) {
             if (els.variantError) {
                 els.variantError.style.display = 'block';
             }
-            // Scroll to variant selector
             if (els.variantSelector) {
                 els.variantSelector.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
             return;
         }
 
-        // Gather form data
         const formData = new FormData(els.intakeForm);
         const data = Object.fromEntries(formData.entries());
 
-        // Add variant info
         data.variant = state.selectedVariant;
+
+        // Captured now because the intake <select> is not available on the
+        // Edit/Continue path — this is what rebuilds the header later.
+        data.product_category = data.product_category || (els.categorySelect ? els.categorySelect.value : '');
+        const selectedCollection = els.collectionSelect?.options[els.collectionSelect.selectedIndex]?.text;
+        if (selectedCollection && selectedCollection !== 'No collection') {
+            data.collection_name = selectedCollection;
+        }
 
         state.intakeData = data;
 
+        // ── ADDED: fresh tech pack — clear any previously tracked
+        // product id / dirty state from a prior session in this tab.
+        clearStepData();
+        if (window.TechPackPersistence) {
+            window.TechPackPersistence.startNew(data);
+        }
 
-        // Let Step 1 know which product was picked so its Fabric /
-        // Composition / Placement options only show what's relevant
-        // to that product (e.g. Polo shows Cuffs, a plain tee doesn't).
         syncStep1ProductType(data.product_type);
-
-        // Let Step 3 (Trims) know which product was picked so it only
-        // shows the accessory categories relevant to that product
-        // (e.g. Tank top shows only Fabric Badge, Hoodie shows the
-        // full trim set, bottoms show zippers/rubber badge/eyelets/
-        // tipping/elastics/hooks, etc).
         syncStep3ProductType(data.product_type);
-
-
-        // Let Step 7 (Construction) know the product type + the front
-        // photo so it can render the right annotation points and use
-        // the actual garment photo as the pin background.
         syncStep7ProductType(data.product_type);
         if (window.TPStep7 && typeof window.TPStep7.setProductImage === 'function') {
             window.TPStep7.setProductImage(data.variant ? data.variant.frontImg : null);
         }
-
-        // Let Step 4 (Embellishment) know the product type so its
-        // placement guide shows the correct top-wear/bottom-wear
-        // reference photo.
         syncStep4Product(data.product_type, data.variant);
 
-        // Populate builder header
         populateBuilderHeader(data);
 
-        // Switch to builder screen
         showBuilderScreen();
     }
 
     function cancelTechPackIntake() {
-        // Reset form
         if (els.intakeForm) {
             els.intakeForm.reset();
         }
         state.selectedVariant = null;
         hideVariantSelector();
 
-    // Return to "Upload vs Build" choice screen
-    if (typeof window.backToChoice === 'function') {
-        window.backToChoice();
-    } else {
-        closeTechPack();
+        if (typeof window.backToChoice === 'function') {
+            window.backToChoice();
+        } else {
+            closeTechPack();
+        }
     }
-}
 
     /* ═══════════════════════════════════════════════════════
        BUILDER HEADER POPULATION
@@ -605,49 +368,36 @@ function syncStep7ProductType(productType) {
     function populateBuilderHeader(data) {
         if (!data) return;
 
-        // Product name
         if (els.productName) {
             els.productName.textContent = data.name || 'New Product';
         }
-
-        // Description
         if (els.productDesc) {
             els.productDesc.textContent = data.description || 'Product description will appear here once details are added.';
         }
-
-        // Category
         if (els.productCategory) {
             els.productCategory.textContent = data.product_category || '—';
         }
-
-        // Type
         if (els.productType) {
             els.productType.textContent = data.product_type || '—';
         }
-
-        // Variant — store the raw variant key + product type as data
-        // attributes too, so step modules (e.g. step-2.js) can match
-        // the exact measurement set instead of guessing from text.
         if (els.productVariant && data.variant) {
             els.productVariant.textContent = data.variant.name || '—';
             els.productVariant.dataset.variantKey = data.variant.key || '';
             els.productVariant.dataset.productType = data.product_type || '';
         }
-
-        // Gender
         if (els.productGender) {
             els.productGender.textContent = data.gender || '—';
         }
-
-        // Collection
         if (els.productCollection) {
-            const collectionText = els.collectionSelect?.options[els.collectionSelect.selectedIndex]?.text;
+            // On Edit/Continue the <select> isn't the source of truth any
+            // more, so a name captured at intake time wins when present.
+            const collectionText = data.collection_name
+                || els.collectionSelect?.options[els.collectionSelect.selectedIndex]?.text;
             els.productCollection.textContent = collectionText && collectionText !== 'No collection'
                 ? collectionText
                 : 'No collection';
         }
 
-        // Set front/back images from selected variant
         if (data.variant) {
             updateBuilderImages(data.variant.frontImg, data.variant.backImg);
         }
@@ -696,7 +446,6 @@ function syncStep7ProductType(productType) {
         }
         state.isBuilderOpen = true;
 
-        // Initialize first tab
         switchTab(0);
         updateProgress();
         updateStepperButtons();
@@ -718,10 +467,8 @@ function syncStep7ProductType(productType) {
         }
         state.isBuilderOpen = false;
 
-        // Reset everything
         resetBuilder();
 
-        // Call parent close function if it exists (for compatibility)
         if (typeof window.closeTechPack === 'function' && window.closeTechPack !== closeTechPack) {
             window.closeTechPack();
         }
@@ -739,18 +486,16 @@ function syncStep7ProductType(productType) {
         state.completedTabs.clear();
         state.selectedVariant = null;
         state.intakeData = null;
+        clearStepData();
 
-        // Reset form fields
         if (els.intakeForm) {
             els.intakeForm.reset();
         }
 
-        // Reset category select
         if (els.categorySelect) {
             els.categorySelect.value = '';
         }
 
-        // Reset type select and re-hide all options
         if (els.typeSelect) {
             els.typeSelect.value = '';
             els.typeSelect.disabled = true;
@@ -763,27 +508,20 @@ function syncStep7ProductType(productType) {
             });
         }
 
-        // Hide variant selector and clear grid
         hideVariantSelector();
         if (els.variantGrid) {
             els.variantGrid.innerHTML = '';
         }
 
-        // Clear error messages
         if (els.variantError) {
             els.variantError.style.display = 'none';
         }
 
-        // Clear the stamped variant key / product type so a stale
-        // value can't leak into the next product's Step 2.
         if (els.productVariant) {
             els.productVariant.dataset.variantKey = '';
             els.productVariant.dataset.productType = '';
         }
 
-        // Clear Step 1's, Step 3's, Step 4's, and Step 7's product-
-        // specific field config so they fall back to defaults until a
-        // new product is selected.
         syncStep1ProductType(null);
         syncStep3ProductType(null);
         syncStep7ProductType(null);
@@ -807,15 +545,21 @@ function syncStep7ProductType(productType) {
 
         if (index < 0 || index >= state.totalTabs) return;
 
+        // ── ADDED: snapshot the step we're leaving, so coming back to it
+        // later restores exactly what was there. Without this, any step
+        // whose init() rebuilds itself (step-1.js) lost the user's input
+        // the moment they navigated away and back.
+        if (index !== state.currentTab) {
+            captureStepData(state.currentTab);
+        }
+
         state.currentTab = index;
 
-        // Update tab buttons
         els.tabButtons.forEach((btn, i) => {
             btn.classList.remove('active');
             if (i === index) {
                 btn.classList.add('active');
             }
-            // Mark previous tabs as completed
             if (state.completedTabs.has(i)) {
                 btn.classList.add('completed');
             } else {
@@ -823,7 +567,6 @@ function syncStep7ProductType(productType) {
             }
         });
 
-        // Update panels
         els.panels.forEach((panel, i) => {
             panel.classList.remove('active');
             if (i === index) {
@@ -834,32 +577,278 @@ function syncStep7ProductType(productType) {
         updateProgress();
         updateStepperButtons();
 
-        // Notify step modules
         notifyStepChange(index);
+
+        // ── ADDED: let the persistence layer snapshot this step's
+        // data (for dirty-checking) and re-apply the lock UI.
+        if (window.TechPackPersistence) {
+            window.TechPackPersistence.onTabEntered(index);
+        }
     }
 
     function stepTab(direction) {
         const newIndex = state.currentTab + direction;
-        if (newIndex >= 0 && newIndex < state.totalTabs) {
-            // Mark current tab as completed when moving forward
-            if (direction > 0) {
-                state.completedTabs.add(state.currentTab);
+        if (newIndex < 0 || newIndex >= state.totalTabs) return;
+
+        // ── ADDED: route Prev/Next through the persistence layer so
+        // steps are validated + saved server-side, and unsaved
+        // changes are confirmed, before the tab actually switches.
+        if (window.TechPackPersistence) {
+            window.TechPackPersistence.handleStepChange(direction, newIndex, () => {
+                if (direction > 0) {
+                    state.completedTabs.add(state.currentTab);
+                }
+                switchTab(newIndex);
+            });
+            return;
+        }
+
+        if (direction > 0) {
+            state.completedTabs.add(state.currentTab);
+        }
+        switchTab(newIndex);
+    }
+
+    function notifyStepChange(index) {
+        const moduleName = STEP_MODULE_ORDER[index];
+        const stepModule = moduleName ? window[moduleName] : null;
+        if (!stepModule) return;
+
+        if (typeof stepModule.init === 'function') {
+            stepModule.init();
+        }
+
+        // ── ADDED: re-apply this step's data after init(). ──
+        // notifyStepChange() runs on EVERY tab entry and some step
+        // modules legitimately rebuild themselves from scratch inside
+        // init() (step-1.js resets its fabric/rib rows, for example).
+        // That wiped both server-restored data on Continue AND the
+        // user's own entries when they navigated back to an earlier
+        // step. stepDataCache always holds the latest known-good
+        // payload for the step, so re-applying it right after init()
+        // makes tab navigation lossless.
+        const cached = stepDataCache[index];
+        if (cached !== undefined && typeof stepModule.loadData === 'function') {
+            try {
+                stepModule.loadData(cached);
+            } catch (e) {
+                console.warn('[TechPeck] Could not restore step ' + (index + 1) + ' data', e);
             }
-            switchTab(newIndex);
         }
     }
 
-        function notifyStepChange(index) {
-        // Call step module init if available. Uses STEP_MODULE_ORDER
-        // instead of "TPStep" + (index+1) because panel order and
-        // TPStep numbering no longer match 1:1 (Construction is
-        // TPStep7 but visually the 4th panel).
+    /* ═══════════════════════════════════════════════════════
+       STEP DATA CACHE (ADDED)
+       ───────────────────────────────────────────────────────
+       Keyed by tab index. Seeded from the server by
+       TechPackPersistence.loadExisting() for Edit/Continue, and kept
+       current by capturing each step as the user navigates away from
+       it. Consumed by notifyStepChange() above.
+       ═══════════════════════════════════════════════════════ */
+
+    let stepDataCache = {};
+
+    function isEmptyPayload(payload) {
+        if (payload === null || payload === undefined) return true;
+        if (Array.isArray(payload)) return payload.length === 0;
+        if (typeof payload === 'object') return Object.keys(payload).length === 0;
+        return false;
+    }
+
+    /** Read a step module's current data without assuming which
+     *  accessor it exposes (getData vs getPayload). */
+    function readStepData(index) {
         const moduleName = STEP_MODULE_ORDER[index];
         const stepModule = moduleName ? window[moduleName] : null;
-        if (stepModule && typeof stepModule.init === 'function') {
-            stepModule.init();
+        if (!stepModule) return undefined;
+        try {
+            if (typeof stepModule.getData === 'function') return stepModule.getData();
+            if (typeof stepModule.getPayload === 'function') return stepModule.getPayload();
+        } catch (e) {
+            console.warn('[TechPeck] Could not read step ' + (index + 1) + ' data', e);
+        }
+        return undefined;
+    }
+
+    /** Snapshot a step before we navigate away from it. Empty payloads
+     *  are ignored so an unvisited step can never overwrite real data. */
+    function captureStepData(index) {
+        const data = readStepData(index);
+        if (isEmptyPayload(data)) return;
+        stepDataCache[index] = data;
+    }
+
+    /** Seed the cache from the server (Edit / Continue). */
+    function setStepData(index, payload) {
+        if (isEmptyPayload(payload)) return;
+        stepDataCache[index] = payload;
+    }
+
+    function clearStepData() {
+        stepDataCache = {};
+    }
+
+    /** Mirror the server's completed-step list into builder state so
+     *  switchTab() stops re-deriving "incomplete" from an empty Set and
+     *  wiping the `completed` class the persistence layer just set. */
+    function setCompletedTabs(indexes) {
+        state.completedTabs.clear();
+        (Array.isArray(indexes) ? indexes : []).forEach((i) => {
+            const n = parseInt(i, 10);
+            if (!isNaN(n) && n >= 0 && n < state.totalTabs) {
+                state.completedTabs.add(n);
+            }
+        });
+        els.tabButtons.forEach((btn, i) => {
+            btn.classList.toggle('completed', state.completedTabs.has(i));
+        });
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       INTAKE RESTORE (ADDED)
+       ───────────────────────────────────────────────────────
+       Rebuilds everything the intake form would have set up, from a
+       saved snapshot, so Edit/Continue shows the same header, the same
+       front/back images, and hands the same garment images to the
+       Construction and Embellishment steps as a fresh build does.
+       ═══════════════════════════════════════════════════════ */
+
+    function resolveVariant(productType, variant) {
+        const list = PRODUCT_VARIANTS[productType] || [];
+        const key = (variant && typeof variant === 'object') ? variant.key : variant;
+
+        const match = key ? list.find((v) => v.key === key) : null;
+        if (match) return match;
+
+        // Saved snapshot already carries the image paths — trust it even
+        // if the product type's variant list has since changed.
+        if (variant && typeof variant === 'object' && (variant.frontImg || variant.backImg)) {
+            return variant;
+        }
+        return list[0] || null;
+    }
+
+    function applyIntake(data) {
+        if (!data || typeof data !== 'object') return;
+
+        const intake = Object.assign({}, data);
+        intake.variant = resolveVariant(intake.product_type, intake.variant);
+
+        state.intakeData = intake;
+        state.selectedVariant = intake.variant || null;
+
+        // Same handoffs submitTechPackIntake() performs for a new build.
+        // These must run BEFORE any loadData() call, because several
+        // setProductType() implementations reset their module.
+        syncStep1ProductType(intake.product_type);
+        syncStep3ProductType(intake.product_type);
+        syncStep7ProductType(intake.product_type);
+        if (window.TPStep7 && typeof window.TPStep7.setProductImage === 'function') {
+            window.TPStep7.setProductImage(intake.variant ? intake.variant.frontImg : null);
+        }
+        syncStep4Product(intake.product_type, intake.variant);
+
+        populateBuilderHeader(intake);
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SHARED MODAL PORTAL (ADDED)
+       ───────────────────────────────────────────────────────
+       Every tech pack modal lives inside `.tp-panel`, which sets
+       `overflow: hidden`, `backdrop-filter: blur(20px)` and — via
+       `.tp-panel.active`'s `animation: ... forwards` — a persisting
+       `transform`. Each of those makes a `position: fixed` descendant
+       resolve against the (very tall) panel instead of the viewport, so
+       `inset: 0` stretched the overlay to the panel's full height and
+       the modal was centred far down the page, then clipped.
+
+       Moving the overlay to <body> on open escapes both the containing
+       block and the clip, so the existing modal CSS finally does what
+       it always said: full-viewport dark overlay, modal centred, modal
+       body scrollable, background locked. The element is put back where
+       it came from on close, so each panel's own DOM is unchanged.
+       ═══════════════════════════════════════════════════════ */
+
+    let modalOpenCount = 0;
+    let savedHtmlOverflow = null;
+    let savedBodyOverflow = null;
+
+    function lockBackgroundScroll() {
+        if (modalOpenCount === 0) {
+            savedHtmlOverflow = document.documentElement.style.overflow;
+            savedBodyOverflow = document.body.style.overflow;
+            // Both, because the scrolling element differs per layout.
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden';
+        }
+        modalOpenCount++;
+    }
+
+    function unlockBackgroundScroll() {
+        modalOpenCount = Math.max(0, modalOpenCount - 1);
+        if (modalOpenCount === 0) {
+            document.documentElement.style.overflow = savedHtmlOverflow || '';
+            document.body.style.overflow = savedBodyOverflow || '';
+            savedHtmlOverflow = null;
+            savedBodyOverflow = null;
         }
     }
+
+    function openModalEl(el) {
+        if (!el || el.__tpModalOpen) return;
+
+        if (el.parentElement !== document.body) {
+            // Remember the original slot so close() can restore it.
+            el.__tpOriginParent = el.parentElement || null;
+            el.__tpOriginNext = el.nextSibling || null;
+            el.__tpPortaled = true;
+            document.body.appendChild(el);
+        }
+
+        el.classList.add('tp-open');
+        el.style.display = 'flex';
+        el.__tpModalOpen = true;
+        lockBackgroundScroll();
+    }
+
+    function closeModalEl(el) {
+        if (!el) return;
+
+        el.classList.remove('tp-open');
+        el.style.display = '';
+
+        if (el.__tpModalOpen) {
+            el.__tpModalOpen = false;
+            unlockBackgroundScroll();
+        }
+
+        const parent = el.__tpOriginParent;
+        if (el.__tpPortaled && el.parentElement === document.body) {
+            if (parent) {
+                try {
+                    const next = (el.__tpOriginNext && el.__tpOriginNext.parentElement === parent)
+                        ? el.__tpOriginNext
+                        : null;
+                    parent.insertBefore(el, next);
+                } catch (e) {
+                    // Original slot is gone (panel re-rendered) — dropping
+                    // the node is better than throwing mid-close.
+                    el.remove();
+                }
+            } else {
+                // We moved it here and it had no home before, i.e. it was
+                // built for this one modal (the construction-step overlays
+                // are created per open). Leaving it parked on <body> would
+                // keep it on screen, because its base CSS is display:flex
+                // and the inline display has just been cleared.
+                el.remove();
+            }
+        }
+        el.__tpOriginParent = null;
+        el.__tpOriginNext = null;
+        el.__tpPortaled = false;
+    }
+
 
     /* ═══════════════════════════════════════════════════════
        PROGRESS
@@ -880,12 +869,6 @@ function syncStep7ProductType(productType) {
        STEPPER BUTTONS
        ═══════════════════════════════════════════════════════ */
 
-    /**
-     * Cancel & Save are hidden while stepping through the builder
-     * (see the CSS rule in techpeck.blade.php). Only Prev/Next are
-     * shown — and on the final tab, Next turns into the Save action
-     * so the user never loses access to saving.
-     */
     function updateStepperButtons() {
         const isLastTab = state.currentTab === state.totalTabs - 1;
 
@@ -903,50 +886,59 @@ function syncStep7ProductType(productType) {
        ═══════════════════════════════════════════════════════ */
 
     function saveTechPack() {
-        // Gather all step data
-        const payload = {
-            intake: state.intakeData,
-            steps: {}
-        };
-
-        // Mark all tabs as completed
-        STEP_MODULE_ORDER.forEach((moduleName) => {
-            const stepModule = window[moduleName];
-            if (stepModule && typeof stepModule.getData === 'function') {
-                payload.steps[moduleName] = stepModule.getData();
-            }
-        });
-
-        // Mark all tabs as completed
-        for (let i = 0; i < state.totalTabs; i++) {
-            state.completedTabs.add(i);
-        }
-
-        // Update UI
-        els.tabButtons.forEach((btn, i) => {
-            if (state.completedTabs.has(i)) {
-                btn.classList.add('completed');
-            }
-        });
-
-        console.log('[TechPeck] Saving tech pack:', payload);
-
-        // TODO: Send to server via fetch/AJAX
-        // fetch('/api/techpack/save', { method: 'POST', body: JSON.stringify(payload) })
-
-        // Show success feedback. When triggered from the repurposed
-        // Next button (last step), flash the Next button instead of
-        // the now-hidden Save button.
+        // The visible button we give feedback on: #tp-save-btn when it is
+        // on screen, otherwise the Next button (which calls this on the
+        // last tab).
         const feedbackBtn = (els.saveBtn && els.saveBtn.offsetParent !== null) ? els.saveBtn : els.nextBtn;
-        if (feedbackBtn) {
-            const originalText = feedbackBtn.textContent;
-            feedbackBtn.textContent = '✓ Saved';
-            feedbackBtn.disabled = true;
-            setTimeout(() => {
-                feedbackBtn.textContent = originalText;
-                feedbackBtn.disabled = false;
-            }, 2000);
+        const originalText = feedbackBtn ? feedbackBtn.textContent : '';
+
+        // Flush whatever the current tab holds into the cache first, so a
+        // save cannot lose edits made since the last tab switch.
+        captureStepData(state.currentTab);
+
+        function settle(ok) {
+            if (!feedbackBtn) return;
+            feedbackBtn.disabled = false;
+            feedbackBtn.textContent = ok ? '✓ Saved' : originalText;
+            if (ok) setTimeout(() => { feedbackBtn.textContent = originalText; }, 2000);
         }
+
+        const persistence = window.TechPackPersistence;
+
+        // No persistence layer (e.g. the builder opened standalone) —
+        // keep the old local-only behaviour so nothing hard-fails.
+        if (!persistence || typeof persistence.saveStep !== 'function') {
+            const payload = { intake: state.intakeData, steps: {} };
+            STEP_MODULE_ORDER.forEach((moduleName, i) => {
+                // readStepData() tries getData() then getPayload(); the old
+                // loop only tried getData and so silently dropped TPStep1
+                // and TPStep3, which expose getPayload only.
+                const data = readStepData(i);
+                if (data !== undefined) payload.steps[moduleName] = data;
+            });
+            for (let i = 0; i < state.totalTabs; i++) state.completedTabs.add(i);
+            els.tabButtons.forEach((btn, i) => {
+                if (state.completedTabs.has(i)) btn.classList.add('completed');
+            });
+            console.log('[TechPeck] Saving tech pack (no persistence layer):', payload);
+            settle(true);
+            return;
+        }
+
+        // Real save. This POSTs the CURRENT step through the same
+        // validated server path as every other step, so the last step's
+        // data is actually written and the server is the one that decides
+        // which tabs count as completed (via setCompletedTabs).
+        if (feedbackBtn) {
+            feedbackBtn.disabled = true;
+            feedbackBtn.textContent = 'Saving…';
+        }
+        Promise.resolve(persistence.saveStep(state.currentTab))
+            .then((ok) => settle(!!ok))
+            .catch((err) => {
+                console.error('[TechPeck] Final save failed', err);
+                settle(false);
+            });
     }
 
    function cancelTechPack() {
@@ -964,45 +956,49 @@ function syncStep7ProductType(productType) {
        ═══════════════════════════════════════════════════════ */
 
     function bindEvents() {
-        // Category change → filter types
         if (els.categorySelect) {
             els.categorySelect.addEventListener('change', handleCategoryChange);
         }
 
-        // Type change → show variants
         if (els.typeSelect) {
             els.typeSelect.addEventListener('change', handleTypeChange);
         }
 
-        // Intake form submit
         if (els.intakeForm) {
             els.intakeForm.addEventListener('submit', submitTechPackIntake);
         }
 
-        // Intake back button
         if (els.intakeBackBtn) {
             els.intakeBackBtn.addEventListener('click', cancelTechPackIntake);
         }
 
-        // Intake cancel button
         if (els.intakeCancelBtn) {
             els.intakeCancelBtn.addEventListener('click', cancelTechPackIntake);
         }
 
-        // Builder back button
        if (els.builderBackBtn) {
     els.builderBackBtn.addEventListener('click', () => {
-        // From builder, back goes to intake form (not all the way to choice)
         showIntakeScreen();
     });
 }
 
-        // Tab buttons
+        // ── MODIFIED: tab-button clicks now go through the
+        // persistence layer so locked steps can't be jumped to and
+        // dirty steps are confirmed before switching, exactly like
+        // Prev/Next.
         els.tabButtons.forEach((btn, i) => {
-            btn.addEventListener('click', () => switchTab(i));
+            btn.addEventListener('click', () => {
+                if (window.TechPackPersistence && !window.TechPackPersistence.isTabUnlocked(i)) {
+                    return; // locked — no-op, same as a disabled button
+                }
+                if (window.TechPackPersistence) {
+                    window.TechPackPersistence.handleStepChange(i > state.currentTab ? 1 : -1, i, () => switchTab(i));
+                } else {
+                    switchTab(i);
+                }
+            });
         });
 
-        // Footer buttons
         if (els.cancelBtn) {
             els.cancelBtn.addEventListener('click', cancelTechPack);
         }
@@ -1011,8 +1007,6 @@ function syncStep7ProductType(productType) {
         }
         if (els.nextBtn) {
             els.nextBtn.addEventListener('click', () => {
-                // On the last step, Next doubles as Save (Cancel/Save
-                // are hidden while stepping — see techpeck.blade.php CSS).
                 if (state.currentTab === state.totalTabs - 1) {
                     saveTechPack();
                 } else {
@@ -1023,6 +1017,15 @@ function syncStep7ProductType(productType) {
         if (els.saveBtn) {
             els.saveBtn.addEventListener('click', saveTechPack);
         }
+
+        // ── ADDED: warn on browser refresh/close if the current step
+        // has unsaved changes.
+        window.addEventListener('beforeunload', (e) => {
+            if (window.TechPackPersistence && window.TechPackPersistence.isCurrentStepDirty()) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -1033,7 +1036,6 @@ function syncStep7ProductType(productType) {
         cacheElements();
         bindEvents();
 
-        // Expose functions globally for any inline fallback or parent JS
         window.TechPeck = {
             open: openTechPack,
     close: closeTechPack,
@@ -1042,14 +1044,61 @@ function syncStep7ProductType(productType) {
     save: saveTechPack,
     getState: () => ({ ...state }),
     getSelectedVariant: () => state.selectedVariant,
-    getIntakeData: () => state.intakeData
+    getIntakeData: () => state.intakeData,
+    // ── ADDED: expose read-only internals the persistence layer needs.
+    STEP_MODULE_ORDER: STEP_MODULE_ORDER.slice(),
+    _internal: { state, els },
+
+    // ── ADDED: Edit/Continue restore API, used by
+    // TechPackPersistence.loadExisting().
+    applyIntake: applyIntake,           // rebuild header + garment images
+    setStepData: setStepData,           // seed a step's saved payload
+    clearStepData: clearStepData,
+    setCompletedTabs: setCompletedTabs,  // keep "completed" ticks accurate
+
+    // ── ADDED: shared modal portal + background scroll lock. step-4.js
+    // and step-7.js call these so every tech pack modal behaves the
+    // same: viewport-centred, background locked until it closes.
+    openModalEl: openModalEl,
+    closeModalEl: closeModalEl,
+
+    // ── ADDED: Products tab "Edit" / "Continue" entry point for an
+    // EXISTING tech pack product. Skips the intake form entirely,
+    // opens straight to the builder screen, and hands off to
+    // TechPackPersistence.loadExisting() to fetch progress, lock/
+    // unlock tabs, and land on the right step.
+    openForEdit: function (productId) {
+        // Take over the whole panel like the "New product → scratch"
+        // flow does — hide the products list + other creation screens
+        // via the shared screen switcher. Without this the builder was
+        // only *shown* while the products grid stayed visible, so the
+        // editor rendered stacked below the products list.
+        if (typeof window.showScreen === 'function') {
+            window.showScreen('techpack-screen');
+        } else if (els.techpackScreen) {
+            els.techpackScreen.style.display = 'block';
+        }
+        // Keep the URL/history consistent with the builder flow so a
+        // back-navigation returns to the products list cleanly.
+        try {
+            history.pushState({ tab: 'products', screen: 'scratch' }, '', '/dashboard/products/new/scratch');
+        } catch (e) { /* no-op if history unavailable */ }
+
+        // Drop anything cached from a previously opened product so one
+        // product's steps can never bleed into another's.
+        clearStepData();
+        state.completedTabs.clear();
+        state.currentTab = 0;
+
+        showBuilderScreen();
+        if (window.TechPackPersistence && typeof window.TechPackPersistence.loadExisting === 'function') {
+            window.TechPackPersistence.loadExisting(productId);
+        }
+    }
         };
 
-        // Also expose individual functions for backward compatibility
         window.cancelTechPackIntake = cancelTechPackIntake;
         window.submitTechPackIntake = submitTechPackIntake;
-        // window.closeTechPack = closeTechPack;
-        // window.switchTab = switchTab;
         window.stepTab = stepTab;
         window.saveTechPack = saveTechPack;
         window.cancelTechPack = cancelTechPack;
@@ -1058,7 +1107,6 @@ function syncStep7ProductType(productType) {
         console.log('[TechPeck] Initialized');
     }
 
-    // Run on DOM ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {

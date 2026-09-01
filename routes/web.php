@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminChatController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminBillingController;
+use App\Http\Controllers\Dashboard\TechPackController;
 
 
 /*
@@ -405,6 +406,11 @@ Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
     return redirect()->route('brand.dashboard', ['tab' => $tab]);
 })->where('tab', 'products|billing|sampling|production|chat|dashboard')
   ->name('dashboard.tab.alt');
+
+  Route::get('/dashboard/techpack/fits', [TechPackController::class, 'listFits'])->name('techpack.fits.index');
+Route::get('/dashboard/techpack/fits/{fit}', [TechPackController::class, 'showFit'])->name('techpack.fits.show');
+Route::get('/dashboard/techpack/products/{product}/progress', [TechPackController::class, 'progress'])->name('techpack.products.progress');
+Route::post('/dashboard/techpack/save-step', [TechPackController::class, 'saveStep'])->name('techpack.saveStep');
 
 });
 

@@ -712,6 +712,133 @@ window.TPStep1 = (function () {
         }));
     }
 
+    /**
+     * Restores Step 1 from data that was previously saved by
+     * getPayload() above — used when someone re-opens an unfinished
+     * tech pack (Edit / Continue), where techpack-persistence.js hands
+     * each step's stored data back via `mod.loadData(data)`.
+     *
+     * Expects the same shape getPayload() produces: an array of
+     * { kind, name, composition, gsm, placement, color } objects,
+     * where `kind` is 'fabric' | 'custom' | 'rib' and `color` is null
+     * or { type, code, name?, hex? }.
+     *
+     * Deliberately forgiving — null / undefined / [] / a JSON string /
+     * rows with missing or partial fields are all tolerated and it
+     * never throws, so one bad payload can't stop the other steps from
+     * loading. Safe to call before init() has run (state is stored and
+     * render() simply no-ops until the markup is mounted) and safe to
+     * call more than once: state is replaced, never appended to.
+     */
+    function loadData(payload) {
+        try {
+            // ── 1. Work out what we were actually handed ──────────
+            let list = payload;
+
+            if (typeof list === 'string') {
+                const trimmed = list.trim();
+                if (!trimmed) return;
+                try { list = JSON.parse(trimmed); } catch (parseError) { return; }
+            }
+
+            // Tolerate the array arriving wrapped in an object
+            // (e.g. { data: [...] }) or as a single bare row object.
+            if (list && !Array.isArray(list) && typeof list === 'object') {
+                const nested = [list.data, list.rows, list.fabrics, list.items, list.payload]
+                    .find(v => Array.isArray(v));
+                if (nested) {
+                    list = nested;
+                } else if ('kind' in list || 'name' in list || 'placement' in list) {
+                    list = [list];
+                }
+            }
+
+            if (!Array.isArray(list) || !list.length) return; // nothing to restore
+
+            // ── 2. Rebuild rows from the saved values ─────────────
+            // Everything is coerced to a string because the render
+            // helpers compare against string option values (e.g.
+            // gsm '240') and drop values straight into markup.
+            const toText = (v) => (v === null || v === undefined) ? '' : String(v);
+
+            const loadedRows = [];      // fabric + custom
+            const loadedRibRows = [];   // rib
+            let rowSeq = 0;
+            let ribSeq = 0;
+
+            list.forEach((saved) => {
+                if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+
+                const kind = (saved.kind === 'rib' || saved.kind === 'custom') ? saved.kind : 'fabric';
+                const isRib = kind === 'rib';
+
+                // Colors: keep a predefined swatch only when we have a
+                // hex to paint with (looking the code up in TCX_COLORS
+                // if hex/name weren't stored), otherwise fall back to
+                // the custom-code chip so colorButtonHtml() is happy.
+                let color = null;
+                const savedColor = saved.color;
+                if (savedColor && typeof savedColor === 'object' && !Array.isArray(savedColor)) {
+                    const code = toText(savedColor.code);
+                    const swatch = code ? TCX_COLORS.find(c => c.code === code) : null;
+                    const looksPredefined = savedColor.type === 'predefined'
+                        || (savedColor.type !== 'custom' && (savedColor.hex || swatch));
+                    const hex = savedColor.hex ? toText(savedColor.hex) : ((swatch && swatch.hex) || '');
+
+                    if (looksPredefined && hex) {
+                        color = {
+                            type: 'predefined',
+                            code,
+                            name: savedColor.name ? toText(savedColor.name) : ((swatch && swatch.name) || ''),
+                            hex,
+                        };
+                    } else if (code) {
+                        color = { type: 'custom', code };
+                    }
+                }
+
+                const row = {
+                    id: isRib ? 'rib_' + (++ribSeq) : 'row_' + (++rowSeq),
+                    kind,
+                    name: toText(saved.name),
+                    composition: toText(saved.composition),
+                    gsm: toText(saved.gsm),
+                    placement: toText(saved.placement),
+                    color,
+                };
+
+                (isRib ? loadedRibRows : loadedRows).push(row);
+            });
+
+            // Payload held nothing usable — leave the current state as is.
+            if (!loadedRows.length && !loadedRibRows.length) return;
+
+            // ── 3. Commit + repaint ──────────────────────────────
+            // Plain assignment (never push) is what keeps repeat calls
+            // idempotent; the id counters are re-based past the
+            // restored ids so later Add Row clicks can't collide.
+            rowIdCounter = rowSeq + 1;
+            ribRowIdCounter = ribSeq + 1;
+
+            // Keep one blank Fabric / Rib row if the payload had none,
+            // matching init() so neither section is left empty
+            // (Tank top payloads carry no rib rows by design).
+            rows = loadedRows.length ? loadedRows : [newRow('fabric')];
+            ribRows = loadedRibRows.length ? loadedRibRows : [newRow('rib')];
+            draft = null;
+            draftOpen = false;
+            openPaletteId = null;
+
+            render();
+        } catch (err) {
+            // Never let a malformed payload break the caller — it is
+            // restoring the other steps in the same loop.
+            if (window.console && window.console.warn) {
+                window.console.warn('TPStep1.loadData: ignoring unusable payload', err);
+            }
+        }
+    }
+
     // ── Public: row management ─────────────────────────────
 
     function addFabricRow() {
@@ -1120,6 +1247,7 @@ window.TPStep1 = (function () {
         reset,
         setProductType,
         getPayload,
+        loadData,
         addFabricRow,
         addRibRow,
         removeRow,

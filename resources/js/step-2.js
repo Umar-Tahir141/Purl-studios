@@ -1412,5 +1412,183 @@ rows: [
         };
     }
 
-    window.TPStep2 = { init, getData };
+    /**
+     * loadData(payload) — mirror image of getData(), used by
+     * techpack-persistence.js when the user re-opens an unfinished
+     * product (Edit / Continue).
+     *
+     * Takes back exactly what getData() produced:
+     *   { variant, unit, selectedSizes: [...],
+     *     measurements: [{ key, label, values_in }],
+     *     quantities: { SIZE: n }, totalQuantity }
+     * refills `state` from it, then repaints through the very same
+     * renderers buildForVariant() uses — updateImage(),
+     * renderSizeCheckboxes() and setUnit() (which re-runs
+     * renderTable() → renderQuantities()) — so no markup, styling or
+     * existing behaviour changes; the user simply sees their saved
+     * chart, size selection and quantities again.
+     *
+     * Deliberately forgiving: copes with null / undefined / {} / a raw
+     * JSON string / partial or missing fields, with an unknown variant,
+     * with custom sizes the user added, and with being called before
+     * init() has cached the panel (state is still restored; the render
+     * pass is skipped and init() paints it moments later).
+     * Idempotent — state is rebuilt from scratch on every call.
+     */
+    function loadData(payload) {
+        try {
+            let data = payload;
+
+            // The backend hands step data back as a JSON string in some
+            // code paths — accept either form.
+            if (typeof data === "string") {
+                const text = data.trim();
+                if (!text) return;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    return;
+                }
+            }
+            if (!data || typeof data !== "object" || Array.isArray(data)) return;
+
+            /* ── tiny local coercers (nothing global is touched) ── */
+            const isPlainObject = (v) =>
+                !!v && typeof v === "object" && !Array.isArray(v);
+
+            const toInches = (v) => {
+                const n = typeof v === "number" ? v : parseFloat(v);
+                return isFinite(n) ? roundTo(n, 2) : null;
+            };
+
+            const toQty = (v) => {
+                const n = typeof v === "number" ? Math.floor(v) : parseInt(v, 10);
+                return isFinite(n) && n > 0 ? n : 0;
+            };
+
+            const toSizeName = (v) =>
+                typeof v === "string" || typeof v === "number"
+                    ? String(v).trim()
+                    : "";
+
+            /* ── variant: trust the saved key when we know it ── */
+            let variantKey =
+                typeof data.variant === "string" && MEASUREMENT_SETS[data.variant]
+                    ? data.variant
+                    : null;
+            if (!variantKey) {
+                variantKey = MEASUREMENT_SETS[state.variantKey]
+                    ? state.variantKey
+                    : detectVariantKey();
+            }
+            const set =
+                MEASUREMENT_SETS[variantKey] ||
+                MEASUREMENT_SETS[DEFAULT_VARIANT_KEY];
+
+            /* ── rows: default chart as the base, saved values on top,
+                  so a partial payload can never lose a row ── */
+            const defaultRows = cloneRows(set.rows);
+            const defaultByKey = {};
+            defaultRows.forEach((r) => {
+                defaultByKey[r.key] = r;
+            });
+
+            const savedRows = Array.isArray(data.measurements)
+                ? data.measurements
+                : [];
+            const rows = [];
+            const usedKeys = {};
+
+            savedRows.forEach((item) => {
+                if (!isPlainObject(item)) return;
+                const key = typeof item.key === "string" ? item.key.trim() : "";
+                if (!key || usedKeys[key]) return; // skip junk / duplicates
+                usedKeys[key] = true;
+
+                const base = defaultByKey[key];
+                const values = base ? { ...base.values } : {};
+                const savedValues = isPlainObject(item.values_in)
+                    ? item.values_in
+                    : {};
+
+                Object.keys(savedValues).forEach((rawSize) => {
+                    const size = toSizeName(rawSize);
+                    if (!size) return;
+                    const inches = toInches(savedValues[rawSize]);
+                    if (inches !== null) values[size] = inches;
+                });
+
+                rows.push({
+                    key: key,
+                    label:
+                        typeof item.label === "string" && item.label !== ""
+                            ? item.label
+                            : base
+                              ? base.label
+                              : key,
+                    values: values,
+                });
+            });
+
+            // Rows the payload didn't carry (older save, chart extended
+            // since) keep their defaults instead of vanishing.
+            defaultRows.forEach((r) => {
+                if (!usedKeys[r.key]) rows.push(r);
+            });
+
+            /* ── sizes: base sizes + any custom size the payload mentions ── */
+            const savedSelected = Array.isArray(data.selectedSizes)
+                ? data.selectedSizes.map(toSizeName).filter((s) => s !== "")
+                : null;
+            const savedQuantities = isPlainObject(data.quantities)
+                ? data.quantities
+                : {};
+
+            const allSizes = SIZES.slice();
+            const addSize = (size) => {
+                if (size && allSizes.indexOf(size) === -1) allSizes.push(size);
+            };
+            if (savedSelected) savedSelected.forEach(addSize);
+            Object.keys(savedQuantities).forEach((k) => addSize(toSizeName(k)));
+            rows.forEach((r) => {
+                Object.keys(r.values).forEach((k) => addSize(toSizeName(k)));
+            });
+
+            const quantities = {};
+            allSizes.forEach((size) => {
+                quantities[size] = toQty(savedQuantities[size]);
+            });
+
+            /* ── unit: display-only; inches stays the canonical store ── */
+            const rawUnit =
+                typeof data.unit === "string" ? data.unit.trim().toLowerCase() : "";
+            let unit = state.unit === "cm" ? "cm" : "in";
+            if (rawUnit.indexOf("cm") === 0 || rawUnit.indexOf("centi") === 0) {
+                unit = "cm";
+            } else if (rawUnit.indexOf("in") === 0) {
+                unit = "in";
+            }
+
+            /* ── commit to state ── */
+            state.variantKey = variantKey;
+            state.rows = rows;
+            state.allSizes = allSizes;
+            state.selectedSizes = new Set(
+                savedSelected === null ? SIZES.slice() : savedSelected,
+            );
+            state.quantities = quantities;
+            state.unit = unit;
+
+            /* ── repaint (skipped if the panel isn't mounted yet) ── */
+            if (!cacheElements()) return;
+            bindEvents();
+            updateImage(set.image, set.label);
+            renderSizeCheckboxes();
+            setUnit(unit); // → renderTable() → renderQuantities()
+        } catch (err) {
+            console.warn("[TPStep2] loadData skipped:", err);
+        }
+    }
+
+    window.TPStep2 = { init, getData, loadData };
 })();

@@ -219,6 +219,125 @@ window.TPStep3 = (function () {
         };
     }
 
+    /**
+     * Restores this step from previously-saved data when the user comes
+     * back to an unfinished/existing product (Edit / Continue).
+     *
+     * Called by techpack-persistence.js as TPStep3.loadData(savedData),
+     * where savedData is EXACTLY what getPayload() produced:
+     *   {
+     *     selectedTrims:    [{ category, categoryLabel, option, optionLabel }],
+     *     referenceUploads: [{ category, uploadedImage, uploadedFileName }]
+     *   }
+     *
+     * Notes:
+     *  - Purely additive: it only repopulates the same `selections` /
+     *    `uploads` / `expanded` state the UI already reads, then calls the
+     *    existing render(), so no markup or behaviour changes.
+     *  - Fully defensive: null / undefined / {} / a JSON string / partial or
+     *    missing fields never throw.
+     *  - Idempotent: state is rebuilt from scratch on every call.
+     *  - Safe to call before init(): it flips `initialized` so the init()
+     *    that runs on the next tab switch does not wipe what was restored.
+     */
+    function loadData(payload) {
+        var data = payload;
+
+        // The saved step may come back as a JSON string rather than an object.
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (e) { data = null; }
+        }
+        if (!data || typeof data !== 'object') data = {};
+
+        // Accept a normal array, or an object map of rows (as PHP/JSON
+        // sometimes produces for a non-sequential array).
+        function rowsOf(value) {
+            if (Array.isArray(value)) return value;
+            if (value && typeof value === 'object') {
+                return Object.keys(value).map(function (k) { return value[k]; });
+            }
+            return [];
+        }
+
+        function findCat(catKey) {
+            for (var i = 0; i < TRIM_CATEGORIES.length; i++) {
+                if (TRIM_CATEGORIES[i].key === catKey) return TRIM_CATEGORIES[i];
+            }
+            return null;
+        }
+
+        function findChild(cat, childKey) {
+            var children = (cat && cat.children) || [];
+            for (var i = 0; i < children.length; i++) {
+                if (children[i].key === childKey) return children[i];
+            }
+            return null;
+        }
+
+        var nextSelections = {};
+        var nextUploads = {};
+        var nextExpanded = new Set();
+
+        rowsOf(data.selectedTrims).forEach(function (row) {
+            if (!row || typeof row !== 'object') return;
+
+            var catKey = (row.category === null || typeof row.category === 'undefined')
+                ? '' : String(row.category);
+            if (!catKey) return;
+
+            // getPayload() stores `option` as the child key, or null for a
+            // category with no children — mirror that back into the option
+            // key format renderOption()/selections use.
+            var childKey = (row.option === null || typeof row.option === 'undefined' || String(row.option) === '')
+                ? null : String(row.option);
+
+            var cat = findCat(catKey);
+            var child = childKey ? findChild(cat, childKey) : null;
+            var optionKey = childKey ? (catKey + '.' + childKey) : catKey;
+
+            nextSelections[optionKey] = {
+                category: catKey,
+                categoryLabel: (row.categoryLabel === null || typeof row.categoryLabel === 'undefined')
+                    ? (cat ? cat.label : catKey)
+                    : row.categoryLabel,
+                option: childKey,
+                optionLabel: (row.optionLabel === null || typeof row.optionLabel === 'undefined')
+                    ? (child ? child.label : null)
+                    : row.optionLabel
+            };
+
+            // Open the category so the restored selection is actually visible.
+            nextExpanded.add(catKey);
+        });
+
+        rowsOf(data.referenceUploads).forEach(function (row) {
+            if (!row || typeof row !== 'object') return;
+
+            var catKey = (row.category === null || typeof row.category === 'undefined')
+                ? '' : String(row.category);
+            if (!catKey) return;
+
+            var image = row.uploadedImage;
+            var fileName = row.uploadedFileName;
+
+            // Nothing to show for a completely empty row.
+            if (!image && !fileName) return;
+
+            nextUploads[catKey] = {
+                image: image || DUMMY_IMAGE,
+                fileName: fileName || ''
+            };
+            nextExpanded.add(catKey);
+        });
+
+        selections = nextSelections;
+        uploads = nextUploads;
+        expanded = nextExpanded;
+        initialized = true;
+
+        render();
+    }
+
     function render() {
         var container = document.getElementById('tp-step3-content');
         if (!container) return;
@@ -417,6 +536,7 @@ window.TPStep3 = (function () {
         init: init,
         reset: reset,
         setProductType: setProductType,
-        getPayload: getPayload
+        getPayload: getPayload,
+        loadData: loadData
     };
 })();

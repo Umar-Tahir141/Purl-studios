@@ -255,61 +255,61 @@ function bindBillingSearch() {
     });
 }
 
-// ── Live: convert card to "Paid / VIEW RECEIPT" once payment completes ──────
-// (Previously this simply removed the card when it left billing, which is why a
-//  freshly-paid order vanished. It now stays as a paid receipt card, matching
-//  the Faculty Dashboard behavior.)
-let _billingChannelInitialized = false;
-function initBillingChannel() {
-    if (_billingChannelInitialized) return;
-    if (!window.currentUserId || !window.Echo) return;
-    _billingChannelInitialized = true;
+// // ── Live: convert card to "Paid / VIEW RECEIPT" once payment completes ──────
+// // (Previously this simply removed the card when it left billing, which is why a
+// //  freshly-paid order vanished. It now stays as a paid receipt card, matching
+// //  the Faculty Dashboard behavior.)
+// let _billingChannelInitialized = false;
+// function initBillingChannel() {
+//     if (_billingChannelInitialized) return;
+//     if (!window.currentUserId || !window.Echo) return;
+//     _billingChannelInitialized = true;
 
-    window.Echo.private(`product.${window.currentUserId}`)
-        .listen('.procurement.status.updated', (e) => {
-            const card = document.querySelector(`#billing-panel .product-card[data-product-id="${e.id}"]`);
-            if (!card) return;
+//     window.Echo.private(`product.${window.currentUserId}`)
+//         .listen('.procurement.status.updated', (e) => {
+//             const card = document.querySelector(`#billing-panel .product-card[data-product-id="${e.id}"]`);
+//             if (!card) return;
 
-            // Paid → convert the pending card into a paid receipt card in place.
-            if (e.procurement_status === 'production') {
-                const type = card.dataset.invoiceType || 'production';
-                card.dataset.paid = '1';
+//             // Paid → convert the pending card into a paid receipt card in place.
+//             if (e.procurement_status === 'production') {
+//                 const type = card.dataset.invoiceType || 'production';
+//                 card.dataset.paid = '1';
 
-                // update (or create) the payment-status badge
-                const bodyEl = card.querySelector('.product-card-body');
-                let payBadge = card.querySelector('.product-card-badge.badge-production, .product-card-badge.badge-review');
-                if (!payBadge && bodyEl) {
-                    payBadge = document.createElement('span');
-                    bodyEl.appendChild(payBadge);
-                }
-                if (payBadge) {
-                    payBadge.className = 'product-card-badge badge-production';
-                    payBadge.textContent = 'Paid';
-                }
+//                 // update (or create) the payment-status badge
+//                 const bodyEl = card.querySelector('.product-card-body');
+//                 let payBadge = card.querySelector('.product-card-badge.badge-production, .product-card-badge.badge-review');
+//                 if (!payBadge && bodyEl) {
+//                     payBadge = document.createElement('span');
+//                     bodyEl.appendChild(payBadge);
+//                 }
+//                 if (payBadge) {
+//                     payBadge.className = 'product-card-badge badge-production';
+//                     payBadge.textContent = 'Paid';
+//                 }
 
-                // swap the action button to VIEW RECEIPT
-                const wrapper = card.querySelector('.rq-wrapper');
-                if (wrapper) {
-                    wrapper.innerHTML =
-                        `<button style="width:100%; border-top-right-radius:8px" class="rq-btn pq-btn pq-btn--billing" onclick="viewReceipt(${e.id}, '${type}')">VIEW RECEIPT</button>`;
-                }
-                return;
-            }
+//                 // swap the action button to VIEW RECEIPT
+//                 const wrapper = card.querySelector('.rq-wrapper');
+//                 if (wrapper) {
+//                     wrapper.innerHTML =
+//                         `<button style="width:100%; border-top-right-radius:8px" class="rq-btn pq-btn pq-btn--billing" onclick="viewReceipt(${e.id}, '${type}')">VIEW RECEIPT</button>`;
+//                 }
+//                 return;
+//             }
 
-            // Still pending payment → leave the existing card untouched.
-            if (e.procurement_status === 'billing') return;
+//             // Still pending payment → leave the existing card untouched.
+//             if (e.procurement_status === 'billing') return;
 
-            // Any other status → drop it from the Billing tab (original behavior).
-            card.remove();
-        });
-}
-document.addEventListener('DOMContentLoaded', initBillingChannel);
+//             // Any other status → drop it from the Billing tab (original behavior).
+//             card.remove();
+//         });
+// }
+// document.addEventListener('DOMContentLoaded', initBillingChannel);
 
-// ── GLOBAL EXPORTS ─── (see products-panel.js for why this is needed) ──────
-Object.assign(window, {
-    csrfTokenBill, billApiRequest, escHtmlBill, viewInvoice, viewReceipt, renderInvoice,
-    proceedInvoiceCheckout, closeInvoice, bindBillingSearch, initBillingChannel,
-});
+// // ── GLOBAL EXPORTS ─── (see products-panel.js for why this is needed) ──────
+// Object.assign(window, {
+//     csrfTokenBill, billApiRequest, escHtmlBill, viewInvoice, viewReceipt, renderInvoice,
+//     proceedInvoiceCheckout, closeInvoice, bindBillingSearch, initBillingChannel,
+// });
 
 
 

@@ -92,11 +92,45 @@
             @endforelse
 
             @if($uncollected->isNotEmpty())
+            @php
+                // Products with no collection are split by origin:
+                //   • Tech Pack Builder products  → "Pre Developed Fits"
+                //   • everything else (uploads)   → "My Uploads"
+                // Nothing is re-assigned in the DB — this is display-only,
+                // so collection_id stays null exactly as before.
+                $predevFits    = $uncollected->where('source_type', 'techpack_builder')->values();
+                $uploadsOnly   = $uncollected->where('source_type', '!=', 'techpack_builder')->values();
+            @endphp
+
+            @if($predevFits->isNotEmpty())
+            <div class="collection-group" data-collection-id="predeveloped-fits">
+                <div class="collection-header" onclick="toggleCollection(this)">
+                    <div class="collection-header-left">
+                        <div class="collection-name">Pre Developed Fits</div>
+                        <span class="count-badge">{{ $predevFits->count() }} {{ Str::plural('product', $predevFits->count()) }}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+<svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+                <div class="collection-body">
+                    <div style="padding:16px;background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);">
+                        <div class="product-grid">
+                            @foreach($predevFits as $product)
+                                @include('userdash-partials.product-card', ['product' => $product])
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            @if($uploadsOnly->isNotEmpty())
             <div class="collection-group" data-collection-id="uncollected">
                 <div class="collection-header" onclick="toggleCollection(this)">
                     <div class="collection-header-left">
                         <div class="collection-name">My Uploads</div>
-                        <span class="count-badge">{{ $uncollected->count() }} {{ Str::plural('product', $uncollected->count()) }}</span>
+                        <span class="count-badge">{{ $uploadsOnly->count() }} {{ Str::plural('product', $uploadsOnly->count()) }}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;">
                         <!-- AFTER (fixed) -->
@@ -106,13 +140,14 @@
                 <div class="collection-body">
                     <div style="padding:16px;background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);">
                         <div class="product-grid">
-                            @foreach($uncollected as $product)
+                            @foreach($uploadsOnly as $product)
                                 @include('userdash-partials.product-card', ['product' => $product])
                             @endforeach
                         </div>
                     </div>
                 </div>
             </div>
+            @endif
             @endif
 
         </div>{{-- /collections-container --}}

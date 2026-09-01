@@ -20,10 +20,35 @@ class Product extends Model
     'production_quote_status',
     'production_status',
     'shipping_address',
+
+    // ── Tech Pack Builder (ADDED) ──────────────────────────
+    'predeveloped_fit_id',
+    'techpack_status',
+    'techpack_front_image',
+    'techpack_intake',
+    'techpack_completed_steps',
+    'techpack_step_1_data',
+    'techpack_step_2_data',
+    'techpack_step_3_data',
+    'techpack_step_4_data',
+    'techpack_step_5_data',
+    'techpack_step_6_data',
+    'techpack_step_7_data',
 ];
 
     protected $casts = [
         'shipping_address' => 'array',
+
+        // ── Tech Pack Builder (ADDED) ──────────────────────
+        'techpack_intake' => 'array',
+        'techpack_completed_steps' => 'array',
+        'techpack_step_1_data' => 'array',
+        'techpack_step_2_data' => 'array',
+        'techpack_step_3_data' => 'array',
+        'techpack_step_4_data' => 'array',
+        'techpack_step_5_data' => 'array',
+        'techpack_step_6_data' => 'array',
+        'techpack_step_7_data' => 'array',
     ];
 
     public function getFormattedShippingAddressAttribute(): ?string
@@ -49,6 +74,11 @@ class Product extends Model
     public function collection(): BelongsTo
     {
         return $this->belongsTo(ProductCollection::class, 'collection_id');
+    }
+
+    public function predevelopedFit(): BelongsTo
+    {
+        return $this->belongsTo(PredevelopedFit::class);
     }
 
     public function isImage(): bool
@@ -82,7 +112,7 @@ class Product extends Model
         return $this->hasMany(ProductionOrder::class);
     }
 
-    // ── PRODUCT STATUS ──────────────────────────────────────
+    // ── PRODUCT STATUS (unchanged) ──────────────────────────
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
@@ -107,7 +137,7 @@ class Product extends Model
         };
     }
 
-    // ── PROCUREMENT STATUS (tab-selector only: billing/sampling/production_quote/production) ──
+    // ── PROCUREMENT STATUS (unchanged) ──
     public function getProcurementStatusLabelAttribute(): string
     {
         return match ($this->procurement_status) {
@@ -130,9 +160,6 @@ class Product extends Model
         };
     }
 
-    
-    // SAMPLING AND PRODUCTION STATUS TRACKING (6-step tracking, used while procurement_status === 'sampling' or 'production')
-    
     public const TRACKING_STEPS = [
     'material_procurement' => 'Material Procurement',
     'fabric_processing'    => 'Fabric Processing (Knitting/Weaving & Dyeing)',
@@ -142,7 +169,6 @@ class Product extends Model
     'dispatched'              => 'Dispatched',
 ];
 
-// ── SAMPLING SUB-STATUS (6-step tracking, used while procurement_status === 'sampling') ──
 public function getSamplingStatusLabelAttribute(): string
 {
     return self::TRACKING_STEPS[$this->sampling_status] ?? 'Material Procurement';
@@ -153,7 +179,6 @@ public function getSamplingStatusClassAttribute(): string
     return $this->sampling_status === 'dispatched' ? 'badge-production' : 'badge-sampling';
 }
 
-// ── PRODUCTION SUB-STATUS (same 6-step tracking, used while procurement_status === 'production') ──
 public function getProductionStatusLabelAttribute(): string
 {
     return self::TRACKING_STEPS[$this->production_status] ?? 'Material Procurement';
@@ -164,7 +189,6 @@ public function getProductionStatusClassAttribute(): string
     return $this->production_status === 'dispatched' ? 'badge-production' : 'badge-sampling';
 }
 
-// ── PRODUCTION QUOTE SUB-STATUS ──
 public function getProductionQuoteStatusLabelAttribute(): string
 {
     return match ($this->production_quote_status) {
@@ -183,4 +207,75 @@ public function getProductionQuoteStatusClassAttribute(): string
     };
 }
 
+    // ═══════════════════════════════════════════════════════
+    // TECH PACK BUILDER HELPERS (ADDED)
+    // ═══════════════════════════════════════════════════════
+
+    public const TECHPACK_SOURCE_TYPE = 'techpack_builder';
+    public const TECHPACK_TOTAL_STEPS = 7;
+
+    public function isTechPackProduct(): bool
+    {
+        return $this->source_type === self::TECHPACK_SOURCE_TYPE;
+    }
+
+    /** @return int[] sorted list of completed step numbers */
+    public function completedTechPackSteps(): array
+    {
+        $steps = $this->techpack_completed_steps ?? [];
+        sort($steps);
+        return array_values(array_unique(array_map('intval', $steps)));
+    }
+
+    /**
+     * The furthest step the user is currently allowed to open —
+     * either the next uncompleted step, or step 7 if everything is
+     * done. This is the single source of truth for step-locking.
+     */
+    public function highestUnlockedTechPackStep(): int
+    {
+        $completed = $this->completedTechPackSteps();
+        if (empty($completed)) return 1;
+
+        // Highest unlocked step = 1 + count of *contiguous* completed
+        // steps starting at 1 (so a gap never unlocks steps beyond it).
+        $n = 0;
+        for ($i = 1; $i <= self::TECHPACK_TOTAL_STEPS; $i++) {
+            if (in_array($i, $completed, true)) {
+                $n = $i;
+            } else {
+                break;
+            }
+        }
+        return min($n + 1, self::TECHPACK_TOTAL_STEPS);
+    }
+
+    /** Server-side authorization: can this step be saved/opened right now? */
+    public function canAccessTechPackStep(int $step): bool
+    {
+        if ($step < 1 || $step > self::TECHPACK_TOTAL_STEPS) return false;
+        if (in_array($step, $this->completedTechPackSteps(), true)) return true; // re-editing an already-completed step is always allowed
+        return $step <= $this->highestUnlockedTechPackStep();
+    }
+
+    public function markTechPackStepComplete(int $step): void
+    {
+        $completed = $this->completedTechPackSteps();
+        if (!in_array($step, $completed, true)) {
+            $completed[] = $step;
+            sort($completed);
+        }
+        $this->techpack_completed_steps = $completed;
+
+        if (count($completed) >= self::TECHPACK_TOTAL_STEPS) {
+            $this->techpack_status = 'complete';
+        }
+    }
+
+    public function techPackStepDataColumn(int $step): ?string
+    {
+        return in_array($step, range(1, self::TECHPACK_TOTAL_STEPS), true)
+            ? "techpack_step_{$step}_data"
+            : null;
+    }
 }

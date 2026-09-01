@@ -1053,7 +1053,19 @@ window.TPStep7 = (function () {
 
     function init() {
         cacheElements();
-        const detected = detectVariantKey();
+
+        let detected = detectVariantKey();
+
+        // If loadData() restored a saved product, its variant wins unless
+        // the page is explicitly stamped with a known variant key. On
+        // Edit/Continue the header chip often isn't re-stamped, so
+        // detectVariantKey() falls back to a guess — and buildForVariant()
+        // clears assignments whenever the variant changes, which would
+        // throw the restored selections away on this tab entry.
+        if (restored && restored.variantKey && !stampedVariantKey()) {
+            detected = restored.variantKey;
+        }
+
         if (detected !== state.variantKey) {
             buildForVariant(detected);
         } else if (!state.points.length) {
@@ -1061,9 +1073,18 @@ window.TPStep7 = (function () {
         } else {
             render();
         }
+
+        // Put the restored selections back if we're on the restored
+        // product's variant and nothing is selected (i.e. buildForVariant()
+        // just reset them, or init() ran after loadData()).
+        if (restored && restored.variantKey === state.variantKey && !hasAnySelection()) {
+            applyAssignments(restored.assignments);
+            render();
+        }
     }
 
     function reset() {
+        restored = null;
         state.assignments = {};
         render();
     }
@@ -1095,6 +1116,222 @@ window.TPStep7 = (function () {
                 };
             })
         };
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       PUBLIC: LOAD SAVED DATA (Edit / Continue)
+       ─────────────────────────────────────────────────────
+       techpack-persistence.js calls mod.loadData(savedData) with
+       EXACTLY what getData() returned:
+
+         { productType, variant, category,
+           points: [ { id, label,
+                       stitch:  { key, name, img } | null,
+                       special: { key, name, img } | null,
+                       collar:  { key, name, img } | null,
+                       hood:    { key, name, img } | null,
+                       wash:    { key, name, img } | null,
+                       stitchKey, stitchName, stitchImg } ] }
+
+       getData() FLATTENS state.assignments into each point, so
+       restoring means folding those objects back into the internal
+       shape this module actually works with:
+
+         state.assignments[pointId] = {
+             stitch:  <stitch key>,     // key from STITCH_CATALOG
+             special: <stitch key>,     // key from STITCH_CATALOG
+             collar:  <collar id>,      // COLLAR_STYLES[].id
+             hood:    <hood key>,       // HOOD_ATTACHMENT_OPTIONS[].key
+             wash:    <wash id>         // WASH_TYPES[].id
+         }
+
+       …with only the categories that are actually selected present,
+       exactly like the modals write them.
+
+       Deliberately total: null / undefined / {} / a JSON string / a
+       partial or foreign payload can never throw; it is safe before
+       init(); and calling it twice leaves the same state.
+       ═══════════════════════════════════════════════════════ */
+
+    const ASSIGNMENT_CATS = ['stitch', 'special', 'collar', 'hood', 'wash'];
+
+    /**
+     * What the last successful loadData() restored. techpeck.js
+     * re-runs init() on every entry to this tab, and init() re-detects
+     * the variant from the DOM — when the page header has not been
+     * stamped with the saved variant (as on Edit/Continue),
+     * buildForVariant() would clear the restored assignments. This
+     * lets init() put them back.
+     */
+    let restored = null; // { variantKey, assignments }
+
+    /** The explicitly stamped variant key on the page, if it's known. */
+    function stampedVariantKey() {
+        const variantEl = document.getElementById('tp-product-variant');
+        const key = variantEl ? variantEl.dataset.variantKey : '';
+        return key && CONSTRUCTION_DATA[key] ? key : null;
+    }
+
+    /** Accepts an object, a JSON string, or a { data: … } wrapper. */
+    function coercePayload(payload, depth) {
+        const level = depth || 0;
+        if (level > 3 || payload === null || payload === undefined) return null;
+
+        if (typeof payload === 'string') {
+            const text = payload.trim();
+            if (!text || (text[0] !== '{' && text[0] !== '[')) return null;
+            let parsed;
+            try { parsed = JSON.parse(text); } catch (e) { return null; }
+            return coercePayload(parsed, level + 1);
+        }
+        if (Array.isArray(payload)) return { points: payload };
+        if (typeof payload !== 'object') return null;
+
+        const looksLikeStep = ('points' in payload) || ('variant' in payload) ||
+                              ('variantKey' in payload) || ('productType' in payload);
+        if (!looksLikeStep && payload.data) return coercePayload(payload.data, level + 1);
+
+        return payload;
+    }
+
+    /** Reads a key out of one flattened getData() field ({key} | 'key'). */
+    function readAssignmentKey(value) {
+        if (typeof value === 'string') return value.trim() || null;
+        if (value && typeof value === 'object') {
+            const key = value.key || value.id || null;
+            return typeof key === 'string' && key.trim() ? key.trim() : null;
+        }
+        return null;
+    }
+
+    /** getData()-style flattened points → state.assignments shape. */
+    function extractAssignments(points) {
+        const out = {};
+        if (!Array.isArray(points)) return out;
+
+        points.forEach(p => {
+            if (!p || typeof p !== 'object') return;
+            const id = (p.id === 0 || p.id) ? String(p.id) : '';
+            if (!id) return;
+
+            const picked = {};
+            ASSIGNMENT_CATS.forEach(cat => {
+                const key = readAssignmentKey(p[cat]);
+                if (key) picked[cat] = key;
+            });
+            // Legacy flat fields, in case an older payload only has those.
+            if (!picked.stitch) {
+                const legacy = readAssignmentKey(p.stitchKey);
+                if (legacy) picked.stitch = legacy;
+            }
+
+            if (Object.keys(picked).length) out[id] = picked;
+        });
+
+        return out;
+    }
+
+    /** Fallback point list when the saved variant isn't in CONSTRUCTION_DATA. */
+    function pointsFromPayload(points) {
+        const out = [];
+        if (!Array.isArray(points)) return out;
+
+        points.forEach(p => {
+            if (!p || typeof p !== 'object') return;
+            const id = (p.id === 0 || p.id) ? String(p.id) : '';
+            if (!id) return;
+            const point = { id, label: typeof p.label === 'string' && p.label ? p.label : id };
+            if (p.isCollar || id === 'X') point.isCollar = true;
+            if (p.isWash || id === 'Y') point.isWash = true;
+            out.push(point);
+        });
+
+        return out;
+    }
+
+    function cloneAssignments(map) {
+        const out = {};
+        Object.keys(map || {}).forEach(id => {
+            out[id] = Object.assign({}, map[id]);
+        });
+        return out;
+    }
+
+    /** Merges a normalized assignment map into state.assignments. */
+    function applyAssignments(map) {
+        Object.keys(map || {}).forEach(id => {
+            const src = map[id] || {};
+            const dest = getAssignment(id);
+            ASSIGNMENT_CATS.forEach(cat => {
+                if (typeof src[cat] === 'string' && src[cat]) dest[cat] = src[cat];
+            });
+        });
+    }
+
+    /** True when at least one point has something selected. */
+    function hasAnySelection() {
+        return Object.keys(state.assignments).some(id => {
+            const a = state.assignments[id] || {};
+            return ASSIGNMENT_CATS.some(cat => !!a[cat]);
+        });
+    }
+
+    function loadData(payload) {
+        try {
+            const data = coercePayload(payload);
+            if (!data) return;
+
+            const productType = typeof data.productType === 'string' ? data.productType
+                              : (typeof data.product_type === 'string' ? data.product_type : '');
+            if (productType.trim()) state.productType = productType;
+
+            const savedVariant = typeof data.variant === 'string' && data.variant
+                ? data.variant
+                : (typeof data.variantKey === 'string' && data.variantKey ? data.variantKey : null);
+
+            const assignments = extractAssignments(data.points);
+            const knownVariant = !!(savedVariant && CONSTRUCTION_DATA[savedVariant]);
+            const fallbackPoints = knownVariant ? [] : pointsFromPayload(data.points);
+
+            // Nothing restorable in this payload ({}, no points, no
+            // usable variant) — leave the current state untouched rather
+            // than clearing whatever is already on screen.
+            if (!knownVariant && !fallbackPoints.length && !Object.keys(assignments).length) return;
+
+            if (knownVariant) {
+                // Canonical path — rebuild this variant's points, labels,
+                // chart, collar filtering and the X/Y entries from
+                // CONSTRUCTION_DATA, then lay the saved selections on top.
+                buildForVariant(savedVariant);
+            } else if (fallbackPoints.length) {
+                // Unknown / missing variant: reconstruct just enough from
+                // the payload so the saved points still render.
+                state.points = fallbackPoints;
+                if (savedVariant) state.variantKey = savedVariant;
+                if (typeof data.category === 'string' && STITCH_CATALOG[data.category]) {
+                    state.category = data.category;
+                }
+            }
+
+            // Idempotent: a second loadData() with the same payload
+            // produces exactly the same assignments.
+            state.assignments = {};
+            applyAssignments(assignments);
+
+            if (knownVariant || Object.keys(assignments).length) {
+                restored = {
+                    variantKey: state.variantKey,
+                    assignments: cloneAssignments(assignments)
+                };
+            }
+
+            // Safe when called before init() — cacheElements() is just
+            // getElementById lookups, and render() no-ops without them.
+            if (!els.list) cacheElements();
+            render();
+        } catch (err) {
+            console.warn('[TPStep7] loadData: ignored unusable payload', err);
+        }
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -1286,8 +1523,84 @@ window.TPStep7 = (function () {
        MODAL DISPATCH
        ═══════════════════════════════════════════════════════ */
 
-    function closeModal() {
+    /* ─────────────────────────────────────────────────────────
+       MODAL PORTAL + BACKGROUND SCROLL LOCK
+       ─────────────────────────────────────────────────────────
+       The overlays used to be appended to #tp-con-modal-root, which
+       lives INSIDE .tp-panel. That panel keeps a CSS transform (its
+       enter animation uses fill-mode: forwards), a backdrop-filter
+       AND overflow: hidden — each of those makes .tp-panel the
+       containing block for position: fixed children, and the last
+       one clips them. So `inset: 0` on .tp-con-modal-overlay resolved
+       against the panel's full height instead of the viewport: the
+       modal was centered far down the page and cut off.
+
+       Fix (JS-only, no CSS/Blade change, no restyling): mount the
+       overlay on <body> — a real viewport containing block, outside
+       the clip — and lock background scrolling while it is open.
+       .tp-con-modal already has max-height: 85vh and
+       .tp-con-modal-body already has overflow-y: auto, so a tall
+       modal scrolls inside itself once it is positioned correctly.
+
+       techpeck.js is growing a shared pair of helpers for exactly
+       this; use them when present, otherwise do it locally.
+       ───────────────────────────────────────────────────────── */
+
+    // The one overlay currently mounted on <body>, or null.
+    let openOverlay = null;
+
+    function portalOpenOverlay(el) {
+        if (window.TechPeck && typeof window.TechPeck.openModalEl === 'function') {
+            window.TechPeck.openModalEl(el);
+        } else {
+            document.body.appendChild(el);
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function portalCloseOverlay(el) {
+        if (window.TechPeck && typeof window.TechPeck.closeModalEl === 'function') {
+            window.TechPeck.closeModalEl(el);
+        } else {
+            el.remove();
+            document.body.style.overflow = '';
+        }
+    }
+
+    /**
+     * Unmounts whatever construction overlay is currently open and
+     * always gives the background its scrolling back. Safe to call
+     * when nothing is open, and safe to call twice.
+     */
+    function unmountOverlay() {
+        const el = openOverlay;
+        openOverlay = null;
+        if (el) portalCloseOverlay(el);
+
+        // Safety net: never leave a stray overlay (or a locked page)
+        // behind — e.g. a leftover in the old in-panel mount point, or
+        // closeModal() being called twice.
         if (els.modalRoot) els.modalRoot.innerHTML = '';
+        document.querySelectorAll('.tp-con-modal-overlay').forEach(n => n.remove());
+        document.body.style.overflow = '';
+    }
+
+    /**
+     * Mounts an overlay as the one and only open modal. All of the
+     * modal's listeners are bound to the overlay (or to elements
+     * inside it) rather than delegated from a panel container, so
+     * they are unaffected by the move to <body> — whether they were
+     * bound before or after this call.
+     */
+    function mountOverlay(overlay) {
+        if (!overlay) return;
+        unmountOverlay();          // only ever one modal open at a time
+        openOverlay = overlay;
+        portalOpenOverlay(overlay);
+    }
+
+    function closeModal() {
+        unmountOverlay();
         activePointId = null;
         document.removeEventListener('keydown', handleModalKeydown);
     }
@@ -1312,7 +1625,8 @@ window.TPStep7 = (function () {
             return;
         }
 
-        if (!els.modalRoot) return;
+        // NOTE: no longer gated on #tp-con-modal-root — the overlay is
+        // mounted on <body> (see mountOverlay).
         document.removeEventListener('keydown', handleModalKeydown); // avoid stacking on re-render
         activePointId = pointId;
 
@@ -1348,8 +1662,7 @@ window.TPStep7 = (function () {
             </div>
         `;
 
-        els.modalRoot.innerHTML = '';
-        els.modalRoot.appendChild(overlay);
+        mountOverlay(overlay);
 
         overlay.querySelector('.tp-con-modal-close').addEventListener('click', closeModal);
 
@@ -1381,7 +1694,7 @@ window.TPStep7 = (function () {
      * its DOM/classes are identical to before.
      */
     function openWashModal(pointId) {
-        if (!els.modalRoot) return;
+        // Overlay goes to <body>, not #tp-con-modal-root (see mountOverlay).
         document.removeEventListener('keydown', handleModalKeydown);
         activePointId = pointId;
 
@@ -1447,8 +1760,7 @@ window.TPStep7 = (function () {
             </div>
         `;
 
-        els.modalRoot.innerHTML = '';
-        els.modalRoot.appendChild(overlay);
+        mountOverlay(overlay);
 
         overlay.querySelector('.tp-con-modal-close').addEventListener('click', closeModal);
 
@@ -1476,7 +1788,7 @@ window.TPStep7 = (function () {
      * standalone Collar Style card instead of a row click.
      */
     function openCollarModal(pointId) {
-        if (!els.modalRoot) return;
+        // Overlay goes to <body>, not #tp-con-modal-root (see mountOverlay).
         document.removeEventListener('keydown', handleModalKeydown);
         activePointId = pointId;
 
@@ -1523,8 +1835,7 @@ window.TPStep7 = (function () {
             </div>
         `;
 
-        els.modalRoot.innerHTML = '';
-        els.modalRoot.appendChild(overlay);
+        mountOverlay(overlay);
 
         overlay.querySelector('.tp-con-modal-close').addEventListener('click', closeModal);
 
@@ -1601,7 +1912,9 @@ window.TPStep7 = (function () {
         init,
         reset,
         getData,
+        loadData,
         setProductType,
         setProductImage
     };
-})();ngrok 
+})();
+ 

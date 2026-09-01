@@ -139,11 +139,118 @@ window.TPStep5 = (function () {
     }
 
     function getData() {
-        return { labels: configured };
+        return { labels: buildLabelsPayload() };
+    }
+
+    // Emits `artworkDataUrl` (base64 copy of the uploaded artwork) right
+    // next to `artworkName`, which is what lets loadData() put the image
+    // back — see normaliseSavedLabel(). Labels with no artwork, or whose
+    // read didn't finish / was skipped, simply carry null.
+    function buildLabelsPayload() {
+        const labels = {};
+        Object.keys(configured).forEach(typeKey => {
+            const cfg = configured[typeKey];
+            if (!cfg) return;
+            labels[typeKey] = { ...cfg, artworkDataUrl: cfg.artworkDataUrl || null };
+        });
+        return labels;
     }
 
     function getPayload() {
         return getData();
+    }
+
+    /* ═══════════════════════════════════════════════════
+       PUBLIC: RESTORE SAVED DATA (Edit / Continue)
+       ═══════════════════════════════════════════════════ */
+
+    /**
+     * Mirror image of getData() — takes back exactly what it produced,
+     *   { labels: { brand: {…}, care: {…}, size: {…} } }
+     * puts it into `configured` and re-renders so the cards show up as
+     * "Added" again with their saved summary.
+     *
+     * Deliberately forgiving: also copes with a raw JSON string, a bare
+     * labels map, null / undefined / {} / partial or missing label types,
+     * and with being called before init() has mounted the panel (render()
+     * no-ops in that case and init() paints the restored state later).
+     * Idempotent — state is rebuilt from scratch on every call.
+     */
+    function loadData(payload) {
+        try {
+            const labels = extractSavedLabels(payload);
+            if (!labels) return; // nothing usable — leave current state alone
+
+            const restored = {};
+            Object.keys(LABEL_TYPES).forEach(typeKey => {
+                const entry = normaliseSavedLabel(typeKey, labels[typeKey]);
+                if (entry) restored[typeKey] = entry;
+            });
+
+            configured = restored;
+            render();
+        } catch (err) {
+            console.warn('[TPStep5] loadData skipped:', err);
+        }
+    }
+
+    // Dig the labels map out of whatever we were handed.
+    function extractSavedLabels(payload) {
+        let data = payload;
+
+        if (typeof data === 'string') {
+            const text = data.trim();
+            if (!text) return null;
+            try { data = JSON.parse(text); } catch (e) { return null; }
+        }
+        if (!isSavedObject(data)) return null;
+
+        if (isSavedObject(data.labels)) return data.labels;
+        // tolerate being given the bare map, e.g. { brand: {…} }
+        if (Object.keys(LABEL_TYPES).some(key => key in data)) return data;
+        return null;
+    }
+
+    // Rebuild a single label, dropping junk and filling any gap with the
+    // same default openModal() would have used, so every downstream
+    // renderer (card summary + the 3 modal steps) gets valid values.
+    function normaliseSavedLabel(typeKey, raw) {
+        const type = LABEL_TYPES[typeKey];
+        if (!type || !isSavedObject(raw)) return null;
+
+        const artworkName = raw.artworkName == null ? null : String(raw.artworkName);
+
+        if (raw.mode === 'custom') {
+            const custom = { mode: 'custom', artworkName };
+            if (raw.artworkDataUrl != null) custom.artworkDataUrl = raw.artworkDataUrl;
+            return custom;
+        }
+
+        const attachOptions = ATTACHMENT_OPTIONS[type.attachGroup] || [];
+        const entry = {
+            mode: 'wizard',
+            fabric: FABRICS.some(f => f.key === raw.fabric) ? raw.fabric : FABRICS[0].key,
+            color: COLORS.some(c => c.key === raw.color) ? raw.color : COLORS[0].key,
+            attachment: attachOptions.some(o => o.key === raw.attachment)
+                ? raw.attachment
+                : (attachOptions[0] ? attachOptions[0].key : null),
+            width: savedNumber(raw.width, type.dims.defaultW, type.dims.minW, type.dims.maxW),
+            height: savedNumber(raw.height, type.dims.defaultH, type.dims.minH, type.dims.maxH),
+            unit: raw.unit || 'cm',
+            artworkName
+        };
+        if (raw.artworkDataUrl != null) entry.artworkDataUrl = raw.artworkDataUrl;
+        return entry;
+    }
+
+    // JSON / DB round-trips can hand numbers back as strings.
+    function savedNumber(value, fallback, min, max) {
+        const n = parseFloat(value);
+        return clamp(isNaN(n) ? fallback : n, min, max);
+    }
+
+    function isSavedObject(value) {
+        return !!value && typeof value === 'object' && !Array.isArray(value);
     }
 
     /* ═══════════════════════════════════════════════════
@@ -232,6 +339,67 @@ window.TPStep5 = (function () {
         return null;
     }
 
+    /* ═══════════════════════════════════════════════════
+       ARTWORK FILE → DATA URL
+       A File object cannot be stored in the saved payload, so the
+       chosen artwork is also read into a base64 data URL (the same
+       approach step-4.js uses for embellishment artwork). That data
+       URL is what survives the save / "Continue" round trip and what
+       normaliseSavedLabel() reads back as `artworkDataUrl`.
+       ═══════════════════════════════════════════════════ */
+
+    // A data URL is ~33% bigger than the file it encodes, so anything
+    // above this keeps its filename only and the JSONB row stays sane.
+    const MAX_ARTWORK_DATA_URL_BYTES = 4 * 1024 * 1024; // 4 MB
+    let oversizeArtworkWarned = false;
+
+    /**
+     * Reads `file` into a base64 data URL and hands it to `onDone`.
+     * Deliberately fire-and-forget: nothing waits on it, and an
+     * oversized / unreadable / corrupt file simply never calls back, so
+     * the label is still saved — just with its filename alone, exactly
+     * as before. Never throws.
+     */
+    function readArtworkDataUrl(file, onDone) {
+        try {
+            if (!file || typeof FileReader === 'undefined') return;
+
+            if (file.size > MAX_ARTWORK_DATA_URL_BYTES) {
+                if (!oversizeArtworkWarned) {
+                    oversizeArtworkWarned = true;
+                    console.warn('[TPStep5] Artwork larger than 4 MB is not embedded in the saved payload — only its filename is kept.');
+                }
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    if (typeof reader.result === 'string' && reader.result) onDone(reader.result);
+                } catch (err) {
+                    console.warn('[TPStep5] artwork data URL skipped:', err);
+                }
+            };
+            reader.onerror = () => console.warn('[TPStep5] Could not read artwork file:', file.name);
+            reader.readAsDataURL(file);
+        } catch (err) {
+            console.warn('[TPStep5] artwork data URL skipped:', err);
+        }
+    }
+
+    /**
+     * The artwork src to draw in the dimension preview, or null.
+     * Only a base64 *image* data URL is renderable and safe to inline in
+     * an attribute — .pdf / .ai / .eps artwork (and anything unexpected
+     * in an old payload) is ignored, leaving the preview as it was.
+     */
+    function artworkPreviewSrc(entry) {
+        const value = entry && entry.artworkDataUrl;
+        return (typeof value === 'string' && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]*$/i.test(value))
+            ? value
+            : null;
+    }
+
     function bindCardEvents(container) {
         container.querySelectorAll('.tp-lbl-card').forEach(card => {
             const typeKey = card.dataset.type;
@@ -256,10 +424,19 @@ window.TPStep5 = (function () {
                 quickInput.addEventListener('change', (e) => {
                     const file = e.target.files && e.target.files[0];
                     if (!file) return;
-                    configured[typeKey] = {
+                    const entry = {
                         mode: 'custom',
-                        artworkName: file.name
+                        artworkName: file.name,
+                        artworkDataUrl: null
                     };
+                    configured[typeKey] = entry;
+                    // Async, but it lands on the very object getData() reads,
+                    // so by the time the user saves the data URL is already
+                    // there — and if it isn't, the filename still saves.
+                    readArtworkDataUrl(file, (dataUrl) => {
+                        if (configured[typeKey] !== entry) return; // removed / replaced meanwhile
+                        entry.artworkDataUrl = dataUrl;
+                    });
                     render();
                 });
             }
@@ -320,7 +497,8 @@ window.TPStep5 = (function () {
             width: type.dims.defaultW,
             height: type.dims.defaultH,
             unit: 'cm',
-            artworkName: null
+            artworkName: null,
+            artworkDataUrl: null
         };
 
         document.getElementById('tp-lbl-modal-title').textContent = `Configure ${type.name}`;
@@ -511,14 +689,14 @@ window.TPStep5 = (function () {
 
                 <div class="tp-lbl-dims-right">
                     <div class="tp-lbl-preview-svg-wrap" id="tp-lbl-preview-wrap">
-                        ${dimensionPreviewSVG(d.width, d.height, type)}
+                        ${dimensionPreviewSVG(d.width, d.height, type, artworkPreviewSrc(d))}
                     </div>
                 </div>
             </div>
         `;
     }
 
-    function dimensionPreviewSVG(width, height, type) {
+    function dimensionPreviewSVG(width, height, type, artworkSrc) {
         const maxBox = 160;
         const ratio = width / height;
         let boxW, boxH;
@@ -534,6 +712,14 @@ window.TPStep5 = (function () {
         const x = (total - boxW) / 2;
         const y = (total - boxH) / 2;
 
+        // Drawn on top of the (opaque) dimension box, so a restored or
+        // just-uploaded artwork is visible inside its true proportions.
+        // Empty string when there is nothing renderable — the preview is
+        // then byte-for-byte the dimensions-only one.
+        const artwork = artworkSrc
+            ? `<image href="${artworkSrc}" x="${x}" y="${y}" width="${boxW}" height="${boxH}" preserveAspectRatio="xMidYMid meet"/>`
+            : '';
+
         return `
             <svg width="${total}" height="${total}" viewBox="0 0 ${total} ${total}">
                 <line x1="${x}" y1="${y - 14}" x2="${x + boxW}" y2="${y - 14}" stroke="var(--text-light)" stroke-width="1"/>
@@ -547,6 +733,7 @@ window.TPStep5 = (function () {
                 <text x="${x - 22}" y="${y + boxH / 2}" font-size="11" text-anchor="middle" fill="var(--text-secondary)" font-weight="700" transform="rotate(-90 ${x - 22} ${y + boxH / 2})">${height} cm</text>
 
                 <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" fill="var(--bg)" stroke="var(--purple-main)" stroke-width="1.5" stroke-dasharray="4,3"/>
+                ${artwork}
             </svg>
         `;
     }
@@ -587,7 +774,7 @@ window.TPStep5 = (function () {
                 const h = clamp(heightInput.value, type.dims.minH, type.dims.maxH);
                 modal.draft.width = w;
                 modal.draft.height = h;
-                if (previewWrap) previewWrap.innerHTML = dimensionPreviewSVG(w, h, type);
+                if (previewWrap) previewWrap.innerHTML = dimensionPreviewSVG(w, h, type, artworkPreviewSrc(modal.draft));
             };
 
             if (widthInput) widthInput.addEventListener('input', updatePreview);
@@ -600,8 +787,18 @@ window.TPStep5 = (function () {
                 fileInput.addEventListener('change', (e) => {
                     const file = e.target.files && e.target.files[0];
                     if (!file) return;
-                    modal.draft.artworkName = file.name;
+                    const draft = modal.draft;
+                    draft.artworkName = file.name;
+                    // A freshly picked file invalidates any data URL still
+                    // held for the previous one; the read below refills it.
+                    draft.artworkDataUrl = null;
                     modal.pendingFile = file;
+                    readArtworkDataUrl(file, (dataUrl) => {
+                        // Ignore a read that lands after the modal moved on.
+                        if (modal.draft !== draft || modal.pendingFile !== file) return;
+                        draft.artworkDataUrl = dataUrl;
+                        if (modal.open && modal.step === 3) renderStepBody();
+                    });
                     renderStepBody();
                 });
             }
@@ -687,6 +884,7 @@ window.TPStep5 = (function () {
         init,
         reset,
         getData,
-        getPayload
+        getPayload,
+        loadData
     };
 })();

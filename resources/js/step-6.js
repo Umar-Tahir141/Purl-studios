@@ -180,6 +180,7 @@ window.TPStep6 = (function () {
        selections[stateKey] = {
          selected: bool,
          uploadName: string|null,
+         uploadDataUrl: string|null,     // base64 copy — this is what persists
          uploadPreviewUrl: string|null   // blob: URL for image uploads
        }
        stateKey is namespaced so section items and basic-packing-set
@@ -219,7 +220,10 @@ window.TPStep6 = (function () {
                 if (s && (s.selected || s.uploadName)) {
                     sections[sec.key][item.key] = {
                         selected: !!s.selected,
-                        uploadName: s.uploadName || null
+                        uploadName: s.uploadName || null,
+                        // base64 copy of an uploaded image, so loadData()
+                        // can show the thumbnail again (blob: URLs can't).
+                        uploadDataUrl: s.uploadDataUrl || null
                     };
                 }
             });
@@ -234,13 +238,134 @@ window.TPStep6 = (function () {
                 if (s && (s.selected || s.uploadName)) {
                     basicPackingSet[product][item.key] = {
                         selected: !!s.selected,
-                        uploadName: s.uploadName || null
+                        uploadName: s.uploadName || null,
+                        uploadDataUrl: s.uploadDataUrl || null
                     };
                 }
             });
         });
 
         return { sections, basicPackingSet };
+    }
+
+    /**
+     * Restores this step from previously-saved data when the user comes
+     * back to an unfinished/existing product (Edit / Continue).
+     *
+     * Called by techpack-persistence.js as TPStep6.loadData(savedData),
+     * where savedData is EXACTLY what getData() produced:
+     *   {
+     *     sections: { <sectionKey>: { <itemKey>: { selected, uploadName, uploadDataUrl } } },
+     *     basicPackingSet: {
+     *       activeProduct: 'hoodie'|'joggers'|'polo',
+     *       <product>: { <itemKey>: { selected, uploadName, uploadDataUrl } }
+     *     }
+     *   }
+     *
+     * Notes:
+     *  - Purely additive: it only repopulates the same state.selections map
+     *    the cards already read, then calls the existing render().
+     *  - uploadDataUrl is the persisted base64 copy of an uploaded image and
+     *    doubles as the restored uploadPreviewUrl, so the card shows its
+     *    thumbnail again (the blob: URL made at upload time cannot survive a
+     *    page load). Payloads saved before uploadDataUrl existed — and
+     *    non-image uploads, which never get one — keep their filename chip
+     *    and fall back to the catalog image, exactly as before.
+     *  - Fully defensive: null / undefined / {} / a JSON string / partial or
+     *    missing fields never throw. Safe to call before init().
+     *  - Idempotent: state.selections is rebuilt from scratch on every call.
+     */
+    function loadData(payload) {
+        let data = payload;
+
+        // The saved step may come back as a JSON string rather than an object.
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (e) { data = null; }
+        }
+        if (!data || typeof data !== 'object') data = {};
+
+        // Turns one saved item into a state entry, tolerating a bare boolean
+        // in place of the { selected, uploadName, uploadDataUrl } object.
+        const entryFrom = (raw) => {
+            if (raw === null || typeof raw === 'undefined') return null;
+            if (typeof raw === 'boolean') {
+                return { selected: raw, uploadName: null, uploadDataUrl: null, uploadPreviewUrl: null };
+            }
+            if (typeof raw !== 'object') return null;
+            const name = (raw.uploadName === null || typeof raw.uploadName === 'undefined' || raw.uploadName === '')
+                ? null
+                : String(raw.uploadName);
+            const dataUrl = savedImageDataUrl(raw.uploadDataUrl);
+            return {
+                selected: !!raw.selected,
+                uploadName: name,
+                uploadDataUrl: dataUrl,
+                // The persisted base64 copy is a valid <img src>, so it also
+                // serves as the preview. null (older payloads / non-image
+                // uploads) keeps the catalog image, as it always did.
+                uploadPreviewUrl: dataUrl
+            };
+        };
+
+        const nextSelections = {};
+
+        const savedSections = data.sections;
+        if (savedSections && typeof savedSections === 'object') {
+            Object.keys(savedSections).forEach(sectionKey => {
+                const items = savedSections[sectionKey];
+                if (!items || typeof items !== 'object') return;
+                Object.keys(items).forEach(itemKey => {
+                    const entry = entryFrom(items[itemKey]);
+                    if (entry) nextSelections[sectionStateKey(sectionKey, itemKey)] = entry;
+                });
+            });
+        }
+
+        let nextActiveProduct = state.activeProduct;
+        const savedBasic = data.basicPackingSet;
+        if (savedBasic && typeof savedBasic === 'object') {
+            Object.keys(savedBasic).forEach(product => {
+                if (product === 'activeProduct') return; // a string, not an item map
+                const items = savedBasic[product];
+                if (!items || typeof items !== 'object') return;
+                Object.keys(items).forEach(itemKey => {
+                    const entry = entryFrom(items[itemKey]);
+                    if (entry) nextSelections[basicStateKey(product, itemKey)] = entry;
+                });
+            });
+
+            // Only honour a product that actually has a tab — basicPackingSetHtml()
+            // indexes BASIC_PACKING_SETS directly.
+            if (savedBasic.activeProduct && BASIC_PACKING_SETS[savedBasic.activeProduct]) {
+                nextActiveProduct = savedBasic.activeProduct;
+            }
+        }
+
+        // Drop any live blob: previews before swapping the map out, so repeat
+        // calls cannot leak object URLs.
+        revokeAllPreviewUrls();
+
+        state.selections = nextSelections;
+        state.activeProduct = BASIC_PACKING_SETS[nextActiveProduct] ? nextActiveProduct : 'hoodie';
+
+        render();
+    }
+
+    /**
+     * Accepts a saved uploadDataUrl only if it is a base64 image data URL —
+     * i.e. something that is safe to inline in an <img src> and to hand back
+     * to the backend untouched. Anything else (a stray path, a non-image
+     * upload, junk from a corrupt row) becomes null, which just means the
+     * card falls back to its catalog image.
+     */
+    function savedImageDataUrl(value) {
+        try {
+            return (typeof value === 'string' && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]*$/i.test(value))
+                ? value
+                : null;
+        } catch (err) {
+            return null;
+        }
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -256,7 +381,7 @@ window.TPStep6 = (function () {
 
     function getEntry(key) {
         if (!state.selections[key]) {
-            state.selections[key] = { selected: false, uploadName: null, uploadPreviewUrl: null };
+            state.selections[key] = { selected: false, uploadName: null, uploadDataUrl: null, uploadPreviewUrl: null };
         }
         return state.selections[key];
     }
@@ -272,26 +397,84 @@ window.TPStep6 = (function () {
 
         // Revoke the previous preview URL (if any) before creating a new
         // one, so re-uploading on the same card doesn't leak blob URLs.
-        if (entry.uploadPreviewUrl) {
+        // A restored preview is a data: URL, which has nothing to revoke.
+        if (entry.uploadPreviewUrl && entry.uploadPreviewUrl.indexOf('blob:') === 0) {
             URL.revokeObjectURL(entry.uploadPreviewUrl);
         }
 
         entry.uploadName = file.name;
+        // A new file invalidates the base64 copy of the previous one;
+        // readUploadDataUrl() fills it back in a tick later.
+        entry.uploadDataUrl = null;
+
+        const isImage = !!(file.type && file.type.startsWith('image/'));
 
         // Only image files can be rendered as an <img> preview. Other
         // accepted types (.pdf, .ai, .eps) fall back to the catalog
         // image — the filename chip still confirms the upload.
-        entry.uploadPreviewUrl = (file.type && file.type.startsWith('image/'))
+        entry.uploadPreviewUrl = isImage
             ? URL.createObjectURL(file)
             : null;
 
+        // The blob: URL above is instant but dies with the page, so the
+        // image is ALSO read into a base64 data URL — that copy is what
+        // getData() persists and loadData() turns back into a preview
+        // (same approach step-4.js uses for embellishment artwork).
+        if (isImage) {
+            readUploadDataUrl(file, (dataUrl) => {
+                // Ignore a read that lands after reset()/loadData() replaced
+                // the map, or after another file was picked for this card.
+                if (state.selections[key] !== entry || entry.uploadName !== file.name) return;
+                entry.uploadDataUrl = dataUrl;
+            });
+        }
+
         render();
+    }
+
+    // A data URL is ~33% bigger than the file it encodes, so anything
+    // above this keeps its filename only and the JSONB row stays sane.
+    const MAX_UPLOAD_DATA_URL_BYTES = 4 * 1024 * 1024; // 4 MB
+    let oversizeUploadWarned = false;
+
+    /**
+     * Reads `file` into a base64 data URL and hands it to `onDone`.
+     * Fire-and-forget: nothing waits on it, and an oversized / unreadable
+     * / corrupt file simply never calls back — the card keeps its filename
+     * chip and its live blob preview, exactly as before. Never throws.
+     */
+    function readUploadDataUrl(file, onDone) {
+        try {
+            if (!file || typeof FileReader === 'undefined') return;
+
+            if (file.size > MAX_UPLOAD_DATA_URL_BYTES) {
+                if (!oversizeUploadWarned) {
+                    oversizeUploadWarned = true;
+                    console.warn('[TPStep6] Upload larger than 4 MB is not embedded in the saved payload — only its filename is kept.');
+                }
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    if (typeof reader.result === 'string' && reader.result) onDone(reader.result);
+                } catch (err) {
+                    console.warn('[TPStep6] upload data URL skipped:', err);
+                }
+            };
+            reader.onerror = () => console.warn('[TPStep6] Could not read upload file:', file.name);
+            reader.readAsDataURL(file);
+        } catch (err) {
+            console.warn('[TPStep6] upload data URL skipped:', err);
+        }
     }
 
     function revokeAllPreviewUrls() {
         Object.keys(state.selections).forEach(key => {
             const entry = state.selections[key];
-            if (entry && entry.uploadPreviewUrl) {
+            // Restored previews are data: URLs — only blob: URLs need revoking.
+            if (entry && entry.uploadPreviewUrl && entry.uploadPreviewUrl.indexOf('blob:') === 0) {
                 URL.revokeObjectURL(entry.uploadPreviewUrl);
             }
         });
@@ -462,6 +645,7 @@ window.TPStep6 = (function () {
     return {
         init,
         reset,
-        getData
+        getData,
+        loadData
     };
 })();

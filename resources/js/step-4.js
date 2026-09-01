@@ -288,6 +288,14 @@ window.TPStep4 = (function () {
         sleeveLeft: { imgSrc: '', designs: [], referenceFiles: [] }
     };
 
+    // Every view key, in tab order — used by loadData() (see below).
+    const SIDE_KEYS = ['front', 'back', 'sleeveRight', 'sleeveLeft'];
+
+    // Set when loadData() restores saved artwork *before* this tab has
+    // ever been opened (no Konva stage yet); init() paints it once the
+    // stage exists. See loadData() / repaintSide().
+    let pendingRestorePaint = false;
+
     let els = {};
 
     /* ═══════════════════════════════════════════════════════
@@ -310,10 +318,18 @@ window.TPStep4 = (function () {
             mounted = true;
             updateGuideImage(); // in case setProductType() was already called before this tab was opened
             updateSleeveImages(); // same idea, for the sleeve views (NEW)
+            updateSideTabVisibility(); // hide Sleeve tabs on bottom wear (see updateSideTabVisibility)
         }
 
         syncProductImages();
         renderLayers();
+
+        // If loadData() ran before this tab was ever opened there was no
+        // stage to draw on yet — paint the restored artwork now.
+        if (pendingRestorePaint) {
+            pendingRestorePaint = false;
+            repaintSide(currentSide);
+        }
     }
 
     /** Call whenever a fresh tech pack is opened so Step 4 starts clean */
@@ -332,6 +348,7 @@ window.TPStep4 = (function () {
         sides.sleeveLeft = { imgSrc: '', designs: [], referenceFiles: [] };
         selectedDesignId = null;
         currentSide = 'front';
+        pendingRestorePaint = false; // nothing left to restore after a wipe
 
         if (mounted) {
             els.sideTabs.forEach((btn) => btn.classList.toggle('active', btn.dataset.side === 'front'));
@@ -348,7 +365,11 @@ window.TPStep4 = (function () {
             sides[side].designs.map((d) => ({
                 id: d.id,
                 name: d.name,
-                image: d.dataUrl,
+                // `savedImage` only exists on artwork restored by loadData()
+                // whose persisted image wasn't a usable src (e.g. only a
+                // filename survived) — keeping it here means re-saving the
+                // step doesn't throw that reference away.
+                image: d.dataUrl || d.savedImage || null,
                 widthCm: round1(d.width / PX_PER_CM),
                 heightCm: round1(d.height / PX_PER_CM),
                 horizontalCm: round1(d.x / PX_PER_CM),
@@ -375,6 +396,288 @@ window.TPStep4 = (function () {
 
     function round1(n) {
         return Math.round(n * 10) / 10;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       LOAD SAVED DATA (Edit / Continue an unfinished product)
+
+       techpack-persistence.js calls TPStep4.loadData(savedData) with
+       EXACTLY what getPayload() produced, i.e.
+         { front: [...], back: [...], sleeveRight: [...],
+           sleeveLeft: [...], referenceOnlyFiles: { front: [names] ... } }
+       …so this is the mirror image of getPayload(): cm values are
+       converted back to canvas px, artwork images are re-decoded and
+       re-added to the Konva layer for whichever side is on screen.
+
+       Deliberately total-failure-proof: accepts null/undefined/{}/a JSON
+       string/partial or malformed shapes, can be called before init()
+       (nothing is drawn until the stage exists — see pendingRestorePaint)
+       and can be called repeatedly without duplicating artwork.
+       ═══════════════════════════════════════════════════════ */
+
+    function loadData(payload) {
+        try {
+            const data = normalizeSavedPayload(payload);
+            if (!data) return; // nothing recognizable — leave current state alone
+
+            bumpIdCounterFrom(data);
+
+            // Wipe current state/canvas first so repeat calls replace
+            // rather than stack up.
+            SIDE_KEYS.forEach((side) => {
+                sides[side].designs.forEach((d) => {
+                    if (d.node) {
+                        d.node.destroy();
+                        d.node = null;
+                    }
+                });
+            });
+            if (transformer) transformer.nodes([]);
+            selectedDesignId = null;
+
+            const usedIds = new Set();
+            SIDE_KEYS.forEach((side) => {
+                sides[side].designs = savedDesignsFor(data, side)
+                    .map((item) => designFromSaved(item, usedIds))
+                    .filter(Boolean);
+                sides[side].referenceFiles = savedRefsFor(data, side);
+            });
+
+            if (mounted) {
+                repaintSide(currentSide);
+            } else {
+                pendingRestorePaint = true;
+            }
+
+            // Artwork bitmaps decode asynchronously; each one draws itself
+            // when ready if its side happens to be the visible one.
+            SIDE_KEYS.forEach((side) => {
+                sides[side].designs.forEach((d) => hydrateDesignImage(d, side));
+            });
+        } catch (err) {
+            // Never let a bad/legacy payload break the builder.
+            if (window.console && console.warn) {
+                console.warn('[TPStep4] loadData: saved embellishment data could not be restored.', err);
+            }
+        }
+    }
+
+    /**
+     * Accepts the payload in any of the shapes it realistically arrives
+     * in — object, JSON string, or a `{ data: {...} }` wrapper — and
+     * returns a plain object, or null when there's nothing to load (so
+     * callers can no-op instead of wiping good state).
+     */
+    function normalizeSavedPayload(payload) {
+        let data = payload;
+
+        if (typeof data === 'string') {
+            const trimmed = data.trim();
+            if (!trimmed) return null;
+            try {
+                data = JSON.parse(trimmed);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+
+        const hasOwnShape = SIDE_KEYS.some((side) => data[side] !== undefined) ||
+            data.referenceOnlyFiles !== undefined;
+
+        if (!hasOwnShape) {
+            const inner = data.data;
+            if (inner && (typeof inner === 'object' || typeof inner === 'string')) {
+                return normalizeSavedPayload(inner);
+            }
+            return null; // `{}` / unrelated object — nothing to restore
+        }
+
+        return data;
+    }
+
+    function savedDesignsFor(data, side) {
+        const list = data[side];
+        return Array.isArray(list) ? list : [];
+    }
+
+    function savedRefsFor(data, side) {
+        const refs = data.referenceOnlyFiles;
+        const list = refs && typeof refs === 'object' && !Array.isArray(refs) ? refs[side] : null;
+        if (!Array.isArray(list)) return [];
+
+        return list
+            .map((f) => {
+                const name = typeof f === 'string' ? f : (f && f.name ? String(f.name) : '');
+                return name ? { id: nextId(), name: name } : null;
+            })
+            .filter(Boolean);
+    }
+
+    /** Keeps nextId() from re-issuing an id that restored artwork already uses */
+    function bumpIdCounterFrom(data) {
+        SIDE_KEYS.forEach((side) => {
+            savedDesignsFor(data, side).forEach((item) => {
+                if (!item || item.id === undefined || item.id === null) return;
+                const match = /^art_(\d+)$/.exec(String(item.id));
+                if (match) idCounter = Math.max(idCounter, parseInt(match[1], 10));
+            });
+        });
+    }
+
+    function toNumOrNull(v) {
+        const n = typeof v === 'number' ? v : parseFloat(v);
+        return isFinite(n) ? n : null;
+    }
+
+    /**
+     * Is this persisted `image` value something an <img>/canvas can
+     * actually load? Data URLs, blob URLs, absolute URLs and paths are;
+     * a bare "logo.png" (all that survived in some older saves) isn't.
+     */
+    function isRenderableSrc(v) {
+        if (typeof v !== 'string' || v === '') return false;
+        if (/^(data:|blob:|https?:)/i.test(v)) return true;
+        return v.charAt(0) === '/' || v.indexOf('/') !== -1;
+    }
+
+    /** Maps a saved printingType back onto the PRINTING_METHODS master list */
+    function printingTypeFromSaved(v) {
+        if (!v) return null;
+        const id = typeof v === 'string' ? v : (typeof v === 'object' ? v.id : null);
+        const method = PRINTING_METHODS.find((m) => m.id === id);
+        if (method) return { id: method.id, name: method.name };
+        if (v && typeof v === 'object' && v.id) {
+            return { id: String(v.id), name: String(v.name || v.id) }; // unknown method — keep it as-is
+        }
+        return null;
+    }
+
+    function uniqueDesignId(rawId, usedIds) {
+        let id = '';
+        if (typeof rawId === 'string') id = rawId.trim();
+        else if (typeof rawId === 'number') id = 'art_' + rawId;
+
+        if (!id || usedIds.has(id)) id = nextId();
+        usedIds.add(id);
+        return id;
+    }
+
+    /** One saved artwork entry → the internal design object shape */
+    function designFromSaved(item, usedIds) {
+        if (!item || typeof item !== 'object') return null;
+
+        const rawImage = typeof item.image === 'string' ? item.image : '';
+        const widthCm = toNumOrNull(item.widthCm);
+        const heightCm = toNumOrNull(item.heightCm);
+        const hCm = toNumOrNull(item.horizontalCm);
+        const vCm = toNumOrNull(item.verticalCm);
+        const rotation = toNumOrNull(item.rotation);
+
+        const hasSize = widthCm !== null && widthCm > 0 && heightCm !== null && heightCm > 0;
+        const width = hasSize
+            ? Math.max(MIN_DESIGN_PX, widthCm * PX_PER_CM)
+            : DEFAULT_DESIGN_CM * PX_PER_CM;
+        const height = hasSize
+            ? Math.max(MIN_DESIGN_PX, heightCm * PX_PER_CM)
+            : DEFAULT_DESIGN_CM * PX_PER_CM;
+
+        return {
+            id: uniqueDesignId(item.id, usedIds),
+            name: typeof item.name === 'string' && item.name ? item.name : 'Artwork',
+            dataUrl: isRenderableSrc(rawImage) ? rawImage : '',
+            // Un-renderable references are kept here so getPayload() can
+            // still hand them back to the backend untouched.
+            savedImage: rawImage || null,
+            imgEl: null,
+            x: hCm === null ? (CANVAS_SIZE - width) / 2 : hCm * PX_PER_CM,
+            y: vCm === null ? CANVAS_SIZE * 0.32 : vCm * PX_PER_CM,
+            width: width,
+            height: height,
+            rotation: rotation === null ? 0 : rotation,
+            printingType: printingTypeFromSaved(item.printingType),
+            node: null,
+            // Only true when the save had no usable cm size — the real
+            // size is then derived from the image once it decodes.
+            autoSize: !hasSize
+        };
+    }
+
+    /**
+     * Decodes a restored artwork's image and, if its side is currently on
+     * screen, adds it to the Konva layer. Missing/broken images simply
+     * never get a node — the artwork still exists in state with all of
+     * its cm values and printing type, so nothing else is lost.
+     */
+    function hydrateDesignImage(design, side) {
+        if (!design || design.imgEl || !design.dataUrl) return;
+
+        const stillPresent = () => !!sides[side] && sides[side].designs.indexOf(design) !== -1;
+
+        const imgEl = new Image();
+        imgEl.onload = () => {
+            if (!stillPresent()) return; // reset()/another loadData() happened meanwhile
+            design.imgEl = imgEl;
+
+            if (design.autoSize) {
+                sizeDesignFromImage(design, imgEl);
+                design.autoSize = false;
+            }
+
+            if (mounted && side === currentSide && !design.node) {
+                addNodeToLayer(design);
+                if (transformer) transformer.moveToTop();
+                if (layer) layer.batchDraw();
+                renderLayers();
+                updateHint();
+            }
+        };
+        imgEl.onerror = () => {
+            if (!stillPresent()) return;
+            design.imgEl = null; // degrade gracefully: keep the record, draw nothing
+        };
+        imgEl.src = design.dataUrl;
+    }
+
+    /** Same default sizing rule as createDesign(), for partial saves */
+    function sizeDesignFromImage(design, imgEl) {
+        const maxPx = DEFAULT_DESIGN_CM * PX_PER_CM;
+        const naturalW = imgEl.width || 200;
+        const naturalH = imgEl.height || 200;
+        const scale = maxPx / Math.max(naturalW, naturalH);
+        design.width = Math.max(MIN_DESIGN_PX, naturalW * scale);
+        design.height = Math.max(MIN_DESIGN_PX, naturalH * scale);
+        if (design.node) design.node.setAttrs({ width: design.width, height: design.height });
+    }
+
+    /**
+     * Rebuilds the canvas for one side from `sides[side]` state — used
+     * after loadData(). Mirrors what switchSide() does for the incoming
+     * side, without touching the other sides' state.
+     */
+    function repaintSide(side) {
+        if (!mounted || !sides[side]) return;
+
+        sides[side].designs.forEach((d) => {
+            if (d.node) {
+                d.node.destroy();
+                d.node = null;
+            }
+        });
+        if (transformer) transformer.nodes([]);
+        selectedDesignId = null;
+
+        loadBackground(side);
+        sides[side].designs.forEach((d) => {
+            if (d.imgEl) addNodeToLayer(d);
+        });
+        if (transformer) transformer.moveToTop();
+        if (layer) layer.batchDraw();
+
+        syncPropsPanel(null);
+        renderLayers();
+        updateHint();
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -664,14 +967,60 @@ window.TPStep4 = (function () {
         if (els.guideModalImg) els.guideModalImg.src = src;
     }
 
-    function openGuideModal() {
-        els.guideModalOverlay.classList.add('tp-open');
+    /* ═══════════════════════════════════════════════════════
+       MODAL PORTAL HELPERS
+
+       Both modals in this step are authored inside .tp-panel, which
+       carries a persisting `transform` (animation with fill-mode:
+       forwards), a `backdrop-filter` and `overflow: hidden`. Any one of
+       those makes the panel the containing block for `position: fixed`,
+       so the overlay sized itself against the (very tall) panel instead
+       of the viewport — it got clipped and the modal ended up far down
+       the page rather than centered.
+
+       Fix: move the overlay element to <body> when it opens (escaping
+       both the containing block and the clip) and lock background
+       scroll. techpeck.js is gaining shared TechPeck.openModalEl /
+       closeModalEl helpers for exactly this — use them when present,
+       otherwise do the same thing inline.
+
+       Only positioning/scrolling changes: no colors, sizes or radii are
+       touched, and because listeners are bound directly to the overlay,
+       its close button and its (re-rendered) inner method cards,
+       appendChild carries every listener across unchanged.
+       ═══════════════════════════════════════════════════════ */
+
+    function openModalOverlay(overlayEl) {
+        if (!overlayEl) return;
+
+        if (window.TechPeck && typeof window.TechPeck.openModalEl === 'function') {
+            window.TechPeck.openModalEl(overlayEl);
+            return;
+        }
+
+        if (overlayEl.parentNode !== document.body) document.body.appendChild(overlayEl);
+        overlayEl.classList.add('tp-open');
         document.body.style.overflow = 'hidden';
     }
 
-    function closeGuideModal() {
-        els.guideModalOverlay.classList.remove('tp-open');
+    function closeModalOverlay(overlayEl) {
+        if (!overlayEl) return;
+
+        if (window.TechPeck && typeof window.TechPeck.closeModalEl === 'function') {
+            window.TechPeck.closeModalEl(overlayEl);
+            return;
+        }
+
+        overlayEl.classList.remove('tp-open');
         document.body.style.overflow = '';
+    }
+
+    function openGuideModal() {
+        openModalOverlay(els.guideModalOverlay);
+    }
+
+    function closeGuideModal() {
+        closeModalOverlay(els.guideModalOverlay);
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -821,13 +1170,11 @@ window.TPStep4 = (function () {
         if (!design) return; // card is only visible/clickable while an artwork is selected
 
         renderPrintingModalBody(design);
-        els.printingModalOverlay.classList.add('tp-open');
-        document.body.style.overflow = 'hidden';
+        openModalOverlay(els.printingModalOverlay);
     }
 
     function closePrintingModal() {
-        els.printingModalOverlay.classList.remove('tp-open');
-        document.body.style.overflow = '';
+        closeModalOverlay(els.printingModalOverlay);
     }
 
     /**
@@ -978,6 +1325,7 @@ window.TPStep4 = (function () {
         if (mounted) {
             updateGuideImage();
             updateSleeveImages();
+            updateSideTabVisibility(); // top wear ⇄ bottom wear changes which side tabs apply
         }
     }
 
@@ -994,6 +1342,37 @@ window.TPStep4 = (function () {
     /* ═══════════════════════════════════════════════════════
        SIDE SWITCHING
        ═══════════════════════════════════════════════════════ */
+
+    /**
+     * Bottom-wear products (Joggers, Sweatpants, Sweat Shorts, …) have no
+     * sleeves, so the Sleeve Right / Sleeve Left tabs are hidden — not
+     * removed — whenever the current product type is bottom wear, and
+     * shown again for top wear. Detection reuses the existing
+     * isBottomWear() helper + currentProductType, so it re-evaluates
+     * automatically from setProductType().
+     *
+     * `hidden` alone isn't enough here: .tp-editor-side-tab sets
+     * `display: flex` in the step-4 stylesheet, which beats the UA
+     * [hidden] rule — hence the inline display too. Clearing it back to
+     * '' restores the stylesheet's own value for top wear.
+     */
+    function updateSideTabVisibility() {
+        if (!mounted || !els.sideTabs) return;
+
+        const hideSleeves = isBottomWear(currentProductType);
+
+        els.sideTabs.forEach((btn) => {
+            const side = btn.dataset.side;
+            if (side !== 'sleeveRight' && side !== 'sleeveLeft') return;
+            btn.hidden = hideSleeves;
+            btn.style.display = hideSleeves ? 'none' : '';
+        });
+
+        // Never leave the editor sitting on a side the user can't see.
+        if (hideSleeves && (currentSide === 'sleeveRight' || currentSide === 'sleeveLeft')) {
+            switchSide('front');
+        }
+    }
 
     function switchSide(side) {
         if (side === currentSide || !sides[side]) return;
@@ -1448,6 +1827,9 @@ window.TPStep4 = (function () {
         reset,
         getData: getPayload,
         getPayload,
+        // Restores a previously saved payload (Edit / Continue) — mirror
+        // of getPayload(). Called by techpack-persistence.js.
+        loadData,
         setProductImages,
         setProductType,
         // NEW

@@ -246,6 +246,7 @@
     'resources/js/step-6.js',
     'resources/js/step-7.js',
     'resources/js/techpeck.js',
+    'resources/js/techpack-persistence.js',
 ])
 
 
@@ -1337,5 +1338,41 @@ select.form-input:focus {
     .tp-variant-card {
         padding: 12px 12px 10px;
     }
+}
+
+.tp-tab.tp-locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+ 
+.tp-unsaved-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 15, 20, 0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    padding: 20px;
+}
+.tp-unsaved-modal {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.tp-unsaved-text {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: var(--text-primary, #1a1a1a);
+    line-height: 1.5;
+}
+.tp-unsaved-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
 }
 </style>
