@@ -78,7 +78,7 @@ class ProductController extends Controller
             'name'          => 'required|string|max:200',
             'product_type'  => 'required|string|max:100',
             'quantity' => 'required|integer|min:50',
-            'gender'        => 'required|string|max:50',
+            'gender' => 'nullable|string',
             'description'   => 'nullable|string|max:2000',
             'collection_id' => 'nullable|exists:product_collections,id',
             'file'          => 'required|file|mimes:jpeg,png,jpg,gif,pdf|max:20480', // 20 MB
@@ -100,7 +100,7 @@ class ProductController extends Controller
     'name'               => $data['name'],
     'product_type'       => $data['product_type'],
     'quantity'           => $data['quantity'],
-    'gender'             => $data['gender'],
+    'gender' => $validated['gender'] ?? null,
     'description'        => $data['description'] ?? null,
     'source_type'        => 'upload',
     'file_path'          => $path,

@@ -246,6 +246,13 @@ public function storeQuote(Request $request, Product $product)
     // ── Faculty file download — no ownership check, faculty can pull any brand's file ──
 public function download(Product $product)
 {
+    // ── Tech Pack Builder products have no uploaded file. Instead of
+    //    404-ing, render the full tech-pack sheet (all 7 steps) as a
+    //    standalone, print-ready page the designer can save as PDF.
+    if ($product->source_type === Product::TECHPACK_SOURCE_TYPE) {
+        return $this->techPackSheet($product);
+    }
+
     if (!$product->file_path || !Storage::disk('public')->exists($product->file_path)) {
         abort(404, 'File not found.');
     }
@@ -254,6 +261,72 @@ public function download(Product $product)
         $product->file_path,
         $product->file_original_name ?? basename($product->file_path)
     );
+}
+
+/**
+ * Standalone tech-pack sheet for a builder-made product.
+ *
+ * Everything the 7 builder steps saved lives in the
+ * techpack_step_1_data … techpack_step_7_data JSONB columns (cast to
+ * array on the model). Nothing is transformed here beyond normalising
+ * the shapes into a predictable structure — the view does the layout.
+ *
+ * Note on step numbering: the builder's on-screen tab order and the
+ * backend step numbers are deliberately different. Backend step 4 is
+ * the Construction tab (TPStep7), step 5 is Embellishment (TPStep4),
+ * step 6 is Labels (TPStep5) and step 7 is Packaging (TPStep6). The
+ * keys below use the *human* names so the view never has to care.
+ */
+private function techPackSheet(Product $product)
+{
+    $product->load(['user.profile', 'collection']);
+
+    // NOTE: the base-fit name is read straight off the table rather than
+    // through the predevelopedFit() relation on purpose — the model class
+    // App\Models\PredevelopedFit lives in app/Models/Predeveloped.php, so
+    // PSR-4 cannot autoload it and touching the relation would fatal.
+    $fitName = $product->predeveloped_fit_id
+        ? \Illuminate\Support\Facades\DB::table('predeveloped_fits')
+            ->where('id', $product->predeveloped_fit_id)
+            ->value('name')
+        : null;
+
+    $asArray = function ($value): array {
+        if (is_array($value)) return $value;
+        if (is_string($value) && $value !== '') {
+            $decoded = json_decode($value, true);
+            return is_array($decoded) ? $decoded : [];
+        }
+        return [];
+    };
+
+    $intake = $asArray($product->techpack_intake);
+
+    $sheet = [
+        // Backend step number => normalised payload
+        'fabrics'      => $asArray($product->techpack_step_1_data),  // step 1  (TPStep1)
+        'sizing'       => $asArray($product->techpack_step_2_data),  // step 2  (TPStep2)
+        'trims'        => $asArray($product->techpack_step_3_data),  // step 3  (TPStep3)
+        'construction' => $asArray($product->techpack_step_4_data),  // step 4  (TPStep7)
+        'embellishment'=> $asArray($product->techpack_step_5_data),  // step 5  (TPStep4)
+        'labels'       => $asArray($product->techpack_step_6_data),  // step 6  (TPStep5)
+        'packaging'    => $asArray($product->techpack_step_7_data),  // step 7  (TPStep6)
+    ];
+
+    $completedSteps = $product->completedTechPackSteps();
+
+    return view('faculty.techpack-sheet', [
+        'product'        => $product,
+        'intake'         => $intake,
+        'variant'        => $asArray($intake['variant'] ?? null),
+        'sheet'          => $sheet,
+        'completedSteps' => is_array($completedSteps) ? $completedSteps : [],
+        'totalSteps'     => Product::TECHPACK_TOTAL_STEPS,
+        'fitName'        => $fitName,
+        'ownerName'      => trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown',
+        'ownerEmail'     => $product->user->email ?? '—',
+        'backUrl'        => route('faculty.dashboard.products'),
+    ]);
 }
 
 // ── Read-only product details for the "View" modal ──

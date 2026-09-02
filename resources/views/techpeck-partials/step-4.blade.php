@@ -211,6 +211,7 @@
     padding: 14px 14px 16px;
     max-width: 60%;
     margin:  auto;
+    display:none !important;
 }
 .tp-editor-guide-title {
     font-size: 11px;
