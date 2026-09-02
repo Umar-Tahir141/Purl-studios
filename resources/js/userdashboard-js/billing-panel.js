@@ -153,9 +153,7 @@ function renderInvoiceModal(data, type) {
           <div class="ivx-total-due"><span>Total Due</span><strong>$${data.total.toFixed(2)}</strong></div>
         </div>
         ${estCostHtml}
-        <div class="ivx-actions">
-          <button type="button" class="ivx-btn-share" onclick="shareInvoice(${data.product.id}, ${data.total}, '${invNo}')">${SHARE_SVG} Share</button>
-        </div>
+        
         <button type="button" class="ivx-checkout" id="inv-proceed-btn">
           <span id="inv-proceed-text">🛒 Proceed to Checkout</span>
           <span id="inv-proceed-spinner" class="btn-spinner" style="display:none;"></span>
