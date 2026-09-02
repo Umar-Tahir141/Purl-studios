@@ -38,31 +38,32 @@
     </div>
 
     <div class="product-card-body">
-        <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
-        <div class="product-card-type">{{ $product->product_type ?? '—' }} · #{{ $product->id }}</div>
-        <div class="product-card-owner">
+        <div class="product-card-topid">#{{ $product->id }}</div>
+        <div class="product-card-category-row">
+            <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
+            <span class="product-card-badge js-sampling-badge {{ $product->sampling_status_class }}">
+                {{ $product->sampling_status_label }}
+            </span>
+        </div>
+        <div class="product-card-subname">
             {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
         </div>
-        <span class="product-card-badge js-sampling-badge {{ $product->sampling_status_class }}">
-            {{ $product->sampling_status_label }}
-        </span>
-    </div>
-
-    <div class="give-quote-wrapper js-give-quote-wrapper">
-        @if($product->sampling_status !== 'dispatched')
-            <button type="button" class="give-quote-btn"
-                    onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
-                UPDATE STATUS
-            </button>
-        @elseif($product->production_quote_status === 'under_review')
-            <button type="button" class="give-quote-btn"
-                    onclick="event.stopPropagation(); openGiveProductionQuote({{ $product->id }})">
-                GIVE PROD QUOTE
-            </button>
-        @elseif($product->production_quote_status === 'quoted')
-            <button type="button" class="give-quote-btn" disabled>QUOTED</button>
-        @else
-            <button type="button" class="give-quote-btn" disabled>AWAITING PROD QUOTE</button>
-        @endif
+        <div class="rq-wrapper js-give-quote-wrapper" data-status="{{ $product->sampling_status ?? 'material_procurement' }}">
+            @if($product->sampling_status !== 'dispatched')
+                <button type="button" class="rq-btn"
+                        onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'sampling', this.closest('.product-card').dataset.samplingStatus)">
+                    UPDATE STATUS
+                </button>
+            @elseif($product->production_quote_status === 'under_review')
+                <button type="button" class="rq-btn"
+                        onclick="event.stopPropagation(); openGiveProductionQuote({{ $product->id }})">
+                    GIVE PROD QUOTE
+                </button>
+            @elseif($product->production_quote_status === 'quoted')
+                <button type="button" class="rq-btn" disabled>QUOTED</button>
+            @else
+                <button type="button" class="rq-btn" disabled>AWAITING PROD QUOTE</button>
+            @endif
+        </div>
     </div>
 </div>

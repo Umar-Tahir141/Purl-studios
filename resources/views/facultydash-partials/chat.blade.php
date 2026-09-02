@@ -1,11 +1,16 @@
 <turbo-frame id="chat-panel">
 <div class="chat-layout">
-    <div class="chat-list">
-        <div class="chat-list-search">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="chatSearchInput" placeholder="Search conversations…">
+    <aside class="chat-side">
+        <div class="chat-side-head">
+            <div class="chat-side-titlerow">
+                <div class="chat-side-title">Inbox</div>
+                <span class="chat-side-count" id="chatInboxCount" style="display:none;">0</span>
+            </div>
+            <div class="chat-side-search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="chatSearchInput" placeholder="Search conversations…" autocomplete="off">
+            </div>
         </div>
-
         <div class="chat-queue-section">
             <div class="chat-queue-label">Waiting</div>
             <div id="chatQueueUnassigned"></div>
@@ -14,7 +19,7 @@
             <div class="chat-queue-label">My Conversations</div>
             <div id="chatQueueMine"></div>
         </div>
-    </div>
+    </aside>
 
     <div class="chat-window" id="chatWindow">
         <div class="chat-empty-state" id="chatEmptyState">
@@ -33,18 +38,60 @@
                 </div>
             </div>
             <div class="chat-win-header-actions">
-    <button type="button" id="chatDeleteConvBtn" class="chat-delete-btn" title="Delete conversation" style="display:none;">
+    <button type="button" id="chatDeleteConvBtn" class="chat-delete-btn chat-legacy-btn" title="Delete conversation" style="display:none !important;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
         Delete
     </button>
-    <button type="button" id="chatCloseConvBtn" class="chat-close-btn" title="Close conversation">
+    <button type="button" id="chatCloseConvBtn" class="chat-close-btn chat-legacy-btn" title="Close conversation" style="display:none !important;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         Close
     </button>
+
+    <span class="chat-flag chat-flag-muted" id="chatMutedFlag" style="display:none;" title="Notifications muted">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        Muted
+    </span>
+    <span class="chat-flag chat-flag-archived" id="chatArchivedFlag" style="display:none;" title="Archived conversation">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        Archived
+    </span>
+
     <button type="button" id="chatReopenBtn" class="chat-reopen-btn" style="display:none;">
         <span class="chat-btn-text">↻ Start Chat Again</span>
         <span class="chat-btn-spinner" style="display:none;"></span>
     </button>
+
+    {{-- 3-dot conversation menu --}}
+    <div class="chat-kebab-wrap">
+        <button type="button" id="chatKebabBtn" class="chat-kebab-btn" title="Conversation options"
+                aria-haspopup="true" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+        </button>
+
+        <div class="chat-kebab-menu" id="chatKebabMenu" role="menu" style="display:none;">
+            <button type="button" class="chat-kebab-item" id="chatMenuOrder" role="menuitem" onclick="ChatApp.viewOrderDetails()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span>View order details</span>
+            </button>
+            <button type="button" class="chat-kebab-item" id="chatMenuMute" role="menuitem" onclick="ChatApp.toggleMute()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="chat-kebab-label" id="chatMenuMuteLabel">Mute notifications</span>
+            </button>
+            <button type="button" class="chat-kebab-item" id="chatMenuArchive" role="menuitem" onclick="ChatApp.toggleArchive()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                <span class="chat-kebab-label" id="chatMenuArchiveLabel">Archive conversation</span>
+            </button>
+            <div class="chat-kebab-sep"></div>
+            <button type="button" class="chat-kebab-item" id="chatMenuClose" role="menuitem" onclick="ChatApp.markAsClosed()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Mark as closed</span>
+            </button>
+            <button type="button" class="chat-kebab-item chat-kebab-danger" id="chatMenuDelete" role="menuitem" onclick="ChatApp.deleteCurrentConversation()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                <span>Delete conversation</span>
+            </button>
+        </div>
+    </div>
 </div>
         </div>
 
@@ -94,4 +141,18 @@
         </div>
     </div>
 </div>
+
+{{-- Order details drawer — populated from the conversation payload already
+     returned by /chat/conversations/{id} (no extra endpoint). --}}
+<div class="chat-od-overlay" id="chatOrderDetails" style="display:none;">
+    <div class="chat-od-panel" role="dialog" aria-modal="true" aria-labelledby="chatOdTitle">
+        <div class="chat-od-head">
+            <div>
+                <div class="chat-od-kicker">Order details</div>
+                <h3 class="chat-od-title" id="chatOdTitle">—</h3>
+            </div>
+            <button type="button" class="chat-od-close" id="chatOdClose" aria-label="Close">✕</button>
+        </div>
+        <div class="chat-od-body" id="chatOdBody"></div>
+    </div>
 </turbo-frame>

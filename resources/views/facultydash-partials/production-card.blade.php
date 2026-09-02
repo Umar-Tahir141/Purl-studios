@@ -37,20 +37,21 @@
     </div>
 
     <div class="product-card-body">
-        <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
-        <div class="product-card-type">{{ $product->product_type ?? '—' }} · #{{ $product->id }}</div>
-        <div class="product-card-owner">
+        <div class="product-card-topid">#{{ $product->id }}</div>
+        <div class="product-card-category-row">
+            <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
+            <span class="product-card-badge js-production-badge {{ $product->production_status_class }}">
+                {{ $product->production_status_label }}
+            </span>
+        </div>
+        <div class="product-card-subname">
             {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
         </div>
-        <span class="product-card-badge js-production-badge {{ $product->production_status_class }}">
-            {{ $product->production_status_label }}
-        </span>
-    </div>
-
-    <div class="give-quote-wrapper js-give-quote-wrapper">
-        <button type="button" class="give-quote-btn"
-                onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'production', this.closest('.product-card').dataset.productionStatus)">
-            UPDATE PROD STATUS
-        </button>
+        <div class="rq-wrapper js-give-quote-wrapper" data-status="{{ $product->production_status ?? 'material_procurement' }}">
+            <button type="button" class="rq-btn"
+                    onclick="event.stopPropagation(); openFacultyStatusModal({{ $product->id }}, 'production', this.closest('.product-card').dataset.productionStatus)">
+                UPDATE PROD STATUS
+            </button>
+        </div>
     </div>
 </div>

@@ -20,12 +20,14 @@
     </div>
 
     <div class="product-card-body">
-        <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
-        <div class="product-card-type">{{ $product->product_type ?? '—' }} · #{{ $product->id }}</div>
-        <div class="product-card-owner">
+        <div class="product-card-topid">#{{ $product->id }}</div>
+        <div class="product-card-category-row">
+            <div class="product-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
+            <span class="product-card-badge badge-quoting">{{ $badgeLabel }}</span>
+        </div>
+        <div class="product-card-subname">
             {{ trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown' }}
         </div>
-        <span class="product-card-badge badge-quoting">{{ $badgeLabel }}</span>
         <span class="product-card-badge {{ $payClass }}">{{ $payLabel }}</span>
     </div>
 

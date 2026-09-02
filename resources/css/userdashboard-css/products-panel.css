@@ -16,6 +16,14 @@
     margin: -8px 0 14px;
 }
 
+.product-card[data-source-type="techpack_builder"] .product-card-img img {
+    object-fit: contain !important;
+}
+
+.product-card[data-source-type="techpack_builder"] .product-action-btn.download {
+    display: none !important;
+}
+
 /* ── #ID label above the image (grid view only) ── */
 #panel-products .product-card-topid {
     font-size: 12px;
