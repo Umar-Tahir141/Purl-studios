@@ -214,6 +214,9 @@
     display: flex;
     align-items: center;
     gap: 18px;
+    width:160px;
+    height: 160px;
+    margin-top: 2.5rem
 }
 /* Fixed 160×160 per design spec — was 140×140 and rendering slightly
    smaller/softer than the Figma frame. */
@@ -546,6 +549,7 @@
     .ov-donut-wrap {
         align-items: flex-start;
         gap: 12px;
+        width: 70%;
     }
     .ov-donut-wrap canvas {
         width: 50% !important;
