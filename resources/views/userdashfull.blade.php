@@ -74,6 +74,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
             <span class="nav-item-label">Dashboard</span>
         </button>
+        
 
         <button class="nav-item" data-tab="products" onclick="closeSidebar()">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>
@@ -104,6 +105,14 @@
             <span class="nav-item-label">Chat</span>
             <span class="badge" id="userChatBadge" style="display:none;">0</span>
         </button>
+
+        <button class="nav-item" data-tab="settings" onclick="closeSidebar()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    <span class="nav-item-label">Settings</span>
+</button>
     </nav>
 
     <div class="sidebar-user">
@@ -304,6 +313,29 @@
 
 </div>
 
+<div id="panel-settings" class="panel">
+
+    <turbo-frame id="settings-panel">
+
+        <div class="products-loader">
+            <div class="loader-ring">
+                <div class="loader-dot"></div>
+            </div>
+
+            <div class="loader-text">
+                Loading settings
+                <span class="dots">
+                    <span>.</span>
+                    <span>.</span>
+                    <span>.</span>
+                </span>
+            </div>
+        </div>
+
+    </turbo-frame>
+
+</div>
+
        <!-- /main -->
 
 <!-- Floating AI Button -->
@@ -393,6 +425,7 @@ const titles = {
     billing:     'Billing',
     sampling:    'Sampling',
     production:  'Production',
+    settings: 'Settings',
 };
 
 let _chatLoaded = false;
@@ -414,6 +447,7 @@ const TAB_LOADERS = {
     sampling: loadSampling,
     production: loadProduction,
     chat: loadChat,
+    settings: loadSettings,
 };
 
 function activateTab(tab, { persist = true, updateUrl = true } = {}) {
@@ -631,6 +665,21 @@ function loadProduction() {
     const url = "{{ route('dashboard.production') }}";
 
     window.beginFrameLoad('production-panel');
+
+    if (frame.getAttribute('src') !== url) {
+        frame.src = url;
+    } else if (typeof frame.reload === 'function') {
+        frame.reload();
+    } else {
+        frame.removeAttribute('src');
+        frame.src = url;
+    }
+}
+function loadSettings() {
+    const frame = document.getElementById('settings-panel');
+    const url = "{{ route('dashboard.settings') }}";
+
+    window.beginFrameLoad('settings-panel');
 
     if (frame.getAttribute('src') !== url) {
         frame.src = url;
