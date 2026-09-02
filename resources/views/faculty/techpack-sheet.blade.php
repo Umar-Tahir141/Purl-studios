@@ -68,6 +68,69 @@
     $styleRef = 'PS-' . str_pad((string) $product->id, 5, '0', STR_PAD_LEFT);
     $frontImg = $src($variant['frontImg'] ?? null) ?: $src($product->techpack_front_image);
     $backImg  = $src($variant['backImg'] ?? null);
+
+    /* ── Static annotated-diagram lookups ─────────────────────────
+       Mirrors MEASUREMENT_SETS[key].image in resources/js/step-2.js
+       and CONSTRUCTION_DATA[key].chart in resources/js/step-7.js.
+       Keyed by the exact variant string both modules save into
+       getData().variant (techpack_step_2_data.variant /
+       techpack_step_4_data.variant). Purely additive — if a variant
+       key is missing or unrecognised, the lookup just returns null
+       and the diagram block below is skipped, no error either way.
+       If either JS file's image/chart paths ever change, mirror the
+       change here too. ───────────────────────────────────────── */
+    $measurementImageMap = [
+        'boxyfit'                => '/images/boxyfit-shirt-measurements.png',
+        'regularfit'              => '/images/regularfit-shirt-measurements.png',
+        'raglonfit'               => '/images/raglonfit-shirt-measurement.png',
+        'polofit'                 => '/images/polo-shirt-measurements.jpeg',
+        'polo_oversized'          => '/images/polo-oversized-measurement.jpeg',
+        'polo_raglan'             => '/images/polo-raglan-measurements.jpeg',
+        'longseleevefit'          => '/images/longsleeve-measurement-techpeck.png',
+        'longsleeve_oversized'    => '/images/longsleeve-oversized-measurement.png',
+        'longsleeve_raglan'       => '/images/longsleeve-raglan-measurement.jpg',
+        'hoodiefit'               => '/images/hoodie-measurement.jpeg',
+        'zipHoodie'               => '/images/zipper-hoodie-measurement.jpeg',
+        'dropshoulderfit'         => '/images/dropshoulder-measurement-techpeck.png',
+        'dropshoulder_oversized'  => '/images/dropshoulder-measurement-techpeck.jpg',
+        'dropshoulder_raglan'     => '/images/dropshoulder-raglan-measurement-techpeck.jpeg',
+        'sweatpantsfit'           => '/images/sweatpants-measurements.png',
+        'joggersfit'              => '/images/joggers-measurements.jpeg',
+        'shortsfit'               => '/images/shorts-measurements.jpeg',
+        'tanktopfit'              => '/images/tank-top-measurements.jpeg',
+        'vneck_regular'           => '/images/vneck-measurement-techpeck.png',
+        'vneck_oversized'         => '/images/vneck-measurement-techpeckO.png',
+        'vneck_raglan'            => '/images/raglan-vneck-measurement.jpeg',
+        'sweatshirt_regular'      => '/images/Sweatshirt-regular-measurements.jpg',
+        'sweatshirt_oversized'    => '/images/Sweatshirt-oversized-measurements.jpg',
+        'sweatshirt_raglan'       => '/images/raglonfit-shirt-measurement-sweat.jpeg',
+    ];
+    $constructionImageMap = [
+        'regularfit'              => '/images/T-regularfit-chart.png',
+        'boxyfit'                 => '/images/boxyfit-construction.jpeg',
+        'raglonfit'               => '/images/T-raglanfit-chart.png',
+        'polofit'                 => '/images/polo-regular-con.png',
+        'polo_oversized'          => '/images/polo-oversize-con.png',
+        'polo_raglan'             => '/images/polo-raglan-con.png',
+        'longseleevefit'          => '/images/long-sleeve-con.png',
+        'longsleeve_oversized'    => '/images/longsleeve-oversized-construction.jpeg',
+        'longsleeve_raglan'       => '/images/longsleeve-vneck-construction.jpeg',
+        'hoodiefit'               => '/images/hoodie-con.png',
+        'zipHoodie'               => '/images/zipper-hoodie-con.png',
+        'sweatshirt_regular'      => '/images/sweatshirt-regular-con.png',
+        'sweatshirt_oversized'    => '/images/sweatshirt-oversize-con.png',
+        'sweatshirt_raglan'       => '/images/sweatshirt-raglan-con.png',
+        'vneck_regular'           => '/images/vneck-regular-con.png',
+        'vneck_oversized'         => '/images/vneck-oversized-con.png',
+        'vneck_raglan'            => '/images/vneck-raglan-con.png',
+        'dropshoulderfit'         => '/images/dropshoulder-regular-chart.png',
+        'dropshoulder_oversized'  => '/images/dropshoulder-oversized-chart.png',
+        'dropshoulder_raglan'     => '/images/dropshoulder-raglan-con.png',
+        'tanktopfit'              => '/images/tank-con.png',
+        'sweatpantsfit'           => '/images/sweatpant-con.png',
+        'joggersfit'              => '/images/jogger-con.png',
+        'shortsfit'               => '/images/sweatshort-con.png',
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -331,6 +394,11 @@
         $szUnit    = strtolower($txt($sz['unit'] ?? 'in', 'in'));
         $inToCm    = 2.54;
         $szTotal   = $sz['totalQuantity'] ?? array_sum(array_map('intval', $szQty));
+        // Variant string saved by TPStep2.getData() (falls back to the
+        // Step 1 intake variant key if this step's own value is missing),
+        // used only to look up the annotated measurement diagram below.
+        $szVariant  = $txt($sz['variant'] ?? ($variant['key'] ?? null), '');
+        $szChartSrc = $szVariant !== '' ? ($measurementImageMap[$szVariant] ?? null) : null;
         // Only keep measurement rows that actually carry a value for a selected size.
         $szMeasRows = array_values(array_filter($szMeas, function ($m) use ($szSizes) {
             $v = is_array($m['values_in'] ?? null) ? $m['values_in'] : [];
@@ -362,6 +430,16 @@
                 </table>
 
                 @if($szMeasRows)
+                    @if($szChartSrc)
+                        <div class="subhead">Measurement Diagram</div>
+                        <div class="figs">
+                            <div class="fig">
+                                <img src="{{ $szChartSrc }}" alt="Measurement diagram">
+                                <div class="cap">Labelled measurement points — {{ $txt($fitName ?? ($variant['name'] ?? null), 'Reference chart') }}</div>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="subhead">
                         Measurement Chart — values in {{ $szUnit === 'cm' ? 'centimetres (cm)' : 'inches (in)' }}
                         @if($szUnit === 'cm')<span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500;"> · converted from the stored inch spec</span>@endif
@@ -467,6 +545,11 @@
                 $cxWashes[$p['wash']['key'] ?? $p['wash']['name']] = $p['wash'];
             }
         }
+        // Variant string saved by TPStep7.getData() (falls back to the
+        // Step 1 intake variant key), used only to look up the annotated
+        // construction / stitch-point diagram below.
+        $cxVariant  = $txt($sheet['construction']['variant'] ?? ($variant['key'] ?? null), '');
+        $cxChartSrc = $cxVariant !== '' ? ($constructionImageMap[$cxVariant] ?? null) : null;
     @endphp
     <div class="sec break">
         <div class="sec-head">
@@ -477,6 +560,16 @@
             @if(!$cxRows)
                 <div class="empty">No construction annotations were saved for this style.</div>
             @else
+                @if($cxChartSrc)
+                    <div class="subhead">Construction / Stitch Annotation Diagram</div>
+                    <div class="figs">
+                        <div class="fig">
+                            <img src="{{ $cxChartSrc }}" alt="Construction annotation diagram">
+                            <div class="cap">Reference points — see table below for what's assigned at each</div>
+                        </div>
+                    </div>
+                @endif
+
                 <table>
                     <thead><tr>
                         <th style="width:24%;">Construction Point</th>
