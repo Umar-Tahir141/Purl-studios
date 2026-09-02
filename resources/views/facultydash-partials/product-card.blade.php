@@ -1,3 +1,9 @@
+@php
+    // ── Tech Pack Builder awareness (ADDED) ─────────────────────────
+    // Purely additive: the upload-product path renders exactly as before.
+    $isTechPack = $product->source_type === 'techpack_builder';
+    $techpackComplete = $isTechPack && ($product->techpack_status === 'complete');
+@endphp
 <div class="product-card"
      data-product-id="{{ $product->id }}"
      data-status="{{ $product->status }}"
@@ -6,6 +12,8 @@
      data-type="{{ $product->product_type }}"
      data-gender="{{ $product->gender }}"
      data-user-id="{{ $product->user_id }}"
+     data-source-type="{{ $product->source_type }}"
+     data-techpack-status="{{ $isTechPack ? ($product->techpack_status ?? 'incomplete') : '' }}"
      data-quantity="{{ $product->quantity }}">
 <div class="product-card-actions">
     {{-- NEW: Chat button --}}
@@ -27,6 +35,11 @@
             <div class="product-card-img lv-thumb">
                 @if($product->source_type === 'upload' && $product->isImage())
                     <img src="{{ $product->fileUrl() }}" alt="{{ $product->name }}" loading="lazy">
+                @elseif($isTechPack && $product->techpack_front_image)
+                    {{-- Front image of the fit chosen in the builder intake form --}}
+                    <img src="{{ $product->techpack_front_image }}" alt="{{ $product->name }}" loading="lazy"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='';">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" style="display:none;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                 @else
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                 @endif
@@ -53,6 +66,11 @@
             {{ $product->procurement_status_label }}
         </span>
     @endif
+            @if($isTechPack)
+                <span class="product-card-badge js-techpack-badge--list {{ $techpackComplete ? 'badge-complete' : 'badge-incomplete' }}" style="margin-left:4px;">
+                    {{ $techpackComplete ? 'Complete' : 'Incomplete' }}
+                </span>
+            @endif
         </div>
     </div>
 
@@ -72,10 +90,20 @@
                 </div>
             @endif
         @else
-            <div class="techpack-thumb">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                <span>Tech Pack</span>
-            </div>
+            @if($isTechPack && $product->techpack_front_image)
+                {{-- Front image of the fit chosen in the builder intake form --}}
+                <img src="{{ $product->techpack_front_image }}" alt="{{ $product->name }}" loading="lazy"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="techpack-thumb" style="display:none;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span>Tech Pack</span>
+                </div>
+            @else
+                <div class="techpack-thumb">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span>Tech Pack</span>
+                </div>
+            @endif
         @endif
     </div>
 
@@ -90,14 +118,24 @@
                 {{ $product->user->email ?? '—' }}
             </div>
         </div>
-        <span class="product-card-badge js-status-badge js-status-badge--card {{ $product->status_class }}">
-            {{ $product->status_label }}
-        </span>
-       @if(in_array($product->status, ['quoted', 'sampling', 'production']))
-    <span class="product-card-badge js-procurement-badge--card {{ $product->procurement_status_class }}">
-        {{ $product->procurement_status_label }}
-    </span>
-@endif
+        <div class="product-card-badge-row">
+            <span class="pcb-left">
+                <span class="product-card-badge js-status-badge js-status-badge--card {{ $product->status_class }}">
+                    {{ $product->status_label }}
+                </span>
+                @if(in_array($product->status, ['quoted', 'sampling', 'production']))
+                    <span class="product-card-badge js-procurement-badge--card {{ $product->procurement_status_class }}">
+                        {{ $product->procurement_status_label }}
+                    </span>
+                @endif
+            </span>
+            @if($isTechPack)
+                {{-- Tech Pack completion state, pushed to the far right of the row --}}
+                <span class="product-card-badge js-techpack-badge--card {{ $techpackComplete ? 'badge-complete' : 'badge-incomplete' }}">
+                    {{ $techpackComplete ? 'Complete' : 'Incomplete' }}
+                </span>
+            @endif
+        </div>
     </div>
 
 @php

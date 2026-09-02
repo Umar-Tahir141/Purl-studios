@@ -106,6 +106,14 @@ window.TPStep4 = (function () {
         'sweatpant', 'sweat pant', 'sweat short', 'sweatshort'
     ];
 
+    // Keywords used to detect a product type that has no sleeves at all
+    // even though it's topwear (so isBottomWear() alone would miss it).
+    // Currently just Tank Top — add more here if other sleeveless top
+    // types are ever introduced. Kept separate from BOTTOM_WEAR_KEYWORDS
+    // on purpose: a tank top is still topwear for the placement-guide
+    // image (getGuideImgSrc()/isBottomWear()), it just has no sleeves.
+    const NO_SLEEVE_TOP_KEYWORDS = ['tank'];
+
     // ── Sleeve images — garment type + variant → { right, left } (NEW) ──
     // `types` and `variants` are matched case/space/hyphen-insensitively
     // (see normalizeKey()). `variants: null` means "matches every variant
@@ -956,6 +964,21 @@ window.TPStep4 = (function () {
         return BOTTOM_WEAR_KEYWORDS.some((kw) => raw.includes(kw));
     }
 
+    /**
+     * Decides whether a product-type value is a topwear style that has
+     * no sleeves (currently: Tank Top). Deliberately kept separate from
+     * isBottomWear() — this only ever affects Sleeve Right/Left tab
+     * visibility (see updateSideTabVisibility()); it must NOT change
+     * which placement-guide photo is shown (a tank top still uses the
+     * top-wear guide image), so getGuideImgSrc()/isBottomWear() are
+     * left untouched.
+     */
+    function isNoSleeveTop(type) {
+        const raw = extractTypeString(type).toLowerCase();
+        if (!raw) return false;
+        return NO_SLEEVE_TOP_KEYWORDS.some((kw) => raw.includes(kw));
+    }
+
     function getGuideImgSrc() {
         return isBottomWear(currentProductType) ? PLACEMENT_GUIDE_IMG_BOTTOM : PLACEMENT_GUIDE_IMG_TOP;
     }
@@ -1351,6 +1374,13 @@ window.TPStep4 = (function () {
      * isBottomWear() helper + currentProductType, so it re-evaluates
      * automatically from setProductType().
      *
+     * FIXED — Tank Top is topwear (isBottomWear() correctly returns
+     * false for it), but it genuinely has no sleeves either, so it was
+     * still showing the Sleeve Right/Left tabs. isNoSleeveTop() now
+     * covers that case too, without touching isBottomWear() itself or
+     * getGuideImgSrc() (the placement-guide image still treats a tank
+     * top as topwear, which is correct).
+     *
      * `hidden` alone isn't enough here: .tp-editor-side-tab sets
      * `display: flex` in the step-4 stylesheet, which beats the UA
      * [hidden] rule — hence the inline display too. Clearing it back to
@@ -1359,7 +1389,7 @@ window.TPStep4 = (function () {
     function updateSideTabVisibility() {
         if (!mounted || !els.sideTabs) return;
 
-        const hideSleeves = isBottomWear(currentProductType);
+        const hideSleeves = isBottomWear(currentProductType) || isNoSleeveTop(currentProductType);
 
         els.sideTabs.forEach((btn) => {
             const side = btn.dataset.side;
