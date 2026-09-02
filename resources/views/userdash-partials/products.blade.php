@@ -158,44 +158,151 @@
 
     {{-- ── SCREEN 2: Choose creation method ── --}}
     <div id="new-product-screen" style="display:none;">
-        <div style="max-width:98%;margin:0 auto;padding:20px 0; width:100%;">
+        <div class="npc-wrap">
 
-             <div class="btn-wflex" style="margin-bottom: 36px; gap:30px">
-            <button onclick="closeNewProductScreen()" style="display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:50%;width:46px;height:46px;cursor:pointer;justify-content:center;color:var(--text-secondary);">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-
-            <div>
-            <h2 style="font-size:26px;font-weight:700;">How would you like to create your product?</h2>
-            <p style="color:var(--text-secondary);font-size:14px; margin-top:10px;">Choose the method that works best for you.</p>
+            <div class="npc-header">
+                <div>
+                    <h2 class="npc-title">How would you like to create your product?</h2>
+                    <p class="npc-subtitle">Simple pricing. No hidden fees. Switch or cancel whenever you like.</p>
+                </div>
+                <button class="npc-back-btn" onclick="closeNewProductScreen()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back
+                </button>
             </div>
-            </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
-                <div class="qs-card" onclick="showProductForm('scratch')" style="background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:28px 24px;cursor:pointer;transition:border-color .18s,transform .15s;">
-                    <div style="width:52px;height:52px;border-radius:12px;background:var(--purple-pale);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <div class="npc-cards">
+                <div class="npc-card npc-card--active" onclick="showProductForm('scratch')">
+                    <div class="npc-card-top">
+                        <div class="npc-icon npc-icon--purple">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+                                <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+                            </svg>
+                        </div>
+                        <span class="npc-plus">+</span>
                     </div>
-                    <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">Pre Developed Fits</h3>
-                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:16px;">Create your techpack step by step with full control over every detail.</p>
-                    <span style="color:var(--purple-main);font-size:13px;font-weight:600;">Get started →</span>
+                    <h3 class="npc-card-title">Pre Developed Fits</h3>
+                    <p class="npc-card-desc">Create your techpack step by step with full control over every detail</p>
+                    <button type="button" class="npc-btn npc-btn--primary" onclick="event.stopPropagation(); showProductForm('scratch')">+ Create Product</button>
                 </div>
 
-                <div class="qs-card" onclick="showProductForm('upload')" style="background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:28px 24px;cursor:pointer;transition:border-color .18s,transform .15s;">
-                    <div style="width:52px;height:52px;border-radius:12px;background:var(--purple-pale);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div class="npc-card" onclick="showProductForm('upload')">
+                    <div class="npc-card-top">
+                        <div class="npc-icon npc-icon--pale">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--purple-main)" stroke-width="2">
+                                <path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                                <path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                            </svg>
+                        </div>
+                        <span class="npc-plus">+</span>
                     </div>
-                    <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">Build from Scratch</h3>
-                    <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:16px;">Upload an existing design or techpack. Supports JPG, PNG and PDF up to 20MB.</p>
-                    <span style="color:var(--purple-main);font-size:13px;font-weight:600;">Get started →</span>
+                    <h3 class="npc-card-title">Build from Scratch</h3>
+                    <p class="npc-card-desc">Upload your own techpack file</p>
+                    <button type="button" class="npc-btn npc-btn--secondary" onclick="event.stopPropagation(); showProductForm('upload')">+ Upload Product</button>
                 </div>
             </div>
-             <div style="margin-top: 30px; padding-left:20px">
-            <h2 style="font-size:26px;font-weight:700;">Bring your vision to life with confidence.</h2>
-            <p style="color:var(--text-secondary);font-size:14px; margin-top:10px;">Our live support team helps you refine designs, answer questions, and confirm details before sampling begins.</p>
+
+            <div class="npc-support-card">
+                <div class="npc-support-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.6">
+                        <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/>
+                        <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                    </svg>
+                </div>
+                <h3 class="npc-support-title">Bring your vision to life with confidence.</h3>
+                <p class="npc-support-desc">Our live support team helps you refine designs, answer questions, and confirm details before sampling begins.</p>
+                <a href="/dashboard/tab/chat" class="npc-btn npc-btn--support">Contact Support</a>
             </div>
+
         </div>
     </div>{{-- /new-product-screen --}}
+
+    <style>
+    .npc-wrap { max-width:100%; margin:0 auto; padding:8px 4px 40px; font-family:'poppins', sans-serif; }
+
+    .npc-header { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:28px; }
+    .npc-title { font-size:24px; font-weight:700; color:var(--text-primary,#1f2937); margin:0 0 6px; letter-spacing:-0.3px; }
+    .npc-subtitle { font-size:14px; color:var(--text-secondary,#6b7280); margin:0; }
+
+    .npc-back-btn {
+        display:inline-flex; align-items:center; gap:8px;
+        padding:11px 22px; border-radius:999px;
+        background:#fff; border:1px solid var(--border,#e5e7eb);
+        font-size:14px; font-weight:600; color:var(--text-primary,#1f2937);
+        cursor:pointer; flex-shrink:0; transition:all .2s ease;
+    }
+    .npc-back-btn:hover { border-color:var(--purple-main); color:var(--purple-main); }
+
+    .npc-cards { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px; }
+
+    .npc-card {
+        position:relative;
+        background:#fff;
+        border:1.5px solid var(--border,#e5e7eb);
+        border-radius:20px;
+        padding:28px;
+        cursor:pointer;
+        transition:all .25s cubic-bezier(.16,1,.3,1);
+    }
+    .npc-card:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,0,0,.06); }
+    .npc-card--active {
+        border-color:var(--purple-main);
+        border-width:2px;
+        box-shadow:0 0 0 4px rgba(124,58,237,.08);
+    }
+
+    .npc-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; }
+
+    .npc-icon { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .npc-icon--purple { background:linear-gradient(135deg,#6d28d9,#7c3aed); }
+    .npc-icon--pale { background:var(--purple-pale,rgba(124,58,237,.1)); }
+
+    .npc-plus { font-size:22px; font-weight:300; color:var(--border,#e5e7eb); line-height:1; }
+
+    .npc-card-title { font-size:19px; font-weight:700; color:var(--text-primary,#1f2937); margin:0 0 8px; }
+    .npc-card-desc { font-size:13.5px; color:var(--text-secondary,#6b7280); line-height:1.55; margin:0 0 24px; }
+
+    .npc-btn {
+        display:block; width:100%; text-align:center;
+        padding:14px; border-radius:999px; border:none;
+        font-size:14px; font-weight:600; cursor:pointer;
+        transition:all .25s cubic-bezier(.16,1,.3,1);
+        text-decoration:none; box-sizing:border-box;
+    }
+    .npc-btn--primary { background:linear-gradient(135deg,var(--purple-main,#7c3aed),#8b5cf6); color:#fff; box-shadow:0 4px 16px rgba(124,58,237,.3); }
+    .npc-btn--primary:hover { box-shadow:0 8px 24px rgba(124,58,237,.4); transform:translateY(-1px); }
+
+    .npc-btn--secondary { background:#f3f4f6; color:var(--text-primary,#1f2937); }
+    .npc-btn--secondary:hover { background:#e5e7eb; }
+
+    .npc-support-card {
+        background:#fff;
+        border:1px solid var(--border,#e5e7eb);
+        border-radius:20px;
+        padding:56px 24px;
+        text-align:center;
+    }
+    .npc-support-icon {
+        width:96px; height:96px; border-radius:50%;
+        background:var(--purple-pale,rgba(124,58,237,.06));
+        display:flex; align-items:center; justify-content:center;
+        margin:0 auto 24px;
+    }
+    .npc-support-title { font-size:22px; font-weight:700; color:var(--text-primary,#1f2937); margin:0 0 10px; }
+    .npc-support-desc { font-size:14px; color:var(--text-secondary,#6b7280); max-width:480px; margin:0 auto 24px; line-height:1.6; }
+    .npc-btn--support {
+        display:inline-block; width:auto; padding:13px 32px;
+        background:linear-gradient(135deg,var(--purple-main,#7c3aed),#8b5cf6);
+        color:#fff; box-shadow:0 4px 16px rgba(124,58,237,.3);
+    }
+    .npc-btn--support:hover { box-shadow:0 8px 24px rgba(124,58,237,.4); transform:translateY(-1px); }
+
+    @media (max-width:900px) {
+        .npc-cards { grid-template-columns:1fr; }
+        .npc-header { flex-direction:column; }
+    }
+    </style>
 
 
     {{-- ── SCREEN 3: Product form ── --}}
