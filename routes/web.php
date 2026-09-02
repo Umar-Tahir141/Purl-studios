@@ -24,6 +24,7 @@ use App\Http\Controllers\Faculty\ChatPanelController as FacultyChatPanelControll
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminChatController;
+use App\Http\Controllers\Dashboard\SettingsController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminBillingController;
 use App\Http\Controllers\Dashboard\TechPackController;
@@ -360,6 +361,9 @@ Route::get('/products/{product}/production-quote-view', [FacultyDashboardControl
 Route::get('/dashboard/sampling', [SamplingController::class, 'index'])->name('dashboard.sampling');
 Route::get('/dashboard/production', [ProductionController::class, 'index'])->name('dashboard.production');
 Route::get('/dashboard/chat', [ChatPanelController::class, 'index'])->name('dashboard.chat');
+Route::get('/dashboard/settings', [SettingsController::class, 'index'])->name('dashboard.settings');
+Route::post('/dashboard/settings/update', [SettingsController::class, 'update'])->name('dashboard.settings.update');
+Route::post('/dashboard/settings/avatar', [SettingsController::class, 'uploadAvatar'])->name('dashboard.settings.avatar');
 // user side
 Route::get('/dashboard/products/{product}/tracking', [\App\Http\Controllers\Dashboard\TrackingController::class, 'show'])
     ->name('dashboard.products.tracking');
@@ -377,7 +381,7 @@ Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
     // etc.
     Route::get('/dashboard/{tab}', function (string $tab) {
         return redirect()->route('brand.dashboard', ['tab' => $tab]);
-    })->where('tab', 'products|billing|sampling|production|chat|dashboard')
+    })->where('tab', 'products|billing|sampling|production|chat|settings|dashboard')
       ->name('dashboard.tab');
 
     // ── New Product Screens ───────────────────────────────────────────────────
@@ -404,7 +408,7 @@ Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
 
     Route::get('/dashboard/tab/{tab}', function (string $tab) {
     return redirect()->route('brand.dashboard', ['tab' => $tab]);
-})->where('tab', 'products|billing|sampling|production|chat|dashboard')
+})->where('tab', 'products|billing|sampling|production|chat|settings|dashboard')
   ->name('dashboard.tab.alt');
 
   Route::get('/dashboard/techpack/fits', [TechPackController::class, 'listFits'])->name('techpack.fits.index');

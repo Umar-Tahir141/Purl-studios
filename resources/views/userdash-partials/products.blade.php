@@ -1,4 +1,3 @@
-
 {{-- resources/views/userdash-partials/products.blade.php --}}
 
 <turbo-frame id="products-panel">
@@ -48,9 +47,15 @@
                         <div class="collection-name">{{ $col->name }}</div>
                         <span class="count-badge">{{ $col->products->count() }} {{ Str::plural('product', $col->products->count()) }}</span>
                     </div>
-                    <div style="display:flex;align-items:center;gap:10px;" onclick="event.stopPropagation()">
-                        <div class="collection-menu-wrap" style="position:relative;">
-                           
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="collection-menu-wrap" style="position:relative;" onclick="event.stopPropagation()">
+                            <!-- <div class="collection-menu-btn" onclick="toggleMenu({{ $col->id }})" style="cursor:pointer;padding:4px;border-radius:6px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                                    <circle cx="12" cy="5" r="1.5" fill="#6b7280"/>
+                                    <circle cx="12" cy="12" r="1.5" fill="#6b7280"/>
+                                    <circle cx="12" cy="19" r="1.5" fill="#6b7280"/>
+                                </svg>
+                            </div> -->
                             <div class="collection-dropdown" id="col-menu-{{ $col->id }}" style="display:none;position:absolute;right:0;top:32px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:200;min-width:160px;">
                                 <button onclick="openEditCollection({{ $col->id }}, '{{ addslashes($col->name) }}')" style="display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border:none;background:none;font-size:13px;cursor:pointer;color:var(--text-primary);">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -62,9 +67,7 @@
                                 </button>
                             </div>
                         </div>
-                       <!-- AFTER (fixed) -->
-                      <!-- AFTER (fixed) -->
-<svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        <svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
                 </div>
                 <div class="collection-body">
@@ -110,7 +113,7 @@
                         <span class="count-badge">{{ $predevFits->count() }} {{ Str::plural('product', $predevFits->count()) }}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;">
-<svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        <svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
                 </div>
                 <div class="collection-body">
@@ -133,8 +136,7 @@
                         <span class="count-badge">{{ $uploadsOnly->count() }} {{ Str::plural('product', $uploadsOnly->count()) }}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;">
-                        <!-- AFTER (fixed) -->
-<svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        <svg class="chevron" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </div>
                 </div>
                 <div class="collection-body">
@@ -258,11 +260,11 @@
         placeholder="Minimum 50"
         required>
 </div>
-                    
+
                     </div>
 
                     <div style="display:grid;grid-template-columns:1fr ;gap:14px;">
-                       
+
                         <div>
                         <label class="form-label">Collection</label>
                         <select name="collection_id" id="pf-collection" class="form-input">
@@ -312,9 +314,9 @@
 
 
     </div>{{-- /product-form-screen --}}
- 
+
    @include('userdash-partials.techpeck')
- 
+
      {{-- ══ MODALS (inside panel but fixed-position so always visible) ══ --}}
 
     {{-- ══ MODALS (inside panel but fixed-position so always visible) ══ --}}
@@ -481,6 +483,3 @@
 
 
 </turbo-frame>
-
-
-

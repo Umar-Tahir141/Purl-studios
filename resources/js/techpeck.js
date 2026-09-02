@@ -11,6 +11,19 @@
  *   - Progress tracking
  *   - Save functionality
  */
+/* ═══════════════════════════════════════════════════════
+   PRODUCTS TAB REDIRECT
+   ═══════════════════════════════════════════════════════ */
+
+const PRODUCTS_TAB_URL = '/dashboard/tab/products'; // adjust to your real route if different
+
+function redirectToProductsTab() {
+    if (window.Turbo && typeof window.Turbo.visit === 'function') {
+        window.Turbo.visit(PRODUCTS_TAB_URL);
+    } else {
+        window.location.href = PRODUCTS_TAB_URL;
+    }
+}
 
 (function () {
     'use strict';
@@ -949,60 +962,54 @@
        ═══════════════════════════════════════════════════════ */
 
     function saveTechPack() {
-        // The visible button we give feedback on: #tp-save-btn when it is
-        // on screen, otherwise the Next button (which calls this on the
-        // last tab).
-        const feedbackBtn = (els.saveBtn && els.saveBtn.offsetParent !== null) ? els.saveBtn : els.nextBtn;
-        const originalText = feedbackBtn ? feedbackBtn.textContent : '';
+    const feedbackBtn = (els.saveBtn && els.saveBtn.offsetParent !== null) ? els.saveBtn : els.nextBtn;
+    const originalText = feedbackBtn ? feedbackBtn.textContent : '';
 
-        // Flush whatever the current tab holds into the cache first, so a
-        // save cannot lose edits made since the last tab switch.
-        captureStepData(state.currentTab);
+    captureStepData(state.currentTab);
 
-        function settle(ok) {
-            if (!feedbackBtn) return;
-            feedbackBtn.disabled = false;
-            feedbackBtn.textContent = ok ? '✓ Saved' : originalText;
-            if (ok) setTimeout(() => { feedbackBtn.textContent = originalText; }, 2000);
-        }
+    const isLastStep = state.currentTab === state.totalTabs - 1;
 
-        const persistence = window.TechPackPersistence;
-
-        // No persistence layer (e.g. the builder opened standalone) —
-        // keep the old local-only behaviour so nothing hard-fails.
-        if (!persistence || typeof persistence.saveStep !== 'function') {
-            const payload = { intake: state.intakeData, steps: {} };
-            STEP_MODULE_ORDER.forEach((moduleName, i) => {
-                // readStepData() tries getData() then getPayload(); the old
-                // loop only tried getData and so silently dropped TPStep1
-                // and TPStep3, which expose getPayload only.
-                const data = readStepData(i);
-                if (data !== undefined) payload.steps[moduleName] = data;
-            });
-            for (let i = 0; i < state.totalTabs; i++) state.completedTabs.add(i);
-            els.tabButtons.forEach((btn, i) => {
-                if (state.completedTabs.has(i)) btn.classList.add('completed');
-            });
-            console.log('[TechPeck] Saving tech pack (no persistence layer):', payload);
-            settle(true);
-            return;
-        }
-
-        // Real save. This POSTs the CURRENT step through the same
-        // validated server path as every other step, so the last step's
-        // data is actually written and the server is the one that decides
-        // which tabs count as completed (via setCompletedTabs).
-        if (feedbackBtn) {
-            feedbackBtn.disabled = true;
-            feedbackBtn.textContent = 'Saving…';
-        }
-        Promise.resolve(persistence.saveStep(state.currentTab))
-            .then((ok) => settle(!!ok))
-            .catch((err) => {
-                console.error('[TechPeck] Final save failed', err);
-                settle(false);
-            });
+    function settle(ok) {
+        if (!feedbackBtn) return;
+        feedbackBtn.disabled = false;
+        feedbackBtn.textContent = ok ? '✓ Saved' : originalText;
+        if (ok) setTimeout(() => { feedbackBtn.textContent = originalText; }, 2000);
     }
+
+    const persistence = window.TechPackPersistence;
+
+    if (!persistence || typeof persistence.saveStep !== 'function') {
+        const payload = { intake: state.intakeData, steps: {} };
+        STEP_MODULE_ORDER.forEach((moduleName, i) => {
+            const data = readStepData(i);
+            if (data !== undefined) payload.steps[moduleName] = data;
+        });
+        for (let i = 0; i < state.totalTabs; i++) state.completedTabs.add(i);
+        els.tabButtons.forEach((btn, i) => {
+            if (state.completedTabs.has(i)) btn.classList.add('completed');
+        });
+        console.log('[TechPeck] Saving tech pack (no persistence layer):', payload);
+        settle(true);
+        if (isLastStep) redirectToProductsTab();
+        return;
+    }
+
+    if (feedbackBtn) {
+        feedbackBtn.disabled = true;
+        feedbackBtn.textContent = 'Saving…';
+    }
+    Promise.resolve(persistence.saveStep(state.currentTab))
+        .then((ok) => {
+            settle(!!ok);
+            if (ok && isLastStep) {
+                redirectToProductsTab();
+            }
+        })
+        .catch((err) => {
+            console.error('[TechPeck] Final save failed', err);
+            settle(false);
+        });
+}
 
    function cancelTechPack() {
     if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {

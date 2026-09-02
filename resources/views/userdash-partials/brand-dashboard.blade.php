@@ -214,8 +214,6 @@
     display: flex;
     align-items: center;
     gap: 18px;
-    width: 160px;
-    margin-top: 2.5rem;
 }
 /* Fixed 160×160 per design spec — was 140×140 and rendering slightly
    smaller/softer than the Figma frame. */
@@ -456,7 +454,7 @@
 
 /* ── MINI (disabled/locked) CARDS ── */
 .cat-mini-grid {
-    display: grid;
+    display: none;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
 }
@@ -527,7 +525,7 @@
 
 /* ── RESPONSIVE ── */
 @media (max-width: 1200px) {
-    .ov-stat-grid { grid-template-columns: repeat(3, 1fr); }
+    .ov-stat-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 1024px) {
     .ov-chart-row { grid-template-columns: 1fr; }
@@ -543,6 +541,25 @@
     .ov-stat-grid { grid-template-columns: 1fr; }
     .ov-title { font-size: 19px; }
     .cat-featured-left { padding: 22px 18px; }
+}
+@media (max-width: 640px) {
+    .ov-donut-wrap {
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .ov-donut-wrap canvas {
+        width: 50% !important;
+        height: auto !important;
+        max-width: 140px;
+        aspect-ratio: 1 / 1;
+    }
+    .ov-legend {
+        flex: 1;
+        min-width: 0;
+    }
+    .ov-legend-row2 {
+        max-width: none; /* bar fills the full legend half */
+    }
 }
 </style>
 
@@ -783,10 +800,10 @@
                 <span class="cat-showcase-title">Want to Start a New Product?</span>
                 <span class="cat-showcase-sub">(Explore Categories)</span>
             </div>
-            <a href="{{ route('dashboard.products') }}" class="cat-viewall">
+            <!-- <a href="{{ route('dashboard.products') }}" class="cat-viewall">
                 View all
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </a>
+            </a> -->
         </div>
 
         <!-- Featured / active card -->

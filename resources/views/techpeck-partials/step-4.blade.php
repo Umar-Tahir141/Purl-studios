@@ -204,6 +204,7 @@
 
 /* ── Placement guide card ── */
 .tp-editor-guide {
+    display: none;
     border: 1px solid var(--border);
     border-radius: 14px;
     background: var(--card);
