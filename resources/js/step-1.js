@@ -15,6 +15,9 @@
  *                                          the user picked (e.g. no "Cuffs" for
  *                                          a T-Shirt, no sleeve fields for shorts)
  *   - TPStep1.getPayload()               → when saving the tech pack
+ *   - TPStep1.validateStep()             → called by techpeck.js before letting
+ *                                          the user leave Step 1 going forward;
+ *                                          requires a Body/Main fabric row
  *
  * Markup lives in: resources/views/techpeck-partials/step-1.blade.php
  * That file only provides empty containers — all row/palette HTML
@@ -133,6 +136,11 @@ window.TPStep1 = (function () {
     // Any product_type NOT listed here falls back to the full
     // DEFAULT_FIELD_CONFIG (original master lists) so the builder
     // never breaks for a product that hasn't been configured yet.
+    //
+    // IMPORTANT: every placements list below MUST include a Body/Main
+    // option (any of 'Body/Main', 'Body / Main', 'Body / Main Fabric'
+    // are recognized — see isBodyMainPlacement()), since Step 1
+    // validation requires it before the user can move on.
 
     const CONFIG_TOPS_BASIC = {
         fabrics: [
@@ -960,6 +968,76 @@ window.TPStep1 = (function () {
         render();
     }
 
+    // ── Public: validation ──────────────────────────────────
+    //
+    // Body/Main is the one placement every product needs before the
+    // user can move on to later steps — everything else (collar,
+    // cuffs, sleeves, etc.) is optional coverage. The label itself
+    // differs slightly per product config ('Body/Main', 'Body / Main',
+    // 'Body / Main Fabric'), so this normalizes rather than doing an
+    // exact string match, and it will keep working automatically if a
+    // future PRODUCT_FIELD_CONFIG entry phrases it slightly differently.
+
+    function isBodyMainPlacement(placement) {
+        if (!placement) return false;
+        const normalized = String(placement).toLowerCase().replace(/[\s/]+/g, '');
+        return normalized.indexOf('body') !== -1 && normalized.indexOf('main') !== -1;
+    }
+
+    function findBodyMainRow() {
+        return rows.find(r => isBodyMainPlacement(r.placement)) || null;
+    }
+
+    /**
+     * Called by techpeck.js before it lets the user leave Step 1 going
+     * forward (Next button, or clicking a later tab directly).
+     * Returns { valid: true } or { valid: false, message }.
+     * Never throws, so a bad call site can't accidentally block
+     * navigation forever.
+     */
+    function validateStep() {
+        try {
+            const bodyMainRow = findBodyMainRow();
+
+            if (!bodyMainRow) {
+                return {
+                    valid: false,
+                    message: 'Please add a fabric row for the Body/Main placement before continuing.',
+                };
+            }
+            if (!bodyMainRow.name || !String(bodyMainRow.name).trim()) {
+                return {
+                    valid: false,
+                    message: 'Please select a fabric for the Body/Main row before continuing.',
+                };
+            }
+
+            clearStepError();
+            return { valid: true };
+        } catch (err) {
+            // Fail open rather than trap the user on the step forever if
+            // something unexpected happens here.
+            if (window.console && window.console.warn) {
+                window.console.warn('TPStep1.validateStep: validation error, allowing navigation', err);
+            }
+            return { valid: true };
+        }
+    }
+
+    function showStepError(message) {
+        const el = document.getElementById('tp-step1-error');
+        if (!el) return;
+        el.textContent = message;
+        el.style.display = 'block';
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function clearStepError() {
+        const el = document.getElementById('tp-step1-error');
+        if (!el) return;
+        el.style.display = 'none';
+    }
+
     // ── Rendering ───────────────────────────────────────────
 
     function isPlacementTakenElsewhere(placement, currentId) {
@@ -1207,6 +1285,11 @@ window.TPStep1 = (function () {
         const ribSection = document.getElementById('tp-rib-section');
         if (!rowsContainer || !draftContainer) return; // Step 1 markup not mounted yet
 
+        // Any edit repaints the row list, which means the previous
+        // validation error (if any) may no longer apply — clear it and
+        // let the next validateStep() call re-flag it if it's still true.
+        clearStepError();
+
         // Tank top has no Rib (cuffs/collar) — hide the whole section.
         const showRib = ribApplies();
         if (ribSection) {
@@ -1260,5 +1343,8 @@ window.TPStep1 = (function () {
         toggleCustomMaterialDraft,
         cancelCustomMaterialDraft,
         submitCustomMaterialDraft,
+        validateStep,
+        showStepError,
+        clearStepError,
     };
 })();

@@ -10,6 +10,8 @@
  *   - Step navigation (prev/next)
  *   - Progress tracking
  *   - Save functionality
+ *   - Step 1 (Fabric) Body/Main validation gate — see
+ *     validateCurrentStepBeforeLeaving() below.
  */
 /* ═══════════════════════════════════════════════════════
    PRODUCTS TAB REDIRECT
@@ -751,6 +753,46 @@ function redirectToProductsTab() {
     }
 
     /* ═══════════════════════════════════════════════════════
+       STEP VALIDATION GATES
+       ───────────────────────────────────────────────────────
+       Runs BEFORE a tab switch is allowed to proceed (both via the
+       Prev/Next stepper and via clicking a tab directly). Currently
+       only Step 1 (Fabric, index 0) has a hard requirement: a
+       Body/Main fabric row must be filled in before the user can move
+       on to later steps. Going backward, or re-entering the same tab,
+       is always allowed — this only gates forward movement OFF of the
+       step that owns the requirement.
+
+       Deliberately defensive: if TPStep1 or validateStep() isn't
+       available for any reason, this fails OPEN (allows navigation)
+       rather than silently trapping the user on Step 1 forever.
+       ═══════════════════════════════════════════════════════ */
+
+    function validateCurrentStepBeforeLeaving(fromIndex, toIndex) {
+        if (fromIndex === 0 && toIndex > fromIndex) {
+            const step1 = window.TPStep1;
+            if (step1 && typeof step1.validateStep === 'function') {
+                let result;
+                try {
+                    result = step1.validateStep();
+                } catch (e) {
+                    console.warn('[TechPeck] Step 1 validation threw, allowing navigation', e);
+                    return true;
+                }
+                if (result && result.valid === false) {
+                    if (typeof step1.showStepError === 'function') {
+                        step1.showStepError(result.message || 'Please complete the Body/Main fabric row before continuing.');
+                    } else {
+                        alert(result.message || 'Please complete the Body/Main fabric row before continuing.');
+                    }
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /* ═══════════════════════════════════════════════════════
        TAB SWITCHING
        ═══════════════════════════════════════════════════════ */
 
@@ -799,6 +841,14 @@ function redirectToProductsTab() {
 
         notifyStepChange(index);
 
+        // ── ADDED: land at the top of the incoming step instead of
+        // wherever the previous step happened to be scrolled to. Runs
+        // AFTER notifyStepChange() on purpose — that call can re-render
+        // the panel (init()/loadData()) and change its height, so
+        // scrolling any earlier could leave us at the "top" of a
+        // shorter panel that then grows underneath the viewport.
+        scrollStepToTop();
+
         // ── ADDED: let the persistence layer snapshot this step's
         // data (for dirty-checking) and re-apply the lock UI.
         if (window.TechPackPersistence) {
@@ -816,6 +866,11 @@ function redirectToProductsTab() {
     function stepTab(direction) {
         const newIndex = state.currentTab + direction;
         if (newIndex < 0 || newIndex >= state.totalTabs) return;
+
+        // ── ADDED: block forward navigation off Step 1 until its
+        // Body/Main requirement is satisfied. Backward moves (direction
+        // < 0) are never blocked by this check.
+        if (!validateCurrentStepBeforeLeaving(state.currentTab, newIndex)) return;
 
         // ── ADDED: route Prev/Next through the persistence layer so
         // steps are validated + saved server-side, and unsaved
@@ -1079,6 +1134,55 @@ function redirectToProductsTab() {
 
 
     /* ═══════════════════════════════════════════════════════
+       SCROLL RESET
+       ───────────────────────────────────────────────────────
+       Without this, switching tabs kept whatever scroll position the
+       user was at on the PREVIOUS panel, so a step that had been
+       scrolled down opened already scrolled down. Tries the active
+       panel first (that's the actual scroll container in most tech
+       pack layouts), then a couple of likely fallbacks, then the
+       window — so it works regardless of which element owns the
+       scrollbar for a given panel/browser. Safe to call with any of
+       these missing; each candidate just no-ops if it isn't present.
+       ═══════════════════════════════════════════════════════ */
+
+    /**
+     * Resets scroll to 0 on the active panel AND every scrollable
+     * ancestor above it, up to the document. We don't actually know
+     * which element owns the scrollbar in this layout (could be a
+     * dashboard wrapper, a Turbo frame, the panel itself, or plain
+     * window scroll) — rather than guessing ids one at a time, walk the
+     * whole chain and reset anything that can scroll. Elements that
+     * aren't scrollable (scrollHeight === clientHeight) are harmless
+     * no-ops when set to scrollTop = 0.
+     */
+    function resetScrollChain(startEl) {
+        let el = startEl;
+        while (el && el !== document.body && el !== document.documentElement) {
+            if (el.scrollTop !== 0) {
+                el.scrollTop = 0;
+            }
+            el = el.parentElement;
+        }
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo(0, 0);
+    }
+
+    function scrollStepToTop() {
+        const panel = document.querySelector('.tp-panel.active')
+            || document.getElementById('tp-builder-screen');
+
+        resetScrollChain(panel);
+
+        // notifyStepChange() may re-render the incoming step (init() /
+        // loadData()) asynchronously or change layout height a frame
+        // later, which can leave a stray scroll offset even after the
+        // reset above. Re-run once after paint to catch that case.
+        requestAnimationFrame(() => resetScrollChain(panel));
+    }
+
+    /* ═══════════════════════════════════════════════════════
        PROGRESS
        ═══════════════════════════════════════════════════════ */
 
@@ -1114,6 +1218,12 @@ function redirectToProductsTab() {
        ═══════════════════════════════════════════════════════ */
 
     function saveTechPack() {
+    // ── ADDED: the "✓ Save" button on the final tab is also the last
+    // forward step off of Step 1 in a single-step build, so the same
+    // Body/Main gate applies here. (It's a no-op unless currentTab is
+    // still 0, e.g. a builder with only one tab configured.)
+    if (!validateCurrentStepBeforeLeaving(state.currentTab, state.currentTab + 1)) return;
+
     const feedbackBtn = (els.saveBtn && els.saveBtn.offsetParent !== null) ? els.saveBtn : els.nextBtn;
     const originalText = feedbackBtn ? feedbackBtn.textContent : '';
 
@@ -1226,7 +1336,8 @@ function redirectToProductsTab() {
      *
      * Behaviour is unchanged from the old per-button listeners: locked
      * steps are a no-op, and unlocked ones still route through the
-     * persistence layer so a dirty step gets confirmed first.
+     * persistence layer so a dirty step gets confirmed first — and now
+     * also through the Step 1 Body/Main validation gate.
      */
     function handleTabsClick(event) {
         if (!els.tabs) return;
@@ -1240,6 +1351,11 @@ function redirectToProductsTab() {
         if (window.TechPackPersistence && !window.TechPackPersistence.isTabUnlocked(i)) {
             return; // locked — no-op, same as a disabled button
         }
+
+        // ── ADDED: block jumping forward past Step 1 directly via the
+        // tab strip until its Body/Main requirement is satisfied.
+        if (!validateCurrentStepBeforeLeaving(state.currentTab, i)) return;
+
         if (window.TechPackPersistence) {
             window.TechPackPersistence.handleStepChange(i > state.currentTab ? 1 : -1, i, () => switchTab(i));
         } else {

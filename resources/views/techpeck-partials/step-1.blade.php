@@ -9,6 +9,13 @@
         <p>Add every fabric used in this product — its composition, weight, placement, and color.</p>
     </div>
 
+    {{-- Validation banner: shown by TPStep1.showStepError() when the user
+         tries to move past this step (Next, or clicking a later tab)
+         without a Body/Main fabric row filled in. Cleared automatically
+         on any edit / re-render, and re-checked by TPStep1.validateStep()
+         (called from techpeck.js) every time navigation is attempted. --}}
+    <p class="tp-form-error" id="tp-step1-error" style="display:none; margin-bottom:16px;"></p>
+
     {{-- Toolbar --}}
     <div class="tp-fabric-toolbar">
         <button type="button" class="btn-outline" onclick="TPStep1.addFabricRow()">
