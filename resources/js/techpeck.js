@@ -17,12 +17,17 @@
 
 const PRODUCTS_TAB_URL = '/dashboard/tab/products'; // adjust to your real route if different
 
+/**
+ * Deliberately a FULL page load, not Turbo.visit().
+ *
+ * Turbo.visit() swaps the dashboard shell's <body> and re-executes its inline
+ * scripts in the same JS realm — DOMContentLoaded never fires again, so the
+ * saved tab was never restored, and the shell's top-level declarations blew up
+ * on the second execution, leaving every dashboard tab unclickable. A real
+ * navigation gives the shell a clean realm and its normal boot sequence.
+ */
 function redirectToProductsTab() {
-    if (window.Turbo && typeof window.Turbo.visit === 'function') {
-        window.Turbo.visit(PRODUCTS_TAB_URL);
-    } else {
-        window.location.href = PRODUCTS_TAB_URL;
-    }
+    window.location.href = PRODUCTS_TAB_URL;
 }
 
 (function () {

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class UserProfile extends Model
 {
@@ -15,11 +16,40 @@ class UserProfile extends Model
     'production_volume',
     'design_familiarity',
     'used_before',
+    'avatar_url',
+    'phone',
+    'address',
+    'password_changed_at',
 ];
 
     protected $casts = [
-        'used_before' => 'boolean',
+        'used_before'         => 'boolean',
+        'password_changed_at' => 'datetime',
     ];
+
+    /**
+     * Single source of truth for the user's avatar URL — used by the sidebar,
+     * the topbar and the Settings panel so the logic is not duplicated.
+     * Returns null when no photo has been uploaded, so callers fall back to
+     * their existing initials markup.
+     *
+     * `avatar_url` holds either a disk-relative path from an upload
+     * ("avatars/xyz.jpg") or an absolute URL when the account came from Google.
+     */
+    public function avatarSrc(): ?string
+    {
+        $value = trim((string) ($this->avatar_url ?? ''));
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (preg_match('#^(https?:)?//#i', $value) === 1) {
+            return $value;
+        }
+
+        return Storage::url($value);
+    }
 
     // -------------------------------------------------------------------------
     // Relationships

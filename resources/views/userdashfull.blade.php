@@ -117,8 +117,12 @@
 
     <div class="sidebar-user">
 
-   <div class="avatar">
-    {{ strtoupper(substr($profile->first_name ?? '', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+   <div class="avatar avatar-preview-target">
+    @if($profile && $profile->avatarSrc())
+        <img src="{{ $profile->avatarSrc() }}" alt="Profile photo">
+    @else
+        {{ strtoupper(substr($profile->first_name ?? '', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+    @endif
 </div>
 
     <div class="sidebar-user-info">
@@ -175,8 +179,12 @@
 </form>
 
     <div class="topbar-user">
-        <div class="avatar avatar-sm">
-            {{ strtoupper(substr($profile->first_name ?? '', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+        <div class="avatar avatar-sm avatar-preview-target">
+            @if($profile && $profile->avatarSrc())
+                <img src="{{ $profile->avatarSrc() }}" alt="Profile photo">
+            @else
+                {{ strtoupper(substr($profile->first_name ?? '', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+            @endif
         </div>
         <div class="topbar-user-info">
             <div class="topbar-user-name">{{$profile->first_name ?? ''}} {{$profile->last_name ?? ''}}</div>
@@ -416,8 +424,13 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <script>
-/* ── Tab switching ── */
-const titles = {
+/* ── Tab switching ──
+   NOTE: the three top-level bindings in this block are intentionally `var`,
+   not `const`/`let`. Turbo Drive re-executes inline body scripts in the
+   SAME JS realm on a body swap, and a re-declared const/let throws
+   "Identifier has already been declared" at compile time — which killed the
+   [data-tab] click binding further down and left the tabs dead. */
+var titles = {
     dashboard:   'Brand Dashboard',
     chat:        'Messages',
     products:    'My Products',
@@ -428,7 +441,7 @@ const titles = {
     settings: 'Settings',
 };
 
-let _chatLoaded = false;
+var _chatLoaded = false;
 function loadChat() {
     const frame = document.getElementById('chat-panel');
     if (!frame) return;
@@ -441,7 +454,7 @@ function loadChat() {
     }
 }
 
-const TAB_LOADERS = {
+var TAB_LOADERS = {
     products: loadProducts,
     billing: loadBilling,
     sampling: loadSampling,
@@ -490,9 +503,16 @@ function activateTab(tab, { persist = true, updateUrl = true } = {}) {
     }
 }
 
-document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => activateTab(btn.dataset.tab));
-});
+/* Delegated on `document` (bound once) instead of one listener per button, so
+   tab clicks keep working even if the nav buttons are replaced by a Turbo
+   body swap — the previous per-element binding died with the old nodes. */
+if (!window.__tabNavBound) {
+    window.__tabNavBound = true;
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-item[data-tab]');
+        if (btn) activateTab(btn.dataset.tab);
+    });
+}
 
 window.addEventListener('popstate', (e) => {
     const state = e.state || { tab: 'dashboard' };

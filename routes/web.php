@@ -371,6 +371,7 @@ Route::get('/dashboard/chat', [ChatPanelController::class, 'index'])->name('dash
 Route::get('/dashboard/settings', [SettingsController::class, 'index'])->name('dashboard.settings');
 Route::post('/dashboard/settings/update', [SettingsController::class, 'update'])->name('dashboard.settings.update');
 Route::post('/dashboard/settings/avatar', [SettingsController::class, 'uploadAvatar'])->name('dashboard.settings.avatar');
+Route::post('/dashboard/settings/password', [SettingsController::class, 'updatePassword'])->name('dashboard.settings.password');
 // user side
 Route::get('/dashboard/products/{product}/tracking', [\App\Http\Controllers\Dashboard\TrackingController::class, 'show'])
     ->name('dashboard.products.tracking');

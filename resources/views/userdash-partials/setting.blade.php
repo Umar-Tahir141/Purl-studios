@@ -9,8 +9,8 @@
             <div class="settings-account-row">
                 <div class="settings-account-left">
                     <div class="avatar avatar-md avatar-upload avatar-preview-target" id="settingsAvatarWrap" onclick="document.getElementById('avatarFileInput').click()">
-                        @if(!empty($profile->avatar_url ?? null))
-                            <img src="{{ asset('storage/' . $profile->avatar_url) }}" alt="Profile photo">
+                        @if($profile && $profile->avatarSrc())
+                            <img src="{{ $profile->avatarSrc() }}" alt="Profile photo">
                         @else
                             <span>{{ strtoupper(substr($profile->first_name ?? '', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}</span>
                         @endif
@@ -75,10 +75,13 @@
                     <div class="settings-row-title">Address</div>
                     <div class="settings-row-sub">Shipping and billing address.</div>
                 </div>
-                <input type="text" class="settings-input-inline" id="settingsAddress"
-                       placeholder="Enter your address"
-                       value="{{ $profile->address ?? '' }}"
-                       onblur="updateAddress(this.value)">
+                <div style="flex-shrink:0;">
+                    <input type="text" class="settings-input-inline" id="settingsAddress"
+                           placeholder="Enter your address"
+                           value="{{ $profile->address ?? '' }}"
+                           onblur="updateAddress(this.value)">
+                    <div class="settings-inline-msg" id="settingsAddressMsg"></div>
+                </div>
             </div>
         </div>
 
@@ -151,6 +154,40 @@
             </div>
         </div>
 
+    </div>
+
+    {{-- CHANGE PASSWORD MODAL --}}
+    <div class="settings-modal-overlay" id="changePasswordOverlay" onclick="if(event.target===this) closeChangePasswordModal()">
+        <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle">
+            <div class="settings-modal-head">
+                <div class="settings-card-title" id="changePasswordTitle" style="margin:0;">Change password</div>
+                <button type="button" class="settings-modal-close" onclick="closeChangePasswordModal()" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <form id="changePasswordForm" onsubmit="submitChangePassword(event)">
+                <div class="settings-field">
+                    <label for="cpCurrent">Current password</label>
+                    <input type="password" id="cpCurrent" name="current_password" autocomplete="current-password" required>
+                </div>
+                <div class="settings-field" style="margin-top:14px;">
+                    <label for="cpNew">New password</label>
+                    <input type="password" id="cpNew" name="password" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="settings-field" style="margin-top:14px;">
+                    <label for="cpConfirm">Confirm new password</label>
+                    <input type="password" id="cpConfirm" name="password_confirmation" autocomplete="new-password" minlength="8" required>
+                </div>
+
+                <div class="settings-modal-msg" id="cpMessage"></div>
+
+                <div class="settings-modal-foot">
+                    <button type="button" class="btn-pill" onclick="closeChangePasswordModal()">Cancel</button>
+                    <button type="submit" class="btn-pill btn-pill-solid" id="cpSubmitBtn">Update password</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <style>
@@ -295,6 +332,66 @@
     .settings-danger-card { border-color: #fbe0dd; }
     .settings-danger-title { color: #d92d20; }
 
+    /* Inline save feedback for the address field */
+    .settings-inline-msg {
+        font-size: 12.5px;
+        margin-top: 6px;
+        width: 260px;
+        max-width: 45vw;
+        text-align: right;
+        min-height: 0;
+    }
+    .settings-inline-msg.ok   { color: #067647; }
+    .settings-inline-msg.err  { color: #d92d20; }
+
+    /* Change-password modal */
+    .settings-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9000;
+        background: rgba(15, 10, 35, .55);
+        padding: 24px 16px;
+        overflow-y: auto;
+    }
+    .settings-modal-overlay.open { display: block; }
+    .settings-modal {
+        background: #fff;
+        border: 1px solid #eceaf5;
+        border-radius: 16px;
+        padding: 22px 24px 20px;
+        width: 100%;
+        max-width: 420px;
+        margin: 6vh auto;
+        box-shadow: 0 18px 48px rgba(20, 10, 60, .22);
+    }
+    .settings-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+    .settings-modal-close {
+        background: none; border: none; cursor: pointer;
+        color: #8b87a0; padding: 4px; line-height: 0; border-radius: 8px;
+    }
+    .settings-modal-close:hover { background: #f5f3fb; color: #1c1830; }
+    .settings-modal-msg {
+        font-size: 13px;
+        margin-top: 14px;
+        display: none;
+    }
+    .settings-modal-msg.show { display: block; }
+    .settings-modal-msg.ok  { color: #067647; }
+    .settings-modal-msg.err { color: #d92d20; }
+    .settings-modal-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    body.settings-modal-lock { overflow: hidden; }
+
     @media (max-width: 600px) {
         .settings-grid-2 { grid-template-columns: 1fr; }
         .settings-account-row { flex-direction: column; align-items: flex-start; gap: 14px; }
@@ -323,13 +420,44 @@
     }
 
     function updateAddress(value) {
+        const msg = document.getElementById('settingsAddressMsg');
+        const show = (text, cls) => {
+            if (!msg) return;
+            msg.textContent = text;
+            msg.className = 'settings-inline-msg ' + cls;
+            if (cls === 'ok') setTimeout(() => { msg.textContent = ''; msg.className = 'settings-inline-msg'; }, 2000);
+        };
+
         fetch("{{ route('dashboard.settings.update') }}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'Accept': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
             },
             body: JSON.stringify({ key: 'address', value }),
+        })
+        .then(res => res.ok ? res.json() : Promise.reject())
+        .then(() => show('Saved', 'ok'))
+        .catch(() => show('Could not save. Please try again.', 'err'));
+    }
+
+    /**
+     * Single place that paints an avatar image into every avatar slot on the
+     * page (settings, sidebar, topbar). The camera overlay inside the settings
+     * avatar is preserved rather than wiped, so it keeps working after upload.
+     */
+    function paintAvatar(url) {
+        document.querySelectorAll('.avatar-preview-target').forEach(el => {
+            let img = el.querySelector('img');
+            if (!img) {
+                el.querySelectorAll('span').forEach(s => s.remove());
+                Array.from(el.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+                img = document.createElement('img');
+                img.alt = 'Profile photo';
+                el.insertBefore(img, el.firstChild);
+            }
+            img.src = url;
         });
     }
 
@@ -344,11 +472,7 @@
 
         // Instant local preview
         const reader = new FileReader();
-        reader.onload = function (ev) {
-            document.querySelectorAll('.avatar-preview-target').forEach(el => {
-                el.innerHTML = `<img src="${ev.target.result}" alt="Profile photo">`;
-            });
-        };
+        reader.onload = ev => paintAvatar(ev.target.result);
         reader.readAsDataURL(file);
 
         const formData = new FormData();
@@ -357,20 +481,19 @@
         fetch("{{ route('dashboard.settings.avatar') }}", {
             method: 'POST',
             headers: {
+                'Accept': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
             },
             body: formData,
         })
-        .then(res => res.json())
+        .then(res => res.ok ? res.json() : Promise.reject(res))
         .then(data => {
-            if (data.url) {
-                document.querySelectorAll('.avatar-preview-target').forEach(el => {
-                    el.innerHTML = `<img src="${data.url}" alt="Profile photo">`;
-                });
-            }
+            if (data.url) paintAvatar(data.url);
+            e.target.value = '';
         })
         .catch(() => {
             alert('Failed to upload photo. Please try again.');
+            e.target.value = '';
         });
     }
 
@@ -389,7 +512,82 @@
     }
 
     function openChangePasswordModal() {
-        alert('Open change-password modal here');
+        const overlay = document.getElementById('changePasswordOverlay');
+        if (!overlay) return;
+        document.getElementById('changePasswordForm').reset();
+        const msg = document.getElementById('cpMessage');
+        msg.textContent = '';
+        msg.className = 'settings-modal-msg';
+        overlay.classList.add('open');
+        document.body.classList.add('settings-modal-lock');
+        setTimeout(() => document.getElementById('cpCurrent').focus(), 30);
+    }
+
+    function closeChangePasswordModal() {
+        const overlay = document.getElementById('changePasswordOverlay');
+        if (!overlay) return;
+        overlay.classList.remove('open');
+        document.body.classList.remove('settings-modal-lock');
+    }
+
+    function submitChangePassword(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('cpSubmitBtn');
+        const msg = document.getElementById('cpMessage');
+        const setMsg = (text, cls) => {
+            msg.textContent = text;
+            msg.className = 'settings-modal-msg show ' + cls;
+        };
+
+        const current = document.getElementById('cpCurrent').value;
+        const next    = document.getElementById('cpNew').value;
+        const confirm = document.getElementById('cpConfirm').value;
+
+        if (next.length < 8) {
+            setMsg('Your new password must be at least 8 characters.', 'err');
+            return;
+        }
+        if (next !== confirm) {
+            setMsg('The new password and its confirmation do not match.', 'err');
+            return;
+        }
+
+        btn.disabled = true;
+        const originalLabel = btn.textContent;
+        btn.textContent = 'Updating…';
+
+        fetch("{{ route('dashboard.settings.password') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify({
+                current_password: current,
+                password: next,
+                password_confirmation: confirm,
+            }),
+        })
+        .then(res => res.json().then(body => ({ ok: res.ok, status: res.status, body })))
+        .then(({ ok, body }) => {
+            if (ok && body.ok) {
+                setMsg(body.message || 'Your password has been updated.', 'ok');
+                const age = document.getElementById('settingsPasswordAge');
+                if (age) age.textContent = 'Last changed just now.';
+                setTimeout(closeChangePasswordModal, 1200);
+                return;
+            }
+            // Laravel validation errors come back as { errors: { field: [msg] } }
+            const first = body.errors ? Object.values(body.errors)[0] : null;
+            setMsg(Array.isArray(first) ? first[0] : (body.message || 'Could not update your password.'), 'err');
+        })
+        .catch(() => setMsg('Something went wrong. Please try again.', 'err'))
+        .finally(() => {
+            btn.disabled = false;
+            btn.textContent = originalLabel;
+        });
     }
 
     function confirmDeleteAccount() {
