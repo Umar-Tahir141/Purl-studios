@@ -70,67 +70,16 @@
     $backImg  = $src($variant['backImg'] ?? null);
 
     /* ── Static annotated-diagram lookups ─────────────────────────
-       Mirrors MEASUREMENT_SETS[key].image in resources/js/step-2.js
-       and CONSTRUCTION_DATA[key].chart in resources/js/step-7.js.
-       Keyed by the exact variant string both modules save into
-       getData().variant (techpack_step_2_data.variant /
-       techpack_step_4_data.variant). Purely additive — if a variant
-       key is missing or unrecognised, the lookup just returns null
-       and the diagram block below is skipped, no error either way.
-       If either JS file's image/chart paths ever change, mirror the
-       change here too. ───────────────────────────────────────── */
-    $measurementImageMap = [
-        'boxyfit'                => '/images/boxyfit-shirt-measurements.png',
-        'regularfit'              => '/images/regularfit-shirt-measurements.png',
-        'raglonfit'               => '/images/raglonfit-shirt-measurement.png',
-        'polofit'                 => '/images/polo-shirt-measurements.jpeg',
-        'polo_oversized'          => '/images/polo-oversized-measurement.jpeg',
-        'polo_raglan'             => '/images/polo-raglan-measurements.jpeg',
-        'longseleevefit'          => '/images/longsleeve-measurement-techpeck.png',
-        'longsleeve_oversized'    => '/images/longsleeve-oversized-measurement.png',
-        'longsleeve_raglan'       => '/images/longsleeve-raglan-measurement.jpg',
-        'hoodiefit'               => '/images/hoodie-measurement.jpeg',
-        'zipHoodie'               => '/images/zipper-hoodie-measurement.jpeg',
-        'dropshoulderfit'         => '/images/dropshoulder-measurement-techpeck.png',
-        'dropshoulder_oversized'  => '/images/dropshoulder-measurement-techpeck.jpg',
-        'dropshoulder_raglan'     => '/images/dropshoulder-raglan-measurement-techpeck.jpeg',
-        'sweatpantsfit'           => '/images/sweatpants-measurements.png',
-        'joggersfit'              => '/images/joggers-measurements.jpeg',
-        'shortsfit'               => '/images/shorts-measurements.jpeg',
-        'tanktopfit'              => '/images/tank-top-measurements.jpeg',
-        'vneck_regular'           => '/images/vneck-measurement-techpeck.png',
-        'vneck_oversized'         => '/images/vneck-measurement-techpeckO.png',
-        'vneck_raglan'            => '/images/raglan-vneck-measurement.jpeg',
-        'sweatshirt_regular'      => '/images/Sweatshirt-regular-measurements.jpg',
-        'sweatshirt_oversized'    => '/images/Sweatshirt-oversized-measurements.jpg',
-        'sweatshirt_raglan'       => '/images/raglonfit-shirt-measurement-sweat.jpeg',
-    ];
-    $constructionImageMap = [
-        'regularfit'              => '/images/T-regularfit-chart.png',
-        'boxyfit'                 => '/images/boxyfit-construction.jpeg',
-        'raglonfit'               => '/images/T-raglanfit-chart.png',
-        'polofit'                 => '/images/polo-regular-con.png',
-        'polo_oversized'          => '/images/polo-oversize-con.png',
-        'polo_raglan'             => '/images/polo-raglan-con.png',
-        'longseleevefit'          => '/images/long-sleeve-con.png',
-        'longsleeve_oversized'    => '/images/longsleeve-oversized-construction.jpeg',
-        'longsleeve_raglan'       => '/images/longsleeve-vneck-construction.jpeg',
-        'hoodiefit'               => '/images/hoodie-con.png',
-        'zipHoodie'               => '/images/zipper-hoodie-con.png',
-        'sweatshirt_regular'      => '/images/sweatshirt-regular-con.png',
-        'sweatshirt_oversized'    => '/images/sweatshirt-oversize-con.png',
-        'sweatshirt_raglan'       => '/images/sweatshirt-raglan-con.png',
-        'vneck_regular'           => '/images/vneck-regular-con.png',
-        'vneck_oversized'         => '/images/vneck-oversized-con.png',
-        'vneck_raglan'            => '/images/vneck-raglan-con.png',
-        'dropshoulderfit'         => '/images/dropshoulder-regular-chart.png',
-        'dropshoulder_oversized'  => '/images/dropshoulder-oversized-chart.png',
-        'dropshoulder_raglan'     => '/images/dropshoulder-raglan-con.png',
-        'tanktopfit'              => '/images/tank-con.png',
-        'sweatpantsfit'           => '/images/sweatpant-con.png',
-        'joggersfit'              => '/images/jogger-con.png',
-        'shortsfit'               => '/images/sweatshort-con.png',
-    ];
+       Mirrors MEASUREMENT_SETS[key].image in resources/js/step-2.js and
+       CONSTRUCTION_DATA[key].chart in resources/js/step-7.js, keyed by the
+       exact variant string both modules save into getData().variant
+       (techpack_step_2_data.variant / techpack_step_4_data.variant).
+       Now shared with FacultyDashboardController::downloadFolder() via
+       config/techpack.php so the sheet and the ZIP export can never drift
+       apart. A missing/unrecognised key just resolves to null and the
+       diagram block below is skipped — no error either way. */
+    $measurementImageMap  = config('techpack.measurement_images', []);
+    $constructionImageMap = config('techpack.construction_images', []);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -166,6 +115,7 @@
         display:inline-flex;align-items:center;gap:6px;cursor:pointer;
         font:inherit;font-size:12px;font-weight:600;border-radius:7px;padding:7px 13px;
         border:1px solid var(--line); background:#fff; color:var(--ink-2);
+        text-decoration:none;
     }
     .tp-btn:hover{background:var(--band);}
     .tp-btn--primary{background:var(--accent);border-color:var(--accent);color:#fff;}
@@ -262,9 +212,115 @@
         .thumb img{height:74px;}
     }
 </style>
+@if($pdf ?? false)
+{{-- ═══════════════════════════════════════════════════════════════════
+     DomPDF-only overrides. Emitted after the main stylesheet so it wins on
+     equal specificity, and only when the sheet is rendered for the PDF —
+     the browser preview never receives a byte of this block.
+
+     DomPDF 3.1.6 supports NONE of: flexbox, CSS grid, aspect-ratio,
+     object-fit, inset, position:sticky, box-sizing. Every rule below is a
+     like-for-like restatement of the screen layout using only the display
+     modes DomPDF does implement (block / inline-block / table / table-cell,
+     float, percentage widths, page-break-*). Dimensions are the ones the
+     browser print stylesheet already uses.
+     Content box on A4 portrait at 11mm/10mm margins, 96 dpi = 718px wide.
+     ═══════════════════════════════════════════════════════════════════ --}}
+<style>
+    @page{size:A4 portrait;margin:11mm 10mm;}
+
+    /* DejaVu ships with DomPDF; the screen stack (-apple-system, Segoe UI,
+       Roboto…) resolves to nothing and falls back to the serif default. */
+    body{
+        background:#fff; font-size:9.5px; line-height:1.4;
+        font-family:"DejaVu Sans",Helvetica,Arial,sans-serif;
+    }
+    .sheet{max-width:none;margin:0;padding:0;}
+    .page{margin:0;padding:0;border:none;border-radius:0;}
+
+    /* ── Masthead: 2 flex children → one table row ──────────── */
+    .masthead{display:table;width:100%;padding-bottom:8px;}
+    .masthead .brand{display:table-cell;vertical-align:bottom;font-size:15px;}
+    .masthead .doc{display:table-cell;vertical-align:bottom;text-align:right;}
+
+    /* ── Reference grid: 4-up. Percentages are content-box here (no
+          box-sizing), so cell padding moves onto the dt/dd blocks and
+          font-size:0 on the wrapper kills inline whitespace gaps. ── */
+    .refgrid{display:block;font-size:0;border:none;}
+    .refgrid > div{
+        display:inline-block; vertical-align:top; width:24.5%;
+        padding:0; border:none;
+        border-left:1px solid var(--line); border-bottom:1px solid var(--line);
+        font-size:9px;
+    }
+    .refgrid dt{padding:5px 7px 0 7px;}
+    .refgrid dd{padding:0 7px 5px 7px;font-size:9.5px;}
+
+    /* ── Section header: 3 flex children → one table row. The row is
+          ~18px tall, so border-radius keeps the number a circle and the
+          status a pill, exactly as on screen. ── */
+    .sec{margin-top:12px;}
+    .sec-head{display:table;width:100%;padding:3px 9px;border-radius:0;}
+    .sec-head .n{
+        display:table-cell; width:18px; height:18px; vertical-align:middle;
+        text-align:center; font-size:10px; border-radius:9px;
+    }
+    .sec-head h2{display:table-cell;vertical-align:middle;padding-left:8px;font-size:10px;}
+    .sec-head .st{
+        display:table-cell; width:1%; vertical-align:middle; text-align:center;
+        white-space:nowrap; padding:0 8px; border-radius:9px;
+        /* Solid, not the screen's rgba() white — an ignored alpha channel
+           would paint white text onto a white pill. */
+        background:#374151; color:#fff;
+    }
+    .sec-body{padding:10px;}
+
+    /* ── Thumbnail grid → 4-up inline-block. object-fit has no DomPDF
+          equivalent, so images keep their aspect ratio via height:auto
+          instead of being stretched into a fixed box. ── */
+    .thumbs{display:block;font-size:0;}
+    .thumb{
+        display:inline-block; vertical-align:top; width:23%;
+        margin:0 1% 8px 0; font-size:9px;
+    }
+    .thumb img{width:100%;height:auto;border-bottom:1px solid var(--line-2);}
+
+    /* ── Garment views → 2-up inline-block ─────────────────── */
+    .figs{display:block;font-size:0;}
+    .fig{display:inline-block;vertical-align:top;width:48%;min-width:0;margin:0 1% 0 0;font-size:9px;}
+    .fig img{width:100%;height:auto;}
+
+    /* ── Placement preview: composited to one flat PNG server-side ── */
+    .emb-flat{
+        display:block; width:230px; border:1px solid var(--line-2);
+        border-radius:4px; background:#fff;
+    }
+
+    .mini{display:inline-block;width:26px;height:auto;vertical-align:middle;}
+    .cellstack{display:block;}
+    .cellstack .mini{margin-right:5px;}
+
+    .footer{display:block;}
+    .footer span{display:inline-block;margin-right:14px;}
+    .footer span:last-child{float:right;margin-right:0;}
+
+    /* ── Pagination. Sections are taller than a page, so the screen
+          stylesheet's blanket .sec{page-break-inside:avoid} must be undone
+          or DomPDF pushes whole sections and leaves half-empty pages. ── */
+    .sec{page-break-inside:auto;}
+    .sec.break{page-break-before:always;}
+    table{page-break-inside:auto;}
+    thead{display:table-header-group;}
+    tr,.thumb,.fig,.emb-flat{page-break-inside:avoid;}
+</style>
+@endif
 </head>
 <body>
 
+{{-- Screen-only toolbar. Removed from the markup entirely when the sheet is
+     rendered for DomPDF ($pdf === true) so no button can ever reach the PDF,
+     even if a CSS rule fails to apply. The browser path leaves $pdf unset. --}}
+@if(!($pdf ?? false))
 <div class="tp-bar no-print">
     <button type="button" class="tp-btn" onclick="tpGoBack()">&larr; Back</button>
     <h1>{{ $product->name }} <small>· {{ $styleRef }}</small></h1>
@@ -272,7 +328,15 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download PDF
     </button>
+    {{-- Additive: the whole pack (sheet + generated charts + customer
+         uploads) as one ZIP. Plain link so the browser handles the
+         download; the Download PDF button above is unchanged. --}}
+    <a class="tp-btn" href="{{ $folderUrl }}" title="Download the complete tech pack folder as a ZIP">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Download Folder
+    </a>
 </div>
+@endif
 
 <div class="sheet">
 <div class="page">
@@ -534,17 +598,47 @@
             }
             return $p;
         }, $cxPoints);
-        // Keep only points the customer actually assigned something to.
-        $cxRows = array_values(array_filter($cxPoints, function ($p) use ($cxCats) {
-            foreach (array_keys($cxCats) as $c) { if (is_array($p[$c] ?? null) && ($p[$c]['name'] ?? '') !== '') return true; }
-            return false;
-        }));
-        $cxWashes = [];
-        foreach ($cxRows as $p) {
+        // The builder's Construction step keeps TWO pseudo-points in the same
+        // points[] array as the real diagram annotations (see step-7.js
+        // buildForVariant): 'X' / "COLLAR STYLE" and 'Y' / "WASHES AND
+        // FINISHES". In the builder these are standalone selection cards, not
+        // points on the garment diagram, so rendering them as table rows put
+        // the customer's collar choice in a row of dashes. They are detected
+        // here, harvested into their own blocks below, and kept out of the
+        // annotation table.
+        $cxIsCollarPt = function ($p) {
+            return !empty($p['isCollar'])
+                || strtoupper(trim((string) ($p['id'] ?? ''))) === 'X'
+                || strtoupper(trim((string) ($p['label'] ?? ''))) === 'COLLAR STYLE';
+        };
+        $cxIsWashPt = function ($p) {
+            return !empty($p['isWash'])
+                || strtoupper(trim((string) ($p['id'] ?? ''))) === 'Y'
+                || strtoupper(trim((string) ($p['label'] ?? ''))) === 'WASHES AND FINISHES';
+        };
+        // Collar / hood / wash selections, harvested from EVERY saved point so
+        // they surface whether they came from the standalone card (X / Y) or
+        // from a per-point annotation (hoodie neck points can carry a hood).
+        $cxCollars = [];
+        $cxHoods   = [];
+        $cxWashes  = [];
+        foreach ($cxPoints as $p) {
+            if (is_array($p['collar'] ?? null) && ($p['collar']['name'] ?? '') !== '') {
+                $cxCollars[$p['collar']['key'] ?? $p['collar']['name']] = $p['collar'];
+            }
+            if (is_array($p['hood'] ?? null) && ($p['hood']['name'] ?? '') !== '') {
+                $cxHoods[$p['hood']['key'] ?? $p['hood']['name']] = $p['hood'];
+            }
             if (is_array($p['wash'] ?? null) && ($p['wash']['name'] ?? '') !== '') {
                 $cxWashes[$p['wash']['key'] ?? $p['wash']['name']] = $p['wash'];
             }
         }
+        // Keep only real annotation points the customer assigned something to.
+        $cxRows = array_values(array_filter($cxPoints, function ($p) use ($cxCats, $cxIsCollarPt, $cxIsWashPt) {
+            if ($cxIsCollarPt($p) || $cxIsWashPt($p)) return false;
+            foreach (array_keys($cxCats) as $c) { if (is_array($p[$c] ?? null) && ($p[$c]['name'] ?? '') !== '') return true; }
+            return false;
+        }));
         // Variant string saved by TPStep7.getData() (falls back to the
         // Step 1 intake variant key), used only to look up the annotated
         // construction / stitch-point diagram below.
@@ -557,9 +651,33 @@
             <span class="st {{ $done(4) ? 'is-done' : '' }}">{{ $done(4) ? 'Completed' : 'Not completed' }}</span>
         </div>
         <div class="sec-body">
-            @if(!$cxRows)
+            @if(!$cxRows && !$cxCollars && !$cxHoods && !$cxWashes)
                 <div class="empty">No construction annotations were saved for this style.</div>
             @else
+                @if($cxCollars || $cxHoods)
+                    <div class="subhead">Collar / Neckline Style</div>
+                    <div class="thumbs">
+                        @foreach($cxCollars as $c)
+                            <div class="thumb">
+                                @if($src($c['img'] ?? null))<img src="{{ $src($c['img']) }}" alt="{{ $txt($c['name']) }}">@endif
+                                <div class="cap">
+                                    <b>{{ $txt($c['name']) }}</b>
+                                    <span class="muted">Collar style</span>
+                                </div>
+                            </div>
+                        @endforeach
+                        @foreach($cxHoods as $h)
+                            <div class="thumb">
+                                @if($src($h['img'] ?? null))<img src="{{ $src($h['img']) }}" alt="{{ $txt($h['name']) }}">@endif
+                                <div class="cap">
+                                    <b>{{ $txt($h['name']) }}</b>
+                                    <span class="muted">Hood attachment</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
                 @if($cxChartSrc)
                     <div class="subhead">Construction / Stitch Annotation Diagram</div>
                     <div class="figs">
@@ -570,6 +688,7 @@
                     </div>
                 @endif
 
+                @if($cxRows)
                 <table>
                     <thead><tr>
                         <th style="width:24%;">Construction Point</th>
@@ -620,6 +739,7 @@
                     @endforeach
                     </tbody>
                 </table>
+                @endif
                 @if($cxWashes)
                     <div class="subhead">Washes &amp; Finishes Applied</div>
                     <div class="thumbs">
@@ -653,7 +773,7 @@
         // (cm ÷ 55 × 100) reproduces the exact placement the customer
         // saw on screen, without needing the garment's real dimensions.
         // If GARMENT_WIDTH_CM ever changes in step-4.js, update this too.
-        $embCanvasCm = 55;
+        $embCanvasCm = (int) config('techpack.placement_canvas_cm', 55);
         $embPct = fn ($cm) => is_numeric($cm) ? ((float) $cm / $embCanvasCm * 100) : 0;
         // Only Front/Back have a garment photo available on this sheet
         // ($frontImg/$backImg, computed above from the saved variant).
@@ -680,7 +800,18 @@
                     @if($designs)
                         <div class="subhead">{{ $sideName }} — {{ count($designs) }} placement{{ count($designs) === 1 ? '' : 's' }}</div>
 
-                        @if($mockupSrc)
+                        @if(($pdf ?? false))
+                            {{-- PDF: DomPDF has no absolute positioning inside a
+                                 sized box, so the identical overlay is composited
+                                 to a single flat PNG server-side (GD) and dropped
+                                 in as one image. Same canvas, same maths. --}}
+                            @if($embPreviews[$sideKey] ?? null)
+                                <div class="emb-mockup">
+                                    <img src="{{ $embPreviews[$sideKey] }}" alt="{{ $sideName }} placement" class="emb-flat">
+                                    <p class="emb-mockup-cap">{{ $sideName }} placement preview &middot; garment shown within a {{ $embCanvasCm }}cm reference square, matching the builder canvas — not a literal render of the physical garment.</p>
+                                </div>
+                            @endif
+                        @elseif($mockupSrc)
                             <div class="emb-mockup">
                                 <div class="emb-mockup-box">
                                     <img src="{{ $mockupSrc }}" alt="{{ $sideName }} garment" class="emb-mockup-garment">
@@ -906,6 +1037,7 @@
 </div>
 </div>
 
+@if(!($pdf ?? false))
 <script>
 (function () {
     var PRODUCTS_URL = @json($backUrl);
@@ -957,5 +1089,6 @@
     });
 })();
 </script>
+@endif
 </body>
 </html>

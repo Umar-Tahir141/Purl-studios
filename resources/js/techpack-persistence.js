@@ -50,6 +50,12 @@ window.TechPackPersistence = (function () {
     let completedTabIndexes = new Set();
     let lastSavedSnapshot = {}; // tabIndex -> JSON string of last-saved payload
     let confirmModalEl = null;
+    // Tab the builder should open on after the intake/form step, so Edit
+    // can show the form first (see TechPeck.openForEdit) without losing
+    // the "resume where you left off" behaviour.
+    let resumeTabIndex = 0;
+    // Server-reported edit permission (false once a quote is requested).
+    let editable = true;
 
     /* ── CSRF ─────────────────────────────────────────────── */
     function csrfToken() {
@@ -79,21 +85,28 @@ window.TechPackPersistence = (function () {
         highestUnlockedTabIndex = 0;
         completedTabIndexes = new Set();
         lastSavedSnapshot = {};
+        resumeTabIndex = 0;
+        editable = true;
         renderLocks();
     }
 
-    /* ── Lifecycle: Edit / Continue an existing product ──── */
-    async function loadExisting(existingProductId) {
+    /* ── Lifecycle: Edit / Continue an existing product ────
+       `options.showBuilder === false` loads + restores everything but
+       leaves the screen alone, so TechPeck.openForEdit() can show the
+       prefilled intake form first. Returns true on success. */
+    async function loadExisting(existingProductId, options) {
+        const opts = options || {};
         const res = await fetch(PROGRESS_URL(existingProductId), {
             headers: { 'Accept': 'application/json' }
         });
         const json = await res.json();
         if (!json.success) {
             alert(json.message || 'Could not load this tech pack.');
-            return;
+            return false;
         }
 
         productId = existingProductId;
+        editable = json.editable !== false;
         const completedSteps = Array.isArray(json.completed_steps) ? json.completed_steps : [];
         completedTabIndexes = new Set(completedSteps.map(s => s - 1));
         highestUnlockedTabIndex = (json.highest_unlocked_step || 1) - 1;
@@ -158,8 +171,27 @@ window.TechPackPersistence = (function () {
         // on step 1 if the product is fully complete, per spec's
         // "Edit opens Step 1" for completed products).
         const completeProduct = json.techpack_status === 'complete';
-        const openTab = completeProduct ? 0 : Math.max(0, Math.min(highestUnlockedTabIndex, 6));
-        if (window.TechPeck) window.TechPeck.switchTab(openTab);
+        resumeTabIndex = completeProduct ? 0 : Math.max(0, Math.min(highestUnlockedTabIndex, 6));
+
+        // Edit shows the intake form first — the builder is opened by
+        // submitTechPackIntake() once the user confirms the basics.
+        if (opts.showBuilder === false) return true;
+
+        if (window.TechPeck) window.TechPeck.switchTab(resumeTabIndex);
+        return true;
+    }
+
+    /* ── TASK: Edit — intake basics (re)submitted from the form step ──
+       Refreshes the tracked intake snapshot and, when step 1 has already
+       been saved for this product, re-posts step 1 through the existing
+       contract so the product row + techpack_intake pick up any changed
+       name / type / quantity / description. When step 1 is not saved yet
+       there is nothing valid to send — the user's own step-1 save will
+       carry the new basics. */
+    async function applyEditedIntake(intakeData) {
+        intake = intakeData;
+        if (!productId || !completedTabIndexes.has(0)) return false;
+        return await saveStep(0);
     }
 
     /* ── Dirty tracking ───────────────────────────────────── */
@@ -485,9 +517,9 @@ window.TechPackPersistence = (function () {
         el.className = 'tp-unsaved-overlay';
         el.innerHTML = `
             <div class="tp-unsaved-modal" role="dialog" aria-modal="true">
-                <p class="tp-unsaved-text">This step has not been saved. If you leave this screen, your progress will be lost.</p>
+                <p class="tp-unsaved-text">Your changes on this step will be lost if you leave. Do you want to save your changes and continue?</p>
                 <div class="tp-unsaved-actions">
-                    <button type="button" class="btn-outline" data-action="leave">Leave</button>
+                    <button type="button" class="btn-outline" data-action="leave">Leave without saving</button>
                     <button type="button" class="btn-primary" data-action="save">Save and Continue</button>
                 </div>
             </div>`;
@@ -509,6 +541,22 @@ window.TechPackPersistence = (function () {
             };
             el.addEventListener('click', onClick);
         });
+    }
+
+    /* ── Leave/Back/Cancel guard for the CURRENT step ──────
+       Resolves true when it is safe to navigate away. Only asks when the
+       step is genuinely dirty (onTabEntered() snapshots every step on
+       entry and saveStep() re-snapshots on save, so an already-saved
+       step never triggers this). */
+    async function confirmLeave() {
+        const state = window.TechPeck ? window.TechPeck.getState() : null;
+        if (!state) return true;
+        const fromTab = state.currentTab;
+        if (!isTabDirty(fromTab)) return true;
+
+        const choice = await askUnsavedChanges();
+        if (choice === 'save') return await saveStep(fromTab);
+        return choice === 'leave';
     }
 
     /* ── Main entry point used by techpeck.js for Prev/Next/tab clicks ── */
@@ -549,6 +597,12 @@ window.TechPackPersistence = (function () {
         handleStepChange,
         isTabUnlocked,
         isCurrentStepDirty,
+        // Edit flow: form step first, then resume where the user left off.
+        applyEditedIntake,
+        getResumeTabIndex: () => resumeTabIndex,
+        isEditable: () => editable,
+        // Back / Cancel / leave guard — reuses the unsaved-changes modal.
+        confirmLeave,
         // Exposed so the builder's final "✓ Save" button can persist the
         // last step through the same validated server path as every
         // other step (see saveTechPack() in techpeck.js).

@@ -5,6 +5,12 @@
     // exactly as before.
     $isTechPack = $product->source_type === 'techpack_builder';
     $techpackComplete = $isTechPack && ($product->techpack_status === 'complete');
+
+    // Tech pack editing is frozen once a quote has been requested — the
+    // product leaves 'pending' as soon as it enters the quote pipeline.
+    // Mirrors the server-side guard in TechPackController::saveStep().
+    $techpackEditable = $isTechPack && $product->status === 'pending';
+    $techpackLockedTitle = 'Editing is locked — a quote has already been requested';
 @endphp
 <div class="product-card"
      data-product-id="{{ $product->id }}"
@@ -56,12 +62,11 @@
 </div>
     <div class="lv-col lv-actions" onclick="event.stopPropagation()">
         {{-- Edit: for a tech pack product this opens the builder
-             (Edit if complete, Continue if incomplete) rather than the
-             plain "edit product" modal, and is never disabled by the
-             quote-pipeline `status` the way upload products are. --}}
+             (Edit if complete, Continue if incomplete), and is disabled
+             once a quote has been requested. --}}
         @if($isTechPack)
-            <button class="product-action-btn edit" title="{{ $techpackComplete ? 'Edit' : 'Continue' }}"
-                    onclick="TechPeck.openForEdit({{ $product->id }})">
+            <button class="product-action-btn edit" title="{{ $techpackEditable ? ($techpackComplete ? 'Edit' : 'Continue') : $techpackLockedTitle }}"
+                    @if($techpackEditable) onclick="TechPeck.openForEdit({{ $product->id }})" @else disabled style="opacity:0.4; cursor:not-allowed;" @endif>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
         @else
@@ -84,8 +89,8 @@
          supported for tech pack products yet). --}}
     <div class="product-card-actions">
         @if($isTechPack)
-            <button class="product-action-btn edit" title="{{ $techpackComplete ? 'Edit' : 'Continue' }}"
-                    onclick="event.stopPropagation(); TechPeck.openForEdit({{ $product->id }})">
+            <button class="product-action-btn edit" title="{{ $techpackEditable ? ($techpackComplete ? 'Edit' : 'Continue') : $techpackLockedTitle }}"
+                    @if($techpackEditable) onclick="event.stopPropagation(); TechPeck.openForEdit({{ $product->id }})" @else disabled @endif>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
         @else
@@ -159,7 +164,9 @@
             <div class="product-card-subname" title="{{ $product->name }}">{{ $product->name }}</div>
 
             <div class="rq-wrapper" data-status="incomplete">
-                <button class="rq-btn rq-btn--pending" onclick="TechPeck.openForEdit({{ $product->id }})">
+                <button class="rq-btn rq-btn--pending"
+                        @if($techpackEditable) onclick="TechPeck.openForEdit({{ $product->id }})"
+                        @else disabled title="{{ $techpackLockedTitle }}" style="opacity:0.5; cursor:not-allowed;" @endif>
                     <span class="rq-btn-label">CONTINUE</span>
                     <svg class="rq-btn-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
                 </button>

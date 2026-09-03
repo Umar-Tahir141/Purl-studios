@@ -101,7 +101,10 @@ function redirectToProductsTab() {
         completedTabs: new Set(),
         selectedVariant: null,
         intakeData: null,
-        isBuilderOpen: false
+        isBuilderOpen: false,
+        // Set by openForEdit() — the tech pack product currently being
+        // edited. null for a brand-new build.
+        editingProductId: null
     };
 
     /* ═══════════════════════════════════════════════════════
@@ -192,6 +195,15 @@ function redirectToProductsTab() {
         }
         if (typeof window.TPStep4.setGarmentVariant === 'function') {
             window.TPStep4.setGarmentVariant(variantName);
+        }
+    }
+
+    /** Order quantity entered on the form step — Step 2's size
+     *  distribution must add up to exactly this. */
+    function syncStep2OrderQuantity(quantity) {
+        if (window.TPStep2 && typeof window.TPStep2.setOrderQuantity === 'function') {
+            const qty = parseInt(quantity, 10);
+            window.TPStep2.setOrderQuantity(isNaN(qty) ? 0 : qty);
         }
     }
 
@@ -340,6 +352,35 @@ function redirectToProductsTab() {
 
         state.intakeData = data;
 
+        // ── EDIT of an existing tech pack product ──
+        // The form step is now the entry point for Edit (see
+        // openForEdit), so this branch must NOT clear the restored step
+        // data or reset the tracked product id. It only pushes the
+        // (possibly changed) basics and hands back to the builder at the
+        // step the user left off on.
+        if (state.editingProductId) {
+            if (window.TechPackPersistence && typeof window.TechPackPersistence.applyEditedIntake === 'function') {
+                // Persist BEFORE the syncs below, which reset the step
+                // modules — step 1's saved payload has to still be in
+                // TPStep1 when it is re-posted.
+                window.TechPackPersistence.applyEditedIntake(data);
+            }
+
+            applyIntake(data);
+
+            const resumeTab = (window.TechPackPersistence && typeof window.TechPackPersistence.getResumeTabIndex === 'function')
+                ? window.TechPackPersistence.getResumeTabIndex()
+                : 0;
+            // applyIntake() re-ran each module's setProductType(), which
+            // resets them. Their saved payloads are still in the step
+            // cache and are re-applied on tab entry, so align currentTab
+            // first: switchTab()'s capture-on-leave would otherwise
+            // snapshot the freshly-reset step 1 over its saved data.
+            state.currentTab = resumeTab;
+            showBuilderScreen(resumeTab);
+            return;
+        }
+
         // ── ADDED: fresh tech pack — clear any previously tracked
         // product id / dirty state from a prior session in this tab.
         clearStepData();
@@ -350,6 +391,7 @@ function redirectToProductsTab() {
         syncStep1ProductType(data.product_type);
         syncStep3ProductType(data.product_type);
         syncStep7ProductType(data.product_type);
+        syncStep2OrderQuantity(data.quantity);
         if (window.TPStep7 && typeof window.TPStep7.setProductImage === 'function') {
             window.TPStep7.setProductImage(data.variant ? data.variant.frontImg : null);
         }
@@ -365,12 +407,103 @@ function redirectToProductsTab() {
             els.intakeForm.reset();
         }
         state.selectedVariant = null;
+        state.editingProductId = null;
+        hideVariantSelector();
+
+        // Cancel always lands back on the Products tab (existing
+        // products screen + /dashboard/products URL — no new route).
+        goToProductsList();
+    }
+
+    /**
+     * The intake screen's ← arrow. Unchanged for a NEW build (back to
+     * the "New product" choice screen); when editing an existing tech
+     * pack there is no choice screen to go back to, so it behaves like
+     * Cancel and returns to the Products tab.
+     */
+    function backFromIntake() {
+        if (state.editingProductId) {
+            cancelTechPackIntake();
+            return;
+        }
+        if (els.intakeForm) {
+            els.intakeForm.reset();
+        }
+        state.selectedVariant = null;
         hideVariantSelector();
 
         if (typeof window.backToChoice === 'function') {
             window.backToChoice();
         } else {
-            closeTechPack();
+            goToProductsList();
+        }
+    }
+
+    /**
+     * Return to the Products tab through the products panel's own
+     * screen switcher, so the URL/history stay consistent with the rest
+     * of the dashboard. No new route is introduced.
+     */
+    function goToProductsList() {
+        state.editingProductId = null;
+        if (typeof window.closeNewProductScreen === 'function') {
+            window.closeNewProductScreen();
+            return;
+        }
+        if (typeof window.showScreen === 'function') {
+            window.showScreen('products-main-screen');
+            try {
+                history.pushState({ tab: 'products' }, '', '/dashboard/products');
+            } catch (e) { /* no-op if history unavailable */ }
+            return;
+        }
+        redirectToProductsTab();
+    }
+
+    /**
+     * Prefills the intake form from a saved intake snapshot so Edit
+     * opens the same form the product was created with — populated, and
+     * fully editable. Reuses the form's own change handlers so the
+     * variant grid is built exactly as it is for a new build.
+     */
+    function prefillIntakeForm(data) {
+        rehydrate('prefillIntakeForm');
+        if (!data || typeof data !== 'object') return;
+
+        if (els.nameInput) els.nameInput.value = data.name || '';
+        if (els.quantityInput && data.quantity) els.quantityInput.value = data.quantity;
+        if (els.descriptionInput) els.descriptionInput.value = data.description || '';
+        if (els.genderSelect && data.gender) els.genderSelect.value = data.gender;
+        if (els.collectionSelect && data.collection_id !== undefined && data.collection_id !== null) {
+            els.collectionSelect.value = String(data.collection_id);
+        }
+        if (els.categorySelect && data.product_category) {
+            els.categorySelect.value = data.product_category;
+            handleCategoryChange();
+        }
+
+        if (els.typeSelect && data.product_type) {
+            // resetBuilder() may have hidden/disabled the type options;
+            // an edit must always be able to show the saved type.
+            els.typeSelect.disabled = false;
+            els.typeSelect.querySelectorAll('option').forEach((opt) => {
+                opt.style.display = '';
+            });
+            els.typeSelect.value = data.product_type;
+            handleTypeChange();
+
+            const resolved = resolveVariant(data.product_type, data.variant);
+            if (resolved) {
+                const card = els.variantGrid
+                    ? els.variantGrid.querySelector('.tp-variant-card[data-variant-key="' + resolved.key + '"]')
+                    : null;
+                if (card) {
+                    selectVariant(resolved, card);
+                } else {
+                    state.selectedVariant = resolved;
+                    if (els.variantInput) els.variantInput.value = resolved.key || '';
+                }
+            }
         }
     }
 
@@ -503,7 +636,7 @@ function redirectToProductsTab() {
         return true;
     }
 
-    function showBuilderScreen() {
+    function showBuilderScreen(initialTab) {
         // Safety net: if the panel was swapped since we last looked,
         // re-point at the live nodes BEFORE touching their display.
         // This is what makes Continue work on the second visit without
@@ -518,7 +651,12 @@ function redirectToProductsTab() {
         }
         state.isBuilderOpen = true;
 
-        switchTab(0);
+        // Defaults to the first step for a new build; Edit passes the
+        // step the user left off on so resume behaviour is unchanged.
+        const startTab = (typeof initialTab === 'number' && initialTab >= 0 && initialTab < state.totalTabs)
+            ? initialTab
+            : 0;
+        switchTab(startTab);
         updateProgress();
         updateStepperButtons();
     }
@@ -562,6 +700,7 @@ function redirectToProductsTab() {
         state.completedTabs.clear();
         state.selectedVariant = null;
         state.intakeData = null;
+        state.editingProductId = null;
         clearStepData();
 
         if (els.intakeForm) {
@@ -659,6 +798,13 @@ function redirectToProductsTab() {
         // data (for dirty-checking) and re-apply the lock UI.
         if (window.TechPackPersistence) {
             window.TechPackPersistence.onTabEntered(index);
+        }
+
+        // Re-assert the size-chart cap AFTER onTabEntered() has re-applied
+        // the step's saved payload, so an edited order quantity always
+        // wins over the quantity the step was last saved against.
+        if (index === 1 && state.intakeData) {
+            syncStep2OrderQuantity(state.intakeData.quantity);
         }
     }
 
@@ -819,6 +965,7 @@ function redirectToProductsTab() {
         syncStep1ProductType(intake.product_type);
         syncStep3ProductType(intake.product_type);
         syncStep7ProductType(intake.product_type);
+        syncStep2OrderQuantity(intake.quantity);
         if (window.TPStep7 && typeof window.TPStep7.setProductImage === 'function') {
             window.TPStep7.setProductImage(intake.variant ? intake.variant.frontImg : null);
         }
@@ -1011,14 +1158,16 @@ function redirectToProductsTab() {
         });
 }
 
-   function cancelTechPack() {
-    if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
-        if (typeof window.backToChoice === 'function') {
-            window.backToChoice();
-        } else {
-            closeTechPack();
-        }
+   async function cancelTechPack() {
+    // TASK: only warn when this step genuinely has unsaved changes —
+    // reuses the persistence layer's existing unsaved-changes modal
+    // (Save and Continue / Leave without saving) instead of a blanket
+    // confirm() that fired even on an already-saved step.
+    if (window.TechPackPersistence && typeof window.TechPackPersistence.confirmLeave === 'function') {
+        const ok = await window.TechPackPersistence.confirmLeave();
+        if (!ok) return;
     }
+    goToProductsList();
 }
 
     /* ═══════════════════════════════════════════════════════
@@ -1035,7 +1184,13 @@ function redirectToProductsTab() {
        new identity each time and stack up duplicate listeners.
        ═══════════════════════════════════════════════════════ */
 
-    function handleBuilderBack() {
+    async function handleBuilderBack() {
+        // Going back to the form step is also "leaving this step", so it
+        // gets the same unsaved-changes guard as Cancel/Previous.
+        if (window.TechPackPersistence && typeof window.TechPackPersistence.confirmLeave === 'function') {
+            const ok = await window.TechPackPersistence.confirmLeave();
+            if (!ok) return;
+        }
         showIntakeScreen();
     }
 
@@ -1133,7 +1288,7 @@ function redirectToProductsTab() {
         bindOnce(els.categorySelect, 'change', handleCategoryChange);
         bindOnce(els.typeSelect, 'change', handleTypeChange);
         bindOnce(els.intakeForm, 'submit', submitTechPackIntake);
-        bindOnce(els.intakeBackBtn, 'click', cancelTechPackIntake);
+        bindOnce(els.intakeBackBtn, 'click', backFromIntake);
         bindOnce(els.intakeCancelBtn, 'click', cancelTechPackIntake);
         bindOnce(els.builderBackBtn, 'click', handleBuilderBack);
         bindOnce(els.tabs, 'click', handleTabsClick);
@@ -1185,11 +1340,11 @@ function redirectToProductsTab() {
     closeModalEl: closeModalEl,
 
     // ── ADDED: Products tab "Edit" / "Continue" entry point for an
-    // EXISTING tech pack product. Skips the intake form entirely,
-    // opens straight to the builder screen, and hands off to
+    // EXISTING tech pack product. Opens the intake/form step first,
+    // prefilled from the saved data, and hands off to
     // TechPackPersistence.loadExisting() to fetch progress, lock/
-    // unlock tabs, and land on the right step.
-    openForEdit: function (productId) {
+    // unlock tabs and remember the step to resume on.
+    openForEdit: async function (productId) {
         // The Products tab may have been re-rendered by Turbo since this
         // module last cached its elements. Re-point at the live nodes
         // FIRST — otherwise every screen toggle below (and the Back
@@ -1218,10 +1373,29 @@ function redirectToProductsTab() {
         clearStepData();
         state.completedTabs.clear();
         state.currentTab = 0;
+        state.editingProductId = productId;
 
-        showBuilderScreen();
+        // Edit now ALWAYS starts on the form step (prefilled), instead
+        // of jumping straight to the last step worked on.
+        showIntakeScreen();
+
         if (window.TechPackPersistence && typeof window.TechPackPersistence.loadExisting === 'function') {
-            window.TechPackPersistence.loadExisting(productId);
+            const ok = await window.TechPackPersistence.loadExisting(productId, { showBuilder: false });
+            if (!ok) {
+                goToProductsList();
+                return;
+            }
+            // Server-side gate: a product whose quote has been requested
+            // (or that moved further down the pipeline) is not editable,
+            // so a hand-typed builder URL can't be used to bypass the
+            // disabled button.
+            if (typeof window.TechPackPersistence.isEditable === 'function'
+                && !window.TechPackPersistence.isEditable()) {
+                alert('This tech pack can no longer be edited — a quote has already been requested for it.');
+                goToProductsList();
+                return;
+            }
+            prefillIntakeForm(state.intakeData);
         }
     }
         };

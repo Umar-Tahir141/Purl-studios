@@ -53,6 +53,12 @@ class TechPackController extends Controller
             'success' => true,
             'product_id' => $product->id,
             'techpack_status' => $product->techpack_status,
+
+            // Editing is only allowed while the product is still a draft.
+            // Once a quote is requested (or the product moves on to
+            // quoted / sampling / production) the tech pack is frozen.
+            'editable' => $product->status === 'pending',
+
             'completed_steps' => $product->completedTechPackSteps(),
             'highest_unlocked_step' => $product->highestUnlockedTechPackStep(),
             'steps' => [
@@ -115,6 +121,18 @@ class TechPackController extends Controller
             $product = Product::findOrFail($productId);
             $this->authorizeOwner($product);
             $this->assertIsTechPackProduct($product);
+
+            // ── SERVER-SIDE EDIT LOCK ──
+            // Mirrors the disabled Edit button in the UI so the flow
+            // cannot be bypassed by hitting this endpoint directly once a
+            // quote has been requested.
+            if ($product->status !== 'pending') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This tech pack can no longer be edited — a quote has already been requested for it.',
+                    'editable' => false,
+                ], 403);
+            }
 
             // ── SERVER-SIDE STEP LOCK ──
             if (!$product->canAccessTechPackStep($step)) {
@@ -270,12 +288,21 @@ class TechPackController extends Controller
                 break;
 
             case 2:
-                $qty = $payload['totalQuantity'] ?? 0;
-                if (!$qty || $qty <= 0) {
+                $qty = (int) ($payload['totalQuantity'] ?? 0);
+                if ($qty <= 0) {
                     $errors[] = 'Please enter an order quantity greater than 0.';
                 }
                 if (empty($payload['selectedSizes'])) {
                     $errors[] = 'Please select at least one size.';
+                }
+
+                // The size distribution must add up to EXACTLY the order
+                // quantity entered on the intake/form step.
+                $orderQty = (int) ($product->quantity ?? 0);
+                if ($orderQty > 0 && $qty > 0 && $qty !== $orderQty) {
+                    $errors[] = $qty > $orderQty
+                        ? 'The sizes add up to ' . $qty . ' pieces, which is more than your order quantity of ' . $orderQty . '. Please remove ' . ($qty - $orderQty) . ' pieces.'
+                        : 'The sizes add up to ' . $qty . ' pieces, but your order quantity is ' . $orderQty . '. Please allocate the remaining ' . ($orderQty - $qty) . ' pieces.';
                 }
                 break;
 
