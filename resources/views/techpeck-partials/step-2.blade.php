@@ -81,13 +81,17 @@
     <div class="tp-ms-qty-wrap" id="tp-ms-qty-wrap">
         <div class="tp-ms-qty-head">
             <h4>Order Quantity</h4>
-            <p>Enter how many pieces you need for each selected size.</p>
+            <p>Enter how many pieces you need for each selected size from your entered
+               <strong id="tp-ms-qty-order-total">0</strong> pieces.</p>
+            <p class="tp-ms-qty-note">1 sample will be given for each selected size.</p>
         </div>
         <div class="tp-ms-qty-grid" id="tp-ms-qty-grid">
             {{-- Quantity inputs injected by JS, one per visible/selected size --}}
         </div>
-        <div class="tp-ms-qty-total">
+        <div class="tp-ms-qty-total" id="tp-ms-qty-total">
             Total pieces: <strong id="tp-ms-qty-total-value">0</strong>
+            <span class="tp-ms-qty-target">of <strong id="tp-ms-qty-order-limit">0</strong></span>
+            <span class="tp-ms-qty-remaining" id="tp-ms-qty-remaining"></span>
         </div>
     </div>
 
@@ -360,9 +364,18 @@
     color: var(--text-primary);
 }
 .tp-ms-qty-head p {
-    margin: 0 0 14px;
+    margin: 0 0 4px;
     font-size: 12px;
     color: var(--text-light);
+}
+.tp-ms-qty-head p strong {
+    color: var(--purple-main);
+    font-weight: 800;
+}
+.tp-ms-qty-head p.tp-ms-qty-note {
+    margin: 0 0 14px;
+    font-style: italic;
+    opacity: .9;
 }
 .tp-ms-qty-grid {
     display: flex;
@@ -421,6 +434,31 @@
 }
 .tp-ms-qty-total strong {
     color: var(--purple-main);
+}
+.tp-ms-qty-target {
+    font-weight: 700;
+    color: var(--text-light);
+    margin-left: 2px;
+}
+.tp-ms-qty-remaining {
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.tp-ms-qty-total.is-over .tp-ms-qty-remaining {
+    color: #dc2626;
+}
+.tp-ms-qty-total.is-exact .tp-ms-qty-remaining {
+    color: #16a34a;
+}
+.tp-ms-qty-total.is-over strong,
+.tp-ms-qty-total.is-over #tp-ms-qty-total-value {
+    color: #dc2626;
+}
+.tp-ms-qty-input.is-over {
+    border-color: #dc2626 !important;
+    background: #fef2f2;
 }
 
 @media (max-width: 640px) {

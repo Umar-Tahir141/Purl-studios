@@ -269,6 +269,13 @@ Route::middleware(['auth', 'role:faculty','account.active'])
          Route::get('/products/{product}/download', [FacultyDashboardController::class, 'download'])
     ->name('faculty.dashboard.products.download');
 
+// Additive: the whole tech pack (sheet + generated charts + customer
+// uploads) as a single ZIP. The individual download above is untouched.
+// NOTE: named relative to the group's "faculty.dashboard." prefix, so the
+// full name is faculty.dashboard.products.download-folder.
+Route::get('/products/{product}/download-folder', [FacultyDashboardController::class, 'downloadFolder'])
+    ->name('products.download-folder');
+
 Route::get('/products/{product}/view', [FacultyDashboardController::class, 'showProduct'])
     ->name('faculty.dashboard.products.view');
     });

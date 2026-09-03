@@ -1087,7 +1087,25 @@ function syncProductUI(card, data) {
 
     // ── ACTION BUTTON ────────────────────────────────────────────
     const rqBtn = card.querySelector('.rq-btn');
-    if (rqBtn) {
+
+    // An incomplete tech pack card carries a CONTINUE button instead of
+    // the quote-pipeline CTA. Never rewrite its label/handler here — only
+    // disable it once the product has left 'pending' (quote requested).
+    const isTechPack = (data.source_type ?? card.dataset.sourceType) === 'techpack_builder';
+    const techpackStatus = data.techpack_status ?? card.dataset.techpackStatus ?? '';
+    const techpackIncomplete = isTechPack && techpackStatus !== 'complete';
+
+    if (rqBtn && techpackIncomplete) {
+        const locked = status !== 'pending';
+        rqBtn.disabled = locked;
+        rqBtn.classList.toggle('disabled', locked);
+        if (locked) {
+            rqBtn.onclick = null;
+            rqBtn.title = 'Editing is locked — a quote has already been requested';
+            rqBtn.style.opacity = '0.5';
+            rqBtn.style.cursor = 'not-allowed';
+        }
+    } else if (rqBtn) {
         // REMOVE ALL status classes AND .disabled class
         const ALL_BTN_CLASSES = ['rq-btn--pending', 'rq-btn--request_quote', 'rq-btn--quoted', 'rq-btn--sampling', 'rq-btn--production', 'disabled'];
         rqBtn.classList.remove(...ALL_BTN_CLASSES);

@@ -279,6 +279,16 @@ public function download(Product $product)
  */
 private function techPackSheet(Product $product)
 {
+    return view('faculty.techpack-sheet', $this->techPackSheetData($product));
+}
+
+/**
+ * View data for the tech-pack sheet. Extracted so the ZIP export
+ * (downloadFolder) can reuse exactly the same normalised payload the
+ * rendered sheet uses — no second copy of this logic.
+ */
+private function techPackSheetData(Product $product): array
+{
     $product->load(['user.profile', 'collection']);
 
     // NOTE: the base-fit name is read straight off the table rather than
@@ -315,7 +325,7 @@ private function techPackSheet(Product $product)
 
     $completedSteps = $product->completedTechPackSteps();
 
-    return view('faculty.techpack-sheet', [
+    return [
         'product'        => $product,
         'intake'         => $intake,
         'variant'        => $asArray($intake['variant'] ?? null),
@@ -326,10 +336,556 @@ private function techPackSheet(Product $product)
         'ownerName'      => trim(($product->user->profile->first_name ?? '') . ' ' . ($product->user->profile->last_name ?? '')) ?: 'Unknown',
         'ownerEmail'     => $product->user->email ?? '—',
         'backUrl'        => route('faculty.dashboard.products'),
-    ]);
+        'folderUrl'      => route('faculty.dashboard.products.download-folder', $product),
+    ];
 }
 
-// ── Read-only product details for the "View" modal ──
+/**
+ * Additive companion to download(): the whole tech pack as one ZIP.
+ *
+ *   TechPack/
+ *   ├── TechPack.pdf            (or TechPack.html when no PDF renderer
+ *   │                            is installed — see below)
+ *   ├── Size-Chart/             generated A/B/C… measurement diagram
+ *   ├── Construction/           generated A/B/C… construction diagram
+ *   ├── Trims-And-Accessories/  customer reference uploads
+ *   ├── Embellishment/          placement preview + original artwork
+ *   ├── Labels/                 customer label artwork
+ *   └── Packaging/              customer packaging uploads
+ *
+ * Nothing is stored permanently: the archive is built in the system temp
+ * directory and deleted after the response is sent. Optional uploads that
+ * were never provided simply produce no file (and no empty folder).
+ */
+public function downloadFolder(Product $product)
+{
+    if ($product->source_type !== Product::TECHPACK_SOURCE_TYPE) {
+        abort(404, 'Not a tech pack product.');
+    }
+    if (!class_exists(\ZipArchive::class)) {
+        abort(500, 'ZIP support (the PHP zip extension) is not enabled on this server.');
+    }
+
+    $data     = $this->techPackSheetData($product);
+    $sheet    = $data['sheet'];
+    $variant  = $data['variant'];
+    $styleRef = 'PS-' . str_pad((string) $product->id, 5, '0', STR_PAD_LEFT);
+
+    // The archive name, and therefore its single root folder: the folder
+    // inside the ZIP always matches the ZIP's own name. Naming logic itself
+    // is unchanged.
+    $baseName = $styleRef . '-' . $this->safeFileName($product->name, 'TechPack') . '-TechPack';
+
+    // Built in the system temp dir and removed once the response is sent —
+    // no permanent copies of the pack are ever stored.
+    $stub = tempnam(sys_get_temp_dir(), 'techpack-');
+    $tmp  = $stub . '.zip';
+    @unlink($stub);
+
+    $zip = new \ZipArchive();
+    if ($zip->open($tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+        abort(500, 'Could not create the tech pack archive.');
+    }
+
+    $root = $baseName . '/';
+    $zip->addEmptyDir($baseName);
+
+    // ── 1 · The sheet itself ────────────────────────────────────────
+    // Composited once and shared: the PDF embeds these previews as flat
+    // images (DomPDF cannot position the CSS overlay) and the Embellishment
+    // folder ships the same PNGs, so GD runs only once per side.
+    $embPreviews = $this->embellishmentPreviews($data);
+
+    $pdfBytes = $this->renderSheetPdf($data, $embPreviews);
+
+    if ($pdfBytes !== null) {
+        $zip->addFromString($root . 'TechPack.pdf', $pdfBytes);
+    } else {
+        // No DomPDF (or it failed): ship the identical print-ready HTML with
+        // every image embedded, which prints to the same PDF from a browser.
+        $html = $this->inlineSheetImages(view('faculty.techpack-sheet', $data)->render());
+        $zip->addFromString($root . 'TechPack.html', $html);
+        $zip->addFromString($root . 'READ-ME.txt', implode("\n", [
+            'Tech Pack ' . $styleRef . ' — ' . $product->name,
+            '',
+            'TechPack.html is the complete tech pack sheet, identical to the one on the',
+            'platform, with every image embedded so it works offline. Open it in any',
+            'browser and print (Ctrl/Cmd + P) with "Save as PDF" to get exactly the same',
+            'PDF the Download PDF button produces.',
+            '',
+            'The folders alongside it hold the generated diagrams and the customer\'s',
+            'original uploads at full resolution.',
+        ]));
+    }
+
+    // ── 2 · Generated diagrams (already labelled A/B/C/D) ───────────
+    $szVariant = $this->firstNonEmptyString([$sheet['sizing']['variant'] ?? null, $variant['key'] ?? null]);
+    $cxVariant = $this->firstNonEmptyString([$sheet['construction']['variant'] ?? null, $variant['key'] ?? null]);
+
+    // Same maps the rendered sheet uses, so the ZIP always ships the exact
+    // diagram the customer was shown — nothing is generated a second time.
+    $measurementMap  = (array) config('techpack.measurement_images', []);
+    $constructionMap = (array) config('techpack.construction_images', []);
+
+    $this->zipAddImage($zip, $root . 'Size-Chart/Size-Chart-Measurements', $measurementMap[$szVariant] ?? null);
+    $this->zipAddImage($zip, $root . 'Construction/Construction-Points', $constructionMap[$cxVariant] ?? null);
+
+    // ── 3 · Trims & accessories reference uploads ───────────────────
+    $trimRef = array_values(array_filter((array) ($sheet['trims']['referenceUploads'] ?? []), 'is_array'));
+    foreach ($trimRef as $idx => $u) {
+        $n    = $idx + 1;
+        $name = $this->safeFileName($u['uploadedFileName'] ?? '', 'Reference-' . $n);
+        $this->zipAddImage($zip, $root . 'Trims-And-Accessories/' . $n . '-' . $name, $u['uploadedImage'] ?? null);
+    }
+
+    // ── 4 · Embellishment: placement preview + original artwork ─────
+    $this->zipAddEmbellishment($zip, $root . 'Embellishment/', $sheet['embellishment'], $data, $embPreviews);
+
+    // ── 5 · Labels artwork ──────────────────────────────────────────
+    $lblMap = is_array($sheet['labels']['labels'] ?? null)
+        ? $sheet['labels']['labels']
+        : (is_array($sheet['labels']) ? $sheet['labels'] : []);
+    foreach (['brand' => 'Brand-Label', 'care' => 'Care-Label', 'size' => 'Size-Tag'] as $key => $label) {
+        $row = is_array($lblMap[$key] ?? null) ? $lblMap[$key] : [];
+        $this->zipAddImage($zip, $root . 'Labels/' . $label, $row['artworkDataUrl'] ?? null);
+    }
+
+    // ── 6 · Packaging uploads ───────────────────────────────────────
+    $this->zipAddPackaging($zip, $root . 'Packaging/', $sheet['packaging'] ?? []);
+
+    $zip->close();
+
+    return response()->download($tmp, $baseName . '.zip', [
+        'Content-Type' => 'application/zip',
+    ])->deleteFileAfterSend(true);
+}
+
+// ── PDF rendering ───────────────────────────────────────────────────
+
+/**
+ * Composite the garment + artwork placement previews once, keyed by side.
+ * Shared by the PDF (which needs them as flat images, DomPDF having no
+ * absolute positioning) and by the ZIP's Embellishment folder.
+ *
+ * @return array<string,string> side key => PNG bytes
+ */
+private function embellishmentPreviews(array $data): array
+{
+    $sheet   = is_array($data['sheet'] ?? null) ? $data['sheet'] : [];
+    $emb     = is_array($sheet['embellishment'] ?? null) ? $sheet['embellishment'] : [];
+    $variant = is_array($data['variant'] ?? null) ? $data['variant'] : [];
+
+    // Only Front/Back have a garment photo on this payload — the same reason
+    // the sheet shows no sleeve mockup.
+    $garments = [
+        'front' => [$variant['frontImg'] ?? null, $data['product']->techpack_front_image ?? null],
+        'back'  => [$variant['backImg'] ?? null],
+    ];
+
+    $canvasCm = (float) config('techpack.placement_canvas_cm', 55) ?: 55.0;
+    $out      = [];
+
+    foreach ($garments as $key => $candidates) {
+        $designs = array_values(array_filter((array) ($emb[$key] ?? []), 'is_array'));
+        if (!$designs) continue;
+
+        $png = $this->compositePlacement($candidates, $designs, $canvasCm);
+        if ($png !== null) {
+            $out[$key] = $png;
+        }
+    }
+
+    return $out;
+}
+
+/**
+ * Render the tech pack sheet through DomPDF.
+ *
+ * The same Blade backs the on-screen preview and this PDF; it is rendered
+ * with pdf => true so the view swaps in its DomPDF-safe stylesheet, drops
+ * the toolbar and uses the flat placement previews. Returns null when
+ * DomPDF is unavailable or blows up, so the caller can fall back to HTML.
+ */
+private function renderSheetPdf(array $data, array $embPreviews = []): ?string
+{
+    if (!class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+        return null;
+    }
+
+    $previewUrls = [];
+    foreach ($embPreviews as $side => $bytes) {
+        if (is_string($bytes) && $bytes !== '') {
+            $previewUrls[$side] = 'data:image/png;base64,' . base64_encode($bytes);
+        }
+    }
+
+    try {
+        // Every <img src="/images/…"> becomes a data: URI first, so DomPDF
+        // never has to resolve a path or open a socket to draw the sheet.
+        $html = $this->inlineSheetImages(view('faculty.techpack-sheet', $data + [
+            'pdf'         => true,
+            'embPreviews' => $previewUrls,
+        ])->render());
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)
+            ->setPaper('a4', 'portrait')
+            // setOption() mutates the options built from config/dompdf.php.
+            // setOptions() would replace them wholesale and lose the font
+            // cache / temp dir / chroot the published config sets up.
+            ->setOption([
+                // The sheet's layout lives in @media print; with the default
+                // 'screen' DomPDF discarded that block wholesale.
+                'defaultMediaType'         => 'print',
+                // The screen font stack resolves to nothing in DomPDF, which
+                // then falls back to its serif default. DejaVu ships with it.
+                'defaultFont'              => 'DejaVu Sans',
+                'isFontSubsettingEnabled'  => true,
+                // 1px === 1/96in, matching the px dimensions in the stylesheet.
+                'dpi'                      => 96,
+                'isHtml5ParserEnabled'     => true,
+                // Left off deliberately: the HTML above is fully self-contained,
+                // so enabling it would only expose the renderer to fetching
+                // whatever URL happened to be in customer-supplied data.
+                'isRemoteEnabled'          => false,
+            ])
+            ->output();
+    } catch (\Throwable $e) {
+        report($e);
+        return null;
+    }
+}
+
+// ── ZIP helpers ─────────────────────────────────────────────────────
+
+private function firstNonEmptyString(array $candidates): string
+{
+    foreach ($candidates as $c) {
+        if (is_string($c) && trim($c) !== '') return trim($c);
+    }
+    return '';
+}
+
+/** Filesystem-safe, human-readable file stem (no extension). */
+private function safeFileName($value, string $fallback = 'file'): string
+{
+    $value = is_scalar($value) ? (string) $value : '';
+    $value = preg_replace('/\.[A-Za-z0-9]{2,5}$/', '', trim($value));   // drop any extension
+    $value = preg_replace('/[^A-Za-z0-9]+/', '-', (string) $value);
+    $value = trim((string) $value, '-');
+
+    return $value === '' ? $fallback : mb_substr($value, 0, 60);
+}
+
+/**
+ * Resolve one of the sheet's image values into raw bytes.
+ *
+ * Accepts the same three shapes the sheet's $src() closure accepts:
+ * a base64 data URL (customer uploads), an app-absolute path such as
+ * /images/foo.png (generated diagrams), or null. Remote http(s) URLs are
+ * deliberately NOT fetched — nothing in the builder produces them and
+ * pulling them server-side would be an outbound request per download.
+ *
+ * @return array{0:string,1:string}|null  [bytes, extension]
+ */
+private function resolveImageBytes($value): ?array
+{
+    if (!is_string($value) || $value === '') return null;
+
+    if (str_starts_with($value, 'data:image/')) {
+        if (!preg_match('#^data:image/([a-zA-Z0-9.+-]+);base64,(.+)$#s', $value, $m)) return null;
+        $bytes = base64_decode($m[2], true);
+        if ($bytes === false || $bytes === '') return null;
+        $ext = strtolower($m[1]) === 'jpeg' ? 'jpg' : preg_replace('/[^a-z0-9]/', '', strtolower($m[1]));
+
+        return [$bytes, $ext ?: 'png'];
+    }
+
+    if (str_starts_with($value, '/')) {
+        // Public-disk-relative asset. realpath() + prefix check keeps a
+        // crafted variant key from walking out of public/.
+        $path = realpath(public_path(ltrim($value, '/')));
+        $base = realpath(public_path());
+        if (!$path || !$base || !str_starts_with($path, $base) || !is_file($path)) return null;
+        $bytes = @file_get_contents($path);
+        if ($bytes === false || $bytes === '') return null;
+
+        return [$bytes, strtolower(pathinfo($path, PATHINFO_EXTENSION) ?: 'png')];
+    }
+
+    return null;
+}
+
+/** Add one image under $entryWithoutExt; returns false when there is nothing to add. */
+private function zipAddImage(\ZipArchive $zip, string $entryWithoutExt, $value): bool
+{
+    $resolved = $this->resolveImageBytes($value);
+    if (!$resolved) return false;
+
+    return $zip->addFromString($entryWithoutExt . '.' . $resolved[1], $resolved[0]);
+}
+
+/** First of several candidate values that actually resolves to image bytes. */
+private function resolveFirstImage(array $candidates): ?array
+{
+    foreach ($candidates as $c) {
+        $resolved = $this->resolveImageBytes($c);
+        if ($resolved) return $resolved;
+    }
+    return null;
+}
+
+/**
+ * Make the exported sheet self-contained. Customer uploads are already
+ * data URLs; only the generated /images/… diagrams point at the app, and
+ * those would 404 once the file is opened from disk.
+ */
+private function inlineSheetImages(string $html): string
+{
+    return (string) preg_replace_callback(
+        '#src="(/[^"?]+\.(?:png|jpe?g|gif|webp|svg))"#i',
+        function ($m) {
+            $resolved = $this->resolveImageBytes($m[1]);
+            if (!$resolved) return $m[0];
+            $mime = $resolved[1] === 'svg' ? 'svg+xml' : ($resolved[1] === 'jpg' ? 'jpeg' : $resolved[1]);
+
+            return 'src="data:image/' . $mime . ';base64,' . base64_encode($resolved[0]) . '"';
+        },
+        $html
+    );
+}
+
+/** "carton_packing" → "Carton-Packing" */
+private function prettyKey($key): string
+{
+    return $this->safeFileName(ucwords(str_replace(['_', '-'], ' ', (string) $key)), 'Item');
+}
+
+/**
+ * Embellishment: per side, the customer's original artwork files AND the
+ * full garment showing them placed. The placed view only exists as CSS on
+ * the sheet, so it is composited here with GD using the same geometry
+ * (a square canvas treated as config('techpack.placement_canvas_cm') wide,
+ * artwork positioned/sized as a fraction of it, rotated about its own
+ * top-left corner). If GD is unavailable the artwork and a plain-text
+ * placement list still ship — nothing fails.
+ */
+private function zipAddEmbellishment(\ZipArchive $zip, string $dir, $emb, array $data, array $previews = []): void
+{
+    $emb   = is_array($emb) ? $emb : [];
+    $sides = ['front' => 'Front', 'back' => 'Back', 'sleeveRight' => 'Right-Sleeve', 'sleeveLeft' => 'Left-Sleeve'];
+
+    // Only Front/Back have a garment photo on this payload — step-4.js
+    // resolves the sleeve backgrounds from SLEEVE_IMAGE_RULES, data the
+    // sheet never receives — so sleeves ship artwork + measurements only.
+    $variant  = is_array($data['variant'] ?? null) ? $data['variant'] : [];
+    $garments = [
+        'front' => [$variant['frontImg'] ?? null, $data['product']->techpack_front_image ?? null],
+        'back'  => [$variant['backImg'] ?? null],
+    ];
+
+    $canvasCm = (float) config('techpack.placement_canvas_cm', 55) ?: 55.0;
+    $fmt = fn ($v) => is_numeric($v) ? rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.') : '—';
+
+    foreach ($sides as $key => $side) {
+        $designs = array_values(array_filter((array) ($emb[$key] ?? []), 'is_array'));
+        if (!$designs) continue;
+
+        $sideDir = $dir . $side . '/';
+        $lines   = [
+            $side . ' — artwork placement',
+            'Positions and sizes are in cm, measured from the top-left corner of a '
+                . $fmt($canvasCm) . 'cm reference square (the builder canvas).',
+            '',
+        ];
+
+        $n = 0;
+        foreach ($designs as $d) {
+            $n++;
+
+            // FIX: $d['name'] / $d['printingType'] can arrive as an array
+            // (duplicate/nested form field from the editor). Casting an
+            // array with (string) throws "Array to string conversion" and
+            // crashes the whole download. Coerce to a plain string first,
+            // falling back to '' for anything non-scalar.
+            $nameRaw = is_scalar($d['name'] ?? null) ? (string) $d['name'] : '';
+            $label   = trim($nameRaw) !== '' ? trim($nameRaw) : 'Artwork ' . $n;
+
+            $stem  = $n . '-' . $this->safeFileName($label, 'Artwork-' . $n);
+            $this->zipAddImage($zip, $sideDir . $stem . '-original-artwork', $d['image'] ?? null);
+
+            $printingTypeRaw = is_scalar($d['printingType'] ?? null) ? (string) $d['printingType'] : '';
+
+            $lines[] = $n . '. ' . $label;
+            $lines[] = '   Application  : ' . (trim($printingTypeRaw) !== ''
+                ? ucwords(str_replace(['_', '-'], ' ', $printingTypeRaw))
+                : 'Not specified');
+            $lines[] = '   Size (W x H) : ' . $fmt($d['widthCm'] ?? null) . ' x ' . $fmt($d['heightCm'] ?? null) . ' cm';
+            $lines[] = '   From top-left: H ' . $fmt($d['horizontalCm'] ?? null) . ' / V ' . $fmt($d['verticalCm'] ?? null) . ' cm';
+            $lines[] = '   Rotation     : ' . $fmt($d['rotation'] ?? 0) . ' deg';
+            $lines[] = '';
+        }
+
+        // Reuses the preview the caller already composited, so GD runs once
+        // per side no matter how many places the image ends up in.
+        $preview = $previews[$key] ?? $this->compositePlacement($garments[$key] ?? [], $designs, $canvasCm);
+        if ($preview !== null) {
+            $zip->addFromString($sideDir . $side . '-placed-on-garment.png', $preview);
+        }
+        $zip->addFromString($sideDir . 'Placement.txt', implode("\n", $lines));
+    }
+
+    // Reference-only uploads are stored as file NAMES only (no bytes), so
+    // they are listed rather than exported.
+    $refs  = is_array($emb['referenceOnlyFiles'] ?? null) ? $emb['referenceOnlyFiles'] : [];
+    $names = [];
+    foreach ($sides as $key => $side) {
+        foreach (array_filter((array) ($refs[$key] ?? []), 'is_scalar') as $fn) {
+            $names[] = str_replace('-', ' ', $side) . ': ' . $fn;
+        }
+    }
+    if ($names) {
+        $zip->addFromString(
+            $dir . 'Reference-Only-Files.txt',
+            "Files the customer supplied for reference only (not placed on the garment):\n\n"
+                . implode("\n", $names) . "\n"
+        );
+    }
+}
+
+/** Packaging & finishing: every customer upload, grouped by section. */
+private function zipAddPackaging(\ZipArchive $zip, string $dir, $packaging): void
+{
+    $packaging = is_array($packaging) ? $packaging : [];
+    $sections  = is_array($packaging['sections'] ?? null) ? $packaging['sections'] : [];
+    $basic     = is_array($packaging['basicPackingSet'] ?? null) ? $packaging['basicPackingSet'] : [];
+
+    foreach ($sections as $secKey => $items) {
+        $this->zipAddPackagingItems($zip, $dir . $this->prettyKey($secKey) . '/', $items);
+    }
+    foreach ($basic as $prod => $items) {
+        if ($prod === 'activeProduct' || !is_array($items)) continue;   // marker, not a set
+        $this->zipAddPackagingItems($zip, $dir . 'Basic-Packing-Set/' . $this->prettyKey($prod) . '/', $items);
+    }
+}
+
+private function zipAddPackagingItems(\ZipArchive $zip, string $dir, $items): void
+{
+    foreach ((array) $items as $key => $v) {
+        if (!is_array($v)) continue;   // bare booleans are catalogue picks with no upload
+        $this->zipAddImage(
+            $zip,
+            $dir . $this->prettyKey($key) . '-' . $this->safeFileName($v['uploadName'] ?? '', 'Upload'),
+            $v['uploadDataUrl'] ?? null
+        );
+    }
+}
+
+// ── GD placement compositor ─────────────────────────────────────────
+
+/**
+ * Reproduce the sheet's CSS placement preview as a flat PNG.
+ * Returns null (silently) when GD is missing or no garment photo exists.
+ */
+private function compositePlacement(array $garmentCandidates, array $designs, float $canvasCm): ?string
+{
+    if (!function_exists('imagecreatefromstring') || !function_exists('imagecopyresampled')) return null;
+    if ($canvasCm <= 0) return null;
+
+    $g = $this->resolveFirstImage($garmentCandidates);
+    if (!$g) return null;
+
+    $garment = @imagecreatefromstring($g[0]);
+    if (!$garment) return null;
+
+    $side   = 1000;                                   // print-friendly square
+    $canvas = imagecreatetruecolor($side, $side);
+    imagealphablending($canvas, true);
+    imagesavealpha($canvas, true);
+    imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+
+    // object-fit:contain, centered — exactly like .emb-mockup-garment
+    $this->drawContain($canvas, $garment, 0, 0, $side, $side);
+    imagedestroy($garment);
+
+    $frac = fn ($cm) => is_numeric($cm) ? ((float) $cm / $canvasCm) : 0.0;
+    $drew = false;
+
+    foreach ($designs as $d) {
+        $art = $this->resolveImageBytes($d['image'] ?? null);
+        if (!$art) continue;
+        $sprite = @imagecreatefromstring($art[0]);
+        if (!$sprite) continue;
+
+        $bw = (int) round($frac($d['widthCm'] ?? null) * $side);
+        $bh = (int) round($frac($d['heightCm'] ?? null) * $side);
+        if ($bw < 1 || $bh < 1) { imagedestroy($sprite); continue; }
+
+        $bx = (int) round($frac($d['horizontalCm'] ?? null) * $side);
+        $by = (int) round($frac($d['verticalCm'] ?? null) * $side);
+
+        $box = imagecreatetruecolor($bw, $bh);
+        imagealphablending($box, false);
+        imagesavealpha($box, true);
+        $clear = imagecolorallocatealpha($box, 0, 0, 0, 127);
+        imagefill($box, 0, 0, $clear);
+        imagealphablending($box, true);
+        $this->drawContain($box, $sprite, 0, 0, $bw, $bh);
+        imagedestroy($sprite);
+
+        $deg = is_numeric($d['rotation'] ?? null) ? (float) $d['rotation'] : 0.0;
+        $rot = null;
+        if (abs($deg) >= 0.01 && function_exists('imagerotate')) {
+            // CSS deg is clockwise, imagerotate is counter-clockwise.
+            $rot = @imagerotate($box, -$deg, $clear);
+        }
+
+        if ($rot) {
+            imagealphablending($rot, true);
+            imagesavealpha($rot, true);
+            $rw = imagesx($rot);
+            $rh = imagesy($rot);
+            // transform-origin:top-left keeps (bx,by) fixed, so drop the
+            // rotated sprite where the box's centre rotated to.
+            $rad = deg2rad($deg);
+            $cx  = ($bw / 2) * cos($rad) - ($bh / 2) * sin($rad);
+            $cy  = ($bw / 2) * sin($rad) + ($bh / 2) * cos($rad);
+            imagecopy($canvas, $rot, (int) round($bx + $cx - $rw / 2), (int) round($by + $cy - $rh / 2), 0, 0, $rw, $rh);
+            imagedestroy($rot);
+        } else {
+            imagecopy($canvas, $box, $bx, $by, 0, 0, $bw, $bh);
+        }
+
+        imagedestroy($box);
+        $drew = true;
+    }
+
+    if (!$drew) { imagedestroy($canvas); return null; }
+
+    ob_start();
+    imagepng($canvas);
+    $bytes = ob_get_clean();
+    imagedestroy($canvas);
+
+    return $bytes !== false && $bytes !== '' ? $bytes : null;
+}
+
+/** Draw $src into the $w×$h box at ($x,$y), preserving aspect ratio, centered. */
+private function drawContain($dst, $src, int $x, int $y, int $w, int $h): void
+{
+    $sw = imagesx($src);
+    $sh = imagesy($src);
+    if ($sw < 1 || $sh < 1) return;
+
+    $scale = min($w / $sw, $h / $sh);
+    $tw    = max(1, (int) round($sw * $scale));
+    $th    = max(1, (int) round($sh * $scale));
+
+    imagecopyresampled(
+        $dst, $src,
+        $x + (int) round(($w - $tw) / 2), $y + (int) round(($h - $th) / 2),
+        0, 0, $tw, $th, $sw, $sh
+    );
+}
 public function showProduct(Product $product)
 {
     $product->load('user.profile');

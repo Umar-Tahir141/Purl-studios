@@ -885,6 +885,10 @@ rows: [
         selectedSizes: new Set(SIZES),
         rows: [], // working copy of the active variant's rows (canonical inches)
         quantities: {}, // size -> integer piece count for the order
+        // Order quantity entered on the intake/form step. The per-size
+        // distribution must add up to exactly this and may never exceed
+        // it. Pushed in by techpeck.js via setOrderQuantity().
+        orderQuantity: 0,
         eventsBound: false,
     };
 
@@ -919,6 +923,10 @@ rows: [
 
         els.qtyGrid = document.getElementById("tp-ms-qty-grid");
         els.qtyTotalValue = document.getElementById("tp-ms-qty-total-value");
+        els.qtyTotalWrap = document.getElementById("tp-ms-qty-total");
+        els.qtyOrderTotal = document.getElementById("tp-ms-qty-order-total");
+        els.qtyOrderLimit = document.getElementById("tp-ms-qty-order-limit");
+        els.qtyRemaining = document.getElementById("tp-ms-qty-remaining");
 
         return true;
     }
@@ -1273,10 +1281,13 @@ rows: [
                 const id =
                     "tp-ms-qty-" +
                     size.toLowerCase().replace(/[^a-z0-9]/g, "");
+                const maxAttr = state.orderQuantity > 0
+                    ? ` max="${state.orderQuantity}"`
+                    : "";
                 return `
                     <div class="tp-ms-qty-item">
                         <label for="${id}">${size}</label>
-                        <input type="number" min="0" step="1" inputmode="numeric"
+                        <input type="number" min="0" step="1" inputmode="numeric"${maxAttr}
                                class="tp-ms-qty-input" id="${id}"
                                data-size="${size}" value="${qty}">
                     </div>
@@ -1296,18 +1307,81 @@ rows: [
         const input = e.target;
         let val = parseInt(input.value, 10);
         if (isNaN(val) || val < 0) val = 0;
+
+        // Hard cap: this size can never take more than what is left of
+        // the order quantity entered on the form step.
+        const allowance = allowanceFor(input.dataset.size);
+        if (allowance !== null && val > allowance) val = allowance;
+
         input.value = val;
         state.quantities[input.dataset.size] = val;
         updateQtyTotal();
     }
 
+    /**
+     * How many pieces `size` may still take: the order quantity minus
+     * everything already allocated to the other visible sizes. Returns
+     * null when no order quantity is known (nothing to cap against).
+     */
+    function allowanceFor(size) {
+        if (!state.orderQuantity || state.orderQuantity <= 0) return null;
+        let others = 0;
+        if (els.qtyGrid) {
+            els.qtyGrid.querySelectorAll(".tp-ms-qty-input").forEach((input) => {
+                if (input.dataset.size === size) return;
+                others += parseInt(input.value, 10) || 0;
+            });
+        }
+        return Math.max(0, state.orderQuantity - others);
+    }
+
     function updateQtyTotal() {
         if (!els.qtyTotalValue || !els.qtyGrid) return;
         let total = 0;
+        const limit = state.orderQuantity || 0;
+
         els.qtyGrid.querySelectorAll(".tp-ms-qty-input").forEach((input) => {
-            total += parseInt(input.value, 10) || 0;
+            const val = parseInt(input.value, 10) || 0;
+            total += val;
+            state.quantities[input.dataset.size] = val;
         });
+
         els.qtyTotalValue.textContent = total;
+        if (els.qtyOrderTotal) els.qtyOrderTotal.textContent = limit;
+        if (els.qtyOrderLimit) els.qtyOrderLimit.textContent = limit;
+
+        const over = limit > 0 && total > limit;
+        const exact = limit > 0 && total === limit;
+
+        if (els.qtyRemaining) {
+            if (limit <= 0) els.qtyRemaining.textContent = "";
+            else if (over) els.qtyRemaining.textContent = `${total - limit} over your order quantity`;
+            else if (exact) els.qtyRemaining.textContent = "All pieces allocated";
+            else els.qtyRemaining.textContent = `${limit - total} left to allocate`;
+        }
+        if (els.qtyTotalWrap) {
+            els.qtyTotalWrap.classList.toggle("is-over", over);
+            els.qtyTotalWrap.classList.toggle("is-exact", exact);
+        }
+        els.qtyGrid.querySelectorAll(".tp-ms-qty-input").forEach((input) => {
+            input.classList.toggle("is-over", over);
+        });
+    }
+
+    /**
+     * Called by techpeck.js whenever the intake/form step's quantity is
+     * known (new build and Edit alike). The size distribution is capped
+     * to — and must total exactly — this number.
+     */
+    function setOrderQuantity(quantity) {
+        const qty = parseInt(quantity, 10);
+        state.orderQuantity = isNaN(qty) || qty < 0 ? 0 : qty;
+        cacheElements();
+        if (els.qtyOrderTotal) els.qtyOrderTotal.textContent = state.orderQuantity;
+        if (els.qtyOrderLimit) els.qtyOrderLimit.textContent = state.orderQuantity;
+        if (els.qtyGrid && els.qtyGrid.querySelector(".tp-ms-qty-input")) {
+            renderQuantities();
+        }
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -1428,6 +1502,9 @@ rows: [
             })),
             quantities: quantities,
             totalQuantity: totalQuantity,
+            // Cap taken from the intake/form step — the backend
+            // re-checks totalQuantity against products.quantity.
+            orderQuantity: state.orderQuantity || 0,
         };
     }
 
@@ -1598,6 +1675,12 @@ rows: [
             state.quantities = quantities;
             state.unit = unit;
 
+            // Restore the cap this step was saved against. techpeck.js
+            // overwrites it with the live intake quantity right after the
+            // form step, so an edited quantity always wins.
+            const savedOrderQty = toQty(data.orderQuantity);
+            if (savedOrderQty > 0) state.orderQuantity = savedOrderQty;
+
             /* ── repaint (skipped if the panel isn't mounted yet) ── */
             if (!cacheElements()) return;
             bindEvents();
@@ -1609,5 +1692,5 @@ rows: [
         }
     }
 
-    window.TPStep2 = { init, getData, loadData };
+    window.TPStep2 = { init, getData, loadData, setOrderQuantity };
 })();
