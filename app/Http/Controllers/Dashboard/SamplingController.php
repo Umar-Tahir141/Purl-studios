@@ -12,6 +12,7 @@ class SamplingController extends Controller
     public function index(Request $request)
     {
         $samplingProducts = Product::where('user_id', Auth::id())
+            ->withoutTechpackBlobs()
             ->where(function ($query) {
                 $query->where('procurement_status', 'sampling')
                       ->orWhereIn('production_quote_status', ['pending', 'under_review']);

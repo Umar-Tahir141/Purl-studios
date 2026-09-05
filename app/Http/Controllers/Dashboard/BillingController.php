@@ -18,6 +18,8 @@ class BillingController extends Controller
         // Still scoped to the authenticated user so users only ever see their own
         // billing / payment records.
         $billingProducts = Product::where('user_id', Auth::id())
+            ->withoutTechpackBlobs()
+            ->with(['quotations', 'productionQuotations'])
             ->whereIn('procurement_status', ['billing', 'production'])
             ->orderByDesc('updated_at')
             ->get();

@@ -1120,13 +1120,17 @@
     }
 
     // Chart.js is already loaded on this page elsewhere — no dynamic script
-    // injection needed. Just wait for it to exist, then init once.
+    // injection needed. Just wait for it to exist, then init once. The poll
+    // gives up after ~10s (matching facultydash-partials/dashboard.blade.php)
+    // instead of spinning a 50ms timer forever when Chart.js never arrives.
     if (window.Chart) {
         initCharts();
     } else {
         document.addEventListener('DOMContentLoaded', function poll() {
+            let tries = 0;
             const wait = setInterval(() => {
                 if (window.Chart) { clearInterval(wait); initCharts(); }
+                else if (++tries > 200) { clearInterval(wait); }
             }, 50);
         });
     }

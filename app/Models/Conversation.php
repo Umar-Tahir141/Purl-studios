@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -74,9 +75,62 @@ class Conversation extends Model
         return $this->hasMany(ConversationRead::class);
     }
 
+    /**
+     * Pre-computes what unreadCountFor() would return, as a correlated
+     * subquery on the parent SELECT. Chat lists used to call unreadCountFor()
+     * once per row (2 queries each) — with this scope applied the whole list
+     * costs zero extra queries and the number is identical.
+     *
+     * The COALESCE(..., 0) mirrors the original behaviour: with no read row,
+     * or a NULL last_read_message_id, every message from another sender counts.
+     */
+    public function scopeWithUnreadCountFor(Builder $query, User $user): Builder
+    {
+        // selectRaw() would otherwise REPLACE the implicit "conversations.*".
+        if (empty($query->getQuery()->columns)) {
+            $query->select($this->getTable() . '.*');
+        }
+
+        return $query->selectRaw(
+            '(select count(*) from messages'
+            . ' where messages.conversation_id = conversations.id'
+            . ' and messages.sender_id <> ?'
+            . ' and messages.id > coalesce((select last_read_message_id from conversation_reads'
+            . ' where conversation_reads.conversation_id = conversations.id'
+            . ' and conversation_reads.user_id = ?), 0)) as unread_for_viewer_count',
+            [$user->id, $user->id]
+        );
+    }
+
+    /**
+     * Restricts to conversations that have at least one unread message for the
+     * given user. Same predicate as scopeWithUnreadCountFor() > 0, but as an
+     * EXISTS so the database can stop at the first hit.
+     */
+    public function scopeHavingUnreadFor(Builder $query, User $user): Builder
+    {
+        return $query->whereRaw(
+            'exists (select 1 from messages'
+            . ' where messages.conversation_id = conversations.id'
+            . ' and messages.sender_id <> ?'
+            . ' and messages.id > coalesce((select last_read_message_id from conversation_reads'
+            . ' where conversation_reads.conversation_id = conversations.id'
+            . ' and conversation_reads.user_id = ?), 0))',
+            [$user->id, $user->id]
+        );
+    }
+
     public function unreadCountFor(User $user): int
     {
-        $read = $this->reads()->where('user_id', $user->id)->first();
+        // Populated by scopeWithUnreadCountFor() — avoids the per-row queries.
+        if (isset($this->attributes['unread_for_viewer_count'])) {
+            return (int) $this->attributes['unread_for_viewer_count'];
+        }
+
+        $read = $this->relationLoaded('reads')
+            ? $this->reads->firstWhere('user_id', $user->id)
+            : $this->reads()->where('user_id', $user->id)->first();
+
         $query = $this->messages()->where('sender_id', '!=', $user->id);
 
         if ($read?->last_read_message_id) {
@@ -196,7 +250,7 @@ class Conversation extends Model
             'admin_controller_id'   => $this->admin_controller_id,
             'admin_controller_name' => $adminControllerName,
             'product'               => $product,
-            'unread_count_total'    => $this->messages()->count(),
+            'unread_count_total'    => (int) ($this->messages_count ?? $this->messages()->count()),
             'last_message_preview'  => $preview,
             'last_message_at'       => optional($this->last_message_at)->diffForHumans(),
             'last_message_at_iso'   => optional($this->last_message_at)->toIso8601String(),

@@ -45,6 +45,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | SQL Query Logging
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, AppServiceProvider registers a DB::listen() hook that writes
+    | every executed query (with its bindings) to the debug log. This is very
+    | expensive on write-heavy requests, so it is opt-in and should stay off
+    | outside of local debugging sessions.
+    |
+    */
+
+    'log_queries' => (bool) env('LOG_DB_QUERIES', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

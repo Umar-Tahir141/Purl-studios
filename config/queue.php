@@ -64,7 +64,10 @@ return [
 
         'redis' => [
     'driver' => 'redis',
-    'connection' => 'default',   // ← change this to 'queue'
+    // Stays on the 'default' Redis connection (REDIS_DB=0). Do NOT switch this
+    // to the 'queue' connection on a live install: it would move the queue to a
+    // different Redis database and orphan every job already pending on DB 0.
+    'connection' => 'default',
     'queue' => env('REDIS_QUEUE', 'default'),
     'retry_after' => 90,
     'block_for' => null,

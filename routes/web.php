@@ -407,10 +407,16 @@ Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
         ]);
     })->name('dashboard.products.new.upload');
 
+    // NOTE: this URL is only ever put in the address bar by history.pushState()
+    // while the Tech Pack Builder is open — nothing links to it and nothing
+    // calls route('dashboard.products.new.scratch'). So a real GET here is
+    // always a page refresh (or a stale bookmark), where re-opening a BLANK
+    // Pre Developed Fits intake form is never what the user wants. Land them
+    // on the Products tab instead. The path and the route name are unchanged
+    // so every existing pushState / reverse-route lookup still resolves.
     Route::get('/dashboard/products/new/scratch', function () {
         return redirect()->route('brand.dashboard', [
-            'tab'    => 'products',
-            'screen' => 'scratch'
+            'tab' => 'products',
         ]);
     })->name('dashboard.products.new.scratch');
 

@@ -185,3 +185,209 @@
     background: #fee2e2;
     border-color: #fecaca;
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   MOBILE CHAT — WhatsApp-style list ↔ conversation screen (admin)
+   ────────────────────────────────────────────────────────────────────────
+   Same UX pattern as the user/faculty dashboards, expressed against the
+   admin `ac-` DOM. Everything is inside a max-width media query, so the
+   desktop moderation console is unchanged.
+
+   State: admin-chats.js writes data-mobile-view="list" | "chat" onto
+   .ac-layout. No attribute == list view.
+
+   The .msg / .msg-bubble / .msg-time mobile rules come from chat.css,
+   which this dashboard already loads — no need to repeat them here.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── SHELL + CONVERSATION LIST ───────────────────────────────────────── */
+@media (max-width: 900px) {
+    .ac-layout {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 132px);
+        min-height: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        overflow: hidden;
+    }
+
+    .ac-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+        border-right: none;
+        border-bottom: none;
+        background: transparent;
+    }
+
+    .ac-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        flex: 0 0 auto;
+        gap: 10px;
+        padding: 2px 0 10px;
+        border-bottom: none;
+        background: var(--bg, #f5f3ff);
+    }
+}
+
+/* ── SEARCH PILL + FILTER ROW + ROWS ─────────────────────────────────── */
+@media (max-width: 900px) {
+    .ac-search {
+        padding: 12px 14px;
+        border-radius: 14px;
+        border-color: rgba(30, 27, 75, .06);
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(30, 27, 75, .05);
+    }
+    .ac-search input { font-size: 13.5px; }
+
+    .ac-filters { gap: 8px; }
+    .ac-filters select {
+        flex: 1 1 0;
+        min-width: 0;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+    .ac-conv-list {
+        max-height: none;
+        overflow: visible;
+        padding: 0 0 14px;
+    }
+
+    .ac-conv-item {
+        margin-bottom: 6px;
+        padding: 11px 12px;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(30, 27, 75, .04);
+    }
+    .ac-conv-item.active {
+        background: #f1ecfe;
+        box-shadow: none;
+    }
+    .ac-conv-item:active { background: #f6f3ff; }
+
+    /* Row-hover delete affordance is desktop-only; on touch it would sit
+       permanently on top of the row content. */
+    .ac-conv-delete-btn { display: none; }
+
+    /* List view: the conversation screen is off-stage. */
+    .ac-window { display: none; }
+}
+
+/* ── LIST → CHAT SWITCH ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .ac-layout[data-mobile-view="chat"] .ac-list {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+    .ac-layout[data-mobile-view="chat"] .ac-conv-list { display: none; }
+
+    .ac-layout[data-mobile-view="chat"] .ac-window {
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+        background: transparent;
+        animation: chatMobileSlideIn .22s ease-out;
+    }
+
+    .ac-layout[data-mobile-view="chat"] .chat-mobile-back { display: inline-flex; }
+}
+
+/* ── CONVERSATION HEADER CARD ────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .ac-win-header {
+        flex-shrink: 0;
+        gap: 10px;
+        margin: 0 0 10px;
+        padding: 10px 12px;
+        border: 1px solid rgba(30, 27, 75, .05);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(30, 27, 75, .05);
+    }
+    .ac-win-header .chat-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 12px;
+    }
+    .ac-win-titles { min-width: 0; }
+    .ac-win-name { font-size: 14.5px; }
+    .ac-win-subtitle { font-size: 11px; }
+
+    /* Moderation controls wrap onto their own row instead of squeezing the
+       name; they stay fully usable. */
+    .ac-win-actions { flex: 1 0 100%; gap: 6px; }
+    .ac-win-actions select { flex: 1 1 0; min-width: 0; }
+}
+
+/* ── MESSAGE AREA + COMPOSER PILL ────────────────────────────────────── */
+@media (max-width: 900px) {
+    .ac-messages {
+        gap: 10px;
+        padding: 4px 2px 10px;
+        background: transparent;
+    }
+
+    .ac-input-bar {
+        position: relative;   /* anchors #acEmojiPanel to the composer */
+        flex-shrink: 0;
+        gap: 4px;
+        margin: 10px 0 4px;
+        padding: 5px 5px 5px 8px;
+        border: 1px solid rgba(30, 27, 75, .06);
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 3px 14px rgba(30, 27, 75, .07);
+    }
+    /* Reference order: 📎  🎤  input  🙂  ➤ (DOM order is left untouched). */
+    .ac-input-bar #acAttachBtn { order: 1; }
+    .ac-input-bar #acMicBtn    { order: 2; }
+    .ac-input-bar #acInput     { order: 3; }
+    .ac-input-bar #acEmojiBtn  { order: 4; }
+    .ac-input-bar #acSendBtn   { order: 5; }
+
+    .ac-input-bar .chat-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text-light, #9ca3af);
+    }
+    .ac-input-bar .chat-icon-btn:hover { background: var(--purple-pale, #ede9fe); }
+
+    .ac-input {
+        padding: 9px 6px;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        font-size: 14px;
+    }
+    .ac-input:focus {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .ac-send-btn { width: 38px; height: 38px; }
+    .ac-input-bar .chat-emoji-panel { right: 4px; bottom: 62px; }
+}
+
+/* ── SMALL PHONES ────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+    .ac-layout { height: calc(100vh - 118px); }
+    .ac-conv-item { padding: 10px 11px; gap: 10px; }
+    .ac-win-header { padding: 9px 10px; }
+    .ac-win-header .chat-avatar { width: 36px; height: 36px; }
+}
+
+/* Mobile slide-in respects reduced-motion too. */
+@media (prefers-reduced-motion: reduce) {
+    .ac-layout[data-mobile-view="chat"] .ac-window { animation: none !important; }
+}

@@ -477,6 +477,10 @@
 .bill-invoice-pill.is-paid { background: #e7f6ee; color: #15a05a; }
 
 @media (max-width: 860px) {
+    .rq-btn{
+        height: 30px;
+        font-size: 11px;
+    }
     .billing-table-head { display: none; }
     #billing-panel .billing-row {
         grid-template-columns: 24px 1fr auto;

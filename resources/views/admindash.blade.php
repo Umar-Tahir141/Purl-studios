@@ -36,24 +36,19 @@ window.currentUserId = {{ auth()->id() }};
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
 
 <!-- ════════════════════════ SIDEBAR ════════════════════════ -->
-<aside class="sidebar admin-sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar">
     <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close menu">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path fill="currentColor" d="M5 19h3V5H5zm5 0h9V5h-9zm-7 2V3h18v18z"></path></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
 
-    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
-    </button>
-
-    <div class="sidebar-logo">
-        <img src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios">
-    </div>
-
-    <div class="admin-crown-badge">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h20v2H2zM4.5 17h15l1.5-9-5 3-4-6-4 6-5-3z"/></svg>
-        <span>Super Admin</span>
+    <div class="sidebar-top-row">
+        <div class="sidebar-logo">
+            <img src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios">
+        </div>
+        <!-- Desktop collapse toggle -->
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+            <svg data-testid="DockToRightOutlinedIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="MuiSvgIcon-root MuiSvgIcon-fontSizeInherit css-zysrwz-MuiSvgIcon-root" focusable="false" aria-hidden="true"><path fill="currentColor" d="M5 19h3V5H5zm5 0h9V5h-9zm-7 2V3h18v18z"></path></svg>
+        </button>
     </div>
 
     <nav class="nav-group">
@@ -80,12 +75,16 @@ window.currentUserId = {{ auth()->id() }};
     </nav>
 
     <div class="sidebar-user">
-        <div class="avatar admin-avatar">
-            {{ strtoupper(substr($profile->first_name ?? 'A', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+        <div class="avatar">
+            @if($profile && $profile->avatarSrc())
+                <img src="{{ $profile->avatarSrc() }}" alt="Profile photo">
+            @else
+                {{ strtoupper(substr($profile->first_name ?? 'A', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+            @endif
         </div>
         <div class="sidebar-user-info">
-            <div class="sidebar-user-name">{{ $profile->first_name ?? '' }} {{ $profile->last_name ?? '' }}</div>
-            <div class="sidebar-user-email">{{ $user->email }}</div>
+            <div class="sidebar-user-name" id="sidebarUserName">{{ $profile->first_name ?? '' }} {{ $profile->last_name ?? '' }}</div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">{{ $user->email }}</div>
         </div>
     </div>
 </aside>
@@ -111,9 +110,23 @@ window.currentUserId = {{ auth()->id() }};
             <form id="admin-logout-form" action="{{ route('logout') }}" method="POST" data-turbo="false" style="display:inline;">
                 @csrf
                 <button type="submit" class="icon-btn" title="Logout">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                 </button>
             </form>
+
+            <div class="topbar-user">
+                <div class="avatar avatar-sm">
+                    @if($profile && $profile->avatarSrc())
+                        <img src="{{ $profile->avatarSrc() }}" alt="Profile photo">
+                    @else
+                        {{ strtoupper(substr($profile->first_name ?? 'A', 0, 1) . substr($profile->last_name ?? '', 0, 1)) }}
+                    @endif
+                </div>
+                <div class="topbar-user-info">
+                    <div class="topbar-user-name">{{ $profile->first_name ?? '' }} {{ $profile->last_name ?? '' }}</div>
+                    <div class="topbar-user-email">{{ $user->email }}</div>
+                </div>
+            </div>
         </div>
     </header>
 

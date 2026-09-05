@@ -63,7 +63,11 @@ class FacultyDashboardController extends Controller
             return redirect()->route('faculty.dashboard');
         }
 
-        $query = Product::with(['user.profile', 'collection']);
+        // withoutTechpackBlobs() keeps the seven base64 JSONB step columns out
+        // of the 30-row list hydration — no card in the list reads them (the
+        // Incomplete badge uses techpack_intake / techpack_completed_steps,
+        // which are still selected).
+        $query = Product::withoutTechpackBlobs()->with(['user.profile', 'collection']);
 
         if ($request->filled('name')) {
             $search = $request->string('name');
@@ -1107,7 +1111,7 @@ public function billing()
         return redirect()->route('faculty.dashboard');
     }
 
-    $samplingInvoices = Quotation::with('product.user.profile')
+    $samplingInvoices = Quotation::with(['product' => fn ($p) => $p->withoutTechpackBlobs(), 'product.user.profile'])
         ->whereHas('product')
         ->latest()
         ->get()
@@ -1120,7 +1124,7 @@ public function billing()
             ];
         });
 
-    $productionInvoices = ProductionQuotation::with('product.user.profile')
+    $productionInvoices = ProductionQuotation::with(['product' => fn ($p) => $p->withoutTechpackBlobs(), 'product.user.profile'])
         ->whereHas('product')
         ->latest()
         ->get()
@@ -1146,7 +1150,7 @@ public function sampling()
         return redirect()->route('faculty.dashboard');
     }
 
-    $products = Product::with('user.profile')
+    $products = Product::withoutTechpackBlobs()->with('user.profile')
     ->where(function ($query) {
         $query->where('procurement_status', 'sampling')
               ->orWhere(function ($q) {
@@ -1165,7 +1169,7 @@ public function productionQuoting()
         return redirect()->route('faculty.dashboard');
     }
 
-    $products = Product::with('user.profile')
+    $products = Product::withoutTechpackBlobs()->with('user.profile')
         ->where('procurement_status', 'production_quote')
         ->latest('updated_at')
         ->get();
@@ -1179,7 +1183,7 @@ public function production()
         return redirect()->route('faculty.dashboard');
     }
 
-    $products = Product::with('user.profile')
+    $products = Product::withoutTechpackBlobs()->with('user.profile')
         ->where('procurement_status', 'production')
         ->latest('updated_at')
         ->get();

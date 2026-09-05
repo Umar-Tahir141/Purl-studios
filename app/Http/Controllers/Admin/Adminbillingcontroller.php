@@ -21,7 +21,7 @@ class AdminBillingController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
-        $samplingInvoices = Quotation::with('product.user.profile')
+        $samplingInvoices = Quotation::with(['product' => fn ($pq) => $pq->withoutTechpackBlobs(), 'product.user.profile'])
             ->whereHas('product')
             ->latest()
             ->get()
@@ -34,7 +34,7 @@ class AdminBillingController extends Controller
                 ];
             });
 
-        $productionInvoices = ProductionQuotation::with('product.user.profile')
+        $productionInvoices = ProductionQuotation::with(['product' => fn ($pq) => $pq->withoutTechpackBlobs(), 'product.user.profile'])
             ->whereHas('product')
             ->latest()
             ->get()
@@ -66,7 +66,7 @@ class AdminBillingController extends Controller
 
         $sampling = collect();
         if ($type !== 'production') {
-            $sampling = Quotation::with('product.user.profile')->whereHas('product')->latest()->get()
+            $sampling = Quotation::with(['product' => fn ($pq) => $pq->withoutTechpackBlobs(), 'product.user.profile'])->whereHas('product')->latest()->get()
                 ->map(fn ($q) => [
                     'product' => $q->product,
                     'type'    => 'sampling',
@@ -78,7 +78,7 @@ class AdminBillingController extends Controller
 
         $production = collect();
         if ($type !== 'sampling') {
-            $production = ProductionQuotation::with('product.user.profile')->whereHas('product')->latest()->get()
+            $production = ProductionQuotation::with(['product' => fn ($pq) => $pq->withoutTechpackBlobs(), 'product.user.profile'])->whereHas('product')->latest()->get()
                 ->map(fn ($q) => [
                     'product' => $q->product,
                     'type'    => 'production',

@@ -16,8 +16,10 @@ class AdminDashboardController extends Controller
 {
     /**
      * Admin dashboard shell — mirrors FacultyDashboardController::index().
-     * KPI numbers here are the "first paint" values; the overview tab
-     * itself refetches live figures + chart series via overviewData().
+     * The shell itself renders NO KPI numbers: #panel-overview is a lazy
+     * <turbo-frame> that fetches admin.overview, and only that partial reads
+     * $kpis. buildKpis() used to run here as well, so every admin page load
+     * paid for 11 aggregates (6 of them whereHas subqueries) twice over.
      */
     public function index(Request $request)
     {
@@ -28,7 +30,6 @@ class AdminDashboardController extends Controller
             'profile'     => $profile,
             'user'        => $user,
             'initialTab'  => $request->query('tab', 'overview'),
-            'kpis'        => $this->buildKpis(),
         ]);
     }
 

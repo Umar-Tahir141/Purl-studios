@@ -34,6 +34,12 @@
         </div>
 
         <div class="ac-win-header" id="acWinHeader" style="display:none;">
+            {{-- Mobile-only back arrow (hidden on desktop by CSS). --}}
+            <button type="button" class="chat-mobile-back" id="acMobileBackBtn"
+                    aria-label="Back to conversations" title="Back to conversations"
+                    onclick="AdminChat.backToList()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
             <div class="chat-avatar" id="acWinAvatar">CU</div>
             <div class="ac-win-titles">
                 <div class="ac-win-name" id="acWinName"></div>

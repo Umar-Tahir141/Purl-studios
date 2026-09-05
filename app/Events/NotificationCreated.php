@@ -17,16 +17,24 @@ class NotificationCreated implements ShouldBroadcast
 
     public Notification $notification;
     public int $userId;
-    public int $unreadCount;
-    public array $badgeCounts;
+
+    /**
+     * These two used to be resolved in the constructor, which meant every
+     * notification cost the *web request* 4 extra COUNT queries (1 for the
+     * unread total + 3 inside getUnreadBadgeCounts()) — multiplied by the
+     * number of recipients when NotificationService fans out to all faculty.
+     * They are only ever read by broadcastWith(), which runs on the queue
+     * worker, so they are resolved lazily there instead. The broadcast payload
+     * is byte-for-byte the same.
+     */
+    public ?int $unreadCount = null;
+    public ?array $badgeCounts = null;
 
     public function __construct(Notification $notification, ?int $userId = null)
     {
         $this->notification = $notification;
         // Fallback to notification's user_id if not passed explicitly
         $this->userId = $userId ?? $notification->user_id;
-        $this->unreadCount = Notification::where('user_id', $this->userId)->unread()->count();
-        $this->badgeCounts = NotificationService::getUnreadBadgeCounts($this->userId);
     }
 
     public function broadcastOn()
@@ -41,6 +49,14 @@ class NotificationCreated implements ShouldBroadcast
 
     public function broadcastWith()
     {
+        if ($this->unreadCount === null) {
+            $this->unreadCount = Notification::where('user_id', $this->userId)->unread()->count();
+        }
+
+        if ($this->badgeCounts === null) {
+            $this->badgeCounts = NotificationService::getUnreadBadgeCounts($this->userId);
+        }
+
         return [
             'notification' => [
                 'id'               => $this->notification->id,

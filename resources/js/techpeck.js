@@ -27,8 +27,14 @@ const PRODUCTS_TAB_URL = '/dashboard/tab/products'; // adjust to your real route
  * saved tab was never restored, and the shell's top-level declarations blew up
  * on the second execution, leaving every dashboard tab unclickable. A real
  * navigation gives the shell a clean realm and its normal boot sequence.
+ *
+ * The flag marks this navigation as a decision the user has ALREADY made
+ * (they saved, cancelled, or chose "Leave without saving"), so
+ * handleBeforeUnload() below stands down instead of stacking the browser's
+ * native "Reload site?" prompt on top of our own dialogue.
  */
 function redirectToProductsTab() {
+    window.__tpLeavingIntentionally = true;
     window.location.href = PRODUCTS_TAB_URL;
 }
 
@@ -1364,10 +1370,83 @@ function redirectToProductsTab() {
     }
 
     function handleBeforeUnload(e) {
+        // We already asked (and the user already answered) — don't stack the
+        // browser's native prompt on top of our own dialogue.
+        if (window.__tpLeavingIntentionally) return;
+
         if (window.TechPackPersistence && window.TechPackPersistence.isCurrentStepDirty()) {
             e.preventDefault();
             e.returnValue = '';
         }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       REFRESH GUARD
+
+       A refresh while the builder is open used to be a real GET on
+       /dashboard/products/new/scratch, which restored a BLANK Pre
+       Developed Fits form and silently threw the step away.
+
+       beforeunload cannot help here: browsers forbid custom UI and async
+       work inside it, so the most it can produce is the native "Reload
+       site?" box. The fix is to catch the refresh BEFORE it starts —
+       F5 / Ctrl+R / Cmd+R are cancellable keydowns — and run the
+       persistence layer's existing "Save and Continue / Leave without
+       saving" dialogue instead, then leave for the Products tab.
+
+       The route change is the other half of this: if the reload does get
+       through (toolbar button, Ctrl+Shift+R, address bar), the server now
+       lands the user on the Products tab rather than the blank form.
+       ═══════════════════════════════════════════════════════ */
+
+    let refreshPromptOpen = false;
+
+    function techPackScreenIsVisible() {
+        const screen = els.techpackScreen || document.getElementById('techpack-screen');
+        if (!screen) return false;
+        // offsetParent is null for a display:none subtree, which also covers
+        // the case where an ancestor panel is the hidden one.
+        return screen.offsetParent !== null || screen.getClientRects().length > 0;
+    }
+
+    function handleRefreshKey(e) {
+        const isF5 = e.key === 'F5' || e.keyCode === 116;
+        const isReloadCombo = (e.ctrlKey || e.metaKey) && (e.key === 'r' || e.key === 'R');
+        if (!isF5 && !isReloadCombo) return;
+
+        // Anywhere else on the dashboard a refresh is harmless — leave it be.
+        if (!techPackScreenIsVisible()) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (refreshPromptOpen) return;
+
+        // Intake form: the typed-in values only become "step 1" on submit,
+        // so there is no step to save yet and saveStep() would fail
+        // validation. Just leave for the Products tab.
+        if (!state.isBuilderOpen || !window.TechPackPersistence ||
+            typeof window.TechPackPersistence.confirmLeave !== 'function') {
+            redirectToProductsTab();
+            return;
+        }
+
+        // confirmLeave() resolves true when it is safe to go: instantly if
+        // this step is already saved, after a successful save on "Save and
+        // Continue", or straight away on "Leave without saving". It resolves
+        // false only when the save was rejected — then we stay put with the
+        // validation errors on screen.
+        refreshPromptOpen = true;
+        Promise.resolve(window.TechPackPersistence.confirmLeave())
+            .then((ok) => {
+                refreshPromptOpen = false;
+                if (ok) redirectToProductsTab();
+            })
+            .catch((err) => {
+                refreshPromptOpen = false;
+                console.error('[TechPeck] Refresh guard failed', err);
+                redirectToProductsTab();
+            });
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -1423,6 +1502,11 @@ function redirectToProductsTab() {
             // Warn on browser refresh/close if the current step has
             // unsaved changes.
             window.addEventListener('beforeunload', handleBeforeUnload);
+            // Intercept F5 / Ctrl+R / Cmd+R while the tech pack screen is
+            // open so we can show our own Save-and-Continue dialogue and
+            // leave for the Products tab. Capture phase, so a step module
+            // that stops keydown propagation cannot swallow it.
+            document.addEventListener('keydown', handleRefreshKey, true);
         }
     }
 

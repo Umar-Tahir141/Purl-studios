@@ -12,6 +12,7 @@ class ProductionController extends Controller
     public function index(Request $request)
     {
         $productionProducts = Product::where('user_id', Auth::id())
+            ->withoutTechpackBlobs()
             ->where('procurement_status', 'production')
             ->orderByDesc('updated_at')
             ->get();

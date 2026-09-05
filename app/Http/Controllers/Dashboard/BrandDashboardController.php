@@ -48,15 +48,20 @@ class BrandDashboardController extends Controller
     {
         $userId = Auth::id();
 
+        // The product cards render entirely from products.* columns — the
+        // quotations / samples / productionOrders relations were eager loaded
+        // but never read by any view (6 wasted whereIn queries per load), and
+        // withoutTechpackBlobs() keeps the seven multi-megabyte JSONB step
+        // columns out of the list hydration.
         $collections = ProductCollection::where('user_id', $userId)
             ->with(['products' => function ($q) {
-                $q->with(['quotations', 'samples', 'productionOrders'])->latest();
+                $q->withoutTechpackBlobs()->latest();
             }])
             ->latest()
             ->get();
 
         $uncollected = Product::where('user_id', $userId)
-            ->with(['quotations', 'samples', 'productionOrders'])
+            ->withoutTechpackBlobs()
             ->whereNull('collection_id')
             ->latest()
             ->get();

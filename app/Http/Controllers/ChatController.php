@@ -44,7 +44,8 @@ class ChatController extends Controller
     public function index()
     {
         $conversations = Conversation::where('user_id', Auth::id())
-            ->with(['customer.profile', 'agent.profile', 'product', 'lastMessage.attachments'])
+            ->withUnreadCountFor(Auth::user())
+            ->with(['customer.profile', 'agent.profile', 'product' => fn ($q) => $q->withoutTechpackBlobs(), 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')
             ->get()
             ->map(fn ($c) => $c->toSummaryArray(Auth::user()));
@@ -57,13 +58,15 @@ class ChatController extends Controller
     {
         $unassigned = Conversation::whereNull('agent_id')
             ->where('status', 'open')
-            ->with(['customer.profile', 'product', 'lastMessage.attachments'])
+            ->withUnreadCountFor(Auth::user())
+            ->with(['customer.profile', 'product' => fn ($q) => $q->withoutTechpackBlobs(), 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')
             ->get()
             ->map(fn ($c) => $c->toSummaryArray(Auth::user()));
 
         $mine = Conversation::where('agent_id', Auth::id())
-            ->with(['customer.profile', 'product', 'lastMessage.attachments'])
+            ->withUnreadCountFor(Auth::user())
+            ->with(['customer.profile', 'product' => fn ($q) => $q->withoutTechpackBlobs(), 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')
             ->get()
             ->map(fn ($c) => $c->toSummaryArray(Auth::user()));
@@ -87,7 +90,8 @@ class ChatController extends Controller
                         ->orWhereHas('product', fn ($pq) => $pq->where('name', 'like', "%{$q}%"));
                 });
             })
-            ->with(['customer.profile', 'product', 'lastMessage.attachments'])
+            ->withUnreadCountFor(Auth::user())
+            ->with(['customer.profile', 'product' => fn ($pq) => $pq->withoutTechpackBlobs(), 'lastMessage.attachments'])
             ->orderByDesc('last_message_at')
             ->get()
             ->map(fn ($c) => $c->toSummaryArray(Auth::user()));
@@ -513,17 +517,17 @@ if ($this->isFaculty() && $conversation->admin_controlled) {
     {
         $user = Auth::user();
 
-        if ($this->isFaculty()) {
-            $conversations = Conversation::where(function ($q) use ($user) {
+        // Used to hydrate every conversation and run 2 queries per row through
+        // unreadCountFor(); now it is a single COUNT with an EXISTS predicate.
+        $query = $this->isFaculty()
+            ? Conversation::where(function ($q) use ($user) {
                 $q->where(function ($qq) {
                     $qq->whereNull('agent_id')->where('status', 'open');
                 })->orWhere('agent_id', $user->id);
-            })->get();
-        } else {
-            $conversations = Conversation::where('user_id', $user->id)->get();
-        }
+            })
+            : Conversation::where('user_id', $user->id);
 
-        $count = $conversations->filter(fn ($c) => $c->unreadCountFor($user) > 0)->count();
+        $count = $query->havingUnreadFor($user)->count();
 
         return response()->json(['success' => true, 'unread_conversations' => $count]);
     }

@@ -110,4 +110,10 @@
 @media (max-width: 768px) {
     #panel-products .product-grid.list-view .product-card-list-meta { grid-template-columns: 1fr auto; }
     #panel-products .product-grid.list-view .lv-col:not(.lv-name) { display: none; }
+    #panel-products .product-card-category-row{
+        flex-direction: column;
+    }
+    #panel-products .product-card-subname{
+        text-align: center;
+    }
 }

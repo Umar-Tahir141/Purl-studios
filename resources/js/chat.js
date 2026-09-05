@@ -154,12 +154,15 @@
                 if (started.success) {
                     conversationsCache[started.conversation.id] = started.conversation;
                     renderCustomerList([started.conversation]);
-                    openConversation(started.conversation.id);
+                    openConversation(started.conversation.id, false);   // mobile: stay on the list
                 }
             } else if (!currentConversationId) {
                 // Prefer a conversation the user hasn't archived away.
                 const first = data.conversations.find(c => !isArchived(c.id)) || data.conversations[0];
-                openConversation(first.id);
+                // `false` = don't take over the mobile view. Desktop still
+                // auto-selects exactly as before (master/detail); mobile stays
+                // on the conversation list until the user taps a row.
+                openConversation(first.id, false);
             }
         }
     }
@@ -331,8 +334,54 @@
         }
     }
 
+    // ── MOBILE (WhatsApp-style) LIST ↔ CHAT VIEW SWITCH ─────────────────────
+    // Presentation only. This writes data-mobile-view="list|chat" on the
+    // .chat-layout root; every layout rule that reads it lives inside
+    // chat.css's `@media (max-width: 860px)` block, so desktop rendering and
+    // behaviour are completely unaffected. No conversation state, websocket
+    // subscription or request is created or torn down here.
+    const MOBILE_CHAT_BREAKPOINT = 860;
+
+    function chatLayoutEl() {
+        return document.querySelector('#chat-panel .chat-layout')
+            || document.querySelector('.chat-layout');
+    }
+
+    function isMobileChatViewport() {
+        return window.matchMedia(`(max-width: ${MOBILE_CHAT_BREAKPOINT}px)`).matches;
+    }
+
+    function setMobileChatView(view) {
+        const layout = chatLayoutEl();
+        if (!layout || layout.dataset.mobileView === view) return;
+        layout.dataset.mobileView = view;
+
+        // The pane was display:none while the list was showing, so #chatMessages
+        // had no scroll height to work with — re-pin it to the newest message.
+        if (view === 'chat' && isMobileChatViewport()) {
+            requestAnimationFrame(() => {
+                const c = document.getElementById('chatMessages');
+                if (c) c.scrollTop = c.scrollHeight;
+            });
+        }
+    }
+
+    // Mobile header back arrow. Deliberately does NOT call leaveChatTab() /
+    // unsubscribeConversation(): the conversation stays open and live in the
+    // background exactly like WhatsApp, so unread counts and incoming messages
+    // keep working while the list is showing.
+    function backToList() {
+        setMobileChatView('list');
+    }
+
     // ── OPEN A CONVERSATION ─────────────────────────────────────────────────
-   async function openConversation(id) {
+   // `mobileFollow` is presentation-only and defaults to true: a tap on a
+   // conversation row (or any explicit "open this chat" action) slides the
+   // mobile chat pane in. The two automatic call sites in
+   // loadConversationList() pass false so that, on mobile, landing on the
+   // Chat tab shows the conversation list — desktop auto-selection is
+   // completely unchanged either way.
+   async function openConversation(id, mobileFollow = true) {
     unsubscribeConversation();          // ← leave OLD convo first
     currentConversationId = id;
     pendingFiles = [];
@@ -348,6 +397,7 @@
     });
 
     toggleEmptyState(false);
+    if (mobileFollow) setMobileChatView('chat');   // mobile: slide the chat pane in
 
         const data = await chatApi(`/chat/conversations/${id}?limit=10`);
         if (!data.success) return;
@@ -370,6 +420,12 @@
         if (empty) empty.style.display = show ? 'flex' : 'none';
         if (headerWrap) headerWrap.style.display = show ? 'none' : 'flex';
         if (messages) messages.style.display = show ? 'none' : 'flex';
+        // Mobile: nothing is open any more (left the tab, closed or deleted the
+        // conversation) → fall back to the conversation list. Only the `true`
+        // branch is mirrored, because toggleEmptyState(false) also runs from
+        // renderChatHeader() on live conversation updates and must not yank the
+        // user into the chat pane while they are browsing the list.
+        if (show) setMobileChatView('list');
     }
 
     // ── FIX: Header shows "Admin" with yellow avatar for admin-controlled ──
@@ -1696,6 +1752,7 @@ const canType = isFaculty
 
     function initChatFrame() {
         bindChatControls();
+        setMobileChatView('list');   // mobile always lands on the inbox list
         loadConversationList();
     }
 
@@ -1723,5 +1780,7 @@ const canType = isFaculty
         toggleKebabMenu, viewOrderDetails, closeOrderDetails, trackFromChat,
         toggleMute, toggleArchive, markAsClosed, deleteCurrentConversation,
         filterConversationList,
+        // mobile list ↔ chat view switch (no-op on desktop)
+        backToList,
     };
 })();

@@ -604,6 +604,7 @@
     min-height: 0;
     border-right: 1px solid var(--border, #e5e7eb);
     background: linear-gradient(180deg, #fbfaff 0%, #ffffff 45%);
+    overflow-y: auto;
 }
 .chat-side .chat-list {
     border-right: none;
@@ -1072,4 +1073,279 @@
     .chat-kebab-menu,
     .send-btn.is-sending { animation: none !important; }
     .msg-attachment-image img { opacity: 1; transform: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   MOBILE CHAT — WhatsApp-style conversation list ↔ conversation screen
+   ────────────────────────────────────────────────────────────────────────
+   Shared by the user (customer) and faculty (agent) dashboards.
+
+   Everything below is either (a) a brand-new class that does not exist in
+   the desktop design (.chat-mobile-back), or (b) inside a max-width media
+   query. Desktop layout, styling and behaviour are therefore unchanged.
+
+   State: chat.js writes data-mobile-view="list" | "chat" onto .chat-layout.
+   No attribute at all == the list view, so the list still shows correctly
+   if the script has not run yet.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Mobile back arrow — new element, hidden at every width except ≤860px. */
+.chat-mobile-back {
+    display: none;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-left: -4px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-primary, #1e1b4b);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.chat-mobile-back:active { background: rgba(124, 58, 237, .12); }
+
+/* ── SHELL + LEFT COLUMN ─────────────────────────────────────────────── */
+@media (max-width: 860px) {
+    /* Single full-bleed column; the dashboard page background shows through. */
+    .chat-layout {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 132px);
+        min-height: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        overflow: hidden;
+    }
+
+    .chat-side {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+        border-right: none;
+        border-bottom: none;
+        background: transparent;
+    }
+
+    /* The search pill stays pinned while the list scrolls, and stays visible
+       in the conversation screen too (matches the reference). */
+    .chat-side-head {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        flex: 0 0 auto;
+        padding: 2px 0 10px;
+        border-bottom: none;
+        background: var(--bg, #f5f3ff);
+    }
+    /* "Inbox" + counter are not part of the mobile design — the dashboard
+       topbar already carries the page title. */
+    .chat-side-titlerow { display: none; }
+
+    .chat-side-search {
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border-color: rgba(30, 27, 75, .06);
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(30, 27, 75, .05);
+    }
+    .chat-side-search input { font-size: 13.5px; }
+}
+
+/* ── CONVERSATION LIST ROWS ──────────────────────────────────────────── */
+@media (max-width: 860px) {
+    /* Section captions ("SUPPORT" / "PRODUCTS" for the customer,
+       "Waiting" / "My Conversations" for faculty). */
+    .chat-queue-section { padding: 0; }
+    .chat-queue-label {
+        margin: 14px 0 8px;
+        padding-left: 4px;
+        font-size: 10px;
+        letter-spacing: .9px;
+    }
+
+    /* Customer dashboard wraps its rows in .chat-list; faculty puts the rows
+       straight inside .chat-queue-section. Both end up as white cards. */
+    .chat-side .chat-list {
+        display: flex;
+        max-height: none;
+        overflow: visible;
+        padding: 0 0 14px;
+        border-right: none;
+        border-bottom: none;
+    }
+
+    .chat-side .chat-item {
+        margin-bottom: 6px;
+        padding: 11px 12px;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(30, 27, 75, .04);
+    }
+    .chat-side .chat-item.active {
+        background: #f1ecfe;
+        box-shadow: none;
+    }
+    .chat-side .chat-item:active { background: #f6f3ff; }
+
+    /* List view: the conversation screen is off-stage. */
+    .chat-window { display: none; }
+}
+
+/* ── LIST → CHAT SWITCH ──────────────────────────────────────────────── */
+@media (max-width: 860px) {
+    /* Search pill keeps its place; only the rows collapse away. */
+    .chat-layout[data-mobile-view="chat"] .chat-side {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+    .chat-layout[data-mobile-view="chat"] .chat-side .chat-list,
+    .chat-layout[data-mobile-view="chat"] .chat-queue-section { display: none; }
+
+    .chat-layout[data-mobile-view="chat"] .chat-window {
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+        background: transparent;
+        animation: chatMobileSlideIn .22s ease-out;
+    }
+
+    .chat-layout[data-mobile-view="chat"] .chat-mobile-back { display: inline-flex; }
+}
+
+@keyframes chatMobileSlideIn {
+    from { opacity: .35; transform: translateX(14px); }
+    to   { opacity: 1;   transform: translateX(0); }
+}
+
+/* ── CONVERSATION HEADER CARD ────────────────────────────────────────── */
+@media (max-width: 860px) {
+    .chat-win-header {
+        flex-shrink: 0;
+        gap: 10px;
+        margin: 0 0 10px;
+        padding: 10px 12px;
+        border: 1px solid rgba(30, 27, 75, .05);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(30, 27, 75, .05);
+    }
+    .chat-win-header .chat-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 12px;
+    }
+    .chat-win-name { font-size: 14.5px; }
+    .chat-win-subtitle { font-size: 11px; }
+    .chat-win-status { font-size: 10.5px; }
+}
+
+/* ── MESSAGE AREA + BUBBLES ──────────────────────────────────────────── */
+@media (max-width: 860px) {
+    .chat-messages {
+        gap: 10px;
+        padding: 4px 2px 10px;
+        background: transparent;
+    }
+
+    .msg { max-width: 86%; gap: 6px; }
+    .msg-bubble {
+        padding: 9px 12px;
+        border-radius: 14px 14px 14px 5px;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+    .msg.mine .msg-bubble { border-radius: 14px 14px 5px 14px; }
+
+    /* WhatsApp-style: tuck the timestamp into the bottom-right of the bubble.
+       Scoped to `.msg-bubble + .msg-time`, so it only applies to text-only
+       messages (attachments/voice keep the timestamp below). Browsers without
+       :has() simply keep today's below-the-bubble layout. */
+    .msg-bubble:has(+ .msg-time) {
+        width: auto;
+        padding-bottom: 20px;
+    }
+    .msg-bubble + .msg-time {
+        position: relative;
+        margin-top: -17px;
+        padding: 0 12px 0 0;
+        font-size: 10px;
+        text-align: right;
+        pointer-events: none;
+    }
+    .msg.mine .msg-bubble + .msg-time { color: rgba(255, 255, 255, .82); }
+    .msg.mine .msg-bubble + .msg-time .msg-read-tick { color: rgba(255, 255, 255, .9); }
+}
+
+/* ── COMPOSER PILL ───────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+    .chat-input-bar {
+        flex-shrink: 0;
+        gap: 4px;
+        margin: 10px 0 4px;
+        padding: 5px 5px 5px 8px;
+        border: 1px solid rgba(30, 27, 75, .06);
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 3px 14px rgba(30, 27, 75, .07);
+    }
+    /* Reference order: 📎  🎤  input  🙂  ➤ (DOM order is left untouched). */
+    .chat-input-bar #chatAttachBtn { order: 1; }
+    .chat-input-bar #chatMicBtn    { order: 2; }
+    .chat-input-bar #chatInput     { order: 3; }
+    .chat-input-bar #chatEmojiBtn  { order: 4; }
+    .chat-input-bar #chatSendBtn   { order: 5; }
+
+    .chat-input-bar .chat-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text-light, #9ca3af);
+    }
+    .chat-input-bar .chat-icon-btn:hover { background: var(--purple-pale, #ede9fe); }
+
+    .chat-input {
+        padding: 9px 6px;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        font-size: 14px;
+    }
+    .chat-input:focus {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .send-btn { width: 38px; height: 38px; }
+    /* Scoped to the customer/faculty composer so the admin console's own
+       emoji panel keeps its existing anchoring. */
+    .chat-input-bar .chat-emoji-panel { right: 4px; bottom: 62px; }
+
+    /* Keep the auxiliary bars aligned with the new full-bleed padding. */
+    .chat-typing-indicator     { padding: 2px 6px 4px; }
+    .chat-reply-preview        { padding: 8px 12px; border-radius: 12px; }
+    .chat-recording-bar        { padding: 10px 12px; border-radius: 999px; }
+    .chat-pending-attachments  { padding: 8px 4px 0; }
+}
+
+/* ── SMALL PHONES ────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+    .chat-layout { height: calc(100vh - 118px); }
+    .chat-side .chat-item { padding: 10px 11px; gap: 10px; }
+    .msg { max-width: 90%; }
+    .chat-win-header { padding: 9px 10px; }
+    .chat-win-header .chat-avatar { width: 36px; height: 36px; }
+}
+
+/* Mobile slide-in respects reduced-motion too. */
+@media (prefers-reduced-motion: reduce) {
+    .chat-layout[data-mobile-view="chat"] .chat-window { animation: none !important; }
 }

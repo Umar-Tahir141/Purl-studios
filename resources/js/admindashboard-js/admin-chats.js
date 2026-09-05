@@ -131,6 +131,7 @@
             document.getElementById('acWinHeader').style.display = 'none';
             document.getElementById('acMessages').style.display = 'none';
             document.getElementById('acInputBar').style.display = 'none';
+            setMobileChatView('list');  // mobile: nothing open → back to list
         }
         refreshList();
     } else {
@@ -171,6 +172,42 @@
     </div>`;
 }
 
+    // ── MOBILE (WhatsApp-style) LIST ↔ CHAT VIEW SWITCH ─────────────────────
+    // Same pattern as chat.js, kept in this file so the admin panel keeps its
+    // own separate implementation. Presentation only: it writes
+    // data-mobile-view="list|chat" on .ac-layout and every rule that reads it
+    // lives inside chats.css's `@media (max-width: 900px)` block, so desktop is
+    // untouched. No conversation state or request is created/torn down here.
+    const MOBILE_CHAT_BREAKPOINT = 900;
+
+    function acLayoutEl() {
+        return document.querySelector('#chats-panel .ac-layout')
+            || document.querySelector('.ac-layout');
+    }
+
+    function isMobileChatViewport() {
+        return window.matchMedia(`(max-width: ${MOBILE_CHAT_BREAKPOINT}px)`).matches;
+    }
+
+    function setMobileChatView(view) {
+        const layout = acLayoutEl();
+        if (!layout || layout.dataset.mobileView === view) return;
+        layout.dataset.mobileView = view;
+
+        if (view === 'chat' && isMobileChatViewport()) {
+            requestAnimationFrame(() => {
+                const c = document.getElementById('acMessages');
+                if (c) c.scrollTop = c.scrollHeight;
+            });
+        }
+    }
+
+    // Mobile header back arrow — flips the view only, the conversation stays
+    // open so live updates and moderation state are unaffected.
+    function backToList() {
+        setMobileChatView('list');
+    }
+
     // ── OPEN CONVERSATION ───────────────────────────────────────────────
     async function open(id) {
         currentConversationId = id;
@@ -185,6 +222,7 @@
         document.getElementById('acWinHeader').style.display = 'flex';
         document.getElementById('acMessages').style.display = 'flex';
         document.getElementById('acInputBar').style.display = 'flex';
+        setMobileChatView('chat');      // mobile: slide the chat pane in
 
         const data = await api(`/admin/chats/conversations/${id}`);
         if (!data.success) return;
@@ -972,6 +1010,7 @@
 
     async function initChatsFrame() {
         bindControls();
+        setMobileChatView('list');   // mobile always lands on the conversation list
         await loadFacultyOptions();
         loadList();
         consumePendingOpenConversation();
@@ -988,5 +1027,7 @@
     setReplyTarget, cancelReply, scrollToMessage,
     removePendingFile, insertEmoji,
     deleteConversation, // new
+    // mobile list ↔ chat view switch (no-op on desktop)
+    backToList,
 };
 })();
