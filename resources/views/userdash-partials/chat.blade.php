@@ -131,7 +131,7 @@
             </button>
             <input type="file" id="chatFileInput" accept="image/png,image/jpeg,image/jpg,application/pdf" multiple style="display:none;">
             <input class="chat-input" id="chatInput" type="text" placeholder="Type a message…">
-            <button type="button" id="chatEmojiBtn" class="chat-icon-btn" title="Emoji">🙂</button>
+            <button type="button" id="chatEmojiBtn" class="chat-icon-btn" title="Emoji" style="display:none;">🙂</button>
             <div class="chat-emoji-panel" id="chatEmojiPanel" style="display:none;"></div>
             <button type="button" class="send-btn" id="chatSendBtn">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
