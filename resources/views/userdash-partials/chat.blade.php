@@ -23,6 +23,15 @@
         </div>
 
         <div class="chat-win-header" id="chatWinHeaderWrap" style="display:none;">
+            {{-- Mobile-only back arrow. Hidden on desktop by CSS (.chat-mobile-back
+                 is display:none outside the ≤860px media query), so the desktop
+                 header is unchanged. Returns to the conversation list without
+                 leaving/unsubscribing the conversation. --}}
+            <button type="button" class="chat-mobile-back" id="chatMobileBackBtn"
+                    aria-label="Back to conversations" title="Back to conversations"
+                    onclick="ChatApp.backToList()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
             <div class="chat-avatar" id="chatWinAvatar">CS</div>
             <div class="chat-win-titles">
                 <div class="chat-win-name" id="chatWinName">PurlStudios Support</div>

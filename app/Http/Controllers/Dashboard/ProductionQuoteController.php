@@ -12,6 +12,7 @@ class ProductionQuoteController extends Controller
     public function index()
     {
         $productionQuoteProducts = Product::where('user_id', Auth::id())
+            ->withoutTechpackBlobs()
             ->where('procurement_status', 'production_quote')
             ->orderByDesc('updated_at')
             ->get();

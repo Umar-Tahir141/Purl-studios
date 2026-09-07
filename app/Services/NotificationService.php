@@ -72,13 +72,26 @@ class NotificationService
 
     /**
      * Get unread badge counts for each tab.
+     *
+     * One grouped query instead of three COUNTs — the return shape and the
+     * numbers are identical (same tab_badge match + badge_seen_at IS NULL
+     * predicate as scopeUnreadBadge), and the three keys are always present
+     * even when a tab has no rows.
      */
     public static function getUnreadBadgeCounts(int $userId): array
     {
+        $counts = Notification::query()
+            ->where('user_id', $userId)
+            ->whereIn('tab_badge', ['billing', 'sampling', 'production'])
+            ->whereNull('badge_seen_at')
+            ->groupBy('tab_badge')
+            ->selectRaw('tab_badge, count(*) as aggregate')
+            ->pluck('aggregate', 'tab_badge');
+
         return [
-            'billing'    => Notification::where('user_id', $userId)->unreadBadge('billing')->count(),
-            'sampling'   => Notification::where('user_id', $userId)->unreadBadge('sampling')->count(),
-            'production' => Notification::where('user_id', $userId)->unreadBadge('production')->count(),
+            'billing'    => (int) ($counts['billing'] ?? 0),
+            'sampling'   => (int) ($counts['sampling'] ?? 0),
+            'production' => (int) ($counts['production'] ?? 0),
         ];
     }
 }

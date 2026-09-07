@@ -28,6 +28,12 @@
         </div>
 
         <div class="chat-win-header" id="chatWinHeaderWrap" style="display:none;">
+            {{-- Mobile-only back arrow (hidden on desktop by CSS). --}}
+            <button type="button" class="chat-mobile-back" id="chatMobileBackBtn"
+                    aria-label="Back to conversations" title="Back to conversations"
+                    onclick="ChatApp.backToList()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
             <div class="chat-avatar" id="chatWinAvatar">CU</div>
             <div class="chat-win-titles">
                 <div class="chat-win-name" id="chatWinName">Customer</div>
@@ -155,4 +161,5 @@
         </div>
         <div class="chat-od-body" id="chatOdBody"></div>
     </div>
+</div>
 </turbo-frame>

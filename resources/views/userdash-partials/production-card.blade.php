@@ -34,6 +34,12 @@
         <div class="poc-thumb">
             @if($product->source_type === 'upload' && $product->isImage())
                 <img src="{{ $product->fileUrl() }}" alt="{{ $product->name }}" loading="lazy">
+            @elseif($product->source_type === 'techpack_builder' && $product->techpack_front_image)
+                {{-- Same thumbnail as the Products tab: front image of the fit chosen
+                     in the Tech Pack Builder. Falls back to the placeholder icon. --}}
+                <img src="{{ $product->techpack_front_image }}" alt="{{ $product->name }}" loading="lazy"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='';">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" style="display:none;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             @else
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             @endif

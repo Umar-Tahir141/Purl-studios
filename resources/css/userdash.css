@@ -258,6 +258,16 @@ body {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    overflow: hidden;
+}
+/* Uploaded profile photo — the avatar wrappers hold either initials text or an
+   <img> injected by the Settings upload handler, so clip it to the circle. */
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
 }
 .avatar-sm {
     width: 34px;

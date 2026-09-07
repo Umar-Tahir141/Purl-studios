@@ -1306,7 +1306,45 @@ select.form-input:focus {
     .tp-tab {
         min-width: 60px;
         padding: 10px 4px 12px;
+        font-size: 8px;
     }
+
+    .tp-editor-upload {
+        width: 100%;
+        max-width: fit-content;
+        margin: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    #tp-editor-stage {
+    line-height: 0;
+    position: relative;
+    right: 7rem;
+}
+
+.tp-panel-head {
+    margin-bottom: 18px;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+}
+
+.tp-lbl-step {
+    font-size: 8px !important;
+}
+
+.tp-lbl-stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0px 18px;
+}
+
     .tp-tab-num {
         width: 28px;
         height: 28px;

@@ -35,7 +35,14 @@ class AdminChatController extends Controller
      */
     public function list(Request $request)
     {
-        $query = Conversation::with(['customer.profile', 'agent.profile', 'adminController.profile', 'product', 'lastMessage']);
+        $query = Conversation::withCount('messages')
+            ->with([
+                'customer.profile',
+                'agent.profile',
+                'adminController.profile',
+                'product' => fn ($p) => $p->withoutTechpackBlobs(),
+                'lastMessage',
+            ]);
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status'));
@@ -79,7 +86,12 @@ class AdminChatController extends Controller
     /** GET /admin/chats/conversations/{conversation} */
     public function show(Conversation $conversation, Request $request)
     {
-        $conversation->load(['customer.profile', 'agent.profile', 'adminController.profile', 'product']);
+        $conversation->load([
+            'customer.profile',
+            'agent.profile',
+            'adminController.profile',
+            'product' => fn ($p) => $p->withoutTechpackBlobs(),
+        ]);
 
         $query = $conversation->messages()->with(['attachments', 'sender.profile', 'replyTo.sender.profile', 'replyTo.attachments']);
 

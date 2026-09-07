@@ -172,7 +172,9 @@ class AdminUserController extends Controller
             $query->where('is_active', $request->input('status') === 'active');
         }
 
-        $users = $query->withCount(['conversationsAsCustomer'])->latest()->paginate(24)->withQueryString();
+        // products_count comes from a single aggregate instead of one COUNT per
+        // row (24 rows = 24 extra queries before).
+        $users = $query->withCount(['conversationsAsCustomer', 'products'])->latest()->paginate(24)->withQueryString();
 
         $mapped = $users->getCollection()->map(fn ($u) => [
             'id'          => $u->id,
@@ -180,7 +182,7 @@ class AdminUserController extends Controller
             'brand_name'  => $u->profile->brand_name ?? '—',
             'email'       => $u->email,
             'is_active'   => (bool) $u->is_active,
-            'products_count' => $u->products()->count() ?? 0,
+            'products_count' => (int) ($u->products_count ?? 0),
             'joined'      => $u->created_at->format('M d, Y'),
         ]);
 

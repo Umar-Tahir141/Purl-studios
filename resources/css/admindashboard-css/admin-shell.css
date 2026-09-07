@@ -1,32 +1,11 @@
 /* admin-shell.css — layered on top of userdash.css, reuses the same
-   --purple-main / --bg / --card design tokens for full visual consistency. */
+   --purple-main / --bg / --card design tokens for full visual consistency.
 
-.admin-sidebar {
-    background: linear-gradient(160deg, #1e1147 0%, #2d1b6b 55%, #1a1040 100%);
-}
-
-.admin-crown-badge {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    justify-content: center;
-    margin: -8px auto 20px;
-    padding: 5px 14px;
-    width: fit-content;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #f59e0b, #fbbf24);
-    color: #422006;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
-}
-.sidebar.collapsed .admin-crown-badge { display: none; }
-
-.admin-avatar {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-}
+   NOTE: the admin sidebar/topbar deliberately carries NO visual overrides of
+   its own — the shell markup in admindash.blade.php uses the same classes as
+   the user + faculty dashboards so userdash.css is the single source of truth
+   for sidebar/topbar layout, spacing, colours and responsive behaviour.
+   Only admin-specific *widgets* live below. */
 
 .admin-range-select select {
     border: 1px solid var(--border);
@@ -52,8 +31,4 @@
     color: var(--text-secondary);
     line-height: 1.5;
     margin-bottom: 14px;
-}
-
-@media (max-width: 768px) {
-    .admin-crown-badge { margin-top: 4px; }
 }

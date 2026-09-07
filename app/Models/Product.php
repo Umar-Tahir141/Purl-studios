@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -50,6 +52,58 @@ class Product extends Model
         'techpack_step_6_data' => 'array',
         'techpack_step_7_data' => 'array',
     ];
+
+    /**
+     * The seven Tech Pack Builder step columns. They are JSONB blobs that hold
+     * base64 data-URLs of the uploaded artwork, so a single row can be several
+     * megabytes — and every one of them is cast to 'array', meaning a plain
+     * SELECT * makes Eloquent JSON-decode all of it on every hydration.
+     *
+     * Only the Tech Pack Builder itself and the faculty tech pack sheet / PDF
+     * ever read them; no product LIST or card reads any of them.
+     */
+    public const TECHPACK_BLOB_COLUMNS = [
+        'techpack_step_1_data',
+        'techpack_step_2_data',
+        'techpack_step_3_data',
+        'techpack_step_4_data',
+        'techpack_step_5_data',
+        'techpack_step_6_data',
+        'techpack_step_7_data',
+    ];
+
+    /** Resolved once per request — the schema cannot change mid-request. */
+    protected static ?array $lightColumnCache = null;
+
+    /**
+     * Selects every products column EXCEPT the seven step blobs above. Built
+     * from the live column listing rather than a hardcoded list so a future
+     * migration can never silently drop a column out of these queries.
+     *
+     * Use on LIST/index queries only. Never use it on the builder, save-step,
+     * tech pack sheet or PDF paths — those genuinely need the step data.
+     */
+    public function scopeWithoutTechpackBlobs(Builder $query): Builder
+    {
+        if (static::$lightColumnCache === null) {
+            static::$lightColumnCache = array_values(array_diff(
+                Schema::getColumnListing($this->getTable()),
+                self::TECHPACK_BLOB_COLUMNS
+            ));
+        }
+
+        // Defensive: if the column listing could not be read, change nothing.
+        if (empty(static::$lightColumnCache)) {
+            return $query;
+        }
+
+        $table = $this->getTable();
+
+        return $query->select(array_map(
+            fn ($column) => $table . '.' . $column,
+            static::$lightColumnCache
+        ));
+    }
 
     public function getFormattedShippingAddressAttribute(): ?string
     {
@@ -100,6 +154,50 @@ class Product extends Model
     public function quotations(): HasMany
     {
         return $this->hasMany(Quotation::class);
+    }
+
+    public function productionQuotations(): HasMany
+    {
+        return $this->hasMany(ProductionQuotation::class);
+    }
+
+    /**
+     * The two helpers below return exactly what the billing cards used to
+     * query inline (latest row for this product + owner). They read an
+     * eager-loaded relation when one is present — billing.blade.php renders
+     * every product up to four times (grid + list × two sections), so the
+     * inline queries cost 8 per product — and fall back to the original
+     * query when the relation was not eager loaded, so any other caller
+     * keeps working unchanged.
+     */
+    public function latestQuotation(): ?Quotation
+    {
+        if ($this->relationLoaded('quotations')) {
+            return $this->quotations
+                ->where('user_id', $this->user_id)
+                ->sortByDesc('id')
+                ->first();
+        }
+
+        return Quotation::where('product_id', $this->id)
+            ->where('user_id', $this->user_id)
+            ->latest('id')
+            ->first();
+    }
+
+    public function latestProductionQuotation(): ?ProductionQuotation
+    {
+        if ($this->relationLoaded('productionQuotations')) {
+            return $this->productionQuotations
+                ->where('user_id', $this->user_id)
+                ->sortByDesc('id')
+                ->first();
+        }
+
+        return ProductionQuotation::where('product_id', $this->id)
+            ->where('user_id', $this->user_id)
+            ->latest('id')
+            ->first();
     }
 
     public function samples(): HasMany

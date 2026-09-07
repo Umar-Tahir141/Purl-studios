@@ -10,10 +10,12 @@
 
     // Total amount = the quote total for this product (same value shown in the
     // invoice/receipt modal). Read from the matching quotation without changing
-    // any controller/data flow.
+    // any controller/data flow. The helpers use the eager-loaded relation when
+    // BillingController provided one, so this no longer costs 2 queries per
+    // rendered card.
     $billTotal = $invoiceType === 'production'
-        ? optional(\App\Models\ProductionQuotation::where('product_id', $product->id)->where('user_id', $product->user_id)->latest('id')->first())->total_price
-        : optional(\App\Models\Quotation::where('product_id', $product->id)->where('user_id', $product->user_id)->latest('id')->first())->total_price;
+        ? optional($product->latestProductionQuotation())->total_price
+        : optional($product->latestQuotation())->total_price;
 @endphp
 
 <div class="product-card billing-row"
@@ -34,6 +36,12 @@
                 <img src="{{ $product->fileUrl() }}" alt="{{ $product->name }}" loading="lazy">
             @elseif($product->source_type === 'upload' && $product->isPdf())
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+            @elseif($product->source_type === 'techpack_builder' && $product->techpack_front_image)
+                {{-- Same thumbnail as the Products tab: front image of the fit chosen
+                     in the Tech Pack Builder. Falls back to the placeholder icon. --}}
+                <img src="{{ $product->techpack_front_image }}" alt="{{ $product->name }}" loading="lazy"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='';">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" style="display:none;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             @else
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             @endif
