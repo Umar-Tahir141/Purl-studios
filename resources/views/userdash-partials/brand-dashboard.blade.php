@@ -63,6 +63,18 @@
     --cs-subtitle: #767089;
 }
 
+/* ═══════════════════ GLOBAL OVERFLOW GUARD ═══════════════════
+   Nothing in this panel should be able to push the viewport wider
+   than it is — grids/flex children get min-width:0 throughout so
+   they can shrink instead of forcing horizontal scroll. */
+#panel-dashboard {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+#panel-dashboard * {
+    box-sizing: border-box;
+}
+
 /* ═══════════════════ OVERVIEW HEADER ═══════════════════ */
 .ov-title {
     font-family: "Poppins", sans-serif;
@@ -88,6 +100,7 @@
     flex-direction: column;
     gap: 14px;
     box-shadow: var(--cs-shadow);
+    min-width: 0;
 }
 .ov-stat-top {
     display: flex;
@@ -128,6 +141,7 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 8px;
+    min-width: 0;
 }
 .ov-stat-label {
     font-size: 10.5px;
@@ -162,6 +176,7 @@
     grid-template-columns: 1.6fr 1fr;
     gap: 14px;
     margin-bottom: 24px;
+    min-width: 0;
 }
 .ov-chart-card {
     background: var(--card);
@@ -169,6 +184,8 @@
     border-radius: var(--cs-radius);
     padding: 18px 20px;
     box-shadow: var(--cs-shadow);
+    min-width: 0;
+    overflow: hidden;
 }
 .ov-chart-head {
     display: flex;
@@ -176,6 +193,7 @@
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
 }
 .ov-chart-title {
     font-size: 18px;
@@ -206,24 +224,41 @@
     border-radius: 50%;
     background: var(--green);
 }
-.ov-chart-card--line canvas {
-    max-height: 230px;
+
+/* Line chart: a fixed-height, fluid-width box. Chart.js's `responsive:true`
+   resizes the canvas to match its *parent* — if the parent's own height
+   comes from the canvas (the old markup), that's a circular reference and
+   Chart.js can't resolve it without a hardcoded canvas size. This wrapper
+   gives it a concrete box to resize into at every viewport width. */
+.ov-line-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 230px;
+}
+.ov-line-chart-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
 }
 
 .ov-donut-wrap {
     display: flex;
     align-items: center;
     gap: 18px;
-    width:160px;
-    height: 160px;
-    margin-top: 2.5rem
+    width: 100%;
+    min-width: 0;
+    margin-top: 2.5rem;
 }
-/* Fixed 160×160 per design spec — was 140×140 and rendering slightly
-   smaller/softer than the Figma frame. */
-.ov-donut-wrap canvas {
+/* Canvas gets its own fixed square box, kept separate from the legend so
+   the legend always has real space to shrink into instead of overflowing. */
+.ov-donut-canvas-wrap {
+    position: relative;
+    width: 160px;
+    height: 160px;
     flex-shrink: 0;
-    width: 160px !important;
-    height: 160px !important;
+}
+.ov-donut-canvas-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
 }
 .ov-legend {
     list-style: none;
@@ -238,13 +273,12 @@
     grid-template-columns: 10px 1fr auto auto;
     align-items: center;
     gap: 8px;
+    min-width: 0;
 }
 .ov-legend-row2 {
-    /* Fixed 196.12px per design spec — was stretching to fill the full
-       remaining grid width instead of a set track width. */
     display: block; /* was inline (default for <span>) — width/height were being ignored */
     grid-column: 2 / -1;
-    width: 196.12px;
+    width: 100%;    /* was a hardcoded 196.12px — now scales with the legend column */
     height: 4px;
     border-radius: 4px;
     background: var(--bg);
@@ -265,6 +299,9 @@
     font-size: 12.5px;
     color: var(--text-primary);
     font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .ov-legend-value {
     font-size: 13px;
@@ -330,6 +367,7 @@
     transition: transform 0.35s var(--cs-ease), box-shadow 0.35s var(--cs-ease);
     cursor: pointer;
     margin-bottom: 16px;
+    min-width: 0;
 }
 .cat-card--featured:hover,
 .cat-card--featured:focus-visible {
@@ -380,6 +418,7 @@
     gap: 14px;
     margin-top: auto;
     padding-top: 18px;
+    flex-wrap: wrap;
 }
 .cat-featured-note {
     font-size: 12.5px;
@@ -468,6 +507,7 @@
     border: 1px solid var(--cs-border);
     box-shadow: var(--cs-shadow);
     cursor: not-allowed;
+    min-width: 0;
 }
 .cat-mini-imgs {
     position: relative;
@@ -540,30 +580,30 @@
     .cat-mini-grid { grid-template-columns: 1fr; }
     .cat-featured-title { font-size: 26px; }
 }
+@media (max-width: 640px) {
+    /* Shrink the donut's own box only — the legend already flexes to
+       whatever width remains, so nothing here can force overflow. */
+    .ov-donut-wrap {
+        gap: 12px;
+    }
+    .ov-donut-canvas-wrap {
+        width: 110px;
+        height: 110px;
+    }
+    .ov-line-chart-wrap {
+        height: 200px;
+    }
+}
 @media (max-width: 480px) {
     .ov-stat-grid { grid-template-columns: 1fr; }
     .ov-title { font-size: 19px; }
     .cat-featured-left { padding: 22px 18px; }
-}
-@media (max-width: 640px) {
-    .ov-donut-wrap {
-        align-items: flex-start;
-        gap: 12px;
-        width: 70%;
+    .ov-chart-card { padding: 16px; }
+    .ov-donut-canvas-wrap {
+        width: 92px;
+        height: 92px;
     }
-    .ov-donut-wrap canvas {
-        width: 50% !important;
-        height: auto !important;
-        max-width: 140px;
-        aspect-ratio: 1 / 1;
-    }
-    .ov-legend {
-        flex: 1;
-        min-width: 0;
-    }
-    .ov-legend-row2 {
-        max-width: none; /* bar fills the full legend half */
-    }
+    .ov-legend-label { max-width: 90px; }
 }
 </style>
 
@@ -768,7 +808,9 @@
                 </div>
                 <span class="ov-badge-pill"><span class="ov-badge-dot"></span>{{ $orderVolumeTrendLabel }}</span>
             </div>
-            <canvas id="orderVolumeChart"></canvas>
+            <div class="ov-line-chart-wrap">
+                <canvas id="orderVolumeChart"></canvas>
+            </div>
         </div>
 
         <div class="ov-chart-card ov-chart-card--donut">
@@ -779,7 +821,9 @@
                 </div>
             </div>
             <div class="ov-donut-wrap">
-                <canvas id="pipelineDonutChart"></canvas>
+                <div class="ov-donut-canvas-wrap">
+                    <canvas id="pipelineDonutChart"></canvas>
+                </div>
                 <ul class="ov-legend">
                     @foreach($pipeline as $slice)
                         @php $pct = round(($slice['value'] / $pipelineTotal) * 100); @endphp
@@ -1026,6 +1070,15 @@
         });
     }
 
+    // Debounce helper for resize-driven chart reflows.
+    function debounce(fn, wait) {
+        let t;
+        return function(...args) {
+            clearTimeout(t);
+            t = setTimeout(() => fn.apply(this, args), wait);
+        };
+    }
+
     function initCharts() {
         if (window.__ovChartsInitialized) return;
         window.__ovChartsInitialized = true;
@@ -1072,6 +1125,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    resizeDelay: 100,
                     plugins: { legend: { display: false } },
                     scales: {
                         x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 11 } } },
@@ -1092,6 +1146,7 @@
             const donutOptions = {
                 responsive: true,
                 maintainAspectRatio: false,
+                resizeDelay: 100,
                 plugins: { legend: { display: false } },
             };
 
@@ -1117,6 +1172,16 @@
                 options: donutOptions,
             });
         }
+
+        // Chart.js's own ResizeObserver handles most reflows, but some hosts
+        // (this panel included) toggle layout via JS class changes rather
+        // than a plain viewport resize, which doesn't always fire a resize
+        // event Chart.js catches. Force both chart instances to re-check
+        // their container size on window resize as a safety net.
+        window.addEventListener('resize', debounce(function() {
+            if (lineCtx && lineCtx.__chartInstance) lineCtx.__chartInstance.resize();
+            if (donutCtx && donutCtx.__chartInstance) donutCtx.__chartInstance.resize();
+        }, 150));
     }
 
     // Chart.js is already loaded on this page elsewhere — no dynamic script
