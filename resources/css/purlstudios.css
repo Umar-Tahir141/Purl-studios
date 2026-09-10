@@ -536,7 +536,16 @@ font-family: var(--font);
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
 }
+.partner-top{
+    font-family: var(--font);
+font-weight: 500;
+font-size: 38px;
+line-height: 122%;
+letter-spacing: -2%;
+margin-bottom: 15px;
+color: #1d1d1d;
 
+}
 .partner-card {
     background: #fff;
     border: 1px solid var(--line);
@@ -1213,6 +1222,7 @@ table.cmp-table {
     .problem-section { padding: 70px 0; }
     .handle-section { padding: 70px 0; }
     .partner-section, .pakistan-section, .collection-section { padding: 70px 0; }
+    
     .cmp-section { padding: 70px 0 40px; }
     .contact-section { padding: 80px 0; }
     .testi-section { padding: 60px 0; }

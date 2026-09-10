@@ -123,7 +123,7 @@
                     agents, gain access to a connected manufacturing ecosystem through a single, experienced
                     team.</p>
             </div>
-
+            <p class="partner-top">Streamline your sourcing from Start to Finish</p>
             <div class="partner-grid">
                 <div class="partner-card">
                     <h3>One partner full purpose</h3>
