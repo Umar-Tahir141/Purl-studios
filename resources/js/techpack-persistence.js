@@ -24,6 +24,8 @@
  *     TechPackPersistence.loadExisting(productId) — call this from
  *     wherever your Products tab's Edit/Continue button handler lives
  *     (not included here — that Blade/JS wasn't provided).
+ *   - Expose hasSavedProduct() so techpeck.js can lock Product Type +
+ *     Variant once the product has a saved id (TASK: added).
  *
  * STEP NUMBER MAPPING (IMPORTANT):
  * The backend's 7 steps are numbered 1-7 in the order the PROJECT
@@ -187,7 +189,13 @@ window.TechPackPersistence = (function () {
        contract so the product row + techpack_intake pick up any changed
        name / type / quantity / description. When step 1 is not saved yet
        there is nothing valid to send — the user's own step-1 save will
-       carry the new basics. */
+       carry the new basics.
+       NOTE: `intakeData` reaching this function always has its
+       product_type/variant already forced back to the ORIGINAL saved
+       values by techpeck.js's submitTechPackIntake() whenever the
+       product is locked — this function does not need to (and does
+       not) re-check that itself; it trusts the caller the same way it
+       always has. */
     async function applyEditedIntake(intakeData) {
         intake = intakeData;
         if (!productId || !completedTabIndexes.has(0)) return false;
@@ -446,23 +454,44 @@ window.TechPackPersistence = (function () {
         if (productId) form.append('product_id', productId);
         form.append('data', JSON.stringify(payload || {}));
 
+        // TASK: captured BEFORE the success handler below reassigns
+        // productId — true only for THIS product's very first save.
+        // Product Type + Variant may only be established on that first
+        // save; every later save of step 1 (e.g. editing just the name /
+        // quantity / description via applyEditedIntake()) must not
+        // resend a changed value for either, even though the frontend
+        // already disables those controls once locked (see
+        // applyProductLockUI() in techpeck.js). This is the
+        // network-layer half of that guard — the authoritative check
+        // still belongs server-side in whatever controller action
+        // handles SAVE_URL, which should also reject/ignore an incoming
+        // product_type that differs from the product's existing one.
+        const isInitialCreate = !productId;
+
         if (backendStep === 1 && intake) {
-            form.append('product_type', intake.product_type || '');
+            if (isInitialCreate) {
+                form.append('product_type', intake.product_type || '');
+                // Front image of the selected fit/variant — used as the
+                // product-card thumbnail. Only ever set at creation time,
+                // for the same reason as product_type above.
+                if (intake.variant && intake.variant.frontImg) {
+                    form.append('front_image', intake.variant.frontImg);
+                }
+            }
             form.append('name', intake.name || '');
             form.append('quantity', intake.quantity || '');
             form.append('gender', intake.gender || '');
             form.append('description', intake.description || '');
             if (intake.collection_id) form.append('collection_id', intake.collection_id);
             if (intake.predeveloped_fit_id) form.append('predeveloped_fit_id', intake.predeveloped_fit_id);
-            // Front image of the selected fit/variant — used as the
-            // product-card thumbnail. Set on the intake form's variant.
-            if (intake.variant && intake.variant.frontImg) {
-                form.append('front_image', intake.variant.frontImg);
-            }
             // Full intake snapshot (category + variant with both image
             // paths). This is what lets Edit/Continue rebuild the header
             // images and the garment images on the Construction and
-            // Embellishment steps.
+            // Embellishment steps. Always sent (even on later saves)
+            // because techpeck.js guarantees `intake.product_type` /
+            // `intake.variant` already match the ORIGINAL saved values
+            // once the product is locked, so this can never carry a
+            // changed value either.
             form.append('intake', JSON.stringify(intake));
         }
 
@@ -601,6 +630,13 @@ window.TechPackPersistence = (function () {
         applyEditedIntake,
         getResumeTabIndex: () => resumeTabIndex,
         isEditable: () => editable,
+        // TASK: lets techpeck.js ask "does this product already exist in
+        // the DB?" — true after the very first successful step-1 save
+        // (mid-creation Back navigation) and immediately on Edit/Continue
+        // (loadExisting sets productId before anything renders). This is
+        // the single source of truth the Product Type / Variant lock
+        // (applyProductLockUI() in techpeck.js) is built on.
+        hasSavedProduct: () => !!productId,
         // Back / Cancel / leave guard — reuses the unsaved-changes modal.
         confirmLeave,
         // Exposed so the builder's final "✓ Save" button can persist the

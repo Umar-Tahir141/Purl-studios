@@ -6,22 +6,21 @@
     </a>
 
     <ul class="nav-links">
+        <li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">Home</a></li>
         <li><a href="{{ route('how-works') }}" class="{{ request()->routeIs('how-works') ? 'active' : '' }}">How It
                 Works</a></li>
         <li><a href="{{ route('capabilities') }}"
                 class="{{ request()->routeIs('capabilities') ? 'active' : '' }}">Capabilities</a></li>
         <li><a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Pricing</a>
         </li>
-        <!-- <li><a href="#">For Factories</a></li> -->
     </ul>
 
     <div class="nav-right">
-       <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
-   class="button"
-   data-turbo="false">
-    <span class="button__flair"></span>
-    <span class="button__label">Purl Studios</span>
-</a>
+        <a href="{{ Auth::check() ? route('dashboard') : route('login') }}" class="button button--solid"
+            data-turbo="false">
+            <span class="button__flair"></span>
+            <span class="button__label">Get in Touch</span>
+        </a>
     </div>
 
     <div class="mob-hamburger" id="psHamburger" role="button" aria-label="Open menu">
@@ -40,6 +39,9 @@
         </div>
     </div>
     <ul class="mob-drawer-links">
+        <li><a href="{{ url('/') }}">Home<svg viewBox="0 0 14 14">
+                    <path d="M3 7h8M8 4l3 3-3 3" />
+                </svg></a></li>
         <li><a href="{{ route('how-works') }}">How It Works<svg viewBox="0 0 14 14">
                     <path d="M3 7h8M8 4l3 3-3 3" />
                 </svg></a></li>
@@ -49,11 +51,8 @@
         <li><a href="{{ route('pricing') }}">Pricing<svg viewBox="0 0 14 14">
                     <path d="M3 7h8M8 4l3 3-3 3" />
                 </svg></a></li>
-        <!-- <li><a href="#">For Factories<svg viewBox="0 0 14 14">
-                        <path d="M3 7h8M8 4l3 3-3 3" />
-                    </svg></a></li> -->
     </ul>
-    <a href="/login" class="mob-drawer-cta">Purl Studios</a>
+    <a href="/login" class="mob-drawer-cta">Get in Touch</a>
 </div>
 
 @vite(['resources/js/nav-footer.js'])

@@ -1413,4 +1413,20 @@ select.form-input:focus {
     justify-content: flex-end;
     gap: 10px;
 }
+
+.form-input:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    background: #f3f4f6;
+}
+
+.tp-variant-card.tp-locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.tp-variant-card.tp-locked:hover {
+    transform: none;
+    box-shadow: none;
+}
 </style>

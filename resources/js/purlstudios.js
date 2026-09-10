@@ -1,3 +1,11 @@
+/* ============ RELOAD STARTS AT TOP (not last-scrolled section) ============ */
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+window.addEventListener('load', function () {
+    window.scrollTo(0, 0);
+});
+
 /* ============ SMART HIDE/SHOW NAVBAR ============ */
 (function () {
     const nav = document.getElementById('psNavbar');

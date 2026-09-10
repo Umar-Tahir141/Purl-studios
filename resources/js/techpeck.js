@@ -12,6 +12,8 @@
  *   - Save functionality
  *   - Step 1 (Fabric) Body/Main validation gate — see
  *     validateCurrentStepBeforeLeaving() below.
+ *   - Product Type + Variant lock-after-save — see
+ *     applyProductLockUI() below.
  */
 /* ═══════════════════════════════════════════════════════
    PRODUCTS TAB REDIRECT
@@ -117,7 +119,11 @@ function redirectToProductsTab() {
         isBuilderOpen: false,
         // Set by openForEdit() — the tech pack product currently being
         // edited. null for a brand-new build.
-        editingProductId: null
+        editingProductId: null,
+        // TASK: Product Type + Variant lock. Recomputed every time the
+        // intake screen is shown (see applyProductLockUI()) from whether
+        // the product already has a saved id — never set directly.
+        productLocked: false
     };
 
     /* ═══════════════════════════════════════════════════════
@@ -249,6 +255,13 @@ function redirectToProductsTab() {
        ═══════════════════════════════════════════════════════ */
 
     function handleTypeChange() {
+        // TASK: Product Type is locked once the product has been saved —
+        // this blocks the programmatic/user 'change' path from rebuilding
+        // the variant grid off of a new type. (The select is also
+        // `disabled` at that point, so a real user 'change' event
+        // shouldn't even fire; this is defense-in-depth.)
+        if (state.productLocked) return;
+
         const productType = els.typeSelect.value;
 
         if (!productType) {
@@ -322,6 +335,12 @@ function redirectToProductsTab() {
     }
 
     function selectVariant(variant, cardElement) {
+        // TASK: Product Variant is locked once the product has been
+        // saved — this blocks selection even if a click somehow reaches
+        // a card that CSS/pointer-events missed (defense-in-depth; the
+        // cards also get `pointer-events: none` via applyProductLockUI()).
+        if (state.productLocked) return;
+
         clearVariantSelection();
         cardElement.classList.add('selected');
         state.selectedVariant = variant;
@@ -330,6 +349,64 @@ function redirectToProductsTab() {
         }
         if (els.variantError) {
             els.variantError.style.display = 'none';
+        }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       PRODUCT TYPE / VARIANT LOCK (TASK: ADDED)
+       ───────────────────────────────────────────────────────
+       Once a product has been saved at least once — either the first
+       successful step-1 save mid-creation, or opening an existing
+       product via Products → Edit/Continue — its Product Type and
+       Product Variant become permanent. This section is the single
+       place that decides "are we locked right now" and applies that
+       decision to the DOM; everything else (handleTypeChange,
+       selectVariant, submitTechPackIntake) just reads state.productLocked
+       or calls applyProductLockUI().
+       ═══════════════════════════════════════════════════════ */
+
+    /** True once this product has a saved id (mid-creation Back
+     *  navigation after the first step-1 save, or any Edit/Continue). */
+    function isProductAlreadySaved() {
+        return !!(window.TechPackPersistence
+            && typeof window.TechPackPersistence.hasSavedProduct === 'function'
+            && window.TechPackPersistence.hasSavedProduct());
+    }
+
+    /**
+     * Re-evaluates the lock from current persistence state and applies
+     * it to the DOM. Called every time the intake screen becomes
+     * visible (showIntakeScreen()) and again after prefillIntakeForm()
+     * rebuilds the variant grid for Edit/Continue — so it always
+     * reflects reality, whether the user got here via Back or via
+     * Products → Edit.
+     *
+     * Uses the real `disabled` attribute on the type <select> (genuine
+     * a11y/interaction lock, and also means a disabled select is
+     * correctly excluded from FormData — submitTechPackIntake() below
+     * compensates for that). Variant cards aren't natively disableable
+     * elements, so they get a `.tp-locked` class instead (CSS:
+     * pointer-events:none + reduced opacity — see the Blade partial).
+     */
+    function applyProductLockUI() {
+        state.productLocked = isProductAlreadySaved();
+
+        if (els.typeSelect) {
+            els.typeSelect.disabled = state.productLocked;
+            els.typeSelect.title = state.productLocked
+                ? 'Product type cannot be changed after the product has been saved.'
+                : '';
+        }
+
+        if (els.variantGrid) {
+            els.variantGrid.querySelectorAll('.tp-variant-card').forEach((card) => {
+                card.classList.toggle('tp-locked', state.productLocked);
+                card.setAttribute('aria-disabled', state.productLocked ? 'true' : 'false');
+                card.setAttribute('tabindex', state.productLocked ? '-1' : '0');
+                card.title = state.productLocked
+                    ? 'Product variant cannot be changed after the product has been saved.'
+                    : '';
+            });
         }
     }
 
@@ -361,6 +438,22 @@ function redirectToProductsTab() {
         const selectedCollection = els.collectionSelect?.options[els.collectionSelect.selectedIndex]?.text;
         if (selectedCollection && selectedCollection !== 'No collection') {
             data.collection_name = selectedCollection;
+        }
+
+        // TASK: once the product has been saved, Product Type + Variant
+        // are LOCKED — always resubmit the ORIGINAL saved values here,
+        // regardless of what the (disabled) form controls currently
+        // hold. A disabled <select> is excluded from FormData entirely,
+        // so without this, data.product_type would come back undefined
+        // on a locked resubmit; this both fixes that gap and guarantees
+        // a bypassed/re-enabled control can never smuggle a change
+        // through. Must run BEFORE state.intakeData is reassigned below,
+        // since it reads the PREVIOUS intake snapshot as the source of
+        // truth.
+        if (state.productLocked && state.intakeData) {
+            data.product_type = state.intakeData.product_type;
+            data.variant = state.intakeData.variant;
+            state.selectedVariant = state.intakeData.variant;
         }
 
         state.intakeData = data;
@@ -497,7 +590,10 @@ function redirectToProductsTab() {
 
         if (els.typeSelect && data.product_type) {
             // resetBuilder() may have hidden/disabled the type options;
-            // an edit must always be able to show the saved type.
+            // an edit must always be able to show the saved type. Note:
+            // this temporarily clears `disabled` so handleTypeChange()
+            // below can run and build the variant grid — applyProductLockUI()
+            // at the end of this function re-locks it correctly.
             els.typeSelect.disabled = false;
             els.typeSelect.querySelectorAll('option').forEach((opt) => {
                 opt.style.display = '';
@@ -518,6 +614,14 @@ function redirectToProductsTab() {
                 }
             }
         }
+
+        // TASK: (re)lock now that loadExisting() (called by the caller,
+        // openForEdit(), before this function runs) has set the
+        // persisted product id and the variant grid/selection above
+        // reflect the saved values. This is what makes Test C hold:
+        // Product Type + Variant render disabled/locked with their
+        // saved values intact.
+        applyProductLockUI();
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -684,6 +788,14 @@ function redirectToProductsTab() {
             els.intakeScreen.style.display = 'block';
         }
         state.isBuilderOpen = false;
+
+        // TASK: re-evaluate the Product Type / Variant lock every time
+        // the intake screen becomes visible — this is what makes Back
+        // navigation from a later step (Test B) show the type/variant
+        // as disabled with their saved values still selected. For
+        // Edit/Continue this runs again (correctly) after
+        // prefillIntakeForm() rebuilds the variant grid — see there.
+        applyProductLockUI();
     }
 
     function closeTechPack() {
