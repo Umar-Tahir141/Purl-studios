@@ -6,6 +6,12 @@
     {{-- reload should start at the top of the page, not the last-scrolled section --}}
     <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
     <title>Purl Studios — Custom Garment Manufacturing</title>
+    <link
+    href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
+    rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     @vite(['resources/css/purlstudios.css'])
 </head>
@@ -60,7 +66,7 @@
                         <span class="prob-rule"></span>
                         <a href="{{ route('how-works') }}" class="button">
                             <span class="button__flair"></span>
-                            <span class="button__label">See How it Works</span>
+                            <span class="button__label ">See How it Works</span>
                             <span class="button__arrow">&#8599;</span>
                         </a>
                     </div>
@@ -88,13 +94,13 @@
 
             <div class="handle-grid">
                 <div class="handle-col">
-                    <p>We work with fashion founders who are ready to build — not spend another quarter
+                    <p class="handle-col-heading">We work with fashion founders who are ready to build — not spend another quarter
                         untangling suppliers.</p>
                     <p>You bring the vision. We make sure it survives the journey. Ready to see what your
                         production could actually look like?</p>
                     <a href="{{ route('how-works') }}" class="button">
                         <span class="button__flair"></span>
-                        <span class="button__label">See How it Works</span>
+                        <span class="button__label button-label-white">See How it Works</span>
                         <span class="button__arrow">&#8599;</span>
                     </a>
                 </div>
