@@ -1,4 +1,11 @@
-/* ============ NAVBAR — Figma match ============ */
+/* ============ NAVBAR — Figma match (pixel-checked against screenshot) ============ */
+
+:root {
+    --purple: #6D20EC;        /* solid navbar background, measured from screenshot */
+    --purple-text: #6D4AFF;   /* "Get in Touch" text color on the white pill */
+    --ink-900: #0E0B16;
+}
+
 nav.nav-hidden {
     transform: translateX(-50%) translateY(-120%);
     opacity: 0;
@@ -22,17 +29,17 @@ nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 22px 48px;
-    background: linear-gradient(180deg, rgba(14, 11, 22, 0.55) 0%, rgba(14, 11, 22, 0) 100%);
+    padding: 18px 64px;
+    background: var(--purple); /* solid purple — no gradient, matches screenshot exactly */
     transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
         opacity 0.35s ease,
-        background 0.3s ease,
         box-shadow 0.3s ease,
         padding 0.3s ease;
 }
 
+/* Same purple on scroll — only padding tightens + shadow appears for depth */
 nav.scrolled {
-    background: var(--ink-900);
+    background: var(--purple);
     padding: 14px 48px;
     box-shadow: 0 4px 32px rgba(0, 0, 0, 0.25);
 }
@@ -43,7 +50,7 @@ nav.scrolled {
 }
 
 .nav-logo img {
-    max-width: 92px;
+    max-width: 100px;   /* measured from screenshot: logo was rendering smaller than actual design proportion */
     width: 100%;
     height: auto;
 }
@@ -51,19 +58,19 @@ nav.scrolled {
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 20px;           /* measured spacing between "Home / How It Works / Capabilities / Pricing" */
 }
 
 .nav-links li a {
     position: relative;
     display: inline-block;
     font-family: 'Neutral Sans', sans-serif;
-    font-size: 14.5px;
+    font-size: 16px;      /* measured cap-height matched to ~16px, up from 14.5px */
     font-weight: 500;
     letter-spacing: 0.01em;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.7);   /* measured lavender-white, ~70% opacity */
     text-decoration: none;
-    padding: 8px 16px;
+    padding: 10px 14px;
     transition: color 0.2s;
 }
 
@@ -72,12 +79,29 @@ nav.scrolled {
 }
 
 .nav-links li a.active {
-    color: var(--accent-blue);
-    font-weight: 600;
+    color: #fff;          /* screenshot shows active link as solid white, NOT blue */
+    font-weight: 700;
 }
 
 .nav-right .button {
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: var(--purple-text);
+    font-family: 'Neutral Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 12px 20px;
+    border-radius: 100px;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-right .button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 /* mobile hamburger */

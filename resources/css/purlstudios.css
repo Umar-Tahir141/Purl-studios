@@ -536,7 +536,15 @@ font-family: var(--font);
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
 }
-
+.partner-top{
+font-family: var(--font);
+font-weight: 500;
+font-size: 38px;
+line-height: 122%;
+letter-spacing: -2%;
+margin-bottom: 15px;
+color: #1d1d1d;
+}
 .partner-card {
     background: #fff;
     border: 1px solid var(--line);
@@ -1086,6 +1094,85 @@ table.cmp-table {
     .testi-grid { grid-template-columns: 1fr; }
 }
 
+
+/* ============ STATS BLOCK — Figma match ============ */
+
+.stats-block {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    width: 100%;
+    max-width: 1284px;
+    margin: 40px auto;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 24px 20px;
+    min-height: 101px;
+    border-radius: 16px;
+    background: transparent;
+    backdrop-filter: blur(13px);
+    -webkit-backdrop-filter: blur(13px);
+    box-shadow: 0px 2px 10px 0px #FFFFFFCF inset;
+}
+
+.stat-number {
+    font-family: var(--font);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+    margin: 0;
+}
+
+.stat-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #fff;
+    margin: 0;
+}
+
+/* ============ Mobile: 2x2 grid ============ */
+@media (max-width: 768px) {
+    .stats-block {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 20px 14px;
+        min-height: 90px;
+    }
+
+    .stat-number {
+        font-size: 22px;
+    }
+
+    .stat-label {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 380px) {
+    .stat-number {
+        font-size: 19px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+    }
+}
+
+
+
 /* ============ FOOTER ============ */
 .site-footer {
     background: linear-gradient(135deg, var(--purple-deep), var(--purple));
@@ -1213,6 +1300,7 @@ table.cmp-table {
     .problem-section { padding: 70px 0; }
     .handle-section { padding: 70px 0; }
     .partner-section, .pakistan-section, .collection-section { padding: 70px 0; }
+    
     .cmp-section { padding: 70px 0 40px; }
     .contact-section { padding: 80px 0; }
     .testi-section { padding: 60px 0; }
