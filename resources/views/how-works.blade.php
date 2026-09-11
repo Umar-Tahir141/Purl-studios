@@ -22,7 +22,7 @@
             <h1 class="hiw-title">
                 <span class="hiw-title-hl">
                     How
-                    <img src="{{ asset('images/underline-how.png') }}" class="hiw-underline" alt="">
+                    <img src="{{ asset('images/vector.png') }}" class="hiw-underline" alt="">
                 </span>
                 it works
             </h1>
