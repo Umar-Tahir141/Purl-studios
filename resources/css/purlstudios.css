@@ -295,7 +295,7 @@ a {
     display: inline-block;
     color: inherit;
 }
-.hero-underline::after {
+/* .hero-underline::after {
     content: "";
     position: absolute;
     left: 0;
@@ -304,7 +304,7 @@ a {
     height: 6px;
     border-radius: 6px;
     background: var(--purple);
-}
+} */
 
 .hero-inner .hero-sub {
     font-size: 22px;
@@ -354,7 +354,14 @@ a {
     color: #1d1d1d;
     max-width: 480px;
 }
-
+.hiw-underline {
+    position: absolute;
+    left: 2%;
+    bottom: -0.18em;
+    width: 96%;
+    height: auto;
+    pointer-events: none;
+}
 /* --- diamond sits behind the heading --- */
 .prob-right {
     position: relative;
