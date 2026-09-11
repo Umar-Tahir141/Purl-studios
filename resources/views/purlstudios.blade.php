@@ -38,6 +38,28 @@
                 <p class="hero-sub">Connect With Specialized Manufacturers and Scale With Confidence</p>
             </div>
 
+
+        <!-- ============ STATS BLOCK — drop inside hero section ============ -->
+<div class="stats-block">
+    <div class="stat-card">
+        <h3 class="stat-number">50 PCS+</h3>
+        <p class="stat-label">Minimum Orders Quantity</p>
+    </div>
+    <div class="stat-card">
+        <h3 class="stat-number">4-8 Weeks</h3>
+        <p class="stat-label">Production Lead Time&nbsp; (After Sampling)</p>
+    </div>
+    <div class="stat-card">
+        <h3 class="stat-number">50+</h3>
+        <p class="stat-label">Verified Manufacturing Partners</p>
+    </div>
+    <div class="stat-card">
+        <h3 class="stat-number">100%</h3>
+        <p class="stat-label">Transparent Pricing &amp; Production Workflow</p>
+    </div>
+</div>
+
+
             <div class="hero-bottom">
                 <p>Building a successful fashion brand requires the right manufacturing partner. We help
                     budding and establishing brands to transform their concepts into top-tier, market-ready

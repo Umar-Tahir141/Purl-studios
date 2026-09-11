@@ -7,6 +7,7 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/css/purlstudios.css',
+                'resources/css/how-it-works.css',
                 'resources/css/pricing.css',
                 'resources/css/login.css',
                 "resources/css/capabilities.css",
