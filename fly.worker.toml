@@ -13,13 +13,14 @@ primary_region = "ams"
   cmd = ["worker"]
 
 [env]
-  # --- Mail (non-secret config; MAIL_USERNAME/MAIL_PASSWORD are Fly secrets) ---
+  # --- Mail: Resend over SMTP. MAIL_PASSWORD (the Resend API key) is a Fly secret. ---
   MAIL_MAILER = "smtp"
-  MAIL_HOST = "smtp.gmail.com"
+  MAIL_HOST = "smtp.resend.com"
   MAIL_PORT = "587"
+  MAIL_USERNAME = "resend"
   MAIL_ENCRYPTION = "tls"
-  # Gmail SMTP requires the From address to match the authenticated account.
-  MAIL_FROM_ADDRESS = "umertahir141@gmail.com"
+  # Requires purlstudios.com to be verified in Resend (SPF/DKIM DNS records).
+  MAIL_FROM_ADDRESS = "no-reply@purlstudios.com"
   MAIL_FROM_NAME = "Purl Studios"
   APP_ENV = "production"
   APP_DEBUG = "false"
