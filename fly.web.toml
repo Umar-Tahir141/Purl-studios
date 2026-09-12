@@ -16,7 +16,9 @@ primary_region = "ams"   # paired with the WEUR R2 bucket; change if your users 
   LOG_CHANNEL = "stderr"
   LOG_LEVEL = "warning"
   APP_URL = "https://purlstudios.com"
-  ASSET_URL = "https://purlstudios.com"
+  # ASSET_URL deliberately unset: Laravel then builds asset URLs from the
+  # host serving the request, so CSS/JS work on purlstudios-web.fly.dev now
+  # and on purlstudios.com once DNS points at Fly, with no redeploy needed.
   FILESYSTEM_DISK = "r2"
   UPLOADS_DISK = "r2"
   CACHE_DRIVER = "redis"
