@@ -182,5 +182,13 @@ document.querySelectorAll(".button").forEach(button => {
 });
 </script>
 
+   <!-- ============ CTA ROW / TESTIMONIALS (shared) ============ -->
+    @include('partials.cta-row')
+
+    <!-- ============ FOOTER (shared) ============ -->
+    @include('partials.footer')
+
+
+
 <!-- ============== js of landing page ============ -->
 @vite(['resources/js/purlstudios.js'])
