@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Events\ProductStatusUpdated;
 use App\Events\ProductCreated;
 use App\Services\NotificationService;
+use App\Support\Uploads;
 
 
 class ProductController extends Controller
@@ -90,7 +91,7 @@ class ProductController extends Controller
         }
 
         $file    = $request->file('file');
-        $path    = $file->store('products/' . Auth::id(), 'public');
+        $path    = Uploads::store($file, 'products/' . Auth::id());
         $mime    = $file->getMimeType();
         $original = $file->getClientOriginalName();
 
@@ -180,7 +181,7 @@ return back()->with('success', 'Product saved.');
     if ($request->boolean('remove_image')) {
         // delete old file from storage, clear path field
         if ($product->file_path) {
-            Storage::disk('public')->delete($product->file_path);
+            Storage::disk(Uploads::disk())->delete($product->file_path);
         }
         $product->file_path          = null;
         $product->file_original_name = null;
@@ -190,11 +191,11 @@ return back()->with('success', 'Product saved.');
     if ($request->hasFile('file')) {
         // delete old file
         if ($product->file_path) {
-            Storage::disk('public')->delete($product->file_path);
+            Storage::disk(Uploads::disk())->delete($product->file_path);
         }
 
         $file = $request->file('file');
-        $path = $file->store('products', 'public');
+        $path = Uploads::store($file, 'products');
 
         $product->file_path          = $path;
         $product->file_original_name = $file->getClientOriginalName();
@@ -250,7 +251,7 @@ return back()->with('success', 'Product saved.');
     private function deleteProductFile(Product $product): void
     {
         if ($product->file_path) {
-            Storage::disk('public')->delete($product->file_path);
+            Storage::disk(Uploads::disk())->delete($product->file_path);
         }
     }
 

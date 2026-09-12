@@ -16,3 +16,13 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Production env files - never commit real credentials
+.env.production
+.env.production.local
+.env.*.local
+
+# Local snapshot backups written into storage/app (contain copies of .env)
+/storage/app/*backup*
+/storage/app/*preRecovery*
+/_to_delete

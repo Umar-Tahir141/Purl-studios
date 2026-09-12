@@ -1,0 +1,67 @@
+name: Deploy to Fly.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      skip_migrations:
+        description: 'Skip the release migration step (emergency use only)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false   # never cancel a half-finished production deploy
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy web, reverb, worker
+    runs-on: ubuntu-latest
+    needs: ci                 # hard gate: no green CI, no deploy
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      # Web first - it owns the release_command that runs migrations.
+      - name: Deploy web
+        run: flyctl deploy --config fly.web.toml --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Deploy reverb
+        run: flyctl deploy --config fly.reverb.toml --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Deploy worker
+        run: flyctl deploy --config fly.worker.toml --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  verify:
+    name: Verify production
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - name: Health endpoint returns 200
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' https://purlstudios.com/up || true)
+            if [ "$code" = "200" ]; then
+              echo "health ok"; cat /tmp/health.json; exit 0
+            fi
+            echo "attempt $i: HTTP $code - retrying"; sleep 15
+          done
+          echo "health check FAILED"; cat /tmp/health.json || true; exit 1
+
+      - name: WebSocket endpoint reachable
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://ws.purlstudios.com || true)
+          echo "ws.purlstudios.com -> HTTP $code"
+          # Reverb answers plain HTTP on its port; anything in 2xx/4xx proves it is up.
+          case "$code" in 2*|4*) exit 0 ;; *) echo "Reverb unreachable"; exit 1 ;; esac

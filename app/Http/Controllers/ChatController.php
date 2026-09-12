@@ -19,6 +19,7 @@ use App\Events\ConversationDeleted;
 use Illuminate\Support\Facades\Storage;
 use App\Events\ConversationUpdated;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Support\Uploads;
 
 class ChatController extends Controller
 {
@@ -348,7 +349,7 @@ if ($this->isFaculty() && $conversation->admin_controlled) {
      */
     private function storeMessageAttachment(Message $message, $file, $voiceDuration = null): void
     {
-        $path = $file->store("chat-attachments/{$message->conversation_id}", 'public');
+        $path = Uploads::store($file, "chat-attachments/{$message->conversation_id}");
         $mime = $file->getMimeType();
 
         // Voice notes are always uploaded alone, tagged with voice_duration.
@@ -371,7 +372,7 @@ if ($this->isFaculty() && $conversation->admin_controlled) {
 
         MessageAttachment::create([
             'message_id'       => $message->id,
-            'disk'             => 'public',
+            'disk'             => Uploads::disk(),
             'path'             => $path,
             'original_name'    => $file->getClientOriginalName(),
             'mime_type'        => $mime,

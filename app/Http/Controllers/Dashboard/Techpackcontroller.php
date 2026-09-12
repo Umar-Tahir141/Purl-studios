@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use App\Support\Uploads;
 
 class TechPackController extends Controller
 {
@@ -411,10 +412,10 @@ class TechPackController extends Controller
         $storedPaths = [];
         foreach ((array) $request->file('uploads') as $key => $file) {
             if (!$file || !$file->isValid()) continue;
-            $path = $file->store('techpack/' . Auth::id() . '/step' . $step, 'public');
+            $path = Uploads::store($file, 'techpack/' . Auth::id() . '/step' . $step);
             $storedPaths[$key] = [
                 'path' => $path,
-                'url' => Storage::url($path),
+                'url' => Uploads::url($path),
                 'original_name' => $file->getClientOriginalName(),
             ];
         }

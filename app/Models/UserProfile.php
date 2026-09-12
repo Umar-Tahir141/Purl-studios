@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use App\Support\Uploads;
 
 class UserProfile extends Model
 {
@@ -48,7 +49,7 @@ class UserProfile extends Model
             return $value;
         }
 
-        return Storage::url($value);
+        return Uploads::url($value);
     }
 
     // -------------------------------------------------------------------------

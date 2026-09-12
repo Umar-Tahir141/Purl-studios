@@ -19,7 +19,7 @@
         <a href="{{ Auth::check() ? route('dashboard') : route('login') }}" class="button button--solid"
             data-turbo="false">
             <span class="button__flair"></span>
-            <span class="button__label">Get in Touch</span>
+            <span class="button__label">PurlStudio</span>
         </a>
     </div>
 

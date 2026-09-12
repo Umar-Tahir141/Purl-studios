@@ -14,6 +14,7 @@ use App\Services\NotificationService;
 use App\Models\ProductionQuotation;
 use App\Events\ProductProcurementStatusUpdated;
 use App\Events\ProductionQuoteUpdated;
+use App\Support\Uploads;
 
 
 
@@ -257,11 +258,11 @@ public function download(Product $product)
         return $this->techPackSheet($product);
     }
 
-    if (!$product->file_path || !Storage::disk('public')->exists($product->file_path)) {
+    if (!$product->file_path || !Storage::disk(Uploads::disk())->exists($product->file_path)) {
         abort(404, 'File not found.');
     }
 
-    return Storage::disk('public')->download(
+    return Storage::disk(Uploads::disk())->download(
         $product->file_path,
         $product->file_original_name ?? basename($product->file_path)
     );
