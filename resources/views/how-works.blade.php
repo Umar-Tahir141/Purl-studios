@@ -69,7 +69,7 @@
                     <p>A sampling invoice from Purl Studios can be perused under Billing (Unpaid Invoices). Use a credit or debit card to pay the invoice via Stripe Checkout.</p>
                 </div>
                 <div class="hiw-step-visual">
-                    <img src="{{ asset('images/hiw-img2.png') }}" alt="All Products dashboard preview">
+                    <img src="{{ asset('images/hiw-img2.png') }}" alt="All Products dashboard prev`iew">
                 </div>
             </div>
 
