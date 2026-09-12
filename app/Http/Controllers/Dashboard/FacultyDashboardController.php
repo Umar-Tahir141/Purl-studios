@@ -297,9 +297,11 @@ private function techPackSheetData(Product $product): array
     $product->load(['user.profile', 'collection']);
 
     // NOTE: the base-fit name is read straight off the table rather than
-    // through the predevelopedFit() relation on purpose — the model class
-    // App\Models\PredevelopedFit lives in app/Models/Predeveloped.php, so
-    // PSR-4 cannot autoload it and touching the relation would fatal.
+    // through the predevelopedFit() relation. This originally worked around a
+    // PSR-4 break (App\Models\PredevelopedFit lived in Predeveloped.php, so it
+    // could not autoload). The filename is fixed now and the relation would
+    // load fine — the raw query is kept deliberately to avoid a behaviour
+    // change; switch it back to the relation whenever that gets tested.
     $fitName = $product->predeveloped_fit_id
         ? \Illuminate\Support\Facades\DB::table('predeveloped_fits')
             ->where('id', $product->predeveloped_fit_id)

@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# These are runtime state, not image content - the build context deliberately
+# ships the directories empty, so make sure they exist and are writable before
+# Laravel boots. config/view.php resolves its compiled path with
+# realpath(storage_path('framework/views')), which returns false (and throws
+# "Please provide a valid cache path.") if the directory is missing.
+mkdir -p \
+  storage/framework/cache/data \
+  storage/framework/sessions \
+  storage/framework/views \
+  storage/logs \
+  bootstrap/cache
+chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
+
+# Deferred from the image build: at build time there is no APP_KEY and no
+# environment, so package discovery is done here instead.
+php artisan package:discover --ansi
+
 # Fly injects secrets as runtime env vars, so Laravel's config cache MUST be
 # built here (at container start) and never at image build time - otherwise the
 # cached config would bake in build-time placeholder values.

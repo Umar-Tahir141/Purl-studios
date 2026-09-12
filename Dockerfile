@@ -17,11 +17,17 @@ RUN npm run build
 # Stage 2 — Composer dependencies
 ############################################
 FROM composer:2 AS vendor
+ENV COMPOSER_ALLOW_SUPERUSER=1
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 COPY . .
-RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
+# Recreate the runtime dirs Laravel resolves with realpath() at boot, then dump
+# the autoloader WITHOUT scripts: package:discover is deferred to the entrypoint,
+# where APP_KEY and the rest of the environment actually exist.
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions \
+      storage/framework/views storage/framework/testing storage/logs bootstrap/cache \
+ && composer dump-autoload --optimize --no-dev --classmap-authoritative --no-scripts
 
 ############################################
 # Stage 3 — Production runtime
