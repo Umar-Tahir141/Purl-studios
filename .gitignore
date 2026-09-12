@@ -6,8 +6,10 @@
 /storage/*.key
 /vendor
 .env
-.env.backup
-.env.production
+# Catch every .env variant (.env.bak.*, .env.local, .env.staging ...) so a
+# stray copy can never be committed; templates are still tracked.
+.env.*
+!.env.*.example
 Homestead.json
 Homestead.yaml
 auth.json
