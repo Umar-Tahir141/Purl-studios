@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Events\ConversationDeleted;
+use App\Support\Uploads;
 
 class AdminChatController extends Controller
 {
@@ -189,7 +190,7 @@ class AdminChatController extends Controller
 
         $kind = $isVoice ? 'voice' : ($isImage ? 'image' : ($isPdf ? 'pdf' : 'file'));
 
-        $path = $file->store('chat-attachments/' . $message->conversation_id, 'public');
+        $path = Uploads::store($file, 'chat-attachments/' . $message->conversation_id);
 
         [$width, $height] = [null, null];
         if ($isImage) {
@@ -204,7 +205,7 @@ class AdminChatController extends Controller
 
         MessageAttachment::create([
             'message_id'       => $message->id,
-            'disk'             => 'public',
+            'disk'             => Uploads::disk(),
             'path'             => $path,
             'original_name'    => $isVoice ? ('voice-message.' . $file->getClientOriginalExtension()) : $file->getClientOriginalName(),
             'mime_type'        => $mime,

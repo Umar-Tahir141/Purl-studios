@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use App\Support\Uploads;
 
 class SettingsController extends Controller
 {
@@ -58,7 +59,7 @@ class SettingsController extends Controller
 
         // Same convention as ProductController: store on the public disk and
         // keep only the disk-relative path in the DB.
-        $path = $request->file('avatar')->store('avatars', 'public');
+        $path = Uploads::store($request->file('avatar'), 'avatars');
 
         $profile->avatar_url = $path;
         $profile->save();
@@ -66,7 +67,7 @@ class SettingsController extends Controller
         // Drop the superseded file, but never touch an absolute (Google) URL.
         if (is_string($previous) && $previous !== '' && $previous !== $path
             && !preg_match('#^(https?:)?//#i', $previous)) {
-            Storage::disk('public')->delete($previous);
+            Storage::disk(Uploads::disk())->delete($previous);
         }
 
         return response()->json(['url' => $profile->avatarSrc()]);

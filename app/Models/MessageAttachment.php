@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use App\Support\Uploads;
 
 class MessageAttachment extends Model
 {
@@ -20,7 +21,9 @@ class MessageAttachment extends Model
 
     public function url(): string
     {
-        return Storage::disk($this->disk)->url($this->path);
+        // Historical rows carry disk='public' and keep resolving locally;
+        // new rows carry the configured uploads disk (R2 in production).
+        return (string) (Uploads::url($this->path, $this->disk) ?? '');
     }
 
     /**

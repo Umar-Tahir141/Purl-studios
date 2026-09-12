@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\ProductCollection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
+use App\Support\Uploads;
 
 class BrandDashboardController extends Controller
 {
@@ -77,7 +78,7 @@ class BrandDashboardController extends Controller
             abort(404);
         }
 
-        return Storage::disk('public')->download(
+        return Storage::disk(Uploads::disk())->download(
             $product->file_path,
             $product->file_original_name ?? basename($product->file_path)
         );

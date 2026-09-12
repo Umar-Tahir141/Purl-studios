@@ -1,0 +1,63 @@
+# syntax=docker/dockerfile:1
+# PurlStudios production image.
+# One image, three run modes (web / reverb / worker) selected by the Fly process command.
+
+############################################
+# Stage 1 — Vite asset build
+############################################
+FROM node:20-alpine AS assets
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY vite.config.js ./
+COPY resources ./resources
+RUN npm run build
+
+############################################
+# Stage 2 — Composer dependencies
+############################################
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+COPY . .
+RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
+
+############################################
+# Stage 3 — Production runtime
+############################################
+FROM php:8.2-fpm-alpine AS production
+
+RUN apk add --no-cache \
+      nginx supervisor bash postgresql-dev icu-dev libzip-dev \
+      freetype-dev libjpeg-turbo-dev libpng-dev oniguruma-dev linux-headers \
+ && docker-php-ext-configure gd --with-freetype --with-jpeg \
+ && docker-php-ext-install -j"$(nproc)" \
+      pdo_pgsql pgsql bcmath pcntl intl zip gd opcache \
+ && pecl install redis \
+ && docker-php-ext-enable redis \
+ && apk del --no-network linux-headers \
+ && rm -rf /tmp/pear
+
+WORKDIR /var/www/html
+
+COPY --from=vendor /app/vendor ./vendor
+COPY . .
+COPY --from=assets /build/public/build ./public/build
+
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY docker/supervisord.conf /etc/supervisord.conf
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-production.ini
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint
+RUN chmod +x /usr/local/bin/entrypoint
+
+# The image must never contain an .env or any secret. Fly injects env at runtime.
+RUN rm -f .env .env.* \
+ && rm -rf storage/app/*backup* storage/debugbar/* storage/logs/* tests \
+ && mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache \
+ && chown -R www-data:www-data storage bootstrap/cache \
+ && chmod -R ug+rwX storage bootstrap/cache
+
+EXPOSE 8080
+ENTRYPOINT ["entrypoint"]
+CMD ["web"]

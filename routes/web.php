@@ -588,3 +588,39 @@ Route::middleware(['auth', 'role:admin', 'account.active'])
 
 
 
+
+/*
+|--------------------------------------------------------------------------
+| Health check (Fly.io)
+|--------------------------------------------------------------------------
+| Returns 200 only when Laravel can actually reach its critical dependencies.
+| A machine that boots but cannot reach Postgres or Redis must NOT be reported
+| healthy, or Fly will route live traffic into a broken instance.
+*/
+Route::get('/up', function () {
+    $checks = [];
+    $ok = true;
+
+    try {
+        \Illuminate\Support\Facades\DB::select('select 1');
+        $checks['database'] = 'ok';
+    } catch (\Throwable $e) {
+        $checks['database'] = 'fail';
+        $ok = false;
+    }
+
+    try {
+        \Illuminate\Support\Facades\Cache::store('redis')->put('health:ping', 1, 10);
+        $checks['redis'] = \Illuminate\Support\Facades\Cache::store('redis')->get('health:ping') == 1 ? 'ok' : 'fail';
+        $ok = $ok && $checks['redis'] === 'ok';
+    } catch (\Throwable $e) {
+        $checks['redis'] = 'fail';
+        $ok = false;
+    }
+
+    // Deliberately does not leak exception messages - this endpoint is public.
+    return response()->json([
+        'status' => $ok ? 'ok' : 'degraded',
+        'checks' => $checks,
+    ], $ok ? 200 : 503);
+})->name('health');

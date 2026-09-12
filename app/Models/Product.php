@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\Uploads;
 
 class Product extends Model
 {
@@ -148,7 +149,7 @@ class Product extends Model
     public function fileUrl(): ?string
     {
         if (!$this->file_path) return null;
-        return Storage::url($this->file_path);
+        return Uploads::url($this->file_path);
     }
 
     public function quotations(): HasMany
