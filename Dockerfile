@@ -11,6 +11,20 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY vite.config.js ./
 COPY resources ./resources
+# Vite inlines import.meta.env.VITE_* at BUILD time, so these must exist HERE.
+# Putting them in fly.toml does nothing for the bundle - that is runtime only.
+# They are public, client-side values by design (the Reverb app key is sent to
+# browsers), so baking them into the image is expected, not a secret leak.
+# Supply the key at deploy time once the Reverb app exists:
+#   flyctl deploy --config fly.web.toml --build-arg VITE_REVERB_APP_KEY=<key>
+ARG VITE_REVERB_APP_KEY=""
+ARG VITE_REVERB_HOST="ws.purlstudios.com"
+ARG VITE_REVERB_PORT="443"
+ARG VITE_REVERB_SCHEME="https"
+ENV VITE_REVERB_APP_KEY=$VITE_REVERB_APP_KEY \
+    VITE_REVERB_HOST=$VITE_REVERB_HOST \
+    VITE_REVERB_PORT=$VITE_REVERB_PORT \
+    VITE_REVERB_SCHEME=$VITE_REVERB_SCHEME
 RUN npm run build
 
 ############################################
