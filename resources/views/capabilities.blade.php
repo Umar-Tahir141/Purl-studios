@@ -618,12 +618,11 @@ document.querySelectorAll(".button").forEach(button => {
 })();
 </script>
 
- <!-- ============= Cta rows ============ -->
- @include('partials.cta-row')
+   <!-- ============ CTA ROW / TESTIMONIALS (shared) ============ -->
+    @include('partials.cta-row')
 
- <!-- ============ FOOTER ============ -->
- <!-- ========= Php partials footer =========== -->
- @include('partials.footer')
+    <!-- ============ FOOTER (shared) ============ -->
+    @include('partials.footer')
 
 
 
