@@ -34,16 +34,21 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions \
 ############################################
 FROM php:8.2-fpm-alpine AS production
 
+# $PHPIZE_DEPS (autoconf, gcc, make, ...) is set by the official PHP image and is
+# REQUIRED for `pecl install` to compile anything - without it the redis build
+# fails on a missing phpize/autoconf. It is removed again in the same layer so
+# the toolchain never ships in the final image.
 RUN apk add --no-cache \
       nginx supervisor bash postgresql-dev icu-dev libzip-dev \
       freetype-dev libjpeg-turbo-dev libpng-dev oniguruma-dev linux-headers \
+      $PHPIZE_DEPS \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" \
       pdo_pgsql pgsql bcmath pcntl intl zip gd opcache \
  && pecl install redis \
  && docker-php-ext-enable redis \
- && apk del --no-network linux-headers \
- && rm -rf /tmp/pear
+ && apk del --no-network linux-headers $PHPIZE_DEPS \
+ && rm -rf /tmp/pear /usr/share/man
 
 WORKDIR /var/www/html
 
@@ -57,12 +62,30 @@ COPY docker/php.ini /usr/local/etc/php/conf.d/zz-production.ini
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 RUN chmod +x /usr/local/bin/entrypoint
 
+# NOTE: every path below is written out in full on purpose. Alpine runs RUN via
+# busybox sh, which does NOT support brace expansion - `{cache/data,sessions}`
+# would be created as one literal directory and Laravel would then fail with
+# "Please provide a valid cache path."
+#
 # The image must never contain an .env or any secret. Fly injects env at runtime.
 RUN rm -f .env .env.* \
  && rm -rf storage/app/*backup* storage/debugbar/* storage/logs/* tests \
- && mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache \
+ && mkdir -p \
+      storage/framework/cache/data \
+      storage/framework/sessions \
+      storage/framework/views \
+      storage/framework/testing \
+      storage/logs \
+      bootstrap/cache \
  && chown -R www-data:www-data storage bootstrap/cache \
  && chmod -R ug+rwX storage bootstrap/cache
+
+# Separate instruction on purpose. Appending `|| true` to the chain above would
+# swallow a failure from ANY command in it (shellcheck SC2015) and ship an image
+# with broken storage permissions that only fails at runtime. Creating the dirs
+# first means this cannot fail, so no error suppression is needed at all.
+RUN mkdir -p /var/lib/nginx/tmp /var/log/nginx \
+ && chown -R www-data:www-data /var/lib/nginx /var/log/nginx
 
 EXPOSE 8080
 ENTRYPOINT ["entrypoint"]
