@@ -1,29 +1,44 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class Quotation extends Model
+/**
+ * Adds products.quantity (order quantity entered on the product intake form).
+ *
+ * This file previously contained a stray copy of the App\Models\Quotation
+ * model instead of a migration, so the column it is named for was never
+ * created on a fresh database — while Product::$fillable, ProductController
+ * ("quantity" => required|integer|min:50) and TechPackController all read and
+ * write it. The real model lives at app/Models/Quotation.php and is unaffected.
+ *
+ * Guarded with hasColumn so databases where the column was added by hand
+ * migrate cleanly instead of failing on a duplicate column.
+ */
+return new class extends Migration
 {
-    protected $fillable = [
-        'product_id',
-        'user_id',
-        'status',
-        'label',
-        'asset_name',
-        'price',
-        'total_price',
-    ];
-
-    public function product(): BelongsTo
+    public function up(): void
     {
-        return $this->belongsTo(Product::class);
+        if (Schema::hasColumn('products', 'quantity')) {
+            return;
+        }
+
+        Schema::table('products', function (Blueprint $table) {
+            // Nullable: rows created before this column existed have no value,
+            // and the tech pack builder falls back to 50 when it is empty.
+            $table->unsignedInteger('quantity')->nullable();
+        });
     }
 
-    public function user(): BelongsTo
+    public function down(): void
     {
-        return $this->belongsTo(User::class);
+        if (! Schema::hasColumn('products', 'quantity')) {
+            return;
+        }
+
+        Schema::table('products', function (Blueprint $table) {
+            $table->dropColumn('quantity');
+        });
     }
-}
+};
