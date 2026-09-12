@@ -11,6 +11,16 @@ primary_region = "ams"   # paired with the WEUR R2 bucket; change if your users 
   strategy = "bluegreen"
 
 [env]
+  # --- Mail (non-secret config; MAIL_USERNAME/MAIL_PASSWORD are Fly secrets) ---
+  MAIL_MAILER = "smtp"
+  MAIL_HOST = "smtp.gmail.com"
+  MAIL_PORT = "587"
+  MAIL_ENCRYPTION = "tls"
+  # Gmail SMTP requires the From address to match the authenticated account.
+  MAIL_FROM_ADDRESS = "umertahir141@gmail.com"
+  MAIL_FROM_NAME = "Purl Studios"
+  # Must exactly match an Authorized redirect URI on the Google OAuth client.
+  GOOGLE_REDIRECT_URI = "https://purlstudios.com/auth/google/callback"
   APP_ENV  = "production"
   APP_DEBUG = "false"
   LOG_CHANNEL = "stderr"

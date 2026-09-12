@@ -13,6 +13,14 @@ primary_region = "ams"
   cmd = ["worker"]
 
 [env]
+  # --- Mail (non-secret config; MAIL_USERNAME/MAIL_PASSWORD are Fly secrets) ---
+  MAIL_MAILER = "smtp"
+  MAIL_HOST = "smtp.gmail.com"
+  MAIL_PORT = "587"
+  MAIL_ENCRYPTION = "tls"
+  # Gmail SMTP requires the From address to match the authenticated account.
+  MAIL_FROM_ADDRESS = "umertahir141@gmail.com"
+  MAIL_FROM_NAME = "Purl Studios"
   APP_ENV = "production"
   APP_DEBUG = "false"
   LOG_CHANNEL = "stderr"
