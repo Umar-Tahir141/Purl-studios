@@ -53,7 +53,7 @@
 
             <div class="hiw-step">
                 <div class="hiw-step-content">
-                    <h2>Share Your Vision</h2>
+                    <h2>Our Strategy</h2>
                     <p>Using the Tech Pack Builder, an in-depth guide covering fabric sourcing, measurement, trims and accessories, assembly, finishing, labelling, and packing, you can create your product. Choose Build From Scratch to upload your own tech pack.</p>
                     <p>The product will show up in the Products tab after it has been created.</p>
                 </div>
