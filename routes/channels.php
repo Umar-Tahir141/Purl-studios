@@ -9,9 +9,17 @@ Broadcast::channel('conversation.{id}', function ($user, $id) {
     $conversation = Conversation::find($id);
     if (!$conversation) return false;
 
-    $isFaculty = optional($user->role)->name === 'faculty';
+    $role = optional($user->role)->name;
+    $isFaculty = $role === 'faculty';
 
-    return $conversation->user_id === $user->id
+    // Admins oversee every conversation from the admin chat panel, so they
+    // must be able to subscribe to any of them. Without this, the panel's
+    // POST /broadcasting/auth returns 403 and an admin only sees new messages
+    // after reloading the page.
+    $isAdmin = $role === 'admin';
+
+    return $isAdmin
+        || $conversation->user_id === $user->id
         || ($isFaculty && (is_null($conversation->agent_id) || $conversation->agent_id === $user->id));
 });
 

@@ -229,6 +229,10 @@
 
         renderHeader(data.conversation);
         renderMessages(data.messages);
+
+        // Subscribe AFTER the history is painted, so a message arriving
+        // mid-load cannot be wiped by renderMessages().
+        subscribeConversation(id);
     }
 
     function renderHeader(c) {
@@ -583,6 +587,12 @@
     function appendMessage(m) {
         const container = document.getElementById('acMessages');
         if (!container) return;
+
+        // ChatMessageSent is dispatched with event(), not ->toOthers(), so the
+        // sender receives their own message back over the websocket. Without
+        // this guard every message an admin sends would render twice.
+        if (m.id && container.querySelector(`[data-message-id="${m.id}"]`)) return;
+
         const html = buildMessageHtml(m);
         const temp = document.createElement('div');
         temp.innerHTML = html;
@@ -1006,6 +1016,40 @@
             startX = null;
             if (mediaRecorder) stopRecording(!cancelled);
         });
+    }
+
+    // ── REALTIME ────────────────────────────────────────────────────────
+    // This panel shipped with no websocket listeners at all, which is why an
+    // admin had to reload the page to see incoming messages. Mirrors the
+    // subscription chat.js uses on the customer/faculty side.
+    let subscribedConversationId = null;
+
+    function subscribeConversation(id) {
+        if (!window.Echo || !id) return;
+        if (subscribedConversationId === id) return;
+
+        unsubscribeConversation();
+
+        window.Echo.private(`conversation.${id}`)
+            .listen('.message.sent', (e) => {
+                if (id !== currentConversationId) return;
+                appendMessage(e);
+                refreshList();
+            })
+            .listen('.conversation.assigned', () => refreshList())
+            .listen('.conversation.closed', () => refreshList())
+            .listen('.conversation.deleted', () => {
+                if (id === currentConversationId) backToList();
+                refreshList();
+            });
+
+        subscribedConversationId = id;
+    }
+
+    function unsubscribeConversation() {
+        if (!window.Echo || subscribedConversationId === null) return;
+        window.Echo.leave(`conversation.${subscribedConversationId}`);
+        subscribedConversationId = null;
     }
 
     async function initChatsFrame() {
