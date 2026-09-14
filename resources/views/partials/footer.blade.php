@@ -30,11 +30,11 @@
         </div>
 
         <div class="footer-social">
-            <a href="#" aria-label="Instagram"><img src={{ asset('images/Instagra.png') }} alt="Purl Studios"></a>
-            <a href="#" aria-label="Facebook"><img src={{ asset('images/Facebok.png') }} alt="Purl Studios"></a>
-            <a href="#" aria-label="LinkedIn"> <img src={{ asset('images/Linkedin.png') }} alt="Purl Studios"></a>
-            <a href="#" aria-label="YouTube"><img src={{ asset('images/YouTube.png') }} alt="Purl Studios"></a>
-            <a href="#" aria-label="Messenger"><img src={{ asset('images/Messenger.png') }} alt="Purl Studios"></a>
+            <a href="#" aria-label="Instagram"><img src="{{ asset('images/Instagra.png') }}" alt="Purl Studios on Instagram"></a>
+            <a href="#" aria-label="WhatsApp"><img src="{{ asset('images/Whatsapp.png') }}" alt="Purl Studios on WhatsApp"></a>
+            <a href="#" aria-label="LinkedIn"> <img src="{{ asset('images/Linkedin.png') }}" alt="Purl Studios on LinkedIn"></a>
+            <a href="#" aria-label="YouTube"><img src="{{ asset('images/Youtube.png') }}" alt="Purl Studios on YouTube"></a>
+            <a href="#" aria-label="TikTok"><img src="{{ asset('images/Tiktok.png') }}" alt="Purl Studios on TikTok"></a>
             <a href="#" aria-label="X"><svg viewBox="0 0 24 24">
                     <path d="M5 5l14 14M19 5L5 19" />
                 </svg></a>

@@ -860,7 +860,7 @@ footer{
 <nav id="nav">
   <div class="nav-logo">
     <div class="nav-logo-mark">
-        <img src="{{ asset('images/logo-purlstudios.png') }}" alt="Logo">
+        <img src="{{ asset('images/purl-studios-final.png') }}" alt="Logo">
     </div>
   </div>
   <ul class="nav-links">
@@ -1157,7 +1157,7 @@ footer{
     <div class="footer-top">
       <div>
         <div class="footer-logo">
-          <img src="{{ asset('images/logo-purlstudios.png') }}" alt="Logo" class="footer-img">
+          <img src="{{ asset('images/purl-studios-final.png') }}" alt="Logo" class="footer-img">
         </div>
         <div class="footer-tagline">The connected platform for modern fashion manufacturing. Lower minimums, faster timelines, better results.</div>
       </div>

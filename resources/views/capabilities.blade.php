@@ -12,7 +12,7 @@
             Our Manufacturing<br>
             <span class="hiw-highlight-wrap">
                 <span class="hiw-highlight">Capabilities</span>
-                <img class="hiw-underline-img" src="{{ asset('images/vector.png') }}" alt="">
+                <img class="hiw-underline-img" src="{{ asset('images/Vector.png') }}" alt="">
             </span>
         </h1>
     </div>

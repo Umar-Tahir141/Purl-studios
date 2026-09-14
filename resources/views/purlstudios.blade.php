@@ -35,7 +35,7 @@
         <div class="hero-inner">
             <div class="hero-top">
                 <h1><span class="hero-underline">Build
-                <img src="/images/vector.png" class="hiw-underline" alt=""></span> the fashion brand you believe in</h1>
+                <img src="/images/Vector.png" class="hiw-underline" alt=""></span> the fashion brand you believe in</h1>
                 <p class="hero-sub">Connect With Specialized Manufacturers and Scale With Confidence</p>
             </div>
 
