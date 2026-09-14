@@ -43,6 +43,14 @@ primary_region = "ams"
   AWS_BUCKET = "purlstudios-production"
   AWS_USE_PATH_STYLE_ENDPOINT = "true"
 
+# queue:work is started with --max-time=3600, so the process deliberately
+# exits cleanly after an hour to recycle memory. Fly does NOT restart a
+# machine that exits 0, so without this policy both workers simply died
+# one hour after every deploy and stayed dead - which silently killed all
+# queued broadcasts, and with them every realtime chat update.
+[[restart]]
+  policy = "always"
+
 [[vm]]
   size = "shared-cpu-1x"
   memory = "512mb"
