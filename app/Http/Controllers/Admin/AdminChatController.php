@@ -338,6 +338,17 @@ class AdminChatController extends Controller
             'last_message_at' => $message->created_at,
         ]);
 
+        // ConversationAssigned is what makes the customer's browser re-render
+        // the chat header, and renderChatHeader() is what shows or hides the
+        // composer (inputBar.style.display = isOpen ? 'flex' : 'none').
+        //
+        // cut() closes the conversation and fires this, so the composer
+        // correctly disappears live. reopen() used to fire only
+        // ConversationUpdated, whose listener just refreshes the conversation
+        // LIST - so the conversation reopened but the customer's text box
+        // stayed hidden until they reloaded the page. takeOver(), cut() and
+        // transfer() all broadcast both events; reopen() was the odd one out.
+        event(new ConversationAssigned($conversation));
         event(new ConversationUpdated($conversation->user_id, $conversation->id));
 
         return response()->json([
