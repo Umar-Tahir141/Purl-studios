@@ -540,6 +540,7 @@ Route::middleware(['auth', 'role:admin', 'account.active'])
         Route::post('/chats/conversations/{conversation}/cut', [AdminChatController::class, 'cut'])->name('chats.cut');
         Route::post('/chats/conversations/{conversation}/reopen', [AdminChatController::class, 'reopen']) ->name('chats.reopen');
         Route::post('/chats/conversations/{conversation}/release', [AdminChatController::class, 'release'])->name('chats.release');
+        Route::post('/chats/conversations/{conversation}/read', [AdminChatController::class, 'markRead'])->name('chats.read');
         Route::post('/chats/start-with-customer', [AdminChatController::class, 'startWithCustomer'])->name('chats.start-with-customer');
         Route::post('/chats/start-with-faculty', [AdminChatController::class, 'startWithFaculty'])->name('chats.start-with-faculty');
         Route::post('/chats/faculty/{user}/disable', [AdminChatController::class, 'disableFaculty'])->name('chats.faculty.disable');

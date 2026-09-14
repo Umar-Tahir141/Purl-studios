@@ -238,6 +238,9 @@ class Conversation extends Model
         return [
             'id'                    => $this->id,
             'status'                => $this->status,
+            // Set by AdminChatController::list()'s withCount subquery; absent
+            // on the single-conversation responses, hence the fallback.
+            'unread_count'          => (int) ($this->unread_count ?? 0),
             'customer_id'           => $this->user_id,
             'customer_name'         => $customerName,
             'customer_email'        => $this->customer->email ?? '—',

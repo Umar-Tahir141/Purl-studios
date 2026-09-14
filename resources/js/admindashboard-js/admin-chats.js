@@ -93,11 +93,14 @@
         if (!data.success) return;
         renderList(data.conversations);
 
+        // The badge counts conversations with UNREAD messages, not open ones.
+        // Counting open conversations meant it never cleared: reading a chat
+        // does not close it, so the number sat there permanently.
         const badge = document.getElementById('adminChatBadge');
         if (badge) {
-            const openCount = data.conversations.filter(c => c.status === 'open').length;
-            badge.textContent = openCount > 99 ? '99+' : String(openCount);
-            badge.style.display = openCount > 0 ? 'inline-flex' : 'none';
+            const unreadConvos = data.conversations.filter(c => (c.unread_count || 0) > 0).length;
+            badge.textContent = unreadConvos > 99 ? '99+' : String(unreadConvos);
+            badge.style.display = unreadConvos > 0 ? 'inline-flex' : 'none';
         }
     }
 
@@ -233,6 +236,11 @@
         // Subscribe AFTER the history is painted, so a message arriving
         // mid-load cannot be wiped by renderMessages().
         subscribeConversation(id);
+
+        // Viewing a conversation clears its unread state, which is what makes
+        // the sidebar badge go down. refreshList() re-reads the counts.
+        await api(`/admin/chats/conversations/${id}/read`, 'POST');
+        refreshList();
     }
 
     function renderHeader(c) {
@@ -1034,7 +1042,9 @@
             .listen('.message.sent', (e) => {
                 if (id !== currentConversationId) return;
                 appendMessage(e);
-                refreshList();
+                // The admin is looking at this conversation right now, so the
+                // message is already read - keep the badge from ticking up.
+                api(`/admin/chats/conversations/${id}/read`, 'POST').then(refreshList);
             })
             .listen('.conversation.assigned', () => refreshList())
             .listen('.conversation.closed', () => refreshList())

@@ -8,6 +8,7 @@ use App\Events\ConversationUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminSendMessageRequest;
 use App\Models\Conversation;
+use App\Models\ConversationRead;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\User;
@@ -36,7 +37,21 @@ class AdminChatController extends Controller
      */
     public function list(Request $request)
     {
+        $adminId = Auth::id();
+
+        // Unread = messages this admin did not send, newer than whatever they
+        // last read in that conversation (conversation_reads, the same table
+        // the customer/faculty side uses). Computed as one correlated subquery
+        // so the list stays a single query rather than N+1.
         $query = Conversation::withCount('messages')
+            ->withCount(['messages as unread_count' => function ($q) use ($adminId) {
+                $q->where('messages.sender_id', '!=', $adminId)
+                  ->whereRaw(
+                      'messages.id > COALESCE((select cr.last_read_message_id from conversation_reads cr
+                          where cr.conversation_id = conversations.id and cr.user_id = ?), 0)',
+                      [$adminId]
+                  );
+            }])
             ->with([
                 'customer.profile',
                 'agent.profile',
@@ -307,6 +322,28 @@ class AdminChatController extends Controller
      * POST /admin/chats/conversations/{conversation}/reopen
      * Reopens a closed conversation and restores admin control.
      */
+    /**
+     * POST /admin/chats/conversations/{conversation}/read
+     *
+     * Marks everything in the conversation as read for the acting admin, which
+     * is what clears the sidebar badge. Mirrors ChatController::markRead().
+     */
+    public function markRead(Conversation $conversation)
+    {
+        $lastMessageId = Message::where('conversation_id', $conversation->id)->max('id');
+
+        if (!$lastMessageId) {
+            return response()->json(['success' => true]);
+        }
+
+        ConversationRead::updateOrCreate(
+            ['conversation_id' => $conversation->id, 'user_id' => Auth::id()],
+            ['last_read_message_id' => $lastMessageId, 'read_at' => now()]
+        );
+
+        return response()->json(['success' => true]);
+    }
+
     public function reopen(Conversation $conversation)
     {
         $user = Auth::user();
