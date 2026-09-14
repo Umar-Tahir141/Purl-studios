@@ -6,6 +6,7 @@
 
     <!-- ============ PRICING HERO ============ -->
     <header class="pricing-hero">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
         <div class="ps-container">
             <div class="pricing-hero-grid">
                 <h1 class="pricing-hero-title">Transparent Pricing, Built to Scale.</h1>
