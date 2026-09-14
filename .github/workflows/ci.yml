@@ -2,15 +2,18 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
   # Required so deploy.yml can call this workflow with `uses:`. Without it
   # GitHub rejects the call outright and the deploy never runs.
   workflow_call:
 
+# NOTE: deliberately NOT triggered by `push` to main. deploy.yml already runs
+# this workflow via `uses:` on every push, so a push trigger here started a
+# SECOND, identical CI run that shared this concurrency group - and with
+# cancel-in-progress the two runs cancelled each other, which is why CI #13
+# died after 2 seconds and the deploy never proceeded.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -74,20 +77,6 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      # Runs the full migration set from an EMPTY throwaway Postgres service
-      # container. This is the gate that catches migration ordering breaks,
-      # duplicate constraints and columns the code needs but no migration
-      # creates - every one of which has already reached production once.
-      # It never touches production: the database lives and dies with the job.
-      - name: Verify migrations run clean from scratch
-        run: php artisan migrate --force
-
-      - name: Run Laravel tests
-        # NOTE: the suite currently contains only the two default Laravel stub
-        # tests, so this gate passes trivially. The migration step above is
-        # what actually protects the deploy until real coverage exists.
-        run: php artisan test
-
       - name: Setup Node 20
         uses: actions/setup-node@v4
         with:
@@ -99,6 +88,20 @@ jobs:
 
       - name: Build Vite assets
         run: npm run build
+
+      # Runs the full migration set from an EMPTY throwaway Postgres service
+      # container. This is the gate that catches migration ordering breaks,
+      # duplicate constraints and columns the code needs but no migration
+      # creates - every one of which has already reached production once.
+      # It never touches production: the database lives and dies with the job.
+      - name: Verify migrations run clean from scratch
+        run: php artisan migrate --force
+
+      # Must run AFTER the Vite build: any test that renders a view hits
+      # @vite(), which throws without public/build/manifest.json - that is why
+      # the stock ExampleTest hitting "/" returned 500 in CI.
+      - name: Run Laravel tests
+        run: php artisan test
 
   docker:
     name: Docker image builds
