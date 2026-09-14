@@ -33,7 +33,19 @@ case "${1:-web}" in
     exec php artisan reverb:start --host=0.0.0.0 --port=8080
     ;;
   worker)
-    exec php artisan queue:work redis --tries=3 --max-time=3600 --sleep=3 --backoff=5
+    # --queue is NOT optional here. Chat events declare their own queues
+    # (ChatMessageSent and MessagesRead use 'chat-realtime'; the Conversation*
+    # events use 'chat-meta'), and queue:work without --queue consumes ONLY
+    # 'default'. Every chat broadcast therefore piled up unconsumed in Redis,
+    # so messages never reached Reverb and chat appeared frozen until a page
+    # refresh - while typing indicators kept working, because those are client
+    # events that never touch the server.
+    #
+    # Order sets priority: realtime messages first, then chat metadata, then
+    # everything else (mail, notifications).
+    exec php artisan queue:work redis \
+      --queue=chat-realtime,chat-meta,default \
+      --tries=3 --max-time=3600 --sleep=3 --backoff=5
     ;;
   *)
     exec "$@"
