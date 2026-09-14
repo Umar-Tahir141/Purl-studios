@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Required so deploy.yml can call this workflow with `uses:`. Without it
+  # GitHub rejects the call outright and the deploy never runs.
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -33,6 +36,20 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 10s
           --health-timeout 5s --health-retries 5
 
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: purlstudios_test
+      DB_USERNAME: purlstudios
+      DB_PASSWORD: secret
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
+      CACHE_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      SESSION_DRIVER: redis
+
     steps:
       - uses: actions/checkout@v4
 
@@ -56,27 +73,20 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-        env:
-          APP_ENV: testing
+
+      # Runs the full migration set from an EMPTY throwaway Postgres service
+      # container. This is the gate that catches migration ordering breaks,
+      # duplicate constraints and columns the code needs but no migration
+      # creates - every one of which has already reached production once.
+      # It never touches production: the database lives and dies with the job.
+      - name: Verify migrations run clean from scratch
+        run: php artisan migrate --force
 
       - name: Run Laravel tests
         # NOTE: the suite currently contains only the two default Laravel stub
-        # tests. This gate will pass trivially until real coverage is added -
-        # it is NOT yet meaningful protection against a bad deploy.
+        # tests, so this gate passes trivially. The migration step above is
+        # what actually protects the deploy until real coverage exists.
         run: php artisan test
-        env:
-          APP_ENV: testing
-          DB_CONNECTION: pgsql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 5432
-          DB_DATABASE: purlstudios_test
-          DB_USERNAME: purlstudios
-          DB_PASSWORD: secret
-          REDIS_HOST: 127.0.0.1
-          REDIS_PORT: 6379
-          CACHE_DRIVER: redis
-          QUEUE_CONNECTION: redis
-          SESSION_DRIVER: redis
 
       - name: Setup Node 20
         uses: actions/setup-node@v4

@@ -40,11 +40,15 @@ primary_region = "ams"
   min_machines_running = 2
 
   [[http_service.checks]]
-    grace_period = "20s"
+    # Reverb serves only /app/{appKey}, /apps/{appId}/* and /up - it has NO
+    # route for "/", so checking "/" got a 404 and the deploy failed with
+    # "timeout reached waiting for health checks to pass". /up is Reverb's
+    # own HealthCheckController and returns {"health":"OK"}.
+    grace_period = "30s"
     interval = "15s"
     method = "GET"
     timeout = "5s"
-    path = "/"
+    path = "/up"
 
 [[vm]]
   size = "shared-cpu-1x"

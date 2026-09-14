@@ -4,14 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      skip_migrations:
-        description: 'Skip the release migration step (emergency use only)'
-        type: boolean
-        default: false
 
 concurrency:
-  group: deploy-production
+  group: production-deploy
   cancel-in-progress: false   # never cancel a half-finished production deploy
 
 jobs:
@@ -19,35 +14,89 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: Deploy web, reverb, worker
+    name: Deploy to Fly
     runs-on: ubuntu-latest
     needs: ci                 # hard gate: no green CI, no deploy
-    environment: production
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
     steps:
       - uses: actions/checkout@v4
       - uses: superfly/flyctl-actions/setup-flyctl@master
 
-      # Web first - it owns the release_command that runs migrations.
+      - name: Fail early if FLY_API_TOKEN is missing
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::error::FLY_API_TOKEN repository secret is not set."
+            echo "Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          flyctl version
+
+      # purlstudios-web owns release_command = "php artisan migrate --force",
+      # so migrations run there, once, before new machines take traffic.
+      # --remote-only builds on Fly's builder; no Docker needed on the runner.
+      # VITE_REVERB_APP_KEY is inlined into the JS bundle at BUILD time, so it
+      # must be passed here or every CI deploy would rebuild the frontend
+      # without it and silently disable realtime - undoing any manual build.
+      # It is a public client-side value, hence a repository variable rather
+      # than a secret. Set it under Settings > Secrets and variables >
+      # Actions > Variables, with the same value as the REVERB_APP_KEY secret.
       - name: Deploy web
-        run: flyctl deploy --config fly.web.toml --remote-only
+        run: |
+          flyctl deploy --config fly.web.toml --remote-only \
+            --build-arg VITE_REVERB_APP_KEY="${VITE_REVERB_APP_KEY}"
         env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          VITE_REVERB_APP_KEY: ${{ vars.VITE_REVERB_APP_KEY }}
 
-      - name: Deploy reverb
-        run: flyctl deploy --config fly.reverb.toml --remote-only
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      # Reverb and worker deploy only once those apps actually exist. Today
+      # only purlstudios-web is provisioned, and deploying a non-existent app
+      # fails the whole pipeline. These steps start working automatically the
+      # moment the apps are created - no edit required.
+      # purlstudios-reverb and purlstudios-worker EXIST on Fly but are still
+      # "pending" - created, never deployed, zero machines. Deploying them from
+      # here would be a first-ever release of undeployed infrastructure, which
+      # is out of scope for a CI/CD change and needs their own secrets in place
+      # first. So the gate is "does this app already have machines", not "does
+      # the app exist". Once you deploy either one manually, CI takes over
+      # automatically with no edit to this file.
+      - name: Deploy reverb (only if already released)
+        run: |
+          n=$(flyctl machines list -a purlstudios-reverb --json 2>/dev/null | jq 'length' 2>/dev/null || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            flyctl deploy --config fly.reverb.toml --remote-only
+          else
+            echo "::notice::purlstudios-reverb has no machines yet - skipping (deploy it manually once to enable)."
+          fi
 
-      - name: Deploy worker
-        run: flyctl deploy --config fly.worker.toml --remote-only
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Deploy worker (only if already released)
+        run: |
+          n=$(flyctl machines list -a purlstudios-worker --json 2>/dev/null | jq 'length' 2>/dev/null || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            flyctl deploy --config fly.worker.toml --remote-only
+          else
+            echo "::notice::purlstudios-worker has no machines yet - skipping (deploy it manually once to enable)."
+          fi
+
+      - name: Report release and machine state
+        run: |
+          echo "### Release" >> "$GITHUB_STEP_SUMMARY"
+          flyctl releases -a purlstudios-web | head -5 >> "$GITHUB_STEP_SUMMARY" || true
+          echo "### Machines" >> "$GITHUB_STEP_SUMMARY"
+          flyctl status -a purlstudios-web >> "$GITHUB_STEP_SUMMARY" || true
 
   verify:
     name: Verify production
     runs-on: ubuntu-latest
     needs: deploy
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
     steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      # /up genuinely probes Postgres and Redis, so a 200 proves the new
+      # release is serving AND its dependencies are reachable.
       - name: Health endpoint returns 200
         run: |
           for i in $(seq 1 10); do
@@ -57,11 +106,23 @@ jobs:
             fi
             echo "attempt $i: HTTP $code - retrying"; sleep 15
           done
-          echo "health check FAILED"; cat /tmp/health.json || true; exit 1
+          echo "::error::health check FAILED"; cat /tmp/health.json || true; exit 1
 
-      - name: WebSocket endpoint reachable
+      - name: Machines are started and healthy
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://ws.purlstudios.com || true)
-          echo "ws.purlstudios.com -> HTTP $code"
-          # Reverb answers plain HTTP on its port; anything in 2xx/4xx proves it is up.
-          case "$code" in 2*|4*) exit 0 ;; *) echo "Reverb unreachable"; exit 1 ;; esac
+          flyctl status -a purlstudios-web
+          if flyctl status -a purlstudios-web | grep -qiE "\bfailed\b|\bunhealthy\b"; then
+            echo "::error::purlstudios-web reports a failed or unhealthy machine."
+            exit 1
+          fi
+
+      # Soft check: Reverb is not deployed and ws.purlstudios.com has no DNS
+      # record yet, so this reports status without failing the pipeline.
+      - name: WebSocket endpoint (informational)
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://ws.purlstudios.com/up || echo "000")
+          echo "ws.purlstudios.com/up -> HTTP $code"   # Reverb has no route for "/"
+          case "$code" in
+            2*|4*) echo "::notice::Reverb endpoint responding." ;;
+            *)     echo "::notice::Reverb not reachable - expected until purlstudios-reverb is deployed and ws.purlstudios.com exists in DNS." ;;
+          esac
