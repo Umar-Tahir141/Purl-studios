@@ -30,11 +30,11 @@
         </div>
 
         <div class="footer-social">
-            <a href="#" aria-label="Instagram"><img src="{{ asset('images/Instagra.png') }}" alt="Purl Studios on Instagram"></a>
-            <a href="#" aria-label="WhatsApp"><img src="{{ asset('images/Whatsapp.png') }}" alt="Purl Studios on WhatsApp"></a>
-            <a href="#" aria-label="LinkedIn"> <img src="{{ asset('images/Linkedin.png') }}" alt="Purl Studios on LinkedIn"></a>
-            <a href="#" aria-label="YouTube"><img src="{{ asset('images/Youtube.png') }}" alt="Purl Studios on YouTube"></a>
-            <a href="#" aria-label="TikTok"><img src="{{ asset('images/Tiktok.png') }}" alt="Purl Studios on TikTok"></a>
+            <a href="https://www.instagram.com/purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="{{ asset('images/Instagra.png') }}" alt="Purl Studios on Instagram"></a>
+            <a href="https://wa.me/13468058224" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><img src="{{ asset('images/Whatsapp.png') }}" alt="Purl Studios on WhatsApp"></a>
+            <a href="https://www.linkedin.com/company/purl-studios/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"> <img src="{{ asset('images/Linkedin.png') }}" alt="Purl Studios on LinkedIn"></a>
+            <a href="https://youtube.com/@purlstudiosofficial" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><img src="{{ asset('images/Youtube.png') }}" alt="Purl Studios on YouTube"></a>
+            <a href="https://www.tiktok.com/@purlstudios" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><img src="{{ asset('images/Tiktok.png') }}" alt="Purl Studios on TikTok"></a>
             <a href="#" aria-label="X"><svg viewBox="0 0 24 24">
                     <path d="M5 5l14 14M19 5L5 19" />
                 </svg></a>
