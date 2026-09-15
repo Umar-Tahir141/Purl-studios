@@ -1,146 +1,201 @@
 <?php
+
 namespace Tests\Feature;
 
 use App\Models\PasswordResetOtp;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+/**
+ * Guards the password reset flow against the regression that made it unusable.
+ *
+ * The emailed code used to live for three minutes. That has to cover the mail
+ * provider handing off the message, the message landing, the person noticing
+ * it and coming back to type six digits - and it routinely did not. A correct
+ * code was answered with "This code has expired", the view re-rendered at the
+ * OTP step, and its 60-second resend lockout restarted, so the person bounced
+ * between resending and expiring and never reached the password step.
+ *
+ * Everything here drives the real HTTP endpoints. Nothing reaches into the
+ * controller's internals, so these tests keep working if those change.
+ */
 class PasswordResetOtpTest extends TestCase
 {
     use DatabaseTransactions;
 
-    /** Each test starts with a clean rate-limiter bucket; they share one IP. */
     protected function setUp(): void
     {
         parent::setUp();
-        \Illuminate\Support\Facades\Cache::flush();
+        // The suite shares one client IP, so the route throttles would
+        // otherwise leak between tests.
+        Cache::flush();
     }
 
     private function newUser(): User
     {
         return User::create([
-            'email' => 'fp-'.uniqid().'@example.test',
-            'password' => Hash::make('OldPassw0rd!'),
-            'role_id' => Role::first()->id,
-            'is_active' => true, 'is_confirmed' => true,
+            'email'        => 'fp-'.uniqid('', true).'@example.test',
+            'password'     => Hash::make('OldPassw0rd!'),
+            'role_id'      => Role::first()->id,
+            'is_active'    => true,
+            'is_confirmed' => true,
         ]);
     }
 
-    private function start(): array
+    /** @return array{0: User, 1: PasswordResetOtp} */
+    private function startFlow(): array
     {
-        $u = $this->newUser();
-        $this->post('/forgot-password/send-otp', ['email' => $u->email]);
-        return [$u, PasswordResetOtp::where('user_id', $u->id)->first()];
+        $user = $this->newUser();
+        $this->post('/forgot-password/send-otp', ['email' => $user->email]);
+
+        $otp = PasswordResetOtp::where('user_id', $user->id)->first();
+        $this->assertNotNull($otp, 'send-otp did not create a code (throttled?)');
+
+        return [$user, $otp];
     }
 
     private function otpError(): ?string
     {
-        $e = session('errors') ? session('errors')->get('otp') : [];
-        return $e[0] ?? null;
+        $errors = session('errors') ? session('errors')->get('otp') : [];
+
+        return $errors[0] ?? null;
     }
 
-    /** The window must survive a realistic delivery + read delay. */
+    /**
+     * Seconds left on the resend cooldown, read the way the browser learns it:
+     * by asking the resend endpoint. 200 means another code may be sent now.
+     */
+    private function cooldownRemaining(): int
+    {
+        $response = $this->postJson('/forgot-password/resend-otp');
+
+        return $response->status() === 200
+            ? 0
+            : (int) ($response->json('retry_after') ?? -1);
+    }
+
     public function test_a_correct_code_is_accepted_across_the_whole_window(): void
     {
         foreach ([0, 60, 180, 240, 600, 890] as $delay) {
-            [$u, $otp] = $this->start();
+            [, $otp] = $this->startFlow();
+
             $this->travel($delay)->seconds();
             $this->post('/forgot-password/verify-otp', ['otp' => (string) $otp->otp]);
-            fwrite(STDERR, sprintf("  after %4ds -> step=%-10s %s\n",
-                $delay, var_export(session('reset_step'), true), $this->otpError() ?? 'accepted'));
-            $this->assertSame('password', session('reset_step'), "rejected after {$delay}s");
+
+            $this->assertSame(
+                'password',
+                session('reset_step'),
+                "A correct code was rejected {$delay}s after it was sent: ".($this->otpError() ?? '')
+            );
+
             $this->travelBack();
         }
     }
 
     public function test_the_code_still_expires_eventually(): void
     {
-        [$u, $otp] = $this->start();
+        [, $otp] = $this->startFlow();
+
         $this->travel(15 * 60 + 5)->seconds();
         $this->post('/forgot-password/verify-otp', ['otp' => (string) $otp->otp]);
-        fwrite(STDERR, "  after 905s -> step=".var_export(session('reset_step'), true)
-            ." error=\"".$this->otpError()."\"\n");
+
         $this->assertSame('otp', session('reset_step'));
+        $this->assertStringContainsString('expired', strtolower($this->otpError() ?? ''));
+
         $this->travelBack();
     }
 
-    /** An expired code must offer Resend immediately, not another 60s lockout. */
-    public function test_expiry_clears_the_resend_cooldown(): void
+    /**
+     * An expired code must hand back the Resend button straight away. Making
+     * the person wait out another cooldown for a code that is already dead is
+     * what turned one miss into an endless loop.
+     */
+    public function test_an_expired_code_clears_the_resend_cooldown(): void
     {
-        [$u, $otp] = $this->start();
-        $c = app(\App\Http\Controllers\Auth\ForgotPasswordController::class);
-        fwrite(STDERR, "  cooldown right after send: ".$c->resendRetryAfter()."s\n");
-        $this->assertGreaterThan(0, $c->resendRetryAfter());
+        [, $otp] = $this->startFlow();
 
         $this->travel(15 * 60 + 5)->seconds();
         $this->post('/forgot-password/verify-otp', ['otp' => (string) $otp->otp]);
-        $after = $c->resendRetryAfter();
-        fwrite(STDERR, "  cooldown after expired verify: {$after}s (resend offered immediately)\n");
-        $this->assertSame(0, $after);
+
+        $this->assertSame(0, $this->cooldownRemaining(), 'Resend was still locked after an expired code');
+
         $this->travelBack();
     }
 
-    /** A wrong guess must not re-lock Resend either. */
+    /** A wrong guess sends no mail, so it must not re-lock Resend either. */
     public function test_a_wrong_guess_does_not_extend_the_cooldown(): void
     {
-        [$u, $otp] = $this->start();
-        $c = app(\App\Http\Controllers\Auth\ForgotPasswordController::class);
+        [, $otp] = $this->startFlow();
+
         $this->travel(70)->seconds();
-        $before = $c->resendRetryAfter();
         $this->post('/forgot-password/verify-otp', ['otp' => '000000']);
-        $after = $c->resendRetryAfter();
-        fwrite(STDERR, "  70s after send: cooldown before={$before}s after wrong guess={$after}s"
-            ." error=\"".$this->otpError()."\"\n");
-        $this->assertSame(0, $before);
-        $this->assertSame(0, $after);
+
+        $this->assertSame('otp', session('reset_step'));
+        $this->assertSame(0, $this->cooldownRemaining(), 'A wrong guess re-locked Resend');
+
         $this->travelBack();
     }
 
+    /** The endpoint sends real mail, so it cannot rely on a hidden button. */
     public function test_resend_is_refused_while_the_cooldown_runs(): void
     {
-        [$u, $otp] = $this->start();
-        $r = $this->postJson('/forgot-password/resend-otp');
-        fwrite(STDERR, "  immediate resend -> {$r->status()} ".json_encode($r->json())."\n");
-        $this->assertSame(429, $r->status());
-        // must be OUR cooldown, not the route throttle
-        $this->assertArrayHasKey('retry_after', $r->json());
+        $this->startFlow();
+
+        $response = $this->postJson('/forgot-password/resend-otp');
+        $response->assertStatus(429);
+        // Must be the flow's own cooldown, not the blanket route throttle.
+        $this->assertArrayHasKey('retry_after', $response->json());
+        $this->assertGreaterThan(0, $response->json('retry_after'));
 
         $this->travel(61)->seconds();
-        $r = $this->postJson('/forgot-password/resend-otp');
-        fwrite(STDERR, "  resend after 61s -> {$r->status()} ".json_encode($r->json())."\n");
-        $this->assertSame(200, $r->status());
+        $this->postJson('/forgot-password/resend-otp')->assertStatus(200);
+
         $this->travelBack();
     }
 
+    /** Codes get pasted out of HTML mail, spaces and nbsp included. */
     public function test_pasted_codes_with_stray_characters_are_accepted(): void
     {
-        foreach ([' CODE', "CODE\u{00A0}", 'CODE ', "C O D E"] as $tpl) {
-            [$u, $otp] = $this->start();
+        $templates = [' CODE', "CODE\u{00A0}", 'CODE ', 'SPLIT'];
+
+        foreach ($templates as $template) {
+            [, $otp] = $this->startFlow();
             $sent = (string) $otp->otp;
-            $payload = $tpl === 'C O D E'
+
+            $payload = $template === 'SPLIT'
                 ? implode(' ', str_split($sent, 3))
-                : str_replace('CODE', $sent, $tpl);
+                : str_replace('CODE', $sent, $template);
+
             $this->post('/forgot-password/verify-otp', ['otp' => $payload]);
-            fwrite(STDERR, "  ".json_encode($payload)." -> ".var_export(session('reset_step'), true)."\n");
-            $this->assertSame('password', session('reset_step'));
+
+            $this->assertSame(
+                'password',
+                session('reset_step'),
+                'Rejected a pasted code: '.json_encode($payload)
+            );
         }
     }
 
-    public function test_end_to_end_password_actually_changes(): void
+    public function test_the_password_actually_changes_end_to_end(): void
     {
-        [$u, $otp] = $this->start();
+        [$user, $otp] = $this->startFlow();
+
         $this->travel(500)->seconds();
         $this->post('/forgot-password/verify-otp', ['otp' => (string) $otp->otp]);
         $this->post('/forgot-password/reset', [
-            'password' => 'BrandNewPass1', 'password_confirmation' => 'BrandNewPass1',
+            'password'              => 'BrandNewPass1',
+            'password_confirmation' => 'BrandNewPass1',
         ]);
-        $u->refresh();
-        fwrite(STDERR, "  password changed after 500s delay: ".var_export(Hash::check('BrandNewPass1', $u->password), true)."\n");
-        $this->assertTrue(Hash::check('BrandNewPass1', $u->password));
-        $this->assertSame(0, PasswordResetOtp::where('user_id', $u->id)->count());
+
+        $user->refresh();
+
+        $this->assertTrue(Hash::check('BrandNewPass1', $user->password), 'Password was not updated');
+        $this->assertSame(0, PasswordResetOtp::where('user_id', $user->id)->count(), 'Used code was not cleared');
+
         $this->travelBack();
     }
 }
