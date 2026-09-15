@@ -1073,6 +1073,25 @@ table.cmp-table {
 
 
 /* ============ GLOBAL RESPONSIVE ============ */
+/* A hero pinned to 100dvh is right on a landscape screen, where the box is
+   roughly as tall as its content wants to be. On a tall portrait tablet it is
+   not: at 1032x1376 the hero content measures 816px inside a 1376px box, and
+   justify-content: space-between spreads the leftover 560px into the gaps,
+   which is the canyon between the headline and the stats strip.
+
+   Capping the height against the viewport's WIDTH fixes it at the root,
+   because width is what actually drives how tall the content becomes. It is
+   still a min-height, so a hero whose content needs more simply grows - the
+   clipping this replaced cannot come back. Scoped to portrait viewports, so
+   every landscape screen (desktop, laptop, tablet held sideways) keeps the
+   full-bleed 100dvh hero unchanged. */
+@media (max-aspect-ratio: 1 / 1) and (min-width: 601px) {
+    .hero,
+    .hero-inner {
+        min-height: min(100dvh, max(560px, 72vw));
+    }
+}
+
 /* Tablet band (601-1024px) - previously fell through to desktop rules. */
 @media (max-width: 1024px) {
     .handle-head h2 { max-width: none; }
