@@ -81,44 +81,10 @@
     </div>
 </section>
 
-<style>
-    .testi-viewport {
-        overflow: hidden;
-        width: 100%;
-    }
-
-    .testi-track {
-        display: flex;
-        transition: transform 0.45s ease;
-        will-change: transform;
-    }
-
-    .testi-track .testi-card {
-        flex: 0 0 100%;
-        max-width: 100%;
-        box-sizing: border-box;
-        padding: 20px;
-    }
-
-    @media (min-width: 768px) {
-        .testi-track .testi-card {
-            flex: 0 0 50%;
-            max-width: 50%;
-        }
-    }
-
-    @media (min-width: 1100px) {
-        .testi-track .testi-card {
-            flex: 0 0 32%;
-            max-width: 33.3333%;
-        }
-    }
-
-    .testi-nav button:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
-</style>
+{{-- The carousel's layout lives in resources/css/site-chrome.css, which this
+     page loads from partials/footer. It must NOT be duplicated here: this
+     partial renders before the footer, so an inline copy loses the cascade
+     to site-chrome.css and the track falls back to a 3-column grid. --}}
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
