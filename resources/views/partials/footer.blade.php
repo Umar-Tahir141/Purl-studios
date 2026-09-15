@@ -46,6 +46,11 @@
                 </svg></a>
         </div>
 
+        <div class="footer-contact">
+            <p><span>Email:</span> <a href="mailto:info@purlstudios.com">info@purlstudios.com</a></p>
+            <p><span>Contact No:</span> <a href="tel:+13468058224">+1 (346) 805-8224</a></p>
+        </div>
+
         <div class="footer-bottom">
             <span>&copy; {{ date('Y') }} Purl Studios. All rights reserved.</span>
             <div class="footer-bottom-links">

@@ -257,6 +257,36 @@
     stroke-width: 1.6;
 }
 
+/* Contact details, sitting between the social row and the copyright line.
+   Takes the same 13.5px scale, weight and muted white as the footer column
+   links so it reads as part of the same block rather than a new one. */
+.footer-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    padding-bottom: 24px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.footer-contact p {
+    margin: 0;
+}
+
+.footer-contact span {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-contact a {
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+}
+
+.footer-contact a:hover {
+    color: #fff;
+}
+
 .footer-bottom {
     display: flex;
     align-items: center;
@@ -293,6 +323,7 @@
 
 @media (max-width: 600px) {
     .footer-top { grid-template-columns: 1fr; gap: 36px; }
+    .footer-contact { flex-direction: column; gap: 4px; }
     .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
 
