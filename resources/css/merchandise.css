@@ -563,7 +563,7 @@
     .footer-bottom a:hover { color: var(--white); }
 
     /* ── RESPONSIVE ── */
-    @media (max-width: 1024px) {
+    @media (max-width: 1200px) {
       .services-grid   { grid-template-columns: repeat(2, 1fr); }
       .philosophy-grid { grid-template-columns: 1fr; gap: 48px; }
       .process-grid    { grid-template-columns: 1fr; gap: 48px; }
@@ -873,7 +873,7 @@
         aspect-ratio: 1/2.05;
     }
 
-     @media(max-width: 1024px) {
+     @media(max-width: 1200px) {
         .merch-hero-split  { grid-template-columns: 1fr; gap: 30px; }
         .philosophy-stats  { grid-template-columns: repeat(2, 1fr); }
         .cs-img-wrap       { height: auto; aspect-ratio: 4 / 3; }

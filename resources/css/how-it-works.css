@@ -165,7 +165,7 @@
 }
 
 /* ============ RESPONSIVE ============ */
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .hiw-step { grid-template-columns: 1fr; }
     .hiw-step-content h2,
     .hiw-step-content p { max-width: 100%; }

@@ -340,7 +340,9 @@ a {
 
 .prob-body {
     display: grid;
-    grid-template-columns: minmax(0, 570px) minmax(0, 1fr);
+    /* min() lets the fixed column give way instead of starving its neighbour;
+       at >=1240px of content it still resolves to exactly 570px. */
+    grid-template-columns: minmax(0, min(570px, 48%)) minmax(0, 1fr);
     gap: clamp(32px, 4.5vw, 60px);
     align-items: start;
 }
@@ -452,7 +454,7 @@ a {
     aspect-ratio: 4 / 5;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .prob-body { grid-template-columns: 1fr; gap: 40px; }
     .prob-right { align-items: flex-start; }
     /* the 170px / 190px offsets only make sense beside the left column */
@@ -526,7 +528,7 @@ font-family: var(--font);
 
 /* 200px between two columns is right at 1240px of content and absurd at
    1024px, where it leaves each column barely 400px wide. */
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
     .handle-grid { gap: clamp(32px, 6vw, 90px); }
 }
 
@@ -649,7 +651,7 @@ color: #1d1d1d;
     object-fit: contain;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .pakistan-card { grid-template-columns: 1fr; }
 }
 
@@ -723,7 +725,7 @@ color: #1d1d1d;
     color: var(--text-mid);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .collection-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
@@ -1093,7 +1095,7 @@ table.cmp-table {
 }
 
 /* Tablet band (601-1024px) - previously fell through to desktop rules. */
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .handle-head h2 { max-width: none; }
     .stats-block { max-width: 100%; }
 }

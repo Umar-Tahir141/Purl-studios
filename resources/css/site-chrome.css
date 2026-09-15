@@ -168,7 +168,7 @@
     color: var(--psc-text-soft);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .testi-head { flex-direction: column; }
     .testi-grid { grid-template-columns: 1fr 1fr; }
 }
@@ -282,7 +282,7 @@
     color: #fff;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .footer-top { grid-template-columns: 1fr 1fr; }
     .footer-lead { grid-column: 1 / -1; }
 }

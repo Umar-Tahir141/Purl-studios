@@ -148,7 +148,7 @@
 }
 
 /* ============ RESPONSIVE ============ */
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .hiw-row { grid-template-columns: 1fr; }
     .hiw-support-inner { grid-template-columns: 1fr; }
     .hiw-support-text p { max-width: 100%; }

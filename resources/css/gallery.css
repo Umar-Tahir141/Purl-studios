@@ -493,7 +493,7 @@
     .lightbox-close:hover { background: rgba(255,255,255,0.1); }
 
     /* ─── RESPONSIVE ─── */
-    @media (max-width: 1024px) {
+    @media (max-width: 1200px) {
       .hero .container { flex-direction: column; align-items: flex-start; gap: 24px; }
       .gallery-grid { grid-template-columns: repeat(4, 1fr); }
       .factories-grid { grid-template-columns: repeat(2, 1fr); }
