@@ -44,5 +44,26 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
+
+        /*
+         * These are NAMED limiters on purpose. An inline `throttle:10,1` keys
+         * its counter on sha1(domain|ip) alone - the route is not part of the
+         * signature - so every inline-throttled route on the site shares one
+         * bucket. Guessing reset codes would eat the allowance for sending
+         * them, and for the email-verification resend as well. A named limiter
+         * prefixes the key with the limiter's own name, so each endpoint gets
+         * an independent allowance.
+         */
+        RateLimiter::for('password-otp-send', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('password-otp-verify', function (Request $request) {
+            return Limit::perMinute(12)->by($request->ip());
+        });
+
+        RateLimiter::for('verification-send', function (Request $request) {
+            return Limit::perMinute(6)->by($request->user()?->id ?: $request->ip());
+        });
     }
 }

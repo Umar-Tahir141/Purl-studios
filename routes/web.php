@@ -164,7 +164,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verification-notification', function (Request $request) {
         $request->user()->sendEmailVerificationNotification();
         return back()->with('status', 'verification-link-sent');
-    })->middleware('throttle:6,1')->name('verification.send');
+    })->middleware('throttle:verification-send')->name('verification.send');
 });
 
 /*
@@ -176,16 +176,21 @@ Route::middleware('auth')->group(function () {
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
     // A 15-minute code is a longer brute-force window than a 3-minute one, so
-    // guessing and mail-sending are rate limited. TrustProxies is registered
-    // globally with $proxies = '*', so request()->ip() is the real client
-    // address behind Fly rather than one shared bucket for the whole site.
-    // Limits are loose enough not to punish an office behind one NAT address.
+    // guessing and mail-sending are rate limited. These are NAMED limiters
+    // (see RouteServiceProvider::configureRateLimiting) because an inline
+    // throttle:10,1 keys only on sha1(domain|ip) and would put sending,
+    // guessing and email verification in one shared bucket.
+    //
+    // TrustProxies is registered globally with $proxies = '*', so
+    // request()->ip() is the real client address behind Fly rather than one
+    // bucket for the whole site. Limits are loose enough not to punish an
+    // office sitting behind a single NAT address.
     Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])
-        ->middleware('throttle:10,1')->name('password.send-otp');
+        ->middleware('throttle:password-otp-send')->name('password.send-otp');
     Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])
-        ->middleware('throttle:12,1')->name('password.verify-otp');
+        ->middleware('throttle:password-otp-verify')->name('password.verify-otp');
     Route::post('/forgot-password/resend-otp', [ForgotPasswordController::class, 'resendOtp'])
-        ->middleware('throttle:10,1')->name('password.resend-otp');
+        ->middleware('throttle:password-otp-send')->name('password.resend-otp');
     Route::post('/forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->name('password.reset');
 });
 

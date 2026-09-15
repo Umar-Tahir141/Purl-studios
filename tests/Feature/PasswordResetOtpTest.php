@@ -180,6 +180,31 @@ class PasswordResetOtpTest extends TestCase
         }
     }
 
+    /**
+     * Laravel's inline `throttle:10,1` keys its counter on sha1(domain|ip)
+     * alone - the route is not part of the signature - so every inline
+     * throttled route shares one bucket. Guessing codes would then eat the
+     * allowance for sending them. Named limiters keep the buckets apart.
+     */
+    public function test_guessing_codes_does_not_exhaust_the_sending_allowance(): void
+    {
+        $this->startFlow();
+
+        // Burn the whole verify allowance on wrong guesses.
+        for ($i = 0; $i < 12; $i++) {
+            $this->post('/forgot-password/verify-otp', ['otp' => '000000']);
+        }
+
+        // Sending must still be possible for a different person.
+        $other = $this->newUser();
+        $this->post('/forgot-password/send-otp', ['email' => $other->email]);
+
+        $this->assertNotNull(
+            PasswordResetOtp::where('user_id', $other->id)->first(),
+            'Wrong guesses consumed the send-otp allowance - the throttle buckets are shared'
+        );
+    }
+
     public function test_the_password_actually_changes_end_to_end(): void
     {
         [$user, $otp] = $this->startFlow();
