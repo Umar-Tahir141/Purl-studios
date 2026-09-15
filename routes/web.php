@@ -175,9 +175,17 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
-    Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])->name('password.send-otp');
-    Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])->name('password.verify-otp');
-    Route::post('/forgot-password/resend-otp', [ForgotPasswordController::class, 'resendOtp'])->name('password.resend-otp');
+    // A 15-minute code is a longer brute-force window than a 3-minute one, so
+    // guessing and mail-sending are rate limited. TrustProxies is registered
+    // globally with $proxies = '*', so request()->ip() is the real client
+    // address behind Fly rather than one shared bucket for the whole site.
+    // Limits are loose enough not to punish an office behind one NAT address.
+    Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp'])
+        ->middleware('throttle:10,1')->name('password.send-otp');
+    Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp'])
+        ->middleware('throttle:12,1')->name('password.verify-otp');
+    Route::post('/forgot-password/resend-otp', [ForgotPasswordController::class, 'resendOtp'])
+        ->middleware('throttle:10,1')->name('password.resend-otp');
     Route::post('/forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->name('password.reset');
 });
 

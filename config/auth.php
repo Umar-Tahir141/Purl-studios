@@ -90,6 +90,26 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Password reset OTP
+    |--------------------------------------------------------------------------
+    |
+    | ttl_minutes is how long an emailed reset code stays valid. It has to
+    | cover the provider's delivery time PLUS however long it takes a person
+    | to notice the mail and come back - three minutes did not, so correct
+    | codes were being rejected as expired.
+    |
+    | resend_cooldown_seconds throttles how often a new code may be mailed.
+    | It is measured from the moment a code was sent, not from a page render.
+    |
+    */
+
+    'password_otp' => [
+        'ttl_minutes'             => (int) env('PASSWORD_OTP_TTL_MINUTES', 15),
+        'resend_cooldown_seconds' => (int) env('PASSWORD_OTP_RESEND_COOLDOWN', 60),
+    ],
+
     'passwords' => [
         'users' => [
             'provider' => 'users',

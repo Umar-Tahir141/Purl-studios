@@ -65,7 +65,7 @@
             <p class="fp-otp-info">
                 We sent a 6-digit code to <strong>{{ session('reset_email') }}</strong>.<br>
                 Enter it below to continue.<br>
-                <small>Expires in 3 minutes.</small>
+                <small>This code is valid for {{ $otpTtlMinutes }} minutes.</small>
             </p>
 
             <div class="fp-field fp-otp-field">
@@ -127,6 +127,12 @@
 <script>
     window.fpData = {
         resetStep: @json(session('reset_step')),
+        // Seconds still owed on the resend cooldown, measured from when a code
+        // was last SENT. A failed verification sends nothing, so this is
+        // normally already 0 and Resend is offered immediately instead of
+        // locking the person out for another minute.
+        resendAfter: @json($resendAfter),
+        cooldown: @json($resendCooldown),
     };
     window.fpRoutes = {
         resendOtp: "{{ route('password.resend-otp') }}",

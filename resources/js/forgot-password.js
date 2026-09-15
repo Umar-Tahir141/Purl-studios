@@ -80,11 +80,27 @@ const fpCountdownWrap = document.getElementById('fp-otp-countdown');
 const fpTimerEl = document.getElementById('fp-otp-timer');
 let fpCountdownInterval = null;
 
-function fpStartCountdown() {
+function fpShowResendNow() {
+    clearInterval(fpCountdownInterval);
+    if (fpCountdownWrap) fpCountdownWrap.style.display = 'none';
+    if (fpResendBtn) fpResendBtn.style.display = 'inline';
+}
+
+// `seconds` comes from the server, which measures the cooldown from when a
+// code was actually sent. Re-rendering the OTP step after a failed
+// verification therefore no longer costs another full minute of waiting -
+// that was what turned one expired code into an endless resend loop.
+function fpStartCountdown(seconds) {
     if (!fpTimerEl) return;
     clearInterval(fpCountdownInterval);
 
-    let seconds = 60;
+    seconds = Number.isFinite(seconds) ? Math.ceil(seconds) : (window.fpData && window.fpData.cooldown) || 60;
+
+    if (seconds <= 0) {
+        fpShowResendNow();
+        return;
+    }
+
     fpTimerEl.textContent = seconds;
     if (fpCountdownWrap) fpCountdownWrap.style.display = 'inline';
     if (fpResendBtn) fpResendBtn.style.display = 'none';
@@ -93,15 +109,13 @@ function fpStartCountdown() {
         seconds--;
         if (fpTimerEl) fpTimerEl.textContent = seconds;
         if (seconds <= 0) {
-            clearInterval(fpCountdownInterval);
-            if (fpCountdownWrap) fpCountdownWrap.style.display = 'none';
-            if (fpResendBtn) fpResendBtn.style.display = 'inline';
+            fpShowResendNow();
         }
     }, 1000);
 }
 
 if (window.fpData && window.fpData.resetStep === 'otp') {
-    fpStartCountdown();
+    fpStartCountdown(window.fpData.resendAfter);
 }
 
 if (fpResendBtn) {
@@ -121,7 +135,11 @@ if (fpResendBtn) {
             fpResendBtn.disabled = false;
             fpResendBtn.textContent = 'Resend Code';
             if (data.success) {
-                fpStartCountdown();
+                fpStartCountdown(data.retry_after);
+            } else if (res.status === 429 && data.retry_after) {
+                // Server says the cooldown is still running - reflect it
+                // rather than showing an alert the person cannot act on.
+                fpStartCountdown(data.retry_after);
             } else {
                 alert(data.message || 'Could not resend code. Please refresh and try again.');
             }
