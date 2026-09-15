@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/login.css',
                 "resources/css/capabilities.css",
                 'resources/css/navbar.css',
+                'resources/css/site-chrome.css',
                 'resources/css/t-shirts.css',
                 'resources/css/pricing.css',
                 'resources/css/hoodies.css',

@@ -91,9 +91,11 @@ a {
 
 .ps-container {
     width: 100%;
-    max-width: 1240px;
+    /* 1240px content + 2x the maximum gutter, so >=1368px viewports still
+       render a 1240px content box exactly as before. */
+    max-width: 1368px;
     margin: 0 auto;
-    padding: 0;
+    padding-inline: clamp(20px, 5vw, 64px);
 }
 
 .d-none {
@@ -113,7 +115,7 @@ a {
 .ps-h2 {
     font-family: var(--font);
     font-weight: 700;
-    font-size: 46px;
+    font-size: clamp(28px, 3.7vw, 46px);
     line-height: 1.14;
     letter-spacing: -0.02em;
     color: var(--ink-900);
@@ -238,7 +240,7 @@ a {
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
     overflow: hidden;
     border-radius: 0 0 28px 28px;
 }
@@ -267,22 +269,25 @@ a {
     position: relative;
     z-index: 2;
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
+    /* min-height, never a fixed height: the hero grows with its content
+       instead of being clipped by .hero { overflow: hidden }. */
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 140px 64px 48px;
+    gap: clamp(40px, 7vh, 80px);
+    padding: clamp(104px, 13vh, 140px) clamp(20px, 5vw, 64px) clamp(32px, 4vh, 48px);
 }
 
 .hero-top {
-    max-width: 750px;
+    max-width: min(750px, 100%);
 }
 
 .hero-inner h1 {
     font-family: var(--font);
     font-weight: 800;
-    font-size: 62px;
+    font-size: clamp(32px, 5.4vw, 62px);
     line-height: 1.06;
     letter-spacing: -0.03em;
     color: #fff;
@@ -307,10 +312,10 @@ a {
 } */
 
 .hero-inner .hero-sub {
-    font-size: 22px;
+    font-size: clamp(16px, 1.9vw, 22px);
     font-weight: 400;
     color: rgba(255, 255, 255, 0.85);
-    max-width: 580px;
+    max-width: min(580px, 100%);
 }
 
 .hero-bottom {
@@ -325,23 +330,23 @@ a {
     font-weight: 400;
     line-height: 1.7;
     color: rgba(255, 255, 255, 0.78);
-    max-width: 860px;
+    max-width: min(860px, 100%);
 }
 
 /* ============ PROBLEM SECTION ============ */
 .problem-section {
-    padding: 90px 0;
+    padding: clamp(56px, 7vw, 90px) 0;
 }
 
 .prob-body {
     display: grid;
-    grid-template-columns: 570px 1fr;
-    gap: 60px;
+    grid-template-columns: minmax(0, 570px) minmax(0, 1fr);
+    gap: clamp(32px, 4.5vw, 60px);
     align-items: start;
 }
 
 .prob-left h2 {
-    font-size: 56px;
+    font-size: clamp(30px, 4.6vw, 56px);
     line-height: 1.08;
     letter-spacing: -0.02em;
     margin-bottom: 26px;
@@ -390,7 +395,7 @@ a {
 .prob-right h2 {
     position: relative;
     z-index: 1;
-    font-size: 56px;
+    font-size: clamp(30px, 4.6vw, 56px);
     line-height: 1.08;
     letter-spacing: -0.02em;
     margin-bottom: 40px;
@@ -428,7 +433,7 @@ a {
     align-items: center;
     gap: 24px;
     max-width: 100%;
-    margin: 110px auto 0;
+    margin: clamp(56px, 8vw, 110px) auto 0;
 }
 
 .prob-images img {
@@ -449,9 +454,10 @@ a {
 
 @media (max-width: 1024px) {
     .prob-body { grid-template-columns: 1fr; gap: 40px; }
-    .prob-left h2, .prob-right h2 { font-size: 40px; }
     .prob-right { align-items: flex-start; }
-    .prob-right h2 { text-align: left; }
+    /* the 170px / 190px offsets only make sense beside the left column */
+    .prob-right h2 { text-align: left; top: 0; margin-bottom: 24px; }
+    .prob-foot { top: 0; }
     .prob-diamond { display: none; }
     .prob-images { max-width: 100%; }
 }
@@ -464,7 +470,7 @@ a {
 /* ============ DARK "HANDLE PROBLEMS" SECTION ============ */
 .handle-section {
     background: var(--ink-900);
-    padding: 100px 0;
+    padding: clamp(60px, 7.5vw, 100px) 0;
     position: relative;
     overflow: hidden;
 }
@@ -518,6 +524,12 @@ font-family: var(--font);
     border-color: var(--purple);
 }
 
+/* 200px between two columns is right at 1240px of content and absurd at
+   1024px, where it leaves each column barely 400px wide. */
+@media (max-width: 1100px) {
+    .handle-grid { gap: clamp(32px, 6vw, 90px); }
+}
+
 @media (max-width: 900px) {
     .handle-head { flex-direction: column; gap: 24px; }
     .handle-grid { grid-template-columns: 1fr; gap: 30px; }
@@ -526,7 +538,7 @@ font-family: var(--font);
 /* ============ PARTNER GRID (lavender, 6 cards) ============ */
 .partner-section {
     background: var(--lavender);
-    padding: 110px 0;
+    padding: clamp(64px, 8vw, 110px) 0;
 }
 
 .partner-head {
@@ -546,7 +558,7 @@ font-family: var(--font);
 .partner-top{
 font-family: var(--font);
 font-weight: 500;
-font-size: 38px;
+font-size: clamp(24px, 3vw, 38px);
 line-height: 122%;
 letter-spacing: -2%;
 margin-bottom: 15px;
@@ -591,7 +603,7 @@ color: #1d1d1d;
 
 /* ============ WHY PAKISTAN ============ */
 .pakistan-section {
-    padding: 110px 0;
+    padding: clamp(64px, 8vw, 110px) 0;
 }
 
 .pakistan-head {
@@ -607,7 +619,7 @@ color: #1d1d1d;
     align-items: center;
     border: 1px solid var(--line);
     border-radius: 24px;
-    padding: 48px;
+    padding: clamp(24px, 3.6vw, 48px);
 }
 
 .pakistan-card p {
@@ -638,13 +650,13 @@ color: #1d1d1d;
 }
 
 @media (max-width: 1024px) {
-    .pakistan-card { grid-template-columns: 1fr; padding: 32px; }
+    .pakistan-card { grid-template-columns: 1fr; }
 }
 
 /* ============ COLLECTION GRID (lavender, 4 cards) ============ */
 .collection-section {
     background: var(--lavender);
-    padding: 100px 0;
+    padding: clamp(60px, 7.5vw, 100px) 0;
 }
 
 .collection-head {
@@ -720,7 +732,7 @@ color: #1d1d1d;
 
 /* ============ COMPARISON TABLE ============ */
 .cmp-section {
-    padding: 90px 0 60px;
+    padding: clamp(56px, 7vw, 90px) 0 clamp(40px, 5vw, 60px);
     text-align: center;
 }
 
@@ -730,7 +742,7 @@ color: #1d1d1d;
 }
 
 .cmp-heading-wrap h2 {
-    font-size: 40px;
+    font-size: clamp(26px, 3.3vw, 40px);
 }
 
 .cmp-vs-badge {
@@ -759,7 +771,7 @@ table.cmp-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    min-width: 460px;
+    min-width: min(460px, 100%);
     border-radius: 16px;
     overflow: hidden;
     border: 1px solid var(--line);
@@ -830,13 +842,9 @@ table.cmp-table {
     margin-top: 44px;
 }
 
-@media (max-width: 600px) {
-    .cmp-heading-wrap h2 { font-size: 28px; }
-}
-
 /* ============ FAQ ============ */
 .faq {
-    padding: 90px 0 100px;
+    padding: clamp(56px, 7vw, 90px) 0 clamp(60px, 7.5vw, 100px);
 }
 
 .faq-head {
@@ -898,7 +906,7 @@ table.cmp-table {
 /* ============ CONTACT SECTION ============ */
 .contact-section {
     position: relative;
-    padding: 120px 0;
+    padding: clamp(72px, 9vw, 120px) 0;
     overflow: hidden;
 }
 
@@ -987,121 +995,6 @@ table.cmp-table {
     padding: 16px;
 }
 
-/* ============ TESTIMONIALS / CTA ROW ============ */
-.testi-section {
-    padding: 90px 0;
-}
-
-.testi-panel {
-    background: var(--purple);
-    border-radius: 28px;
-    padding: 56px;
-}
-
-.testi-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 30px;
-    margin-bottom: 44px;
-}
-
-.testi-head h2 {
-    color: #fff;
-    font-size: 32px;
-}
-
-.testi-head p {
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 14.5px;
-    line-height: 1.7;
-    max-width: 460px;
-    margin-top: 12px;
-}
-
-.testi-nav {
-    display: flex;
-    gap: 10px;
-    flex-shrink: 0;
-}
-
-.testi-nav button {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.testi-nav button svg {
-    width: 14px;
-    height: 14px;
-    stroke: #fff;
-    stroke-width: 2;
-    fill: none;
-}
-
-.testi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-}
-
-.testi-card {
-    background: #fff;
-    border-radius: 16px;
-    padding: 28px 24px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 240px;
-}
-
-.testi-card p {
-    font-size: 14.5px;
-    line-height: 1.7;
-    color: var(--text-mid);
-    margin-bottom: 24px;
-}
-
-.testi-person {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.testi-person img {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.testi-person strong {
-    display: block;
-    font-family: var(--font);
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink-900);
-}
-
-.testi-person span {
-    display: block;
-    font-size: 12px;
-    color: var(--text-soft);
-}
-
-@media (max-width: 900px) {
-    .testi-panel { padding: 36px 24px; border-radius: 20px; }
-    .testi-head { flex-direction: column; }
-    .testi-grid { grid-template-columns: 1fr; }
-}
-
-
 /* ============ STATS BLOCK — Figma match ============ */
 
 .stats-block {
@@ -1147,8 +1040,8 @@ table.cmp-table {
     margin: 0;
 }
 
-/* ============ Mobile: 2x2 grid ============ */
-@media (max-width: 768px) {
+/* ============ Tablet + mobile: 2x2 grid ============ */
+@media (max-width: 900px) {
     .stats-block {
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
@@ -1179,147 +1072,25 @@ table.cmp-table {
 }
 
 
-
-/* ============ FOOTER ============ */
-.site-footer {
-    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
-    padding: 90px 0 40px;
-    color: #fff;
-    border-radius: 28px 28px 0 0;
-}
-
-.footer-top {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr;
-    gap: 50px;
-    padding-bottom: 56px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.footer-lead h2 {
-    color: #fff;
-    font-size: 34px;
-    line-height: 1.15;
-    margin-bottom: 16px;
-}
-
-.footer-lead p {
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 14.5px;
-    line-height: 1.7;
-    max-width: 380px;
-}
-
-.footer-col h4 {
-    font-family: var(--font);
-    font-size: 12px;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: #fff;
-    margin-bottom: 20px;
-}
-
-.footer-col li {
-    margin-bottom: 13px;
-}
-
-.footer-col a {
-    font-size: 13.5px;
-    color: rgba(255, 255, 255, .7);
-    text-decoration: none;
-}
-
-.footer-col a:hover {
-    color: #fff;
-}
-
-.footer-social {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 32px 0;
-}
-
-.footer-social a {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.footer-social svg {
-    width: 14px;
-    height: 14px;
-    stroke: #fff;
-    fill: none;
-    stroke-width: 1.6;
-}
-
-.footer-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 24px;
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, 0.6);
-    flex-wrap: wrap;
-    gap: 14px;
-}
-
-.footer-bottom-links {
-    display: flex;
-    gap: 24px;
-}
-
-.footer-bottom-links a {
-    color: rgba(255, 255, 255, 0.7);
-    text-decoration: none;
-}
-
-.footer-bottom-links a:hover {
-    color: #fff;
-}
-
-@media (max-width: 1024px) {
-    .footer-top { grid-template-columns: 1fr 1fr; }
-    .footer-lead { grid-column: 1 / -1; }
-}
-
-@media (max-width: 600px) {
-    .footer-top { grid-template-columns: 1fr; gap: 36px; }
-    .footer-lead h2 { font-size: 26px; }
-    .footer-bottom { flex-direction: column; align-items: flex-start; }
-}
-
 /* ============ GLOBAL RESPONSIVE ============ */
+/* Tablet band (601-1024px) - previously fell through to desktop rules. */
 @media (max-width: 1024px) {
-    .ps-h2 { font-size: 36px; }
+    .handle-head h2 { max-width: none; }
+    .stats-block { max-width: 100%; }
+}
+
+@media (max-width: 900px) {
+    .hero-bottom { flex-direction: column; align-items: flex-start; gap: 24px; }
+    .hero-bottom p { max-width: 100%; }
 }
 
 @media (max-width: 768px) {
     .hero { border-radius: 0 0 20px 20px; }
-    .hero-inner { padding: 110px 24px 32px; }
-    .hero-inner h1 { font-size: 40px; }
-    .hero-bottom { flex-direction: column; align-items: flex-start; gap: 20px; }
-    .problem-section { padding: 70px 0; }
-    .handle-section { padding: 70px 0; }
-    .partner-section, .pakistan-section, .collection-section { padding: 70px 0; }
-    
-    .cmp-section { padding: 70px 0 40px; }
-    .contact-section { padding: 80px 0; }
-    .testi-section { padding: 60px 0; }
-    .site-footer { padding: 60px 0 32px; }
 }
 
 @media (max-width: 600px) {
-    .ps-container { padding: 0 20px; }
-    .ps-h2 { font-size: 28px !important; }
     .ps-lead { font-size: 15.5px; }
-    .hero-inner h1 { font-size: 32px; }
-    .pakistan-card { padding: 24px; border-radius: 16px; }
+    .pakistan-card { border-radius: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

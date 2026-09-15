@@ -45,7 +45,7 @@ a {
     width: 100%;
     max-width: 90%;
     margin: 0 auto;
-    padding: 0 40px;
+    padding-inline: clamp(20px, 4vw, 40px);
 }
 .highlight {
     color:#550273;
@@ -148,7 +148,7 @@ a {
        1. PAGE HERO
     ════════════════════════════════ */
 .pg-hero {
-    padding: 180px 0 54px;
+    padding: clamp(126px, 16vw, 180px) 0 clamp(38px, 4.8vw, 54px);
 }
 .pg-hero h1 {
     font-family: "Poppins", sans-serif;
@@ -278,7 +278,7 @@ a {
     position: relative;
     border-radius: 14px;
     overflow: hidden;
-    min-height: 300px;
+    min-height: clamp(220px, 32vw, 300px);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -539,6 +539,10 @@ a {
        RESPONSIVE
     ════════════════════════════════ */
 @media (max-width: 1024px) {
+    .support-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
     .feature-cards-grid {
         grid-template-columns: 1fr 1fr;
     }
@@ -559,9 +563,6 @@ a {
     }
 }
 @media (max-width: 600px) {
-    .ps-container {
-        padding: 0 22px;
-    }
     .pg-hero {
         padding: 50px 0 32px;
     }

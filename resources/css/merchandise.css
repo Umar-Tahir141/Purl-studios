@@ -37,10 +37,10 @@
     }
 
     .container {
-      width: 90%;
-      max-width: 1280px;
+      width: 100%;
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 0 40px;
+      padding-inline: clamp(20px, 5vw, 64px);
     }
 
     .eyebrow {
@@ -186,13 +186,13 @@
        1. PAGE HERO
     ════════════════════════ */
     .merch-hero {
-        padding: 148px 0 70px;
+        padding: clamp(104px, 13vw, 148px) 0 clamp(44px, 5.5vw, 70px);
         text-align: center;
     }
     .merch-hero .ps-eyebrow { text-align: center; }
     .merch-hero-title {
         font-family: 'Inter', sans-serif;
-        font-weight: 700; font-size: 45px;
+        font-weight: 700; font-size: clamp(30px, 4.4vw, 45px);
         letter-spacing: .02em; color: var(--ink);
         margin-bottom: 40px;
     }
@@ -571,7 +571,7 @@
       .carousel-slide  { flex: 0 0 calc(50% - 12px); }
     }
     @media (max-width: 768px) {
-      .container { padding: 0 20px; }
+
       .navbar-links, .btn-nav { display: none; }
       .hamburger { display: flex; }
       .services-grid  { grid-template-columns: 1fr; }
@@ -745,7 +745,7 @@
         border-radius: 16px;
         margin: 0 auto 0;
         max-width: 90%;
-        padding: 60px 60px;
+        padding: clamp(32px, 5vw, 60px);
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 50px;
@@ -798,7 +798,7 @@
 
     /* dummy tee placeholder */
     .tee-placeholder {
-        width: 340px; height: 380px;
+        width: 100%; max-width: 340px; aspect-ratio: 34 / 38;
         background: linear-gradient(160deg, #f0ece8, #e8e2dc);
         border-radius: 12px;
         display: flex; align-items: center; justify-content: center;
@@ -875,6 +875,8 @@
 
      @media(max-width: 1024px) {
         .merch-hero-split  { grid-template-columns: 1fr; gap: 30px; }
+        .philosophy-stats  { grid-template-columns: repeat(2, 1fr); }
+        .cs-img-wrap       { height: auto; aspect-ratio: 4 / 3; }
         .start-small       { grid-template-columns: 1fr; padding: 48px 36px; }
         .personalized-inner { grid-template-columns: 1fr; }
         .slide-inner       { grid-template-columns: 1fr; gap: 36px; }
@@ -889,7 +891,7 @@
         .mob-backdrop, .mob-drawer { display: flex; }
         .merch-hero { padding: 50px 0 50px; }
         .start-small { max-width: 100%; border-radius: 0; padding: 48px 22px; }
-        .tee-placeholder { width: 100%; height: 280px; }
+        .tee-placeholder { max-width: 100%; aspect-ratio: 5 / 4; }
         .personalized { padding: 60px 0; }
         .made-simple { padding: 70px 0 60px; }
         .stories { padding: 60px 0 80px; }

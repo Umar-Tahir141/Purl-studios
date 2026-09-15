@@ -1,3 +1,4 @@
+<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 <!-- =============== Css file include ============= -->
 {{-- purlstudios.css holds the shared navbar/footer/testimonial/container/heading styles used site-wide --}}
 @vite(['resources/css/purlstudios.css', 'resources/css/capabilities.css'])

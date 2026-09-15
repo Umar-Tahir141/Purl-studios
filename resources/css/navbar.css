@@ -258,16 +258,18 @@ nav.scrolled {
     opacity: 1;
 }
 
+/* The desktop nav (logo + four links + two CTAs) stops fitting comfortably
+   below ~900px, which is every tablet in portrait. The drawer used to appear
+   only at 600px, leaving 601-900px with an overlapping, unusable bar. */
 @media (max-width: 900px) {
-    nav { padding: 18px 24px; }
-    nav.scrolled { padding: 12px 24px; }
-}
-
-@media (max-width: 600px) {
     nav {
-        padding: 16px 20px;
+        padding: 16px 24px;
         justify-content: center;
         position: relative;
+    }
+
+    nav.scrolled {
+        padding: 12px 24px;
     }
 
     .nav-links,
@@ -278,7 +280,7 @@ nav.scrolled {
     .mob-hamburger {
         display: flex;
         position: absolute;
-        right: 20px;
+        right: 24px;
         top: 50%;
         transform: translateY(-50%);
     }
@@ -286,6 +288,20 @@ nav.scrolled {
     .mob-backdrop,
     .mob-drawer {
         display: flex;
+    }
+}
+
+@media (max-width: 600px) {
+    nav {
+        padding: 16px 20px;
+    }
+
+    nav.scrolled {
+        padding: 12px 20px;
+    }
+
+    .mob-hamburger {
+        right: 20px;
     }
 }
 

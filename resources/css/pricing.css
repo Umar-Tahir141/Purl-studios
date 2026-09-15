@@ -50,7 +50,7 @@
         width: 100%;
         max-width: 90%;
         margin: 0 auto;
-        padding: 0 40px;
+        padding-inline: clamp(20px, 4vw, 40px);
     }
 
     .sr-only {
@@ -77,7 +77,7 @@
     .ps-h2 {
         font-family: 'Poppins', sans-serif;
         font-weight: 700;
-        font-size: 46px;
+        font-size: clamp(28px, 3.7vw, 46px);
         line-height: 1.18;
         letter-spacing: -0.01em;
         color: var(--ink);
@@ -150,13 +150,13 @@
     
     /* ============ PRICING HERO ============ */
     .pricing-hero {
-        padding: 170px 0 90px;
+        padding: clamp(118px, 15vw, 170px) 0 clamp(56px, 7vw, 90px);
     }
 
     .pricing-hero-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 60px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(32px, 4.5vw, 60px);
         align-items: start;
     }
 
@@ -187,7 +187,7 @@
 
     /* ============ SAVINGS ============ */
     .savings {
-        padding: 90px 0 110px;
+        padding: clamp(56px, 7vw, 90px) 0 clamp(64px, 8vw, 110px);
         text-align: center;
     }
 
@@ -249,13 +249,13 @@
     /* ============ REAL-TIME PRICE BAND ============ */
     .price-band {
         background: var(--purple);
-        padding: 100px 0;
+        padding: clamp(60px, 7.5vw, 100px) 0;
     }
 
     .price-band-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 60px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(32px, 4.5vw, 60px);
         align-items: center;
     }
 
@@ -307,7 +307,7 @@
 
     /* ============ EXAMPLES ============ */
     .examples {
-        padding: 100px 0;
+        padding: clamp(60px, 7.5vw, 100px) 0;
         text-align: center;
     }
 
@@ -371,16 +371,17 @@
         .examples-grid {
             grid-template-columns: repeat(2, 1fr);
         }
+
+        /* 3 -> 2 -> 1 instead of 3 -> 1: the tablet band had no step. */
+        .savings-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
     }
 
     @media (max-width: 900px) {
         .pricing-hero-grid {
             grid-template-columns: 1fr;
             gap: 36px;
-        }
-
-        .savings-grid {
-            grid-template-columns: 1fr;
         }
 
         .price-band-grid {
@@ -399,10 +400,6 @@
     }
 
     @media (max-width: 600px) {
-        .ps-container {
-            padding: 0 22px;
-        }
-
         nav {
             padding: 10px 20px;
             justify-content: center;
@@ -481,3 +478,9 @@
             transition-duration: .01ms !important;
         }
     }
+
+@media (max-width: 600px) {
+    .savings-grid { grid-template-columns: 1fr; }
+    .savings-card { padding: 28px 22px; }
+    .example-card { padding: 30px 22px; }
+}

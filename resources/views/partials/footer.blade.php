@@ -1,3 +1,9 @@
+{{-- Styles for this partial AND for partials/cta-row, which is only ever
+     included on pages that also include this footer. Loaded here, like
+     navbar.css is loaded from partials/navbar, so every public page gets
+     them regardless of which page stylesheet it uses. --}}
+@vite(['resources/css/site-chrome.css'])
+
 <!-- ============ FOOTER ============ -->
 <footer class="site-footer">
     <div class="ps-container">

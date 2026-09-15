@@ -9,7 +9,7 @@
 
 /* ============ HERO ============ */
 .hiw-hero {
-    padding: 170px 0 60px;
+    padding: clamp(118px, 15vw, 170px) 0 clamp(40px, 5vw, 60px);
     background: var(--white);
 }
 .hiw-hero h1 {
@@ -37,15 +37,15 @@
 
 /* ============ PROCESS ROWS (Fabric, Dyeing, Branding, Billing, Delivery, Tech Pack, Full Range) ============ */
 .hiw-process {
-    padding: 40px 0 100px;
+    padding: 40px 0 clamp(60px, 7.5vw, 100px);
     background: var(--white);
 }
 .hiw-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 70px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 70px);
     align-items: center;
-    padding: 70px 0;
+    padding: clamp(44px, 5.5vw, 70px) 0;
     border-top: 1px solid var(--line);
 }
 .hiw-row:first-child { border-top: none; padding-top: 0; }
@@ -116,7 +116,7 @@
 /* ============ ONGOING SUPPORT (dark band) ============ */
 .hiw-support {
     background: var(--ink-900);
-    padding: 100px 0;
+    padding: clamp(60px, 7.5vw, 100px) 0;
 }
 .hiw-support .ps-h2 {
     color: #fff;
@@ -124,8 +124,8 @@
 }
 .hiw-support-inner {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 4.5vw, 60px);
     align-items: center;
 }
 .hiw-support-text p {
@@ -149,11 +149,14 @@
 
 /* ============ RESPONSIVE ============ */
 @media (max-width: 1024px) {
-    .hiw-row { grid-template-columns: 1fr; gap: 32px; padding: 50px 0; }
-    .hiw-support-inner { grid-template-columns: 1fr; gap: 32px; }
+    .hiw-row { grid-template-columns: 1fr; }
+    .hiw-support-inner { grid-template-columns: 1fr; }
+    .hiw-support-text p { max-width: 100%; }
+    .hiw-visual { order: -1; }
+    .hiw-visual img { aspect-ratio: 16 / 10; }
 }
 
 @media (max-width: 600px) {
-    .hiw-hero { padding: 120px 0 40px; }
     .hiw-checklist { grid-template-columns: 1fr; }
+    .hiw-underline-img { max-width: 260px; }
 }
