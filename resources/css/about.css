@@ -24,21 +24,28 @@
 
 .ab-hero-title {
     font-family: var(--font);
-    font-weight: 800;
-    /* Figma: Display XL - 104/96 */
-    font-size: clamp(38px, 7.3vw, 104px);
-    line-height: .96;
-    letter-spacing: -0.035em;
-    color: var(--ink-900);
+    /* Figma layer: 116px, weight 900 (Black), 118%, -2% tracking, centred,
+       filled with a linear gradient #3E3E3E -> #1D1D1D rather than a flat ink. */
+    font-weight: 900;
+    font-size: clamp(40px, 8.05vw, 116px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
     margin: 0;
+    background: linear-gradient(180deg, #3E3E3E 0%, #1D1D1D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .ab-hero-sub {
     margin: clamp(14px, 1.8vw, 22px) auto 0;
-    max-width: 640px;
-    font-size: clamp(14px, 1.35vw, 17px);
-    line-height: 1.6;
-    color: var(--text-mid);
+    /* Figma layer: 40px, weight 500, 122%, -2% tracking, #1D1D1D at 80% */
+    max-width: 760px;
+    font-weight: 500;
+    font-size: clamp(18px, 2.8vw, 40px);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: rgba(29, 29, 29, .8);
 }
 
 .ab-hero-media {
@@ -120,11 +127,11 @@
 /* ============ SHARED SECTION HEADING ============ */
 .ab-section-title {
     font-family: var(--font);
-    font-weight: 800;
-    /* Figma: Heading L - 72/106 */
-    font-size: clamp(30px, 5vw, 72px);
+    /* Figma layers: 70px at weight 500 - NOT the 800 I had */
+    font-weight: 500;
+    font-size: clamp(30px, 4.86vw, 70px);
     line-height: 1.06;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.02em;
     color: var(--ink-900);
     margin: 0;
 }
@@ -308,10 +315,12 @@
 
 .ab-founder-grid {
     display: grid;
-    /* measured on a 1240 container: 499px box / 86px gap / 653px text */
+    /* measured on a 1240 container: 499px box / 86px gap / 653px text.
+       The text column is the taller of the two, and the design centres the
+       image against it rather than top-aligning them. */
     grid-template-columns: minmax(0, 0.766fr) minmax(0, 1fr);
     gap: clamp(28px, 6.9vw, 86px);
-    align-items: start;
+    align-items: center;
 }
 
 .ab-founder-photo {
@@ -336,8 +345,9 @@
 }
 
 .ab-founder-text p {
-    font-size: clamp(15px, 1.45vw, 20px);
-    line-height: 1.5;   /* Figma: Body L - 20/150 */
+    /* Figma layer: 22px */
+    font-size: clamp(15px, 1.6vw, 22px);
+    line-height: 1.5;
     color: var(--text-mid);
     margin: 0;
 }
@@ -409,11 +419,10 @@
 
 .ab-cta-title {
     font-family: var(--font);
-    font-weight: 800;
-    /* Figma: Heading L - 72/106 */
-    font-size: clamp(28px, 5vw, 72px);
+    font-weight: 500;
+    font-size: clamp(28px, 4.86vw, 70px);
     line-height: 1.06;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     color: #fff;
     margin: 0;
     max-width: 860px;

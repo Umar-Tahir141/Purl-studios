@@ -30,7 +30,7 @@
                     <li><a href="#">Blog</a></li>
                     <li><a href="#">Sustainability Report</a></li>
                     <li><a href="#faq">FAQ</a></li>
-                    <li><a href="#">Legal Notice</a></li>
+                    <li><a href="{{ route('terms') }}">Legal Notice</a></li>
                 </ul>
             </div>
         </div>
@@ -54,7 +54,7 @@
         <div class="footer-bottom">
             <span>&copy; {{ date('Y') }} Purl Studios. All rights reserved.</span>
             <div class="footer-bottom-links">
-                <a href="#">Terms &amp; Conditions</a>
+                <a href="{{ route('terms') }}">Terms &amp; Conditions</a>
                 <a href="#">Privacy Policy</a>
             </div>
         </div>

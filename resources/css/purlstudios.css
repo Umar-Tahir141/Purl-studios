@@ -459,7 +459,7 @@ a {
     .prob-right { align-items: flex-start; }
     /* the 170px / 190px offsets only make sense beside the left column */
     .prob-right h2 { text-align: left; top: 0; margin-bottom: 24px; }
-    .prob-foot { top: 0; }
+    .prob-foot { top: 0; margin-top:20px }
     .prob-diamond { display: none; }
     .prob-images { max-width: 100%; }
 }

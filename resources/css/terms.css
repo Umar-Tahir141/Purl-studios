@@ -1,0 +1,548 @@
+/* ==========================================================================
+   Terms & Conditions
+   --------------------------------------------------------------------------
+   Built from the Figma "Terms & Conditions" frame (1440 x 5348).
+   purlstudios.css supplies the palette, the font stack and .ps-container;
+   everything here is scoped to .tnc-page so no other page can be touched.
+
+   Figma reference values (desktop 1440):
+     hero title      Neutral Sans 900 / 116px / 118% / -2%   #1D1D1D
+     section title   Neutral Sans 700 /  70px / 118% / -2%   #1D1D1D
+     block heading   Neutral Sans 500 /  40px / 122-126%     #1D1D1D
+     card heading    Neutral Sans 400 /  40px / 50px
+     accordion title Neutral Sans 500 /  20px / 26px         #1D1D1D
+     accordion index Neutral Sans 400 /  16px / ls 2px       #6D20EC
+     body large      Neutral Sans 400 /  18px / 176-183%     #6B7180
+     body small      Neutral Sans 400 /  16px / 28px         #6B7180 | #BDBFC4
+   ========================================================================== */
+
+.tnc-page {
+    --tnc-ink:       #1D1D1D;
+    --tnc-sec:       #6B7180;
+    --tnc-ter:       #BDBFC4;
+    --tnc-purple:    #6D20EC;
+    --tnc-violet:    #6D4AFF;
+    --tnc-lav:       #FAF6FF;
+    --tnc-bg:        #FBFBFB;
+    --tnc-line:      rgba(189, 191, 196, .6);
+
+    /* 80px section padding at 1440, shrinking gracefully. */
+    --tnc-pad: clamp(40px, 5.55vw, 80px);
+
+    background: #fff;
+    color: var(--tnc-ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+.tnc-page *,
+.tnc-page *::before,
+.tnc-page *::after { box-sizing: border-box; }
+
+/* --------------------------------------------------------------------------
+   Shared type
+   -------------------------------------------------------------------------- */
+.tnc-h2 {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(26px, 2.78vw, 40px);      /* 40 / 1440 */
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    color: var(--tnc-ink);
+}
+
+.tnc-lead {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(15px, 1.25vw, 18px);      /* 18 / 1440 */
+    line-height: 1.76;
+    color: var(--tnc-sec);
+}
+
+/* --------------------------------------------------------------------------
+   HERO
+   -------------------------------------------------------------------------- */
+/* The shared navbar is position:fixed above 900px, so the hero carries the
+   clearance itself; below 900px the navbar sits in normal flow and the hero
+   goes back to the design's own top padding (see the 900px block). */
+.tnc-hero {
+    background: #fff;
+    padding-block: clamp(128px, 11.5vw, 166px) clamp(30px, 5.4vw, 78px);
+}
+
+.tnc-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 770fr) minmax(0, 500fr);   /* Figma 770 / 500 */
+    align-items: center;
+    gap: clamp(20px, 2.4vw, 34px);
+}
+
+.tnc-hero-title {
+    margin: 0;
+    font-weight: 900;
+    font-size: clamp(44px, 8.05vw, 116px);     /* 116 / 1440 */
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--tnc-ink);
+}
+
+/* The illustration carries its own transparent padding and soft shadow, so it
+   is sized from the card inside it (Figma: 442px wide at 1440) rather than from
+   the PNG box, and it is pinned to the CONTAINER edge so the floating badges
+   bleed past the content column exactly as they do in the design. */
+.tnc-hero-art {
+    min-width: 0;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.tnc-hero-art img {
+    display: block;
+    width: clamp(280px, 41vw, 592px);
+    max-width: none;
+    height: auto;
+    margin-right: calc(-1 * clamp(20px, 5vw, 64px));
+    /* The PNG's transparent padding is asymmetric (16px top, 113px bottom), so
+       nudge it down to optically centre the card against the title. */
+    transform: translateY(5.2%);
+}
+
+/* --------------------------------------------------------------------------
+   INTRO  (Figma: 1440 x 597, background #FAF6FF)
+   -------------------------------------------------------------------------- */
+.tnc-intro {
+    background: var(--tnc-lav);
+    padding-block: var(--tnc-pad);
+}
+
+.tnc-intro-block + .tnc-intro-block { margin-top: clamp(28px, 3.3vw, 48px); }
+
+.tnc-intro-block .tnc-h2 { margin-bottom: clamp(10px, 1vw, 14px); }
+.tnc-intro-block .tnc-lead + .tnc-lead { margin-top: clamp(12px, 1.2vw, 18px); }
+
+/* --------------------------------------------------------------------------
+   CLAUSES  (Figma: 1440 x 1630, background #FBFBFB)
+   -------------------------------------------------------------------------- */
+.tnc-clauses {
+    background: var(--tnc-bg);
+    padding-block: var(--tnc-pad);
+}
+
+.tnc-title {
+    margin: 0 0 clamp(22px, 2.4vw, 34px);
+    font-weight: 700;
+    font-size: clamp(32px, 4.86vw, 70px);      /* 70 / 1440 */
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: var(--tnc-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Accordion
+   -------------------------------------------------------------------------- */
+.tnc-acc {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 0.9vw, 13px);
+}
+
+.tnc-item {
+    background: #fff;
+    border: 1px solid var(--tnc-line);
+    border-radius: 12px;
+    transition: background-color .25s ease, border-color .25s ease;
+}
+
+.tnc-item.is-open {
+    background: var(--tnc-lav);
+    border-color: var(--tnc-purple);
+}
+
+.tnc-item-head {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.53vw, 22px);            /* 22 / 1440 */
+    width: 100%;
+    margin: 0;
+    padding: clamp(15px, 1.35vw, 19px) clamp(16px, 1.39vw, 20px);
+    background: none;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* Figma gives a collapsed row a fixed 80px height; an expanded row hugs its
+   content (padding 20 / header 28 / divider / body). */
+.tnc-item:not(.is-open) .tnc-item-head {
+    min-height: clamp(58px, 5.56vw, 80px);
+}
+
+.tnc-item-head:focus-visible {
+    outline: 2px solid var(--tnc-purple);
+    outline-offset: 2px;
+}
+
+.tnc-item-num {
+    flex: 0 0 auto;
+    font-weight: 400;
+    font-size: clamp(13px, 1.11vw, 16px);      /* 16 / 1440 */
+    line-height: 1.25;
+    letter-spacing: 2px;
+    color: var(--tnc-purple);
+    font-variant-numeric: tabular-nums;
+}
+
+.tnc-item-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 500;
+    font-size: clamp(15px, 1.39vw, 20px);      /* 20 / 1440 */
+    line-height: 1.3;
+    color: var(--tnc-ink);
+}
+
+/* + / x toggle */
+.tnc-item-toggle {
+    position: relative;
+    flex: 0 0 auto;
+    width: clamp(20px, 1.67vw, 24px);
+    height: clamp(20px, 1.67vw, 24px);
+    border-radius: 50%;
+    transition: background-color .25s ease, transform .25s ease;
+}
+
+.tnc-item-toggle::before,
+.tnc-item-toggle::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 55%;
+    height: 1.5px;
+    border-radius: 2px;
+    background: #4A4A4A;
+    transform: translate(-50%, -50%);
+    transition: background-color .25s ease, transform .25s ease, opacity .25s ease;
+}
+
+.tnc-item-toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
+
+.tnc-item.is-open .tnc-item-toggle { background: var(--tnc-purple); }
+.tnc-item.is-open .tnc-item-toggle::before {
+    background: #fff;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+.tnc-item.is-open .tnc-item-toggle::after {
+    background: #fff;
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Panel — grid-rows trick so height animates without a hard-coded max-height. */
+.tnc-item-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .32s ease;
+}
+
+.tnc-item.is-open .tnc-item-panel { grid-template-rows: 1fr; }
+
+.tnc-item-panel > div { overflow: hidden; }
+
+.tnc-item-body {
+    padding: 0 clamp(16px, 1.39vw, 20px) clamp(14px, 1.39vw, 20px);
+}
+
+.tnc-item-body::before {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-bottom: clamp(12px, 1.25vw, 18px);
+    background: rgba(109, 32, 236, .18);
+}
+
+.tnc-item-body p {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(14px, 1.25vw, 18px);      /* 18 / 1440 */
+    line-height: 1.83;
+    color: var(--tnc-sec);
+}
+
+.tnc-item-body p + p { margin-top: .75em; }
+
+/* --------------------------------------------------------------------------
+   AGREEMENT  (Figma: 1440 x 1166, background #FBFBFB)
+   -------------------------------------------------------------------------- */
+.tnc-agreement {
+    background: var(--tnc-bg);
+    padding-block: var(--tnc-pad);
+}
+
+.tnc-agreement-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 656fr) minmax(0, 604fr);   /* Figma 656.5 / 604 */
+    align-items: start;
+    gap: clamp(18px, 1.4vw, 20px);
+}
+
+/* --- signature card (purple) ------------------------------------------- */
+.tnc-sign {
+    background: var(--tnc-violet);
+    border-radius: 12px;
+    padding: clamp(20px, 2.08vw, 30px);
+    color: #fff;
+}
+
+.tnc-card-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(24px, 2.78vw, 40px);      /* 40 / 1440 */
+    line-height: 1.25;
+    letter-spacing: 0;
+}
+
+.tnc-sign .tnc-card-title { color: #fff; }
+
+.tnc-card-copy {
+    margin: clamp(8px, .9vw, 13px) 0 0;
+    font-weight: 400;
+    font-size: clamp(13px, 1.11vw, 16px);      /* 16 / 1440 */
+    line-height: 1.75;
+    color: var(--tnc-sec);
+}
+
+.tnc-sign .tnc-card-copy { color: var(--tnc-ter); }
+
+.tnc-fields {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.25vw, 18px);
+    margin-top: clamp(16px, 1.53vw, 22px);
+}
+
+.tnc-field { display: flex; flex-direction: column; gap: 6px; }
+
+.tnc-field > span {
+    font-weight: 400;
+    font-size: clamp(12px, .97vw, 14px);
+    line-height: 1.4;
+    color: #fff;
+}
+
+.tnc-field input {
+    width: 100%;
+    height: clamp(40px, 3.2vw, 46px);
+    padding: 0 clamp(12px, 1.11vw, 16px);
+    background: #fff;
+    border: 0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: clamp(12px, .97vw, 14px);
+    color: var(--tnc-ink);
+}
+
+.tnc-field input::placeholder { color: #B6B8BE; }
+
+.tnc-field input:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, .85);
+    outline-offset: 2px;
+}
+
+.tnc-stamp {
+    display: grid;
+    place-items: center;
+    min-height: clamp(96px, 8.8vw, 127px);
+    margin-top: 6px;
+    background: #fff;
+    border-radius: 12px;
+    font-size: clamp(11px, .9vw, 13px);
+    color: #B6B8BE;
+}
+
+/* --- responsibility cards ---------------------------------------------- */
+.tnc-resp {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 1.4vw, 20px);
+    min-width: 0;
+}
+
+.tnc-resp-card {
+    background: #fff;
+    border: 1px solid rgba(189, 191, 196, .35);
+    border-radius: 12px;
+    padding: clamp(20px, 2.08vw, 30px);
+}
+
+.tnc-resp-icon {
+    display: grid;
+    place-items: center;
+    width: clamp(48px, 4.44vw, 64px);
+    height: clamp(48px, 4.44vw, 64px);
+    margin-bottom: clamp(12px, 1.25vw, 18px);
+    background: #F1EBFE;
+    border-radius: 16px;
+}
+
+.tnc-resp-icon img {
+    display: block;
+    width: auto;
+    height: clamp(24px, 2.22vw, 32px);
+}
+
+.tnc-resp-card .tnc-card-copy { color: var(--tnc-sec); }
+
+/* --------------------------------------------------------------------------
+   TRADE TERMS  (Figma: 1440 x 613, background #FBFBFB)
+   -------------------------------------------------------------------------- */
+.tnc-trade {
+    background: var(--tnc-bg);
+    padding-block: var(--tnc-pad);
+}
+
+.tnc-trade-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(150px, 15vw, 215px);
+    align-items: center;
+    gap: clamp(28px, 6vw, 86px);
+}
+
+.tnc-trade-art {
+    display: flex;
+    justify-content: center;
+}
+
+.tnc-trade-art img {
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+/* Tablet landscape / small laptop — the hero can no longer hold 116px next to
+   a 500px illustration, so the two stack. */
+@media (max-width: 1200px) {
+    .tnc-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(22px, 4vw, 40px);
+    }
+
+    .tnc-hero-title { font-size: clamp(48px, 9.2vw, 104px); }
+
+    .tnc-hero-art { justify-content: center; }
+    .tnc-hero-art img {
+        width: min(620px, 100%);
+        margin-right: 0;
+    }
+
+    .tnc-agreement-grid { grid-template-columns: minmax(0, 1fr); }
+
+    .tnc-card-title { font-size: clamp(24px, 3.6vw, 36px); }
+
+    .tnc-trade-grid {
+        grid-template-columns: minmax(0, 1fr) clamp(140px, 18vw, 200px);
+        gap: clamp(24px, 4.5vw, 56px);
+    }
+
+    .tnc-h2      { font-size: clamp(26px, 3.5vw, 36px); }
+    .tnc-title   { font-size: clamp(32px, 6vw, 60px); }
+    .tnc-lead    { font-size: clamp(15px, 1.75vw, 17px); }
+
+    .tnc-item-title { font-size: clamp(15px, 1.9vw, 19px); }
+    .tnc-item-body p { font-size: clamp(14px, 1.75vw, 17px); }
+    .tnc-item-num   { font-size: clamp(13px, 1.5vw, 15px); }
+    .tnc-item-toggle { width: 22px; height: 22px; }
+
+    .tnc-field > span,
+    .tnc-field input { font-size: 14px; }
+    .tnc-card-copy   { font-size: clamp(14px, 1.6vw, 16px); }
+    .tnc-resp-icon   { width: 56px; height: 56px; }
+    .tnc-resp-icon img { height: 28px; }
+}
+
+/* Below 900px the shared navbar leaves position:fixed and joins the flow,
+   so the hero no longer has to reserve room for it. */
+@media (max-width: 900px) {
+    .tnc-hero { padding-block: clamp(28px, 5vw, 44px) clamp(28px, 6vw, 48px); }
+    .tnc-hero-art img { transform: none; }
+}
+
+/* Tablet portrait */
+@media (max-width: 860px) {
+    .tnc-hero-title { font-size: clamp(44px, 10.5vw, 84px); }
+
+    .tnc-trade-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(24px, 6vw, 40px);
+    }
+
+    .tnc-trade-art { order: -1; }
+    .tnc-trade-art img { max-width: 160px; }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+    .tnc-page { --tnc-pad: clamp(32px, 9vw, 44px); }
+
+    .tnc-hero-title { font-size: clamp(38px, 12.5vw, 56px); }
+    .tnc-title      { font-size: clamp(28px, 8.6vw, 40px); }
+    .tnc-h2         { font-size: clamp(22px, 6.4vw, 28px); }
+    .tnc-card-title { font-size: clamp(22px, 6.4vw, 28px); }
+
+    .tnc-lead        { font-size: 15px; line-height: 1.72; }
+    .tnc-item-body p { font-size: 15px; line-height: 1.75; }
+
+    .tnc-item-head {
+        gap: 12px;
+        padding: 15px 16px;
+        align-items: flex-start;
+    }
+
+    .tnc-item-num   { padding-top: 2px; letter-spacing: 1.4px; }
+    .tnc-item-title { font-size: 16px; line-height: 1.35; }
+    .tnc-item-toggle { margin-top: 1px; }
+
+    .tnc-item-body { padding: 0 16px 16px; }
+
+    .tnc-sign,
+    .tnc-resp-card { padding: 20px 18px; }
+
+    .tnc-resp-icon { width: 52px; height: 52px; border-radius: 14px; }
+}
+
+/* Very small phones (320px) */
+@media (max-width: 380px) {
+    .tnc-hero-title { font-size: 36px; }
+    .tnc-title      { font-size: 26px; }
+    .tnc-item-head  { gap: 10px; padding: 14px 13px; }
+    .tnc-item-body  { padding: 0 13px 14px; }
+    .tnc-item-title { font-size: 15px; }
+    .tnc-item-num   { font-size: 12px; letter-spacing: 1px; }
+}
+
+/* Motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .tnc-item,
+    .tnc-item-panel,
+    .tnc-item-toggle,
+    .tnc-item-toggle::before,
+    .tnc-item-toggle::after { transition: none !important; }
+}
+
+/* Print — every clause open, no decoration. */
+@media print {
+    .tnc-item-panel { grid-template-rows: 1fr !important; }
+    .tnc-item-toggle,
+    .tnc-hero-art,
+    .tnc-trade-art { display: none !important; }
+    .tnc-page { background: #fff; }
+}
