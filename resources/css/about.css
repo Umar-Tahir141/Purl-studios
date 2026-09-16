@@ -1,0 +1,471 @@
+/* ============================================================
+   ABOUT US — page-specific styles only.
+
+   Container width (.ps-container), heading scale, buttons
+   (.button/.button__flair), the palette (--purple, --ink-900 …)
+   and the font stack all come from purlstudios.css, which is
+   loaded on this page alongside this file. The navbar and footer
+   are the shared partials and are not restyled here.
+
+   Sizing is fluid by default — clamp() between a mobile and a
+   desktop value — so the page reads as designed at every width
+   rather than as a desktop layout squeezed down.
+   ============================================================ */
+
+/* ============ HERO ============ */
+.ab-hero {
+    position: relative;
+    padding: clamp(126px, 16vw, 186px) 0 clamp(40px, 5vw, 64px);
+    text-align: center;
+    background:
+        radial-gradient(120% 70% at 50% 0%, #EFE7FF 0%, rgba(239, 231, 255, 0) 62%),
+        var(--white);
+}
+
+.ab-hero-title {
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: clamp(38px, 6.4vw, 78px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    color: var(--ink-900);
+    margin: 0;
+}
+
+.ab-hero-sub {
+    margin: clamp(14px, 1.8vw, 22px) auto 0;
+    max-width: 640px;
+    font-size: clamp(14px, 1.35vw, 17px);
+    line-height: 1.6;
+    color: var(--text-mid);
+}
+
+.ab-hero-media {
+    margin: clamp(36px, 5vw, 64px) auto 0;
+    width: min(560px, 100%);
+}
+
+.ab-hero-media img {
+    width: 100%;
+    /* the design crops the 4:3 mockup to a square block */
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: cover;
+    border-radius: clamp(14px, 1.6vw, 22px);
+    /* the mockup sits very slightly off-axis in the design */
+    transform: rotate(-1.6deg);
+    box-shadow: 0 30px 70px -28px rgba(30, 12, 64, .38);
+}
+
+/* ============ BELIEF ============ */
+.ab-belief {
+    padding: clamp(48px, 7vw, 88px) 0 clamp(56px, 8vw, 104px);
+    text-align: center;
+    background: var(--white);
+}
+
+.ab-belief-lead {
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: clamp(16px, 1.7vw, 21px);
+    line-height: 1.5;
+    color: var(--ink-900);
+    margin: 0 auto;
+    max-width: 760px;
+}
+
+.ab-belief-statement {
+    margin: clamp(14px, 1.6vw, 20px) auto 0;
+    max-width: 780px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: clamp(17px, 1.9vw, 24px);
+    line-height: 1.48;
+    letter-spacing: -0.01em;
+    color: var(--purple);
+}
+
+.ab-belief-mark {
+    display: block;
+    width: clamp(26px, 2.6vw, 34px);
+    height: auto;
+    margin: clamp(26px, 3.4vw, 42px) auto clamp(20px, 2.6vw, 30px);
+}
+
+.ab-belief-body {
+    margin: 0 auto;
+    max-width: 720px;
+    font-size: clamp(13.5px, 1.15vw, 15.5px);
+    line-height: 1.85;
+    color: var(--text-mid);
+}
+
+/* ============ SHARED SECTION HEADING ============ */
+.ab-section-title {
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: clamp(27px, 3.5vw, 44px);
+    line-height: 1.12;
+    letter-spacing: -0.028em;
+    color: var(--ink-900);
+    margin: 0;
+}
+
+.ab-section-title--center {
+    text-align: center;
+}
+
+/* ============ TWO WAYS TO BUILD ============ */
+.ab-ways {
+    padding: clamp(52px, 7vw, 88px) 0 clamp(56px, 8vw, 96px);
+    background: #F7F7F9;
+}
+
+.ab-ways-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 1.7vw, 22px);
+    margin-top: clamp(30px, 4vw, 48px);
+}
+
+.ab-way-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(24px, 2.6vw, 34px);
+}
+
+.ab-way-num {
+    display: block;
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #C9B6F3;
+    margin-bottom: clamp(20px, 2.4vw, 30px);
+}
+
+.ab-way-card h3 {
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: clamp(15px, 1.35vw, 17.5px);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--ink-900);
+    margin: 0 0 12px;
+}
+
+.ab-way-card p {
+    font-size: clamp(13px, 1.05vw, 14.5px);
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin: 0;
+}
+
+.ab-cycle {
+    margin-top: clamp(16px, 1.7vw, 22px);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(18px, 2.6vw, 40px);
+}
+
+.ab-cycle img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ============ BUILT FOR THE NEXT GENERATION ============ */
+.ab-next {
+    padding: clamp(56px, 8vw, 100px) 0 clamp(50px, 7vw, 86px);
+    background: var(--white);
+}
+
+/* The heading sits over a soft lilac wash in the design. It is
+   decorative, so it is a pseudo-positioned span rather than an image. */
+.ab-next-title {
+    position: relative;
+    display: inline-block;
+    z-index: 0;
+}
+
+.ab-blob {
+    position: absolute;
+    z-index: -1;
+    right: clamp(-26px, -2vw, -10px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(120px, 14vw, 190px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124, 58, 237, .16) 0%, rgba(124, 58, 237, 0) 68%);
+    pointer-events: none;
+}
+
+.ab-next-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 58px);
+    align-items: start;
+    margin-top: clamp(32px, 4.5vw, 56px);
+}
+
+.ab-next-visual img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 16px;
+}
+
+.ab-next-text h3 {
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: clamp(16px, 1.5vw, 19px);
+    line-height: 1.35;
+    letter-spacing: -0.012em;
+    color: var(--ink-900);
+    margin: 0 0 clamp(12px, 1.3vw, 16px);
+}
+
+.ab-next-text p {
+    font-size: clamp(13px, 1.05vw, 14.5px);
+    line-height: 1.85;
+    color: var(--text-mid);
+    margin: 0 0 clamp(14px, 1.5vw, 18px);
+}
+
+.ab-next-text p:last-child { margin-bottom: 0; }
+
+/* ============ MISSION / VISION ============ */
+.ab-mv {
+    padding: 0 0 clamp(52px, 7vw, 88px);
+    background: var(--white);
+}
+
+.ab-mv-block {
+    padding: clamp(30px, 4vw, 50px) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.ab-mv-block:last-of-type {
+    border-bottom: none;
+}
+
+.ab-mv-block p {
+    margin: clamp(14px, 1.6vw, 20px) 0 0;
+    font-size: clamp(13px, 1.05vw, 14.5px);
+    line-height: 1.85;
+    color: var(--text-mid);
+}
+
+.ab-mv-media {
+    margin-top: clamp(8px, 1.4vw, 18px);
+    border-radius: clamp(12px, 1.4vw, 18px);
+    overflow: hidden;
+    /* a stable box so the page does not jump while the video loads */
+    aspect-ratio: 16 / 7;
+    background: #E9E9EF;
+}
+
+.ab-mv-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ============ FOUNDER STORY ============ */
+.ab-founder {
+    padding: clamp(46px, 6vw, 76px) 0 clamp(56px, 8vw, 96px);
+    background: var(--white);
+}
+
+.ab-founder-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+}
+
+.ab-founder-photo {
+    margin-top: clamp(20px, 2.6vw, 32px);
+    border-radius: 18px;
+    background: var(--purple);
+    /* the purple reads as a frame around the portrait in the design */
+    padding: clamp(9px, 1.1vw, 15px);
+    aspect-ratio: 4 / 5;
+}
+
+.ab-founder-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    display: block;
+    border-radius: clamp(10px, 1.2vw, 16px) clamp(10px, 1.2vw, 16px)
+                   clamp(40px, 5vw, 64px) clamp(40px, 5vw, 64px);
+}
+
+.ab-founder-text p {
+    font-size: clamp(13px, 1.05vw, 14.5px);
+    line-height: 1.9;
+    color: var(--text-mid);
+    margin: 0;
+}
+
+.ab-founder-sign {
+    margin-top: clamp(18px, 2.2vw, 28px) !important;
+    font-weight: 700;
+    color: var(--purple) !important;
+}
+
+/* ============ CTA ============ */
+.ab-cta {
+    padding: 0 0 clamp(52px, 7vw, 88px);
+    background: var(--white);
+}
+
+.ab-cta-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: clamp(16px, 1.8vw, 24px);
+    padding: clamp(46px, 7vw, 96px) clamp(22px, 4vw, 56px);
+    text-align: center;
+    background:
+        radial-gradient(120% 120% at 50% 0%, #8B47F0 0%, #6D20EC 45%, #5B14D6 100%);
+}
+
+/* the faint grain over the purple panel in the design */
+.ab-cta-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .22;
+    background-image: radial-gradient(rgba(255, 255, 255, .55) .5px, transparent .5px);
+    background-size: 4px 4px;
+}
+
+.ab-cta-title,
+.ab-cta-sub,
+.ab-cta-btn {
+    position: relative;
+    z-index: 1;
+}
+
+.ab-cta-title {
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: clamp(27px, 4vw, 50px);
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin: 0;
+}
+
+/* the small photo set into the headline */
+.ab-cta-chip {
+    display: inline-block;
+    vertical-align: middle;
+    width: clamp(48px, 5.4vw, 74px);
+    aspect-ratio: 16 / 10;
+    margin: 0 clamp(8px, .9vw, 14px);
+    border-radius: 999px;
+    overflow: hidden;
+    transform: translateY(-.06em);
+}
+
+.ab-cta-chip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ab-cta-sub {
+    margin: clamp(16px, 1.9vw, 24px) auto 0;
+    max-width: 480px;
+    font-size: clamp(13px, 1.05vw, 14.5px);
+    line-height: 1.7;
+    color: rgba(255, 255, 255, .78);
+}
+
+.ab-cta-btn {
+    margin-top: clamp(24px, 3vw, 38px);
+    background: #fff;
+    border-color: #fff;
+    color: var(--ink-900);
+}
+
+.ab-cta-btn .button__flair { background: var(--lavender); }
+.ab-cta-btn:hover { border-color: #fff; }
+.ab-cta-btn:hover .button__label,
+.ab-cta-btn:hover .button__arrow { color: var(--ink-900); }
+
+/* ============ RESPONSIVE ============
+   Everything above is fluid, so these only handle the points where the
+   layout itself has to change shape rather than just scale. */
+
+/* Tablet — matches the site-wide 1200px tablet line. */
+@media (max-width: 1200px) {
+    .ab-next-grid,
+    .ab-founder-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ab-next-visual {
+        max-width: 520px;
+    }
+
+    .ab-founder-photo {
+        max-width: 420px;
+        aspect-ratio: 5 / 4;
+    }
+}
+
+/* Phone */
+@media (max-width: 680px) {
+    .ab-ways-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ab-hero-media img {
+        transform: none;   /* the tilt reads as a mistake at this size */
+    }
+
+    .ab-mv-media {
+        aspect-ratio: 16 / 10;
+    }
+
+    .ab-founder-photo {
+        max-width: none;
+        aspect-ratio: 4 / 3;
+    }
+
+    /* let the headline breathe instead of forcing the designed line breaks */
+    .ab-next-title br,
+    .ab-cta-title br {
+        display: none;
+    }
+
+    .ab-cta-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .ab-cta-chip {
+        display: none;   /* too small to read; the line reads fine without it */
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ab-mv-media video {
+        display: none;
+    }
+    .ab-mv-media {
+        background: #E9E9EF center / cover no-repeat;
+    }
+}

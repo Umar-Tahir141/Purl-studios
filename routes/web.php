@@ -44,6 +44,9 @@ Route::get('/', function () {
 Route::get('/how-works', function () {
     return view('how-works');
 })->name('how-works');
+Route::get('/about', function () {
+    return view('about');
+})->name('about');
 Route::get('/capabilities', function () {
     return view('capabilities');
 })->name('capabilities');

@@ -26,7 +26,7 @@
             <div class="footer-col">
                 <h4>Company</h4>
                 <ul>
-                    <li><a href="#">About</a></li>
+                    <li><a href="{{ route('about') }}">About</a></li>
                     <li><a href="#">Blog</a></li>
                     <li><a href="#">Sustainability Report</a></li>
                     <li><a href="#faq">FAQ</a></li>
@@ -46,10 +46,10 @@
                 </svg></a>
         </div>
 
-        <div class="footer-contact">
+        {{-- <div class="footer-contact">
             <p><span>Email:</span> <a href="mailto:info@purlstudios.com">info@purlstudios.com</a></p>
             <p><span>Contact No:</span> <a href="tel:+13468058224">+1 (346) 805-8224</a></p>
-        </div>
+        </div> --}}
 
         <div class="footer-bottom">
             <span>&copy; {{ date('Y') }} Purl Studios. All rights reserved.</span>
@@ -57,6 +57,10 @@
                 <a href="#">Terms &amp; Conditions</a>
                 <a href="#">Privacy Policy</a>
             </div>
+        </div>
+         <div class="footer-contact">
+            <p><span>Email:</span> <a href="mailto:info@purlstudios.com">info@purlstudios.com</a></p>
+            <p><span>Contact No:</span> <a href="tel:+13468058224">+1 (346) 805-8224</a></p>
         </div>
     </div>
 </footer>
