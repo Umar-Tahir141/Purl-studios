@@ -644,6 +644,14 @@ window.TPStep1 = (function () {
     let ribRowIdCounter = 1;
     let currentProductType = null; // set via TPStep1.setProductType()
 
+    // Per-field validation messages, keyed { rowId: { field: message } }.
+    // Populated by validateStep() and painted under the offending control by
+    // rowHtml(). validationAttempted stays true once the user has tried to
+    // move on, so render() keeps re-checking and a field clears its own error
+    // the moment it is filled in.
+    let fieldErrors = {};
+    let validationAttempted = false;
+
     // Tank top has no Rib (cuffs/collar) — used to hide the whole
     // Rib section in render() and to keep ribRows out of the saved
     // payload for that product.
@@ -681,6 +689,8 @@ window.TPStep1 = (function () {
         draft = null;
         draftOpen = false;
         openPaletteId = null;
+        fieldErrors = {};
+        validationAttempted = false;
         render();
     }
 
@@ -739,6 +749,11 @@ window.TPStep1 = (function () {
      * call more than once: state is replaced, never appended to.
      */
     function loadData(payload) {
+        // Re-opening a saved draft starts clean: nothing should be red until
+        // the user actually tries to move on again.
+        fieldErrors = {};
+        validationAttempted = false;
+
         try {
             // ── 1. Work out what we were actually handed ──────────
             let list = payload;
@@ -876,10 +891,34 @@ window.TPStep1 = (function () {
     // Text inputs update state WITHOUT a full re-render, so the user
     // never loses focus/cursor position while typing.
 
+    /**
+     * Drops the red state from one control without repainting the row.
+     * A full render() here would steal focus from a half-typed text input.
+     */
+    function clearFieldErrorDom(id, field) {
+        const wrap = document.querySelector(
+            '.tp-field[data-row-id="' + id + '"][data-field="' + field + '"]'
+        );
+        if (!wrap) return;
+        wrap.classList.remove('tp-field-invalid');
+        const msg = wrap.querySelector('.tp-field-error');
+        if (msg) {
+            msg.textContent = '';
+            msg.style.display = 'none';
+        }
+    }
+
     function updateField(id, field, value) {
         const row = getRowRef(id);
         if (!row) return;
         row[field] = value;
+
+        // If this field was flagged and now has a value, un-flag it straight
+        // away rather than making the user press Next again to find out.
+        if (errFor(id, field) && !collectRowErrors(row)[field]) {
+            delete fieldErrors[id][field];
+            clearFieldErrorDom(id, field);
+        }
 
         // Rib's Fabric + GSM mirror the main Fabric row, so when either
         // of those change up there, re-render to refresh Rib's synced
@@ -978,6 +1017,59 @@ window.TPStep1 = (function () {
     // exact string match, and it will keep working automatically if a
     // future PRODUCT_FIELD_CONFIG entry phrases it slightly differently.
 
+    /**
+     * Which fields a row has to have before the tech pack can move on.
+     *
+     * Rib carries its own Composition and Color, but its Fabric and GSM are
+     * mirrored from the main Fabric row and rendered disabled, so they are
+     * not asked for again here - they are satisfied as soon as the main row
+     * is filled in.
+     */
+    function collectRowErrors(row) {
+        const errors = {};
+        if (!row) return errors;
+
+        const isCustom = row.kind === 'custom';
+        const isRib = row.kind === 'rib';
+        const blank = v => !v || !String(v).trim();
+
+        if (!isRib && blank(row.name)) {
+            errors.name = isCustom ? 'Enter a material name.' : 'Select a fabric.';
+        }
+        if (blank(row.composition)) {
+            errors.composition = isCustom ? 'Enter the composition.' : 'Select a composition.';
+        }
+        if (blank(row.gsm) && !isRib) {
+            errors.gsm = isCustom ? 'Enter the GSM.' : 'Select a GSM.';
+        }
+        if (!isRib && blank(row.placement)) {
+            errors.placement = 'Select a placement.';
+        }
+        if (!row.color) {
+            errors.color = 'Select a color.';
+        }
+        return errors;
+    }
+
+    /** Rebuilds fieldErrors across every visible row. Returns how many it found. */
+    function computeFieldErrors() {
+        fieldErrors = {};
+        let count = 0;
+
+        const all = rows.concat(ribApplies() ? ribRows : []);
+
+        all.forEach(row => {
+            const errors = collectRowErrors(row);
+            const keys = Object.keys(errors);
+            if (keys.length) {
+                fieldErrors[row.id] = errors;
+                count += keys.length;
+            }
+        });
+
+        return count;
+    }
+
     function isBodyMainPlacement(placement) {
         if (!placement) return false;
         const normalized = String(placement).toLowerCase().replace(/[\s/]+/g, '');
@@ -997,6 +1089,13 @@ window.TPStep1 = (function () {
      */
     function validateStep() {
         try {
+            // Mark the individual fields FIRST, so every failure path below
+            // paints red outlines. The banner says how many are missing; the
+            // per-field messages say which, which the banner alone never did.
+            validationAttempted = true;
+            const missing = computeFieldErrors();
+            render();
+
             const bodyMainRow = findBodyMainRow();
 
             if (!bodyMainRow) {
@@ -1012,6 +1111,16 @@ window.TPStep1 = (function () {
                 };
             }
 
+            if (missing > 0) {
+                return {
+                    valid: false,
+                    message: missing === 1
+                        ? 'One required field is still empty — it is highlighted in red below.'
+                        : missing + ' required fields are still empty — they are highlighted in red below.',
+                };
+            }
+
+            validationAttempted = false;
             clearStepError();
             return { valid: true };
         } catch (err) {
@@ -1158,30 +1267,52 @@ window.TPStep1 = (function () {
             </div>`;
     }
 
+    // Red asterisk, matching the one Fabric/Placement already used.
+    const REQ = ' <span style="color:#ef4444;">*</span>';
+
+    /** The message queued for a given row/field, or '' if that field is fine. */
+    function errFor(rowId, field) {
+        return (fieldErrors[rowId] && fieldErrors[rowId][field]) || '';
+    }
+
+    /**
+     * Wraps one control with its label, a red-outline state and the message
+     * underneath. data-row-id/data-field let updateField() clear a single
+     * field without repainting the row, which would steal focus from a
+     * half-typed text input.
+     */
+    function fieldHtml(row, field, labelHtml, controlHtml) {
+        const message = errFor(row.id, field);
+        return `
+            <div class="tp-field${message ? ' tp-field-invalid' : ''}"
+                 data-row-id="${row.id}" data-field="${field}">
+                <label class="form-label">${labelHtml}</label>
+                ${controlHtml}
+                <p class="tp-field-error"${message ? '' : ' style="display:none;"'}>${message}</p>
+            </div>`;
+    }
+
     function rowHtml(row, deletable) {
         const isCustom = row.kind === 'custom';
         const isRib = row.kind === 'rib';
 
         const nameFieldHtml = isCustom
-            ? `<div>
-                   <label class="form-label">Custom Material <span style="color:#ef4444;">*</span></label>
-                   <input type="text" id="tp-fab-name-${row.id}" class="form-input" value="${row.name}"
+            ? fieldHtml(row, 'name', 'Custom Material' + REQ,
+                `<input type="text" id="tp-fab-name-${row.id}" class="form-input" value="${row.name}"
                        placeholder="e.g. Recycled Poly Mesh"
-                       oninput="TPStep1.updateField('${row.id}','name',this.value)">
-               </div>`
+                       oninput="TPStep1.updateField('${row.id}','name',this.value)">`)
             : isRib
-                ? `<div>
+                // Mirrored from the main Fabric row and disabled, so no asterisk.
+                ? `<div class="tp-field">
                        <label class="form-label">Rib Fabric <span style="font-size:11px;color:var(--text-light);">(same as main fabric)</span></label>
                        <select class="form-input" disabled>
                            <option selected>${row.name || 'Select fabric above…'}</option>
                        </select>
                    </div>`
-                : `<div>
-                       <label class="form-label">Fabric <span style="color:#ef4444;">*</span></label>
-                       <select class="form-input" onchange="TPStep1.updateField('${row.id}','name',this.value)">
+                : fieldHtml(row, 'name', 'Fabric' + REQ,
+                    `<select class="form-input" onchange="TPStep1.updateField('${row.id}','name',this.value)">
                            ${fabricTypeOptionsHtml(row)}
-                       </select>
-                   </div>`;
+                       </select>`);
 
         // Custom Material rows let the user type their own composition
         // and GSM info directly instead of picking from the standard
@@ -1220,28 +1351,24 @@ window.TPStep1 = (function () {
                 <div class="tp-fabric-row-grid">
                     ${nameFieldHtml}
 
-                    <div>
-                        <label class="form-label">Composition <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
-                        ${compositionFieldHtml}
-                    </div>
+                    ${fieldHtml(row, 'composition', 'Composition' + REQ, compositionFieldHtml)}
 
-                    <div>
-                        <label class="form-label">GSM <span style="font-size:11px;color:var(--text-light);">(optional)</span></label>
-                        ${gsmFieldHtml}
-                    </div>
+                    ${isRib
+                        // Mirrored from the main Fabric row and disabled.
+                        ? `<div class="tp-field">
+                               <label class="form-label">GSM <span style="font-size:11px;color:var(--text-light);">(same as main fabric)</span></label>
+                               ${gsmFieldHtml}
+                           </div>`
+                        : fieldHtml(row, 'gsm', 'GSM' + REQ, gsmFieldHtml)}
 
-                    ${!isRib ? `
-                    <div>
-                        <label class="form-label">Placement <span style="color:#ef4444;">*</span></label>
-                        <select class="form-input" onchange="TPStep1.updatePlacement('${row.id}', this.value)">
+                    ${!isRib
+                        ? fieldHtml(row, 'placement', 'Placement' + REQ,
+                            `<select class="form-input" onchange="TPStep1.updatePlacement('${row.id}', this.value)">
                             ${placementOptionsHtml(row)}
-                        </select>
-                    </div>` : ''}
+                        </select>`)
+                        : ''}
 
-                    <div>
-                        <label class="form-label">Color</label>
-                        ${colorButtonHtml(row)}
-                    </div>
+                    ${fieldHtml(row, 'color', 'Color' + REQ, colorButtonHtml(row))}
 
                     <div class="tp-fabric-row-actions">
                         ${deletable ? `
@@ -1289,6 +1416,13 @@ window.TPStep1 = (function () {
         // validation error (if any) may no longer apply — clear it and
         // let the next validateStep() call re-flag it if it's still true.
         clearStepError();
+
+        // Once the user has tried to move on, keep the per-field marks
+        // honest on every repaint so a field stops being red as soon as it
+        // is filled in, without waiting for another Next.
+        if (validationAttempted) {
+            computeFieldErrors();
+        }
 
         // Tank top has no Rib (cuffs/collar) — hide the whole section.
         const showRib = ribApplies();

@@ -1111,6 +1111,29 @@ select.form-input:focus {
     font-weight: 600;
 }
 
+/* ── Per-field validation (Step 1) ──────────────────────────────────────
+   The banner at the top of the step says how many fields are missing; this
+   is what says WHICH one. Rendered by step-1.js under each control. */
+.tp-field-error {
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #ef4444;
+    font-weight: 600;
+    margin: 6px 0 0;
+}
+
+.tp-field-invalid .form-input,
+.tp-field-invalid .tp-color-trigger {
+    border-color: #ef4444;
+    background: #fef2f2;
+}
+
+.tp-field-invalid .form-input:focus,
+.tp-field-invalid .tp-color-trigger:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, .12);
+}
+
 .tp-fabric-row-grid select.form-input {
     appearance: auto;
     -webkit-appearance: menulist;
