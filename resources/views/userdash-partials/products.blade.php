@@ -172,7 +172,7 @@
             </div>
 
             <div class="npc-cards">
-                <div class="npc-card npc-card--active" onclick="showProductForm('scratch')">
+                <div class="npc-card" onclick="showProductForm('scratch')">
                     <div class="npc-card-top">
                         <div class="npc-icon npc-icon--purple">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
@@ -241,11 +241,16 @@
         cursor:pointer;
         transition:all .25s cubic-bezier(.16,1,.3,1);
     }
-    .npc-card:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,0,0,.06); }
-    .npc-card--active {
+    /* The purple border is a hover affordance, not a selected state - nothing
+       selects these cards, they both just open a form. Width stays 1.5px so
+       the card cannot reflow on hover; the ring is a box-shadow, which does
+       not take up layout space. :focus-visible keeps it reachable by keyboard,
+       since these are clickable divs. */
+    .npc-card:hover,
+    .npc-card:focus-visible {
         border-color:var(--purple-main);
-        border-width:2px;
-        box-shadow:0 0 0 4px rgba(124,58,237,.08);
+        transform:translateY(-2px);
+        box-shadow:0 0 0 4px rgba(124,58,237,.08), 0 12px 28px rgba(0,0,0,.06);
     }
 
     .npc-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; }
