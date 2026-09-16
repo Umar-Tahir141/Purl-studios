@@ -3,6 +3,7 @@
     display: grid;
     grid-template-columns: 320px 1fr;
     height: calc(100vh - 140px);
+    height: calc(100dvh - 140px);
     min-height: 480px;
     background: var(--card, #fff);
     border: 1px solid var(--border, #e5e7eb);
@@ -261,6 +262,7 @@
     align-items: center;
     gap: 8px;
     padding: 12px 16px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--border, #e5e7eb);
     background: #fff;
     position: relative;
@@ -339,6 +341,7 @@
     .chat-layout {
         grid-template-columns: 1fr;
         height: calc(100vh - 120px);
+        height: calc(100dvh - 120px);
     }
     .chat-list {
         display: var(--chat-list-display, flex);
@@ -352,7 +355,7 @@
 @media (max-width: 480px) {
     .chat-win-header { padding: 12px; }
     .chat-messages { padding: 14px; }
-    .chat-input-bar { padding: 10px; }
+    .chat-input-bar { padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
     .chat-close-btn span, .chat-reopen-btn .chat-btn-text { display: none; }
     .chat-close-btn, .chat-reopen-btn { padding: 8px; }
 }
@@ -1115,6 +1118,7 @@
         display: flex;
         flex-direction: column;
         height: calc(100vh - 132px);
+        height: calc(100dvh - 132px);
         min-height: 0;
         border: none;
         border-radius: 0;
@@ -1338,7 +1342,7 @@
 
 /* ── SMALL PHONES ────────────────────────────────────────────────────── */
 @media (max-width: 480px) {
-    .chat-layout { height: calc(100vh - 118px); }
+    .chat-layout { height: calc(100vh - 118px); height: calc(100dvh - 118px); }
     .chat-side .chat-item { padding: 10px 11px; gap: 10px; }
     .msg { max-width: 90%; }
     .chat-win-header { padding: 9px 10px; }

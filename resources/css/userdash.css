@@ -35,7 +35,10 @@ body {
     background: var(--bg);
     color: var(--text-primary);
     display: flex;
+    /* 100vh is the LARGE viewport on iOS Safari, so the last ~85px of the
+       shell sits under the browser toolbar; dvh is the visible height. */
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
 }
 
