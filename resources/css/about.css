@@ -94,10 +94,22 @@
 
 .ab-belief-body {
     margin: 0 auto;
-    max-width: 760px;
+    /* narrow enough to break into the four lines the design shows, and set
+       left-aligned inside its own rotated frame rather than centred */
+    max-width: 580px;
+    text-align: left;
     font-size: clamp(15px, 1.45vw, 20px);
     line-height: 1.7;
     color: var(--text-mid);
+    /* The design rotates this block; both edges of the frame in the export
+       measure -3.59 and -3.65 degrees. */
+    transform: rotate(-3.6deg);
+    transform-origin: center;
+}
+
+.ab-belief-body strong {
+    font-weight: 700;
+    color: var(--ink-900);
 }
 
 /* ============ SHARED SECTION HEADING ============ */
@@ -299,12 +311,13 @@
 .ab-founder-photo {
     margin-top: clamp(22px, 3vw, 38px);
     background: var(--purple);
-    /* Measured: a 499x501 purple square with the portrait inset 27px, both
-       shapes carrying the same very large corner radius (~41% of the side),
-       which is what gives the squircle look. */
+    /* Measured off the isolated frame export (403x403):
+       the purple is a LEAF - top-left and bottom-right rounded to ~37% of the
+       side, top-right and bottom-left left square. The portrait inside is a
+       symmetric squircle at ~40%, inset an even 5.5% all round. */
     aspect-ratio: 1 / 1;
-    padding: 5.4%;
-    border-radius: 38%;
+    padding: 5.5%;
+    border-radius: 37% 0 37% 0;
 }
 
 .ab-founder-photo img {
@@ -313,7 +326,7 @@
     object-fit: cover;
     object-position: 50% 28%;
     display: block;
-    border-radius: 38%;
+    border-radius: 40%;
 }
 
 .ab-founder-text p {

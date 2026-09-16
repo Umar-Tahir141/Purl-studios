@@ -46,7 +46,7 @@
                  alt="" width="160" height="160" aria-hidden="true">
 
             <p class="ab-belief-body">
-                We started Purl Studios after seeing how complicated garment manufacturing
+                We started <strong>Purl Studios</strong> after seeing how complicated garment manufacturing
                 can become for growing brands. Finding the right factory is only the
                 beginning. That's when the real gauntlet starts:
             </p>
