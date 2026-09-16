@@ -2,8 +2,11 @@
 .chat-layout {
     display: grid;
     grid-template-columns: 320px 1fr;
-    height: calc(100vh - 140px);
-    height: calc(100dvh - 140px);
+    /* Exactly the space the shell leaves: viewport minus the topbar minus
+       .panels' own padding. Previously a hardcoded guess that ran up to 38px
+       long, which showed as dead space under the composer. */
+    height: calc(100vh - var(--topbar-h) - (var(--panels-pad) * 2));
+    height: calc(100dvh - var(--topbar-h) - (var(--panels-pad) * 2));
     min-height: 480px;
     background: var(--card, #fff);
     border: 1px solid var(--border, #e5e7eb);
@@ -340,8 +343,6 @@
 @media (max-width: 860px) {
     .chat-layout {
         grid-template-columns: 1fr;
-        height: calc(100vh - 120px);
-        height: calc(100dvh - 120px);
     }
     .chat-list {
         display: var(--chat-list-display, flex);
@@ -1117,8 +1118,6 @@
     .chat-layout {
         display: flex;
         flex-direction: column;
-        height: calc(100vh - 132px);
-        height: calc(100dvh - 132px);
         min-height: 0;
         border: none;
         border-radius: 0;
@@ -1342,7 +1341,6 @@
 
 /* ── SMALL PHONES ────────────────────────────────────────────────────── */
 @media (max-width: 480px) {
-    .chat-layout { height: calc(100vh - 118px); height: calc(100dvh - 118px); }
     .chat-side .chat-item { padding: 10px 11px; gap: 10px; }
     .msg { max-width: 90%; }
     .chat-win-header { padding: 9px 10px; }

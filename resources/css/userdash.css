@@ -26,6 +26,9 @@
     --radius: 14px;
     --sidebar-w: 240px;
     --topbar-h: 64px;
+    /* .panels padding, published so the chat panel can size itself
+       against the space the shell actually leaves. */
+    --panels-pad: 24px;
     --sidebar-w-collapsed: 68px;
     --sidebar-bg: #1F0448;
 }
@@ -423,7 +426,7 @@ body {
 .panels {
     flex: 1;
     overflow-y: auto;
-    padding: 24px;
+    padding: var(--panels-pad);
 }
 .panel {
     display: none;
@@ -1207,8 +1210,8 @@ body {
     }
 
     /* panels take full width */
-    .panels {
-        padding: 16px;
+    :root {
+        --panels-pad: 16px;
     }
 
     /* stat grid 2 col */
@@ -1271,8 +1274,8 @@ body {
         font-size: 22px;
     }
 
-    .panels {
-        padding: 12px;
+    :root {
+        --panels-pad: 12px;
     }
 
     /* hide view-toggle & select-pill on mobile to save space */
