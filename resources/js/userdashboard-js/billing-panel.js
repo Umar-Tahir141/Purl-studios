@@ -11,7 +11,26 @@ async function billApiRequest(url, method = 'POST', body = null) {
     const opts = { method, headers: { 'X-CSRF-TOKEN': csrfTokenBill(), 'Accept': 'application/json' } };
     if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
     const res = await fetch(url, opts);
-    return res.json();
+
+    // A 500 / 419 / 502 comes back as an HTML error page, and res.json() then
+    // throws a SyntaxError that the callers report as "Network error" - which
+    // hides what actually went wrong. Parse defensively and keep the status.
+    const raw = await res.text();
+    let data;
+    try {
+        data = raw ? JSON.parse(raw) : {};
+    } catch (e) {
+        data = {
+            success: false,
+            message: res.status === 419
+                ? 'Your session expired. Please refresh the page and try again.'
+                : `The server returned an error (${res.status}). Please try again.`,
+        };
+    }
+
+    if (typeof data.success === 'undefined') data.success = res.ok;
+    data.httpStatus = res.status;
+    return data;
 }
 
 function escHtmlBill(str) {

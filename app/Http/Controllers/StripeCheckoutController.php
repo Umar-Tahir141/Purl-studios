@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
 use Stripe\Webhook;
+use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\SignatureVerificationException;
 use App\Models\Notification;
 use App\Events\NotificationCreated;
@@ -24,12 +25,34 @@ class StripeCheckoutController extends Controller
 {
     public function __construct()
     {
-        Stripe::setApiKey(config('services.stripe.secret'));
+        // Passing an empty key here makes every later call fail with an opaque
+        // authentication error, so only set it when it is actually configured;
+        // createSession() reports the missing-config case explicitly.
+        $secret = config('services.stripe.secret');
+
+        if (is_string($secret) && $secret !== '') {
+            Stripe::setApiKey($secret);
+        }
     }
 
    public function createSession(Request $request, Product $product)
 {
     abort_unless($product->user_id === Auth::id(), 403);
+
+    // Without a secret key there is nothing to talk to. This is the usual cause
+    // of a 500 on a fresh environment where STRIPE_SECRET was never set.
+    if (blank(config('services.stripe.secret'))) {
+        Log::error('Stripe checkout attempted but STRIPE_SECRET is not configured.', [
+            'product_id' => $product->id,
+            'user_id'    => Auth::id(),
+            'env'        => app()->environment(),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Payments are not configured on this environment yet. Please contact support.',
+        ], 503);
+    }
 
     $invoiceType = null;
     $amount      = null;
@@ -83,7 +106,7 @@ class StripeCheckoutController extends Controller
             ],
             'quantity' => 1,
         ]],
-        'customer_email' => Auth::user()->email ?? null,
+        'customer_email' => Auth::user()->email ?: null,
         'metadata' => [
             'product_id'    => $product->id,
             'quotation_id'  => $quotation->id,
@@ -96,18 +119,59 @@ class StripeCheckoutController extends Controller
         'expires_at'  => now()->addMinutes(30)->timestamp,
     ];
 
+    if ($sessionParams['customer_email'] === null) {
+        unset($sessionParams['customer_email']);
+    }
+
     if ($invoiceType === 'sampling') {
         $sessionParams['shipping_address_collection'] = [
             'allowed_countries' => ['US', 'CA', 'GB', 'PK', 'BD', 'IN', 'AU', 'DE', 'FR'],
         ];
     }
 
-    $session = Session::create($sessionParams);
+    try {
+        $session = Session::create($sessionParams);
+    } catch (ApiErrorException $e) {
+        Log::error('Stripe checkout session could not be created: ' . $e->getMessage(), [
+            'product_id'   => $product->id,
+            'user_id'      => Auth::id(),
+            'invoice_type' => $invoiceType,
+            'amount'       => $amount,
+            'stripe_code'  => optional($e->getError())->code,
+            'http_status'  => $e->getHttpStatus(),
+        ]);
 
-    $product->update([
-        'stripe_checkout_session_id' => $session->id,
-        'sampling_payment_status'    => 'unpaid',
-    ]);
+        return response()->json([
+            'success' => false,
+            'message' => 'We could not start your payment with Stripe. Please try again in a moment.',
+        ], 502);
+    } catch (\Throwable $e) {
+        Log::error('Unexpected failure creating a Stripe checkout session: ' . $e->getMessage(), [
+            'product_id' => $product->id,
+            'user_id'    => Auth::id(),
+            'exception'  => get_class($e),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Something went wrong starting your payment. Please try again.',
+        ], 500);
+    }
+
+    // Bookkeeping only. The webhook resolves the product from session metadata,
+    // not from this column, so a failure here must not cost the user a checkout
+    // session that Stripe has already created and charged nothing for.
+    try {
+        $product->update([
+            'stripe_checkout_session_id' => $session->id,
+            'sampling_payment_status'    => 'unpaid',
+        ]);
+    } catch (\Throwable $e) {
+        Log::error('Could not record the Stripe session id on the product: ' . $e->getMessage(), [
+            'product_id' => $product->id,
+            'session_id' => $session->id,
+        ]);
+    }
 
     return response()->json([
         'success' => true,
@@ -130,6 +194,11 @@ class StripeCheckoutController extends Controller
         $payload = $request->getContent();
         $sigHeader = $request->header('Stripe-Signature');
         $endpointSecret = config('services.stripe.webhook_secret');
+
+        if (blank($endpointSecret)) {
+            Log::error('Stripe webhook received but STRIPE_WEBHOOK_SECRET is not configured.');
+            return response('Webhook secret not configured', 500);
+        }
 
         try {
             $event = Webhook::constructEvent($payload, $sigHeader, $endpointSecret);
