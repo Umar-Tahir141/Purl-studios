@@ -172,7 +172,7 @@
             </div>
 
             <div class="npc-cards">
-                <div class="npc-card" onclick="showProductForm('scratch')">
+                <div class="npc-card npc-card--desktop-only" onclick="startPreDevelopedFits()">
                     <div class="npc-card-top">
                         <div class="npc-icon npc-icon--purple">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
@@ -183,7 +183,16 @@
                     </div>
                     <h3 class="npc-card-title">Pre Developed Fits</h3>
                     <p class="npc-card-desc">Create your techpack step by step with full control over every detail</p>
-                    <button type="button" class="npc-btn npc-btn--primary" onclick="event.stopPropagation(); showProductForm('scratch')">+ Create Product</button>
+                    <button type="button" class="npc-btn npc-btn--primary" onclick="event.stopPropagation(); startPreDevelopedFits()">+ Create Product</button>
+
+                    {{-- Replaces the button below 769px: the step-by-step tech pack
+                         builder needs a wide screen to be usable. Hidden on desktop. --}}
+                    <p class="npc-desktop-note">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                        Log in on desktop to use this feature.
+                    </p>
                 </div>
 
                 <div class="npc-card" onclick="showProductForm('upload')">
@@ -251,6 +260,50 @@
         border-color:var(--purple-main);
         transform:translateY(-2px);
         box-shadow:0 0 0 4px rgba(124,58,237,.08), 0 12px 28px rgba(0,0,0,.06);
+    }
+
+    /* ── Desktop-only card ───────────────────────────────────────────
+       The step-by-step tech pack builder is a wide, multi-column form and
+       is not usable on a phone, so below 769px the Pre Developed Fits card
+       is dimmed and its button is replaced by a note. "Build from Scratch"
+       (upload your own file) is left alone - that one works fine on mobile.
+       startPreDevelopedFits() enforces the same rule in JS, so a tap cannot
+       get through even if this CSS never loads. */
+    .npc-desktop-note { display:none; }
+
+    @media (max-width: 768px) {
+        .npc-card--desktop-only {
+            cursor:default;
+            background:#fbfbfd;
+            border-style:dashed;
+        }
+        /* neutralise the hover affordance - there is nothing to click */
+        .npc-card--desktop-only:hover,
+        .npc-card--desktop-only:focus-visible {
+            transform:none;
+            border-color:var(--border,#e5e7eb);
+            box-shadow:none;
+        }
+        .npc-card--desktop-only .npc-icon,
+        .npc-card--desktop-only .npc-card-title,
+        .npc-card--desktop-only .npc-card-desc { opacity:.55; }
+
+        .npc-card--desktop-only .npc-btn { display:none; }
+
+        .npc-card--desktop-only .npc-desktop-note {
+            display:flex;
+            align-items:center;
+            gap:8px;
+            margin:0;
+            padding:12px 14px;
+            border-radius:12px;
+            background:var(--purple-pale,rgba(124,58,237,.08));
+            color:var(--purple-main,#7c3aed);
+            font-size:13px;
+            font-weight:600;
+            line-height:1.4;
+        }
+        .npc-card--desktop-only .npc-desktop-note svg { flex-shrink:0; }
     }
 
     .npc-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; }

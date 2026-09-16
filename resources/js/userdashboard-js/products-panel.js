@@ -61,6 +61,38 @@ function backToChoice() {
     history.pushState({ tab: 'products', screen: 'choice' }, '', '/dashboard/products/new');
 }
 
+/*
+ * The Pre Developed Fits flow opens the step-by-step tech pack builder, a
+ * wide multi-column form that is not usable on a phone. Below 769px the card
+ * is dimmed and its button swapped for a "log in on desktop" note (see
+ * products.blade.php); this is the matching guard so a tap on the card body
+ * still cannot start the flow if that CSS is missing or overridden.
+ *
+ * Deliberately NOT inside showProductForm(): that is also called when
+ * restoring a deep link such as /dashboard/products/new/scratch, and a person
+ * who rotates their phone or shares a link should not hit a dead end.
+ * Uploading your own tech pack ('upload') works fine on mobile and is
+ * untouched.
+ */
+var TECHPACK_BUILDER_MIN_WIDTH = 769;
+
+function isTechpackBuilderSupported() {
+    if (typeof window === 'undefined') return true;
+    if (typeof window.matchMedia !== 'function') return true;   // fail open
+    return window.matchMedia('(min-width: ' + TECHPACK_BUILDER_MIN_WIDTH + 'px)').matches;
+}
+
+function startPreDevelopedFits() {
+    if (!isTechpackBuilderSupported()) {
+        var note = document.querySelector('.npc-card--desktop-only .npc-desktop-note');
+        if (note && typeof note.scrollIntoView === 'function') {
+            note.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+    }
+    showProductForm('scratch');
+}
+
 function showProductForm(type) {
     const title       = document.getElementById('product-form-title');
     const subtitle    = document.getElementById('product-form-subtitle');
@@ -1448,7 +1480,8 @@ function filterProductCards(query) {
 // file's own <script> tag must be listed here.
 Object.assign(window, {
     csrfToken, apiRequest, showScreen, openNewProductScreen, closeNewProductScreen,
-    backToChoice, showProductForm, resetProductForm, goToTechPack, getCollectionName, resetTechPackTabs,
+    backToChoice, showProductForm, startPreDevelopedFits, isTechpackBuilderSupported,
+    resetProductForm, goToTechPack, getCollectionName, resetTechPackTabs,
     switchTab, renderActiveTab, updateTechPackProgress, updateTechPackFooterButtons,
     handleFileSelect, clearFile, submitProductForm, insertProductCard, submitAddCollection,
     insertCollectionGroup, addCollectionOption, openEditCollection, submitEditCollection,
