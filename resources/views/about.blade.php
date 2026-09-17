@@ -53,6 +53,43 @@
         </div>
     </section>
 
+     {{-- ============ FOUNDER STORY ============ --}}
+    <section class="ab-founder">
+        <div class="ps-container">
+            <div class="ab-founder-grid">
+                <div class="ab-founder-left">
+                    <h2 class="ab-section-title">Founder Story</h2>
+                    <div class="ab-founder-photo">
+                        <img src="{{ asset('images/about-founder.jpg') }}"
+                             alt="Founder, Purl Studios"
+                             width="613" height="920" loading="lazy">
+                    </div>
+                </div>
+
+                <div class="ab-founder-text">
+                    <p>
+                        I Started Purl Because Manufacturing Shouldn't Be This Complicated.
+                        Behind every great fashion brand is a supply chain. But for many
+                        brands, that supply chain becomes one of their biggest challenges. I
+                        experienced this firsthand. Manufacturing often means dealing with
+                        different suppliers, factories, departments, timelines, minimum
+                        quantities, samples, quality issues, production updates, and endless
+                        follow-ups. And the bigger a brand becomes, the more complicated it can
+                        get. I believed there had to be a better way. So I started Purl Studios
+                        with a simple mission: Make garment manufacturing easier for brands and
+                        better for the supply chain. Purl was built to connect the capabilities
+                        of Pakistan's manufacturing ecosystem and make them accessible through
+                        one coordinated production partner. Today, our vision goes beyond
+                        making garments. We're building a more flexible manufacturing system
+                        where brands can produce according to demand, move faster, reduce
+                        unnecessary inventory, and maintain the quality their customers expect.
+                    </p>
+                    <p class="ab-founder-sign">Founder, Purl Studios</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     {{-- ============ TWO WAYS TO BUILD ============ --}}
     <section class="ab-ways">
         <div class="ps-container">
@@ -101,9 +138,12 @@
 
             <div class="ab-next-grid">
                 <div class="ab-next-visual">
-                    <img src="{{ asset('images/about-platform.jpg') }}"
-                         alt="The Purl Studios manufacturing platform"
-                         width="1000" height="1080" loading="lazy">
+                        <video autoplay loop muted playsinline  controlslist="nodownload nofullscreen noremoteplayback"
+    disablepictureinpicture
+     src="{{ asset('images/about-video1.mp4') }}"
+                            alt="The Purl Studios manufacturing platform"
+                            width="1000" height="1080" loading="lazy" controls>
+                        </video>
                 </div>
 
                 <div class="ab-next-text">
@@ -159,48 +199,13 @@
             <div class="ab-mv-media">
                 <video autoplay muted loop playsinline
                        poster="{{ asset('images/about-factory-poster.jpg') }}">
-                    <source src="{{ asset('images/about-factory.mp4') }}" type="video/mp4">
+                    <source src="{{ asset('images/purl-studios.mp4') }}" type="video/mp4">
                 </video>
             </div>
         </div>
     </section>
 
-    {{-- ============ FOUNDER STORY ============ --}}
-    <section class="ab-founder">
-        <div class="ps-container">
-            <div class="ab-founder-grid">
-                <div class="ab-founder-left">
-                    <h2 class="ab-section-title">Founder Story</h2>
-                    <div class="ab-founder-photo">
-                        <img src="{{ asset('images/about-founder.jpg') }}"
-                             alt="Founder, Purl Studios"
-                             width="613" height="920" loading="lazy">
-                    </div>
-                </div>
-
-                <div class="ab-founder-text">
-                    <p>
-                        I Started Purl Because Manufacturing Shouldn't Be This Complicated.
-                        Behind every great fashion brand is a supply chain. But for many
-                        brands, that supply chain becomes one of their biggest challenges. I
-                        experienced this firsthand. Manufacturing often means dealing with
-                        different suppliers, factories, departments, timelines, minimum
-                        quantities, samples, quality issues, production updates, and endless
-                        follow-ups. And the bigger a brand becomes, the more complicated it can
-                        get. I believed there had to be a better way. So I started Purl Studios
-                        with a simple mission: Make garment manufacturing easier for brands and
-                        better for the supply chain. Purl was built to connect the capabilities
-                        of Pakistan's manufacturing ecosystem and make them accessible through
-                        one coordinated production partner. Today, our vision goes beyond
-                        making garments. We're building a more flexible manufacturing system
-                        where brands can produce according to demand, move faster, reduce
-                        unnecessary inventory, and maintain the quality their customers expect.
-                    </p>
-                    <p class="ab-founder-sign">Founder, Purl Studios</p>
-                </div>
-            </div>
-        </div>
-    </section>
+   
 
     {{-- ============ CTA ============ --}}
     <section class="ab-cta">
