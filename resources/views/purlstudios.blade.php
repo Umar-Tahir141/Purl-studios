@@ -79,15 +79,14 @@
 
     {{-- ============================ VIDEO ============================ --}}
     <section class="hv-video" aria-label="Inside a Purl Studios partner factory">
-<video id="hvVideo"
-       poster="{{ asset('images/vid-poster.jpg') }}"
-       playsinline
-       muted
-       autoplay
-       loop
-       preload="auto">
-    <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
-</video>
+        <video id="hvVideo"
+               poster="{{ asset('images/vid-poster.jpg') }}"
+               playsinline muted loop preload="none">
+            <source src="{{ asset('images/home-video.mp4') }}" type="video/mp4">
+        </video>
+        <button type="button" class="hv-video-play" id="hvVideoPlay" aria-label="Play video">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </button>
     </section>
 
     {{-- ============================ FOUNDER ============================ --}}
@@ -316,6 +315,13 @@
                     @endforeach
                 </div>
             </div>
+
+            <div class="hv-cta-row" data-rise>
+                <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                   class="hv-btn hv-btn--solid" data-turbo="false">
+                    Start Your Project <span aria-hidden="true">↗</span>
+                </a>
+            </div>
         </div>
     </section>
 
@@ -348,6 +354,13 @@
             <p class="hv-quote hv-quote--wide" data-rise>
                 Manufacturing that runs the way it should, so you can focus on the brand, not the factory floor.
             </p>
+
+            <div class="hv-cta-row" data-rise>
+                <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                   class="hv-btn hv-btn--solid" data-turbo="false">
+                    Start Your Project <span aria-hidden="true">↗</span>
+                </a>
+            </div>
         </div>
     </section>
 
@@ -393,11 +406,134 @@
         </div>
     </section>
 
-    <!-- ============ CTA ROW ============ -->
-     @include('partials.cta-row')
-      <!-- ============ FOOTER ============ -->
-    <!-- ========= Php partials footer =========== -->
-     @include('partials.footer')
+
+    {{-- ============================ UNIFIED PLATFORM ============================ --}}
+    @php
+        $unified = [
+            ['Real-Time Brand Dashboard',
+             'Get a live overview of your entire operation products, sampling, production, and billing all in one place.',
+             'unified1.png', 'lav'],
+            ['End to End Pipeline Visibility',
+             'Track every product\'s journey from "Under Review" to "Sampling" to "In Production" to "Billing", with zero guesswork on where things stand.',
+             'unified2.png', 'pink'],
+            ['Data Driven Order Insights',
+             'Monitor order volume trends over time, so you can spot growth patterns and plan ahead with confidence',
+             'unified3.png', 'mint'],
+            ['Unified Brand Control Center',
+             'Manage products, samples, production, billing, and communication with your team without switching between multiple tools or platforms.',
+             'unified4.png', 'peach'],
+        ];
+    @endphp
+
+    <section class="hv-unified">
+        <div class="ps-container">
+            <div class="hv-unified-head">
+                <h2 class="hv-h2 hv-h2--center" data-rise>
+                    Unified Platform For<br>
+                    <em class="hv-purple">Global Production</em>
+                </h2>
+                <p class="hv-unified-lead" data-rise>
+                    Using our platform, you can seamlessly extend your supply chain through a network
+                    offering virtually limitless capacity and specialized manufacturing capabilities.
+                    From design to delivery, every step is managed through a single, unified system
+                    manufacturing at the touch of a button.
+                </p>
+            </div>
+
+            <ul class="hv-uni-rows">
+                @foreach ($unified as $i => $row)
+                    <li class="hv-uni-row hv-uni-row--{{ $row[3] }}{{ $i % 2 ? ' hv-uni-row--flip' : '' }}" data-rise>
+                        <div class="hv-uni-copy">
+                            <h3>{{ $row[0] }}</h3>
+                            <p>{{ $row[1] }}</p>
+                        </div>
+                        <div class="hv-uni-shot">
+                            <img src="{{ asset('images/' . $row[2]) }}"
+                                 alt="{{ $row[0] }} in the Purl Studios platform"
+                                 width="1260" height="776" loading="lazy">
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+
+            <div class="hv-cta-row" data-rise>
+                <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                   class="hv-btn hv-btn--solid" data-turbo="false">
+                    Start Your Project <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {{-- ============================ BUILT IN PAKISTAN ============================ --}}
+    <section class="hv-pak">
+        <div class="ps-container">
+            <h2 class="hv-h2 hv-h2--center" data-rise>
+                Built In Pakistan. Designed For<br>
+                <em class="hv-purple">The World.</em>
+            </h2>
+
+            <p class="hv-pak-lead" data-rise>
+                Pakistan has spent generations building expertise in textiles and garment manufacturing.
+                This expertise is best utilized when connected with leading global brands seeking
+                operational excellence. Purl Studios is our way of building that connection.
+                We're starting with garments. But our ambition is much bigger
+            </p>
+
+            <figure class="hv-pak-map" data-rise>
+                <img src="{{ asset('images/pakistan-home.png') }}"
+                     alt="The Purl Studios manufacturing network across Pakistan"
+                     width="464" height="524" loading="lazy">
+            </figure>
+
+            <div class="hv-pak-foot">
+                <p class="hv-quote" data-rise>
+                    We aim to create a manufacturing infrastructure that enables brands to produce
+                    what they need, when they need it, with greater transparency and reduced waste.
+                </p>
+
+                <div class="hv-pak-note" data-rise>
+                    <p>
+                        Our development process is ongoing, continuous We invite you to partner
+                        with us in this endeavour.
+                    </p>
+                    <p class="hv-pak-sign">Founder, Purl Studios</p>
+                </div>
+            </div>
+
+            <div class="hv-cta-row" data-rise>
+                <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                   class="hv-btn hv-btn--solid" data-turbo="false">
+                    Start Your Project <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {{-- ============================ HAVE A PROJECT IN MIND ============================ --}}
+    <section class="hv-project">
+        <div class="ps-container">
+            <div class="hv-project-panel" data-rise>
+                <img class="hv-project-bloom" src="{{ asset('images/flower.png') }}"
+                     alt="" width="900" height="900" aria-hidden="true" loading="lazy">
+
+                <h2 class="hv-project-title">
+                    Have a<span class="hv-project-chip" aria-hidden="true"><img
+                        src="{{ asset('images/about-fabric-rolls.jpg') }}" alt=""
+                        width="510" height="315" loading="lazy"></span>Project in Mind
+                    <br>Next Move?
+                </h2>
+
+                <p class="hv-project-sub">Let us help you build something better.</p>
+                <p class="hv-project-line">Purl Studios Garment Manufacturing, Reimagined.</p>
+
+                <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                   class="hv-project-btn" data-turbo="false">Start Your Project</a>
+            </div>
+        </div>
+    </section>
+
+    @include('partials.footer')
 
     @vite(['resources/js/home-v2.js'])
 </body>

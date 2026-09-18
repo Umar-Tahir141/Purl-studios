@@ -49,6 +49,7 @@
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--hv-sec);
+    text-align: center;
 }
 
 .hv-eyebrow--left  { text-align: left; }
@@ -925,4 +926,271 @@
 
     .hv-js [data-rise] { opacity: 1 !important; transform: none !important; }
     .hv-prob-card:nth-child(even) { transform: none !important; }
+}
+
+/* ==========================================================================
+   Shared CTA row  (below Capabilities, Why Purl, Unified and Built-in-Pakistan)
+   ========================================================================== */
+.hv-cta-row {
+    margin-top: clamp(26px, 3.2vw, 46px);
+    text-align: center;
+}
+
+/* ==========================================================================
+   UNIFIED PLATFORM FOR GLOBAL PRODUCTION   (Figma: 1440 x 2284, padding 80)
+   ========================================================================== */
+.hv-unified { padding-block: var(--hv-pad); background: #fff; }
+
+.hv-unified-head {
+    max-width: 1284px;
+    margin: 0 auto clamp(26px, 3.2vw, 46px);
+    text-align: center;
+}
+
+.hv-unified-lead {
+    max-width: 900px;
+    margin: clamp(12px, 1.25vw, 18px) auto 0;
+    font-size: clamp(13px, 1.11vw, 16px);
+    line-height: 1.75;
+    color: var(--hv-sec);
+}
+
+.hv-uni-rows {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 1.67vw, 24px);      /* Figma row gap 24 */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Figma: each row is 1284 x 388, split into a white copy panel and a tinted
+   shot panel, with a 24px gutter that reads as white against the section. */
+.hv-uni-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: clamp(14px, 1.67vw, 24px);
+    min-height: clamp(260px, 26.9vw, 388px);
+}
+
+.hv-uni-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: clamp(22px, 2.5vw, 36px) clamp(18px, 2.1vw, 30px);
+}
+
+.hv-uni-copy h3 {
+    margin: 0 0 clamp(10px, 1vw, 15px);
+    font-weight: 500;
+    font-size: clamp(19px, 1.94vw, 28px);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--hv-ink);
+}
+
+.hv-uni-copy p {
+    margin: 0;
+    max-width: 46ch;
+    font-size: clamp(13px, 1.11vw, 16px);
+    line-height: 1.7;
+    color: var(--hv-sec);
+}
+
+/* Each unified*.png is exported WITH its tinted background already baked in
+   (1260x776, same 1.62 ratio as the panel), so the panel adds no padding and
+   no second background - the image fills it edge to edge. */
+.hv-uni-shot {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.hv-uni-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Sampled from the PNGs themselves, so they only ever show as a placeholder
+   behind the image while it loads - never as a frame around it. */
+.hv-uni-row--lav   .hv-uni-shot { background: #DED1FF; }
+.hv-uni-row--pink  .hv-uni-shot { background: #FDDEDC; }
+.hv-uni-row--mint  .hv-uni-shot { background: #BEECEA; }
+.hv-uni-row--peach .hv-uni-shot { background: #FFE6CD; }
+
+/* even rows put the shot first */
+.hv-uni-row--flip .hv-uni-copy { order: 2; }
+.hv-uni-row--flip .hv-uni-shot { order: 1; }
+
+/* ==========================================================================
+   BUILT IN PAKISTAN   (Figma: 1440 x 1301, padding 80)
+   ========================================================================== */
+.hv-pak { padding-block: var(--hv-pad); background: #fff; text-align: center; }
+
+.hv-pak-lead {
+    max-width: 1100px;
+    margin: clamp(12px, 1.25vw, 18px) auto 0;
+    font-size: clamp(12px, 1.04vw, 15px);
+    line-height: 1.75;
+    color: var(--hv-sec);
+}
+
+/* Figma places the map at a fixed 464x524 - it does not scale with the
+   viewport - so hold that size wherever there is room and only shrink when
+   the column genuinely gets narrower. */
+.hv-pak-map {
+    margin: clamp(20px, 2.6vw, 38px) auto clamp(22px, 2.8vw, 40px);
+    width: min(464px, 82%);
+}
+
+.hv-pak-map img { width: 100%; height: auto; }
+
+.hv-pak-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(20px, 3.5vw, 50px);
+    text-align: left;
+}
+
+.hv-pak-foot .hv-quote { margin-top: 0; }
+
+.hv-pak-note p {
+    margin: 0;
+    font-size: clamp(12px, 1.04vw, 15px);
+    line-height: 1.7;
+    color: var(--hv-sec);
+}
+
+.hv-pak-sign {
+    margin-top: clamp(8px, .8vw, 12px) !important;
+    font-family: var(--hv-serif);
+    font-style: italic;
+    color: var(--hv-purple) !important;
+}
+
+/* ==========================================================================
+   HAVE A PROJECT IN MIND   (Figma: 1440 x 817, panel 1280 x 638)
+   ========================================================================== */
+.hv-project { padding-block: var(--hv-pad); background: #fff; }
+
+.hv-project-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(360px, 44.3vw, 638px);
+    padding: clamp(40px, 6vw, 86px) clamp(22px, 4vw, 56px);
+    background: linear-gradient(135deg, #7B34F0 0%, #6417D9 100%);
+    border-radius: clamp(14px, 1.6vw, 20px);
+    text-align: center;
+    color: #fff;
+}
+
+/* The petal watermark. Figma: a 256x256 vector filled white at 16%, centred
+   horizontally, 72px down from the panel's top edge. flower.png already bakes
+   that 16% into its alpha (peak 42/255), so it is drawn at full opacity here -
+   an extra opacity value would fade it a second time. */
+.hv-project-bloom {
+    position: absolute;
+    z-index: -1;
+    top: clamp(40px, 5vw, 72px);
+    left: 50%;
+    width: clamp(150px, 17.8vw, 256px);   /* 256 / 1440 */
+    height: auto;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.hv-project-title {
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(26px, 4.44vw, 64px);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    color: #fff;
+}
+
+/* the fabric-roll chip sitting inline between "Have a" and "Project" */
+.hv-project-chip {
+    display: inline-block;
+    width: clamp(58px, 7.3vw, 105px);
+    aspect-ratio: 1.75;
+    margin: 0 clamp(8px, .9vw, 14px);
+    vertical-align: middle;
+    border-radius: clamp(8px, 1vw, 14px);
+    overflow: hidden;
+}
+
+.hv-project-chip img { width: 100%; height: 100%; object-fit: cover; }
+
+.hv-project-sub {
+    margin: clamp(14px, 1.7vw, 24px) 0 0;
+    font-size: clamp(12px, 1.04vw, 15px);
+    color: rgba(255, 255, 255, .62);
+}
+
+.hv-project-line {
+    margin: clamp(6px, .7vw, 10px) 0 0;
+    font-size: clamp(13px, 1.11vw, 16px);
+    color: #fff;
+}
+
+.hv-project-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(150px, 13.5vw, 194px);
+    height: clamp(42px, 3.7vw, 53px);
+    margin-top: clamp(20px, 2.4vw, 34px);
+    padding: 0 clamp(18px, 1.8vw, 26px);
+    background: #F2F2F4;
+    border-radius: 999px;
+    font-size: clamp(12px, 1.04vw, 15px);
+    font-weight: 500;
+    color: var(--hv-ink);
+    text-decoration: none;
+    transition: transform .25s ease, background-color .25s ease;
+}
+
+.hv-project-btn:hover { background: #fff; transform: translateY(-2px); }
+
+/* --------------------------------------------------------------------------
+   Responsive for the three new sections
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+    .hv-uni-row {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    /* on one column the shot always reads better above its copy */
+    .hv-uni-row--flip .hv-uni-copy,
+    .hv-uni-row .hv-uni-copy { order: 2; }
+    .hv-uni-row--flip .hv-uni-shot,
+    .hv-uni-row .hv-uni-shot { order: 1; }
+
+    .hv-uni-copy { padding: clamp(16px, 2.5vw, 24px) 0 0; }
+
+    .hv-pak-foot {
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(16px, 3vw, 24px);
+    }
+
+    .hv-uni-shot img { height: auto; }
+}
+
+@media (max-width: 600px) {
+    .hv-unified-lead,
+    .hv-pak-lead { font-size: 14px; line-height: 1.7; }
+
+    .hv-uni-copy h3   { font-size: 19px; }
+    .hv-uni-copy p    { font-size: 14px; }
+    .hv-project-title { font-size: clamp(23px, 6.6vw, 30px); }
+    .hv-project-chip  { width: 54px; margin: 0 8px; }
+    .hv-project-btn   { width: 100%; }
 }
