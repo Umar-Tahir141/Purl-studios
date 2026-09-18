@@ -86,7 +86,7 @@
        autoplay
        loop
        preload="auto">
-    <source src="{{ asset('images/home-video.mp4') }}" type="video/mp4">
+    <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
 </video>
     </section>
 
