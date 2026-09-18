@@ -49,7 +49,6 @@
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--hv-sec);
-    text-align: center;
 }
 
 .hv-eyebrow--left  { text-align: left; }
