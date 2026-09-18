@@ -1,0 +1,109 @@
+name: Deploy to Fly.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false   # never cancel a half-finished production deploy
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to Fly
+    runs-on: ubuntu-latest
+    needs: ci                 # hard gate: no green CI, no deploy
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Fail early if FLY_API_TOKEN is missing
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::error::FLY_API_TOKEN repository secret is not set."
+            echo "Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          flyctl version
+
+      # purlstudios-web owns release_command = "php artisan migrate --force",
+      # so migrations run here, once, before the new machines take traffic.
+      # --remote-only builds on Fly's builder; no Docker on the runner.
+      - name: Deploy web
+        run: flyctl deploy --config fly.web.toml --remote-only
+
+      # Reverb and worker are deployed only once those apps actually exist.
+      # Today only purlstudios-web is provisioned, and an unconditional deploy
+      # of a non-existent app fails the whole pipeline. These steps start
+      # working automatically the moment the apps are created - no edit needed.
+      - name: Deploy reverb (skipped until provisioned)
+        run: |
+          if flyctl status -a purlstudios-reverb >/dev/null 2>&1; then
+            flyctl deploy --config fly.reverb.toml --remote-only
+          else
+            echo "::notice::purlstudios-reverb is not provisioned - skipping."
+          fi
+
+      - name: Deploy worker (skipped until provisioned)
+        run: |
+          if flyctl status -a purlstudios-worker >/dev/null 2>&1; then
+            flyctl deploy --config fly.worker.toml --remote-only
+          else
+            echo "::notice::purlstudios-worker is not provisioned - skipping."
+          fi
+
+      - name: Report release and machine state
+        run: |
+          echo "### Release" >> "$GITHUB_STEP_SUMMARY"
+          flyctl releases -a purlstudios-web | head -5 >> "$GITHUB_STEP_SUMMARY" || true
+          echo "### Machines" >> "$GITHUB_STEP_SUMMARY"
+          flyctl status -a purlstudios-web >> "$GITHUB_STEP_SUMMARY" || true
+
+  verify:
+    name: Verify production
+    runs-on: ubuntu-latest
+    needs: deploy
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      # /up genuinely probes Postgres and Redis, so a 200 here means the new
+      # release is serving AND its dependencies are reachable.
+      - name: Health endpoint returns 200
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' https://purlstudios.com/up || true)
+            if [ "$code" = "200" ]; then
+              echo "health ok"; cat /tmp/health.json; exit 0
+            fi
+            echo "attempt $i: HTTP $code - retrying"; sleep 15
+          done
+          echo "::error::health check FAILED"; cat /tmp/health.json || true; exit 1
+
+      - name: Machines are started and healthy
+        run: |
+          flyctl status -a purlstudios-web
+          if flyctl status -a purlstudios-web | grep -qiE "\bfailed\b|\bunhealthy\b"; then
+            echo "::error::purlstudios-web reports a failed or unhealthy machine."
+            exit 1
+          fi
+
+      # Soft check: Reverb has no DNS record yet and the app is not deployed,
+      # so this reports status without failing the pipeline.
+      - name: WebSocket endpoint (informational)
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://ws.purlstudios.com || echo "000")
+          echo "ws.purlstudios.com -> HTTP $code"
+          case "$code" in
+            2*|4*) echo "::notice::Reverb endpoint responding." ;;
+            *)     echo "::notice::Reverb not reachable - expected until purlstudios-reverb is deployed and ws.purlstudios.com exists in DNS." ;;
+          esac

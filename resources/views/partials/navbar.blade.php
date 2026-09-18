@@ -13,6 +13,7 @@
                 class="{{ request()->routeIs('capabilities') ? 'active' : '' }}">Capabilities</a></li>
         <li><a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Pricing</a>
         </li>
+        <li><a href="{{ route('about') }}">About</a></li>
     </ul>
 
     <div class="nav-right">
