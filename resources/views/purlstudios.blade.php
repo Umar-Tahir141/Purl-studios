@@ -82,7 +82,7 @@
         <video id="hvVideo"
                poster="{{ asset('images/vid-poster.jpg') }}"
                playsinline muted loop preload="none">
-            <source src="{{ asset('images/home-video.mp4') }}" type="video/mp4">
+            <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
         </video>
         <button type="button" class="hv-video-play" id="hvVideoPlay" aria-label="Play video">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
