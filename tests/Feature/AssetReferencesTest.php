@@ -20,6 +20,11 @@ use SplFileInfo;
  * The check is deliberately case-sensitive even on Windows: it compares against
  * the real directory listing rather than trusting file_exists(), which would
  * pass locally regardless of case.
+ *
+ * Limitation: only fully literal references can be verified. A path built at
+ * runtime - asset('images/' . $row['img']), or an @foreach over a data array -
+ * is skipped, because its value is not knowable without executing the view.
+ * Prefer literal paths in views where the asset is fixed.
  */
 class AssetReferencesTest extends TestCase
 {
@@ -71,8 +76,11 @@ class AssetReferencesTest extends TestCase
     {
         $paths = [];
 
-        // asset('images/foo.png')
-        if (preg_match_all("/asset\(\s*'([^']+)'/", $source, $m)) {
+        // asset('images/foo.png') - the closing paren is required so that a
+        // CONCATENATED call such as asset('images/' . $row['img']) is skipped
+        // rather than half-captured. Without it the scanner grabs the literal
+        // prefix "images/" and then reports public/images/ as a missing file.
+        if (preg_match_all("/asset\(\s*'([^']+)'\s*\)/", $source, $m)) {
             $paths = array_merge($paths, $m[1]);
         }
 
@@ -89,6 +97,7 @@ class AssetReferencesTest extends TestCase
             // Skip Vite-built entries (resources/...), absolute URLs, and
             // anything containing a Blade expression - none are static files.
             if ($path === ''
+                || str_ends_with($path, '/')          // a directory, not a file
                 || str_starts_with($path, 'resources/')
                 || str_starts_with($path, 'http')
                 || str_contains($path, '{{')
