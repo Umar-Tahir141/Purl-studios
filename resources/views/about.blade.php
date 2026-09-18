@@ -230,8 +230,11 @@
         </div>
     </section>
 
-    {{-- Shared footer, unchanged --}}
-    @include('partials.footer')
+    <!-- ============ CTA ROW ============ -->
+     @include('partials.cta-row')
+      <!-- ============ FOOTER ============ -->
+    <!-- ========= Php partials footer =========== -->
+     @include('partials.footer')
 
     @vite(['resources/js/purlstudios.js'])
 </body>

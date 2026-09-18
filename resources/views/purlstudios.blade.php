@@ -5,413 +5,400 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     {{-- reload should start at the top of the page, not the last-scrolled section --}}
-    <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
+    <script>
+        if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+        // Set before paint so the scroll-reveal styles only apply when JS runs.
+        document.documentElement.classList.add('hv-js');
+    </script>
     <title>Purl Studios — Custom Garment Manufacturing</title>
-    <link
-    href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
-    rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <link
-    href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
-    rel="stylesheet">
-    @vite(['resources/css/purlstudios.css'])
+    <meta name="description"
+          content="Purl Studios connects brands with specialized manufacturing partners across Pakistan — sourcing, product development, production, quality control and fulfillment through one coordinated partner.">
+    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
+          rel="stylesheet">
+    {{-- purlstudios.css keeps the shared palette, container, buttons and type
+         helpers that about/terms also rely on; home-v2.css is homepage-only. --}}
+    @vite(['resources/css/purlstudios.css', 'resources/css/home-v2.css'])
 </head>
 
-<body>
-    <!--=========== NAVBAR ===========-->
+<body class="hv-page">
     @include('partials.navbar')
 
-    <!--============ HERO ============-->
-    <section class="hero" id="hero">
-        <div class="hero-video-wrap">
-            <video autoplay muted loop playsinline poster="{{ asset('images/vid-poster.jpg') }}">
-                <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
-            </video>
-        </div>
-        <div class="hero-overlay"></div>
+    {{-- ============================ HERO ============================ --}}
+    <header class="hv-hero">
+        <span class="hv-hero-glow" aria-hidden="true"></span>
 
-        <div class="hero-inner">
-            <div class="hero-top">
-                <h1><span class="hero-underline">Build
-                <img src="/images/Vector.png" class="hiw-underline" alt=""></span> the fashion brand you believe in</h1>
-                <p class="hero-sub">Connect With Specialized Manufacturers and Scale With Confidence</p>
-            </div>
-
-
-        <!-- ============ STATS BLOCK — drop inside hero section ============ -->
-<div class="stats-block">
-    <div class="stat-card">
-        <h3 class="stat-number">50 PCS+</h3>
-        <p class="stat-label">Minimum Orders Quantity</p>
-    </div>
-    <div class="stat-card">
-        <h3 class="stat-number">4-8 Weeks</h3>
-        <p class="stat-label">Production Lead Time&nbsp; (After Sampling)</p>
-    </div>
-    <div class="stat-card">
-        <h3 class="stat-number">50+</h3>
-        <p class="stat-label">Verified Manufacturing Partners</p>
-    </div>
-    <div class="stat-card">
-        <h3 class="stat-number">100%</h3>
-        <p class="stat-label">Transparent Pricing &amp; Production Workflow</p>
-    </div>
-</div>
-
-
-            <div class="hero-bottom">
-                <p>Building a successful fashion brand requires the right manufacturing partner. We help
-                    budding and establishing brands to transform their concepts into top-tier, market-ready
-                    apparel through reliable product development and manufacturing solutions.</p>
-                <a href="#contact" class="button button--ghost">
-                    <span class="button__flair"></span>
-                    <span class="button__label">Contact Us</span>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============ PROBLEM SECTION ============ -->
-    <section class="problem-section">
         <div class="ps-container">
-            <div class="prob-body">
-                <div class="prob-left">
-                    <h2 class="ps-h2">Every Brand Starts With an Idea.</h2>
-                    <p style="font-weight:600; margin-bottom: 30px;">Launching a fashion brand should be exciting.</p>
-                    <p>Many founders spend weeks searching for suppliers, comparing quotes, waiting for
-                        replies, chasing production updates, and hoping the final product matches the
-                        original vision. What should be the beginning of growth often becomes months of
-                        uncertainty.</p>
-                </div>
-                <div class="prob-right">
-                    <div class="prob-diamond"><img src={{ asset('images/diamond-icon.png') }} alt="Diamond icon"></div>
-                    <h2 class="ps-h2 highlight">Then Manufacturing Gets in the Way?</h2>
-                    <div class="prob-foot">
-                        <span class="prob-rule"></span>
-                        <a href="{{ route('how-works') }}" class="button">
-                            <span class="button__flair"></span>
-                            <span class="button__label ">See How it Works</span>
-                            <span class="button__arrow">&#8599;</span>
-                        </a>
-                    </div>
+            <p class="hv-hero-eyebrow" data-rise>Build better. Produce smarter. Grow with confidence.</p>
+
+            <h1 class="hv-hero-title" data-rise>
+                The <em>Future</em> of<br>
+                Garment Manufacturing<br>
+                Is More Flexible.
+            </h1>
+
+            <div class="hv-hero-body">
+                <figure class="hv-hero-shot" data-rise>
+                    <img src="{{ asset('images/home-hero.jpg') }}"
+                         alt="Finished denim produced through the Purl Studios network"
+                         width="1200" height="820" fetchpriority="high">
+                </figure>
+
+                <div class="hv-hero-copy" data-rise>
+                    <p class="hv-hero-lead">
+                        We help ambitious brands manufacture high-quality garments through a
+                        faster, more transparent, and more responsible supply chain.
+                    </p>
+                    <p class="hv-hero-sub">
+                        Purl Studios connects brands with specialized manufacturing capabilities
+                        across Pakistan bringing sourcing, product development, production,
+                        quality control, and fulfillment together through one coordinated partner.
+                    </p>
                 </div>
             </div>
 
-            <div class="prob-images">
-                <img class="prob-img-a" src={{ asset('images/product12.png') }} alt="Design desk with fabric swatches">
-                <img class="prob-img-b" src={{ asset('images/product13.png') }} alt="Founder reviewing samples">
-            </div>
-        </div>
-    </section>
+            <div class="hv-hero-foot">
+                <ul class="hv-chips" data-rise>
+                    <li><span>For fashion</span> brands</li>
+                    <li><span>DTC</span> brands</li>
+                    <li><span>Emerging</span> labels</li>
+                    <li><span>Established</span> retailers</li>
+                </ul>
 
-    <!-- ============ DARK "HANDLE YOUR PROBLEMS" SECTION ============ -->
-    <section class="handle-section">
-        <div class="ps-container">
-            <div class="handle-head">
-                <h2 class="ps-h2">Here we <span class="grad-text">handle your</span><br>problems</h2>
-                <svg class="handle-mark" viewBox="0 0 90 90" fill="none">
-                    <rect x="8" y="8" width="34" height="34" rx="6" stroke="#6D20EC" stroke-width="3" />
-                    <rect x="48" y="48" width="34" height="34" rx="6" stroke="#6D20EC" stroke-width="3" opacity="0.5" />
-                    <rect x="48" y="8" width="34" height="34" rx="6" fill="#6D20EC" opacity="0.15" />
-                </svg>
-            </div>
-
-            <div class="handle-grid">
-                <div class="handle-col">
-                    <p class="handle-col-heading">We work with fashion founders who are ready to build — not spend another quarter
-                        untangling suppliers.</p>
-                    <p>You bring the vision. We make sure it survives the journey. Ready to see what your
-                        production could actually look like?</p>
-                    <a href="{{ route('how-works') }}" class="button">
-                        <span class="button__flair"></span>
-                        <span class="button__label button-label-white">See How it Works</span>
-                        <span class="button__arrow">&#8599;</span>
+                <div class="hv-hero-actions" data-rise>
+                    <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                       class="hv-btn hv-btn--solid" data-turbo="false">
+                        Start Your Project <span aria-hidden="true">↗</span>
+                    </a>
+                    <a href="{{ route('how-works') }}" class="hv-btn hv-btn--outline">
+                        Explore How Purl Works
                     </a>
                 </div>
-                <div class="handle-col">
-                    <p>From first sample to final shipment, we manage the manufacturing process end to end:
-                        sourcing, production, quality control, and communication that doesn't leave you
-                        guessing.</p>
-                </div>
             </div>
         </div>
+    </header>
+
+    {{-- ============================ VIDEO ============================ --}}
+    <section class="hv-video" aria-label="Inside a Purl Studios partner factory">
+<video id="hvVideo"
+       poster="{{ asset('images/vid-poster.jpg') }}"
+       playsinline
+       muted
+       autoplay
+       loop
+       preload="auto">
+    <source src="{{ asset('images/home-video.mp4') }}" type="video/mp4">
+</video>
     </section>
 
-    <!-- ============ MANUFACTURING PARTNER GRID ============ -->
-    <section class="partner-section" id="capabilities">
+    {{-- ============================ FOUNDER ============================ --}}
+    <section class="hv-founder">
         <div class="ps-container">
-            <div class="partner-head">
-                <h2 class="ps-h2">The Right Manufacturing <span class="highlight">Partner</span> for Every
-                    Product You Create.</h2>
-                <p class="ps-lead">Rather than coordinating across multiple suppliers, manufacturers, and
-                    agents, gain access to a connected manufacturing ecosystem through a single, experienced
-                    team.</p>
-            </div>
-            <p class="partner-top">Streamline your sourcing from Start to Finish</p>
-            <div class="partner-grid">
-                <div class="partner-card">
-                    <h3>One partner full purpose</h3>
-                    <p>From development to final production, all under one roof.</p>
-                </div>
-                <div class="partner-card ">
-                    <h3>Materials, Handled</h3>
-                    <p>We source the right fabrics, trims, and packaging — no vendor-hunting required.</p>
-                </div>
-                <div class="partner-card">
-                    <h3>Idea Made Real</h3>
-                    <p>Turn concepts, references, or designs into production-ready products.</p>
-                </div>
-                <div class="partner-card">
-                    <h3>Quality Checked, Every Step</h3>
-                    <p>Materials, sampling, production, inspection — all monitored.</p>
-                </div>
-                <div class="partner-card">
-                    <h3>MOQ</h3>
-                    <p>Low MOQs for testing, bulk runs for scaling.</p>
-                </div>
-                <div class="partner-card">
-                    <h3>Grows With You</h3>
-                    <p>Start small, scale up whenever you're ready.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!--================== WHY PAKISTAN =================-->
-    <section class="pakistan-section">
-        <div class="ps-container">
-            <div class="pakistan-head">
-                <p class="ps-eyebrow">Why Pakistan?</p>
-                <h2 class="ps-h2">Six Sigma Production Finally Made Accessible.</h2>
-            </div>
-
-            <div class="pakistan-card">
-                <div class="pakistan-text">
-                    <p><strong>Pakistan</strong> has become one of the world's strongest apparel
-                        manufacturing hubs.</p>
-                    <p>Its factories produce garments for internationally recognized brands, combining
-                        skilled craftsmanship, modern production capabilities and competitive pricing.</p>
-                    <p>The manufacturing capability has always been here. The challenge has been navigating
-                        it.</p>
-                    <p><strong>Purl Studios</strong> bridges that gap by connecting global brands with
-                        Pakistan's trusted manufacturing ecosystem through one structured, transparent
-                        workflow.</p>
-                    <a href="{{ route('how-works') }}" class="button">
-                        <span class="button__flair"></span>
-                        <span class="button__label">See How it Works</span>
-                        <span class="button__arrow">&#8599;</span>
+            <div class="hv-founder-grid">
+                <div class="hv-founder-copy" data-rise>
+                    <p class="hv-eyebrow hv-eyebrow--plain">The Vision Behind Purl Studios</p>
+                    <h2 class="hv-founder-title">Meet<br><em>UMAIR BAJWA</em></h2>
+                    <p class="hv-founder-role">FOUNDER &amp; CEO</p>
+                    <p class="hv-founder-text">
+                        What began with a vision for better apparel manufacturing has grown into a
+                        commitment to quality, craftsmanship, and lasting partnerships. Discover the
+                        story behind Purl Studios and the people shaping what we make.
+                    </p>
+                    <a href="{{ route('about') }}" class="hv-link">
+                        Discover Our Story <span aria-hidden="true">↗</span>
                     </a>
                 </div>
-                <div class="pakistan-map">
-                    <img alt="Pakistan Manufacturing Hubs" src={{ asset('images/pakistan-home.png') }} />
+
+                <figure class="hv-founder-photo" data-rise>
+                    <img src="{{ asset('images/about-founder.jpg') }}"
+                         alt="Umair Bajwa, Founder and CEO of Purl Studios"
+                         width="900" height="1000" loading="lazy">
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    {{-- ============================ THE PROBLEM ============================ --}}
+    <section class="hv-problem">
+        <div class="ps-container">
+            <p class="hv-eyebrow" data-rise>The Problem</p>
+            <h2 class="hv-h2 hv-h2--center" data-rise>
+                Your Brand Shouldn't Have to<br>
+                <span class="hv-purple">Manage Manufacturing.</span>
+            </h2>
+
+            <ul class="hv-prob-cards">
+                @foreach ([
+                    ['01', 'Too many suppliers.'],
+                    ['02', 'Too much inventory.'],
+                    ['03', 'Too much dead stock.'],
+                    ['04', 'Too little visibility.'],
+                ] as $card)
+                    <li class="hv-prob-card" data-rise>
+                        <span class="hv-prob-num">{{ $card[0] }}</span>
+                        <p>{{ $card[1] }}</p>
+                    </li>
+                @endforeach
+            </ul>
+
+            <p class="hv-prob-foot" data-rise>
+                Traditional production is slow, fragmented, and often built around large commitments.<br>
+                You should be building your brand not chasing factories.
+            </p>
+        </div>
+    </section>
+
+    {{-- ============================ THE PURL SOLUTION ============================ --}}
+    <section class="hv-solution">
+        <div class="ps-container">
+            <div class="hv-solution-grid">
+                <div data-rise>
+                    <p class="hv-eyebrow hv-eyebrow--left">The Purl Solution</p>
+                    <h2 class="hv-h2">One Partner.<br>Multiple Abilities.</h2>
+
+                    <p class="hv-body">
+                        Purl Studios connects your brand to a network of specialized manufacturing
+                        partners through a single coordinated production system.
+                    </p>
+                    <p class="hv-body">
+                        From sourcing and sampling to production and quality control, we manage the
+                        complexity behind your garments.
+                    </p>
+
+                    <p class="hv-quote">Produce smarter. Move faster. Waste less.</p>
+                    <p class="hv-quote">You bring the vision. We make it happen</p>
+                </div>
+
+                <div class="hv-network" data-rise>
+                    <h3 class="hv-network-title">One Network.<br>Built Around Your<br>Product.</h3>
+                    <img class="hv-network-arrow" src="{{ asset('images/one-networkarrow.png') }}"
+                         alt="" width="220" height="150" loading="lazy">
+                    <p class="hv-network-sub">More Than a Factory</p>
+                    <p class="hv-network-text">
+                        No single factory is right for every product. That's why Purl Studios doesn't
+                        lock you into one production line we connect your brand with a curated network
+                        of specialized manufacturing partners across Pakistan, each selected for a
+                        specific capability, material, or process. Whether it's knitwear, denim,
+                        embroidery, or technical fabrics, we match your product to the partner best
+                        equipped to make it, not the one that happens to be available. The result:
+                        better quality, tighter specialization, and a supply chain that flexes around
+                        what you're actually building.
+                    </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ============ COLLECTION GRID ============ -->
-    <section class="collection-section" id="sourcing">
+    {{-- ============================ SUSTAINABILITY ============================ --}}
+    <section class="hv-sustain">
         <div class="ps-container">
-            <div class="collection-head">
-                <h2 class="ps-h2">Everything your collection needs to move forward</h2>
+            <div class="hv-sustain-grid">
+                <div class="hv-sustain-card" data-rise>
+                    <p class="hv-eyebrow hv-eyebrow--left">Sustainability</p>
+                    <h2 class="hv-h2">
+                        <em class="hv-purple">Smarter Production</em><br>
+                        Is Better for Everyone
+                    </h2>
+                    <p class="hv-body">
+                        Better production isn't just better for the business it's better for the
+                        resources that go into every garment. By reducing unnecessary processes,
+                        replenishing what already works, and responding to real demand rather than
+                        forecasts, we cut dead-stock risk at the source. Less overproduction. Less
+                        fabric, water, and labor are spent on garments that never sell.
+                    </p>
+                    <p class="hv-quote">Make what's needed, when it's needed, nothing more.</p>
+                </div>
+
+                <figure class="hv-sustain-photo" data-rise>
+                    <img src="{{ asset('images/smarter-networkimage.png') }}"
+                         alt="Hand embroidery and knitwear produced within the Purl Studios network"
+                         width="1200" height="1200" loading="lazy">
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    {{-- ============================ QUALITY ASSURANCE ============================ --}}
+    <section class="hv-quality">
+        <div class="ps-container">
+            <p class="hv-eyebrow hv-eyebrow--left" data-rise>Quality Assurance</p>
+
+            <div class="hv-quality-head">
+                <h2 class="hv-h2" data-rise>
+                    <em class="hv-purple">Quality</em> Isn't<br>Inspected. It's<br>embedded in.
+                </h2>
+                <p class="hv-body" data-rise>
+                    Most quality control happens at the end, after the damage is already done. Ours
+                    doesn't. Every stage of production is a checkpoint, not just the last one.
+                    Because catching a flaw after a thousand units have been made isn't quality
+                    control; it's damage control.
+                </p>
             </div>
 
-            <div class="collection-grid">
-                <div class="collection-card">
-                    <div class="collection-icon">
-                        <img src={{ asset('images/prod-dev.png') }} style="max-width: 24px; width:100%;" alt="production-development" />
-                    </div>
-                    <h3>Product Development</h3>
-                    <p>From an idea to a production-ready product.</p>
-                </div>
-                <div class="collection-card">
-                    <div class="collection-icon">
-                        <img src={{ asset('images/pricing-icon.png') }}  style="max-width: 24px; width:100%;" alt="pricing" />
-                    </div>
-                    <h3>Pricing proposal</h3>
-                    <p>Competitive &amp; transparent pricing tailored to your production needs.</p>
-                </div>
-                <div class="collection-card">
-                    <div class="collection-icon">
-                       <img src={{ asset('images/quality-a.png') }}  style="max-width: 24px; width:100%;" alt="quality-assurance" />
-                    </div>
-                    <h3>Quality Assurance</h3>
-                    <p>Quality isn't inspected at the end, it is monitored throughout production.</p>
-                </div>
-                <div class="collection-card">
-                    <div class="collection-icon">
-                        <img src={{ asset('images/delievery.png') }}  style="max-width: 24px; width:100%;" alt="delivery-support" />
-                    </div>
-                    <h3>Delivery Support</h3>
-                    <p>Helping you move from production to launch.</p>
+            <ul class="hv-qa-grid">
+                @foreach ([
+                    ['01', 'Standardized Checkpoints', 'Cutting, stitching, washing, and finishing each stage is verified before it moves to the next. Problems get caught at the source, not discovered in a finished batch.'],
+                    ['02', 'One Standard, Every Partner', "Specialization doesn't mean inconsistency. Every partner in the network, regardless of their specialization, is held to the same benchmark."],
+                    ['03', 'Approved in Reality, Not on Paper', 'No full production run begins without a physical sample that has been reviewed and signed off. Specs are a starting point; approval only happens once we can hold the product in hand.'],
+                    ['04', 'Full Traceability', 'Every order is tracked through every stage. If something needs adjusting, we know exactly where and fix it before it scales into a bigger problem.'],
+                ] as $qa)
+                    <li class="hv-qa-card" data-rise>
+                        <span class="hv-qa-num">{{ $qa[0] }}</span>
+                        <h3>{{ $qa[1] }}</h3>
+                        <p>{{ $qa[2] }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
+    {{-- ============================ CAPABILITIES ============================ --}}
+    @php
+        $capabilities = [
+            ['no' => '01', 'name' => 'Knitwear',
+             'img' => 'knitwear-category.png',
+             'text' => 'From basics to structured knits, produced by partners who specialize in fabric behavior, shrinkage control, and finish consistency, not just volume.'],
+            ['no' => '02', 'name' => 'Embroidery &amp; Detailing',
+             'img' => 'embroidery.jpg',
+             'text' => 'Hand and machine embroidery, prints, and embellishments are executed by partners who specialize in detailed work rather than general assembly.'],
+            ['no' => '03', 'name' => 'Embellishment',
+             'img' => 'sequins.jpg',
+             'text' => 'Beadwork, appliqué, prints, and other decorative work handled by partners equipped to handle fine detail applications without compromising the garment.'],
+            ['no' => '04', 'name' => 'Packaging',
+             'img' => 'polybag-plasticbag.jpg',
+             'text' => 'Considered packaging that protects your product down to every detail. From materials to finishing, we make sure packaging is as considered as what\'s inside.'],
+        ];
+    @endphp
+
+    <section class="hv-cap">
+        <div class="ps-container">
+            <p class="hv-eyebrow hv-eyebrow--left" data-rise>Capabilities</p>
+            <h2 class="hv-h2" data-rise>
+                Every Category. The <em class="hv-purple">Right Partner</em><br>for Each One.
+            </h2>
+            <p class="hv-cap-note" data-rise>
+                We don't force every product through the same line. Our network spans specialized
+                partners across Pakistan each one built around a specific capability, not a general one.
+            </p>
+            <p class="hv-cap-note hv-cap-note--lead" data-rise>
+                without forcing your product into someone else's specialty.
+            </p>
+
+            <div class="hv-cap-grid" data-rise>
+                <ul class="hv-cap-tabs" role="tablist" aria-label="Manufacturing capabilities">
+                    @foreach ($capabilities as $i => $cap)
+                        <li role="presentation">
+                            <button type="button" role="tab"
+                                    class="hv-cap-tab{{ $i === 0 ? ' is-active' : '' }}"
+                                    id="cap-tab-{{ $cap['no'] }}"
+                                    aria-controls="cap-panel-{{ $cap['no'] }}"
+                                    aria-selected="{{ $i === 0 ? 'true' : 'false' }}">
+                                <span class="hv-cap-tab-name">{!! $cap['name'] !!}</span>
+                                <span class="hv-cap-tab-no">{{ $cap['no'] }}</span>
+                            </button>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <div class="hv-cap-panels">
+                    @foreach ($capabilities as $i => $cap)
+                        <article class="hv-cap-panel{{ $i === 0 ? ' is-active' : '' }}"
+                                 id="cap-panel-{{ $cap['no'] }}"
+                                 role="tabpanel"
+                                 aria-labelledby="cap-tab-{{ $cap['no'] }}"
+                                 @if ($i !== 0) hidden @endif>
+                            <img src="{{ asset('images/' . $cap['img']) }}"
+                                 alt="{{ strip_tags($cap['name']) }} produced within the Purl Studios network"
+                                 width="800" height="420" loading="lazy">
+                            <h3>{{ $cap['no'] }} / {!! $cap['name'] !!}</h3>
+                            <p>{{ $cap['text'] }}</p>
+                            <p class="hv-cap-quote">"Every stitch calibrated to your specification."</p>
+                        </article>
+                    @endforeach
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ============ COMPARISON TABLE ============ -->
-    <section class="cmp-section">
+    {{-- ============================ WHY PURL STUDIO ============================ --}}
+    <section class="hv-why">
         <div class="ps-container">
-            <div class="cmp-heading-wrap">
-                <h2 class="ps-h2">Traditional Manufacturing</h2>
-                <span class="cmp-vs-badge">VS</span>
-                <h2 class="ps-h2">Purl Studios</h2>
-            </div>
+            <p class="hv-eyebrow hv-eyebrow--left" data-rise>Why Purl Studio</p>
+            <h2 class="hv-h2" data-rise>
+                A Manufacturing Process Built<br>
+                Around Your <em class="hv-purple">Product</em>
+            </h2>
 
-            <div class="cmp-wrap">
-                <table class="cmp-table">
+            <ul class="hv-why-grid">
+                @foreach ([
+                    ['Specialization Over Convenience', 'Purl Studios operates through a curated network of specialized manufacturing partners, each selected for their expertise in a specific category. Every product is assigned to the partner with the optimal capabilities for its requirements.'],
+                    ['One Point of Contact, Not a Dozen Vendors', 'No juggling multiple factories, follow-ups, or miscommunication across suppliers. One network, one point of accountability for every product category.'],
+                    ['No Guesswork on Quality', 'Every partner is held to the same standard, checked at every stage, not just at final inspection. What you approve is what you get.'],
+                    ['Production That Matches Demand', 'We produce closer to real demand, reducing dead stock and wasted capital.'],
+                    ['Full Visibility, Start to Finish', 'Know exactly where your product is in production, no chasing updates, no black-box manufacturing.'],
+                    ['The Right Partner for Every Product', "Denim, knitwear, embroidery, and embellishment are each handled by a specialist, not a generalist stretched across categories they don't excel at."],
+                ] as $why)
+                    <li class="hv-why-card" data-rise>
+                        <span class="hv-why-rule" aria-hidden="true"></span>
+                        <h3>{{ $why[0] }}</h3>
+                        <p>{{ $why[1] }}</p>
+                    </li>
+                @endforeach
+            </ul>
+
+            <p class="hv-quote hv-quote--wide" data-rise>
+                Manufacturing that runs the way it should, so you can focus on the brand, not the factory floor.
+            </p>
+        </div>
+    </section>
+
+    {{-- ============================ COMPARISON ============================ --}}
+    <section class="hv-vs">
+        <div class="ps-container">
+            <h2 class="hv-vs-title" data-rise>
+                <span class="hv-vs-line">Traditional Manufacturing</span>
+                <span class="hv-vs-badge">Vs</span>
+                <span class="hv-vs-line">Purl Studios</span>
+            </h2>
+
+            <div class="hv-vs-table-wrap" data-rise>
+                <table class="hv-vs-table">
                     <thead>
-                        <tr>
-                            <th>Features</th>
-                            <th>Purl Studio</th>
-                            <th>Traditional</th>
-                        </tr>
+                        <tr><th scope="col">Features</th><th scope="col">Purl Studio</th><th scope="col">Traditional</th></tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>Supplier Management</td>
-                            <td><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span></td>
-                            <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg></span></td>
-                        </tr>
-                        <tr>
-                            <td>Single Point of Contact</td>
-                            <td><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span></td>
-                            <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg></span></td>
-                        </tr>
-                        <tr>
-                            <td>Production Scheduling &amp; Planning</td>
-                            <td><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span></td>
-                            <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg></span></td>
-                        </tr>
-                        <tr>
-                            <td>Live Production Tracking</td>
-                            <td><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span></td>
-                            <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg></span></td>
-                        </tr>
-                        <tr>
-                            <td>Transparent Pricing</td>
-                            <td><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span></td>
-                            <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg></span></td>
-                        </tr>
-                        <tr>
-                            <td>End to End Project Management</td>
-                            <td><span class="cmp-ico cmp-yes"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg></span></td>
-                            <td><span class="cmp-ico cmp-no"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg></span></td>
-                        </tr>
+                        @foreach ([
+                            'Supplier Management',
+                            'Single Point of Contact',
+                            'Production Scheduling &amp; Planning',
+                            'Live Production Tracking',
+                            'Transparent Pricing',
+                            'End to end project management',
+                        ] as $feature)
+                            <tr>
+                                <th scope="row">{!! $feature !!}</th>
+                                <td><img src="{{ asset('images/purl-tick.png') }}" alt="Yes" width="20" height="20" loading="lazy"></td>
+                                <td><img src="{{ asset('images/purl-cross.png') }}" alt="No" width="20" height="20" loading="lazy"></td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </div>
 
-            <div class="cmp-cta">
-                <a href="#contact" class="button button--solid">
-                    <span class="button__flair"></span>
-                    <span class="button__label">Start Your Project</span>
-                    <span class="button__arrow">&#8599;</span>
+            <div class="hv-vs-cta" data-rise>
+                <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                   class="hv-btn hv-btn--solid" data-turbo="false">
+                    Start Your Project <span aria-hidden="true">↗</span>
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- ============ FAQ ============ -->
-    <section class="faq" id="faq">
-        <div class="ps-container">
-            <div class="faq-head">
-                <h2 class="ps-h2">Frequently Asked Questions</h2>
-            </div>
+    <!-- ============ CTA ROW ============ -->
+     @include('partials.cta-row')
+      <!-- ============ FOOTER ============ -->
+    <!-- ========= Php partials footer =========== -->
+     @include('partials.footer')
 
-            <div class="faq-list">
-                <div class="faq-item open">
-                    <button class="faq-q">What is your Minimum Order Quantity (MOQ)?
-                        <svg viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" /></svg>
-                    </button>
-                    <div class="faq-a">
-                        <p>Purl Studios accepts orders starting from 50 units per style, with variations
-                            depending on fabric type and complexity.</p>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-q">Can I create my own clothes from scratch?
-                        <svg viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" /></svg>
-                    </button>
-                    <div class="faq-a">
-                        <p>Yes — Purl Studios lets you design garments from a blank canvas, choosing your own
-                            fabrics, trims, and constructions, or start from a template and customize from
-                            there.</p>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-q">What do I need to get started?
-                        <svg viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" /></svg>
-                    </button>
-                    <div class="faq-a">
-                        <p>A rough idea of your product is enough. Our team will help translate sketches,
-                            references, or existing samples into a production-ready tech pack.</p>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-q">How much does it cost?
-                        <svg viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" /></svg>
-                    </button>
-                    <div class="faq-a">
-                        <p>Creating an account and receiving quotes is free. You only pay once you confirm
-                            and enter production with a supplier.</p>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-q">What is the timeline for sampling and production?
-                        <svg viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" /></svg>
-                    </button>
-                    <div class="faq-a">
-                        <p>Sampling typically takes 1-2 weeks and full production runs between 5-8 weeks
-                            depending on order size and complexity.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============ CONTACT SECTION ============ -->
-    <section class="contact-section" id="contact">
-        <div class="contact-bg">
-            <video autoplay muted loop playsinline poster="{{ asset('images/vid-poster.jpg') }}">
-                <source src="{{ asset('images/video-end.mp4') }}" type="video/mp4">
-            </video>
-        </div>
-        <div class="ps-container">
-            <div class="contact-inner">
-                <div class="contact-title-row">
-                    <img src={{ asset('images/purl-studios-final.png') }} alt="Purl Studios">
-                    <span class="contact-badge">Contact</span>
-                </div>
-
-                {{-- Front-end only — wire action/route to your controller --}}
-                <form class="contact-form" action="#" method="POST">
-                    @csrf
-                    <input type="text" name="name" placeholder="Full Name" required>
-                    <input type="email" name="email" placeholder="Email ID" required>
-                    <textarea name="message" placeholder="Your Message" required></textarea>
-                    <button type="submit" class="button button--solid">
-                        <span class="button__flair"></span>
-                        <span class="button__label">Send</span>
-                    </button>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============ CTA ROW / TESTIMONIALS ============ -->
-    @include('partials.cta-row')
-
-    <!-- ============ FOOTER ============ -->
-    @include('partials.footer')
-
-    <!-- ============== js of landing page ============ -->
-    @vite(['resources/js/purlstudios.js'])
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    @vite(['resources/js/home-v2.js'])
 </body>
 </html>
