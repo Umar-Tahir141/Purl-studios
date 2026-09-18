@@ -239,7 +239,7 @@
     display: grid;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
     gap: clamp(28px, 4vw, 58px);
-    align-items: start;
+    align-items: center !important;
     margin-top: clamp(32px, 4.5vw, 56px);
 }
 
