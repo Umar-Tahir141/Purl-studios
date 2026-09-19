@@ -1,0 +1,886 @@
+/* ============================================================
+   CAPABILITIES — page-specific styles only.
+
+   Built 1:1 from the Figma frame "Capabilities page design"
+   (page "Website UI Design", 1441 x 9515). Every value below is
+   the measured Figma value; sizes are expressed as
+   clamp(mobile, <figma-px / 1440 * 100>vw, figma-px) so the page
+   reproduces the design exactly at 1440 and scales fluidly
+   everywhere else instead of being a squeezed desktop layout.
+
+   Figma reference values
+   ----------------------
+     container         1440 frame, 80px side padding -> 1280 content
+     hero h1           Neutral Sans 900 / 100px / 113% / -2%
+     hero h1 accent    Instrument Serif 400 italic / 100px  #6D20EC
+     hero sub          Neutral Sans 400 / 20px / 34px       #6B7180
+     hero glow         2 x 340px circle, #6D20EC @20%, blur 326.92
+     eyebrow           Neutral Sans 400 / 12px / 18px / +2.5px  UPPER #6D20EC
+     section h2        Neutral Sans 700 / 70px / 80px (66px when centred)
+     section h2 accent Instrument Serif 400 italic / 70px    #6D20EC
+     body              Neutral Sans 400 / 19px / 33.25px     #6B7180
+     inline link       Neutral Sans 500 / 18px / 27px        #6D20EC
+     tag pill          radius 100, border .77px, bg #6D20EC @6%,
+                       padding 7px 16px, gap 8px
+     dark band         #1D1D1D, h2 60px/66px, stat 64px Instrument Serif
+     dark card         radius 16, bg #FFF @5%, border .77px #FFF @10%, pad 32
+     purple band       #6D20EC, 1440 x 800
+   ============================================================ */
+
+.cap-page {
+    --cap-purple: #6D20EC;
+    --cap-ink: #3A3A3A;
+    --cap-ink-strong: #1D1D1D;
+    --cap-muted: #6B7180;
+    --cap-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+
+    background: #fff;
+    color: var(--cap-ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* 1440 frame with the design's 80px side padding => 1280 content box. */
+.cap-wrap {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 5.55vw, 80px);
+}
+
+/* ---------- shared type ---------- */
+.cap-eyebrow {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(11px, 0.83vw, 12px);
+    line-height: 1.5;
+    letter-spacing: 0.208em;          /* 2.5px on 12px */
+    text-transform: uppercase;
+    color: var(--cap-purple);
+}
+
+.cap-h2 {
+    margin: 0;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: clamp(32px, 4.86vw, 70px);
+    line-height: 1.143;               /* 80 / 70 */
+    letter-spacing: 0;
+    color: var(--cap-ink);
+}
+
+.cap-h2 em,
+.cap-h1 em {
+    font-family: var(--cap-serif);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--cap-purple);
+}
+
+.cap-lead {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(15px, 1.32vw, 19px);
+    line-height: 1.75;                /* 33.25 / 19 */
+    color: var(--cap-muted);
+}
+
+.cap-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(109, 32, 236, .35);
+    font-weight: 500;
+    font-size: clamp(15px, 1.25vw, 18px);
+    line-height: 1.5;
+    color: var(--cap-purple);
+    text-decoration: none;
+    transition: border-color .25s ease;
+}
+
+.cap-link svg {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    transition: transform .25s ease;
+}
+
+.cap-link:hover {
+    border-bottom-color: var(--cap-purple);
+}
+
+.cap-link:hover svg {
+    transform: translateX(4px);
+}
+
+/* Solid purple pill, matching the Figma buttons on this page. */
+.cap-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: clamp(44px, 3.4vw, 49px);
+    padding: 0 clamp(20px, 1.9vw, 27px);
+    border: 1px solid var(--cap-purple);
+    border-radius: 999px;
+    background: var(--cap-purple);
+    font-family: var(--font);
+    font-weight: 500;
+    font-size: clamp(13px, 1.04vw, 15px);
+    line-height: 1;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform .25s ease, background-color .25s ease, color .25s ease;
+}
+
+.cap-btn:hover {
+    background: #5A14D0;
+    border-color: #5A14D0;
+    transform: translateY(-2px);
+}
+
+.cap-btn--ghost {
+    background: transparent;
+    border-color: rgba(109, 32, 236, .35);
+    color: var(--cap-purple);
+}
+
+.cap-btn--ghost:hover {
+    background: rgba(109, 32, 236, .08);
+    border-color: var(--cap-purple);
+    color: var(--cap-purple);
+}
+
+.cap-btn svg {
+    width: 1.06em;
+    height: 1.06em;
+    flex: none;
+    transition: transform .25s ease;
+}
+
+.cap-btn:hover svg {
+    transform: translate(2px, -2px);
+}
+
+/* ============ HERO (1440 x 595, padding 80, gap 40) ============ */
+.cap-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(120px, 11.1vw, 160px) clamp(48px, 5.55vw, 80px);
+    background: #fff;
+    text-align: center;
+}
+
+/* Figma: 340px circles, #6D20EC @20%, layer blur 326.92 — one bleeding off
+   the left edge, one off the right, both anchored near the top. */
+.cap-hero-glow {
+    position: absolute;
+    z-index: -1;
+    width: clamp(220px, 23.6vw, 340px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(109, 32, 236, .20);
+    filter: blur(clamp(150px, 22.7vw, 327px));
+    pointer-events: none;
+}
+
+.cap-hero-glow--left  { top: clamp(30px, 5.3vw, 76px); left: clamp(-140px, -12vw, -60px); }
+.cap-hero-glow--right { top: 0; right: clamp(-140px, -12vw, -60px); }
+
+.cap-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(20px, 2.8vw, 40px);
+}
+
+.cap-h1 {
+    max-width: 984px;                 /* Figma text box */
+    margin: 0;
+    font-family: var(--font);
+    font-weight: 900;
+    font-size: clamp(40px, 6.94vw, 100px);
+    line-height: 1.13;
+    letter-spacing: -0.02em;
+    color: var(--cap-ink);
+}
+
+.cap-h1 em {
+    display: block;
+}
+
+.cap-hero-sub {
+    max-width: 788px;                 /* Figma text box */
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(15px, 1.39vw, 20px);
+    line-height: 1.7;                 /* 34 / 20 */
+    color: var(--cap-muted);
+}
+
+.cap-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(10px, 1.1vw, 16px);
+}
+
+/* ============ SPLIT SECTIONS ============ */
+.cap-section {
+    padding-block: clamp(48px, 5.55vw, 80px);
+    background: #fff;
+}
+
+.cap-section--pad100 {
+    padding-block: clamp(56px, 6.94vw, 100px);
+}
+
+.cap-split {
+    display: grid;
+    grid-template-columns: minmax(0, 580fr) minmax(0, 600fr);
+    gap: clamp(28px, 6.94vw, 100px);
+    align-items: center;
+}
+
+.cap-split--flip .cap-split-copy { order: 2; }
+.cap-split--flip .cap-split-media { order: 1; }
+
+.cap-split-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(14px, 1.67vw, 24px);
+}
+
+.cap-split-copy .cap-eyebrow + .cap-h2 { margin-top: -8px; }
+
+.cap-split-media img {
+    width: 100%;
+    height: auto;
+    border-radius: clamp(12px, 1.11vw, 16px);
+    object-fit: cover;
+}
+
+/* ---------- tag pills (Fabric Sourcing) ---------- */
+.cap-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.83vw, 12px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-tags li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border: 1px solid rgba(109, 32, 236, .18);
+    border-radius: 100px;
+    background: rgba(109, 32, 236, .06);
+    font-weight: 400;
+    font-size: clamp(13px, 1.11vw, 16px);
+    line-height: 1.5;
+    color: var(--cap-ink);
+}
+
+.cap-tags li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--cap-purple);
+}
+
+/* ---------- two-column check list (Dyeing / Washing) ---------- */
+.cap-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 0.83vw, 12px);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-checks li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: clamp(10px, 0.9vw, 13px) clamp(12px, 1.11vw, 16px);
+    border: 1px solid #EFEDF4;
+    border-radius: 10px;
+    background: #FBFAFE;
+    font-weight: 400;
+    font-size: clamp(12px, 1.04vw, 15px);
+    line-height: 1.4;
+    color: var(--cap-ink);
+}
+
+.cap-check-ico {
+    display: grid;
+    place-items: center;
+    width: clamp(18px, 1.39vw, 20px);
+    height: clamp(18px, 1.39vw, 20px);
+    flex: none;
+    border-radius: 50%;
+    background: rgba(109, 32, 236, .12);
+    color: var(--cap-purple);
+}
+
+.cap-check-ico svg {
+    width: 60%;
+    height: 60%;
+}
+
+/* ============ CENTRED SECTION HEADS ============ */
+.cap-head-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(10px, 1.1vw, 16px);
+    text-align: center;
+}
+
+.cap-head-center .cap-h2 { line-height: 0.943; }   /* Figma: 70 / 66 */
+
+.cap-head-center .cap-lead {
+    max-width: 660px;
+    font-size: clamp(14px, 1.18vw, 17px);
+    line-height: 1.55;
+}
+
+/* ============ DECORATION (printing + embellishments) ============ */
+.cap-deco {
+    display: grid;
+    grid-template-columns: minmax(0, 320fr) minmax(0, 460fr) minmax(0, 460fr);
+    gap: clamp(14px, 1.39vw, 20px);
+    margin-top: clamp(28px, 3.3vw, 48px);
+}
+
+.cap-deco-shot {
+    grid-row: span 2;
+    border-radius: clamp(12px, 1.11vw, 16px);
+    overflow: hidden;
+}
+
+.cap-deco-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cap-deco-card {
+    padding: clamp(18px, 1.67vw, 24px);
+    border: 1px solid #EFEDF4;
+    border-radius: clamp(12px, 1.11vw, 16px);
+    background: #FBFAFE;
+}
+
+.cap-deco-card h3 {
+    margin: 0 0 clamp(10px, 0.97vw, 14px);
+    font-weight: 700;
+    font-size: clamp(14px, 1.18vw, 17px);
+    line-height: 1.4;
+    color: var(--cap-ink-strong);
+}
+
+.cap-deco-card ul {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(5px, 0.49vw, 7px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-deco-card li {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    font-weight: 400;
+    font-size: clamp(12px, 0.97vw, 14px);
+    line-height: 1.5;
+    color: var(--cap-muted);
+}
+
+.cap-deco-card li::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--cap-purple);
+    transform: translateY(-2px);
+}
+
+/* NB: block, not flex - a flex container turns the inline <em> accents into
+   flex items and drops the whitespace between them ("isVibrant,Cleanor"). */
+.cap-deco-note {
+    grid-column: 2 / -1;
+    display: block;
+    padding: clamp(16px, 1.53vw, 22px) clamp(16px, 1.67vw, 24px);
+    border-left: 3px solid var(--cap-purple);
+    border-radius: 0 clamp(12px, 1.11vw, 16px) clamp(12px, 1.11vw, 16px) 0;
+    background: linear-gradient(90deg, #F4EFFE 0%, rgba(244, 239, 254, 0) 100%);
+    font-weight: 400;
+    font-size: clamp(13px, 1.04vw, 15px);
+    line-height: 1.6;
+    color: var(--cap-ink);
+}
+
+.cap-deco-note em {
+    font-family: var(--cap-serif);
+    font-style: italic;
+    color: var(--cap-purple);
+}
+
+/* ============ PURPLE BAND — branding & packaging ============ */
+.cap-brand {
+    padding-block: clamp(48px, 5.55vw, 80px);
+    background: var(--cap-purple);
+    color: #fff;
+}
+
+.cap-brand .cap-eyebrow { color: rgba(255, 255, 255, .72); }
+.cap-brand .cap-h2      { color: #fff; }
+.cap-brand .cap-h2 em   { color: rgba(255, 255, 255, .82); }
+.cap-brand .cap-lead    { color: rgba(255, 255, 255, .78); }
+
+.cap-brand-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 580fr) minmax(0, 520fr);
+    gap: clamp(28px, 6.94vw, 100px);
+    align-items: center;
+}
+
+.cap-brand-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 0.83vw, 12px);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-brand-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: clamp(9px, 0.83vw, 12px) clamp(12px, 1.11vw, 16px);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .10);
+    font-weight: 400;
+    font-size: clamp(12px, 1.04vw, 15px);
+    line-height: 1.4;
+    color: #fff;
+}
+
+.cap-brand-list li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .85);
+}
+
+.cap-brand-media {
+    position: relative;
+    border-radius: clamp(12px, 1.11vw, 16px);
+    overflow: hidden;
+}
+
+.cap-brand-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cap-brand-caption {
+    position: absolute;
+    right: clamp(10px, 1.11vw, 16px);
+    bottom: clamp(10px, 1.11vw, 16px);
+    left: clamp(10px, 1.11vw, 16px);
+    padding: clamp(12px, 1.11vw, 16px);
+    border-radius: 10px;
+    background: rgba(24, 16, 38, .55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font-weight: 400;
+    font-size: clamp(12px, 0.97vw, 14px);
+    line-height: 1.55;
+    color: #fff;
+}
+
+/* ============ QUALITY — feature rows ============ */
+.cap-features {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 0.83vw, 12px);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(10px, 1.11vw, 16px);
+    padding: clamp(12px, 1.25vw, 18px) clamp(14px, 1.39vw, 20px);
+    border: 1px solid #EFEDF4;
+    border-radius: 10px;
+    background: #FBFAFE;
+}
+
+.cap-features h3 {
+    margin: 0 0 4px;
+    font-weight: 700;
+    font-size: clamp(13px, 1.04vw, 15px);
+    line-height: 1.4;
+    color: var(--cap-ink-strong);
+}
+
+.cap-features p {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(11px, 0.9vw, 13px);
+    line-height: 1.5;
+    color: var(--cap-muted);
+}
+
+/* ============ ADVANTAGE CARDS (01 / 02 / 03) ============ */
+.cap-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 1.53vw, 22px);
+    margin-top: clamp(28px, 3.3vw, 48px);
+}
+
+.cap-card {
+    padding: clamp(20px, 2.22vw, 32px);
+    border: 1px solid #EDEDF2;
+    border-radius: clamp(12px, 1.11vw, 16px);
+    background: #fff;
+}
+
+.cap-card-num {
+    display: block;
+    font-family: var(--cap-serif);
+    font-weight: 400;
+    font-size: clamp(30px, 2.78vw, 40px);
+    line-height: 1;
+    color: #C6A9F7;
+}
+
+.cap-card h3 {
+    margin: clamp(14px, 1.39vw, 20px) 0 clamp(10px, 1.11vw, 16px);
+    font-weight: 700;
+    font-size: clamp(16px, 1.32vw, 19px);
+    line-height: 1.3;
+    color: var(--cap-ink-strong);
+}
+
+.cap-card p {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(12px, 0.97vw, 14px);
+    line-height: 1.65;
+    color: var(--cap-muted);
+}
+
+/* ============ DARK BAND — versatile production ============ */
+.cap-dark {
+    padding-block: clamp(48px, 5.55vw, 80px);
+    background: var(--cap-ink-strong);
+    color: #fff;
+}
+
+.cap-dark .cap-eyebrow { color: rgba(255, 255, 255, .62); }
+.cap-dark .cap-lead    { color: rgba(255, 255, 255, .62); }
+
+.cap-dark-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 821fr) minmax(0, 380fr);
+    gap: clamp(24px, 4.86vw, 70px);
+    align-items: start;
+}
+
+.cap-dark-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(14px, 1.67vw, 24px);
+}
+
+.cap-dark-h2 {
+    margin: 0;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: clamp(30px, 4.17vw, 60px);
+    line-height: 1.1;                 /* 66 / 60 */
+    color: #fff;
+}
+
+.cap-dark-h2 em {
+    display: block;
+    font-family: var(--cap-serif);
+    font-weight: 400;
+    font-style: italic;
+    color: #8B5BF3;
+}
+
+.cap-dark-copy .cap-lead { max-width: 560px; }
+
+.cap-modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.39vw, 20px);
+    width: 100%;
+    max-width: 700px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-tile {
+    padding: clamp(18px, 2.22vw, 32px);
+    border: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .05);
+}
+
+.cap-tile h3 {
+    margin: 0 0 clamp(8px, 0.83vw, 12px);
+    font-family: var(--cap-serif);
+    font-weight: 400;
+    font-size: clamp(24px, 2.36vw, 34px);
+    line-height: 1;
+    color: #8B5BF3;
+}
+
+.cap-tile p {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(11px, 0.9vw, 13px);
+    line-height: 1.55;
+    color: rgba(255, 255, 255, .62);
+}
+
+.cap-stats {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.39vw, 20px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-stats li {
+    padding: clamp(18px, 2.22vw, 32px);
+    border: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .05);
+}
+
+.cap-stat-num {
+    display: block;
+    font-family: var(--cap-serif);
+    font-weight: 400;
+    font-size: clamp(38px, 4.44vw, 64px);
+    line-height: 1;
+    color: #fff;
+}
+
+.cap-stat-label {
+    display: block;
+    margin-top: clamp(8px, 0.83vw, 12px);
+    font-weight: 400;
+    font-size: clamp(11px, 0.9vw, 13px);
+    line-height: 1.4;
+    color: rgba(255, 255, 255, .62);
+}
+
+/* ============ GALLERY ============ */
+/* Figma: heading 804 + paragraph 420 inside the 1280 content box,
+   heading 60/66 (not the 70/80 used by the split sections). */
+.cap-gallery-head {
+    display: grid;
+    grid-template-columns: minmax(0, 804fr) minmax(0, 420fr);
+    gap: clamp(16px, 3.89vw, 56px);
+    align-items: end;
+}
+
+.cap-gallery-head .cap-eyebrow + .cap-h2 {
+    margin-top: clamp(8px, 0.83vw, 12px);
+}
+
+.cap-gallery-head .cap-h2 {
+    font-size: clamp(30px, 4.17vw, 60px);
+    line-height: 1.1;                 /* 66 / 60 */
+}
+
+.cap-gallery-head .cap-lead {
+    font-size: clamp(13px, 1.25vw, 18px);
+    line-height: 1.7;                 /* 30.6 / 18 */
+}
+
+.cap-gallery-shot {
+    margin-top: clamp(24px, 2.78vw, 40px);
+    border-radius: clamp(12px, 1.11vw, 16px);
+    overflow: hidden;
+}
+
+.cap-gallery-shot img {
+    width: 100%;
+    height: auto;
+}
+
+.cap-gallery-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(24px, 2.78vw, 40px);
+}
+
+/* ============ CTA — ready to make your next move ============ */
+.cap-cta {
+    padding-block: clamp(48px, 5.55vw, 80px);
+    background: #fff;
+}
+
+.cap-cta-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(360px, 44.3vw, 638px);
+    padding: clamp(40px, 6vw, 86px) clamp(22px, 4vw, 56px);
+    border-radius: clamp(14px, 1.6vw, 20px);
+    background: linear-gradient(135deg, #7B34F0 0%, #6417D9 100%);
+    text-align: center;
+    color: #fff;
+}
+
+.cap-cta-bloom {
+    position: absolute;
+    z-index: -1;
+    top: clamp(40px, 5vw, 72px);
+    left: 50%;
+    width: clamp(150px, 17.8vw, 256px);
+    height: auto;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.cap-cta-title {
+    margin: 0;
+    max-width: 900px;
+    font-weight: 600;
+    font-size: clamp(26px, 4.44vw, 64px);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    color: #fff;
+}
+
+.cap-cta-chip {
+    display: inline-block;
+    width: clamp(58px, 7.3vw, 105px);
+    aspect-ratio: 1.75;
+    margin: 0 clamp(8px, .9vw, 14px);
+    vertical-align: middle;
+    border-radius: clamp(8px, 1vw, 14px);
+    overflow: hidden;
+}
+
+.cap-cta-chip img { width: 100%; height: 100%; object-fit: cover; }
+
+.cap-cta-sub {
+    margin: clamp(14px, 1.7vw, 24px) auto 0;
+    max-width: 560px;
+    font-size: clamp(12px, 1.04vw, 15px);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, .72);
+}
+
+.cap-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(150px, 13.5vw, 194px);
+    height: clamp(42px, 3.7vw, 53px);
+    margin-top: clamp(20px, 2.4vw, 34px);
+    padding: 0 clamp(18px, 1.8vw, 26px);
+    border-radius: 999px;
+    background: #F2F2F4;
+    font-size: clamp(12px, 1.04vw, 15px);
+    font-weight: 500;
+    color: var(--cap-ink-strong);
+    text-decoration: none;
+    transition: transform .25s ease, background-color .25s ease;
+}
+
+.cap-cta-btn:hover { background: #fff; transform: translateY(-2px); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1100px) {
+    .cap-deco {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .cap-deco-shot { grid-row: auto; grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+    .cap-deco-note { grid-column: 1 / -1; }
+
+    .cap-dark-grid { grid-template-columns: minmax(0, 1fr); }
+    .cap-stats { flex-direction: row; flex-wrap: wrap; }
+    .cap-stats li { flex: 1 1 200px; }
+}
+
+@media (max-width: 900px) {
+    .cap-split,
+    .cap-brand-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    /* on one column the photo always reads better above its copy */
+    .cap-split--flip .cap-split-copy,
+    .cap-split .cap-split-copy  { order: 2; }
+    .cap-split--flip .cap-split-media,
+    .cap-split .cap-split-media { order: 1; }
+
+    .cap-cards { grid-template-columns: minmax(0, 1fr); }
+    .cap-gallery-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .cap-brand-media { aspect-ratio: 4 / 3; }
+}
+
+@media (max-width: 640px) {
+    .cap-checks,
+    .cap-brand-list,
+    .cap-modes,
+    .cap-deco {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .cap-deco-shot { aspect-ratio: 3 / 2; }
+    .cap-hero-actions .cap-btn { flex: 1 1 100%; }
+    .cap-stats { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cap-btn,
+    .cap-btn svg,
+    .cap-link svg,
+    .cap-cta-btn {
+        transition: none;
+    }
+}
