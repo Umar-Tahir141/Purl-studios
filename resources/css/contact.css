@@ -1,0 +1,244 @@
+/* ============================================================
+   CONTACT US — page-specific styles only.
+
+   Container width (.ps-container), heading scale, buttons
+   (.button/.button__flair), the palette (--purple, --ink-900 …)
+   and the font stack all come from purlstudios.css, which is
+   loaded on this page alongside this file. The navbar and footer
+   are the shared partials and are not restyled here.
+
+   Figma reference values (desktop 1440, frame "Contact Us"):
+     hero title      Neutral Sans 900 / 100px / 118% / -2%   grad #3E3E3E -> #1D1D1D
+     hero sub        Neutral Sans 500 /  40px / 122% / -2%   #1D1D1D @ 80%
+     info panel      #F0E8FD, radius 10, padding 48/53/38/53
+     form panel      #FFFFFF, border 1px #ECECEC, radius 10, padding 30
+     input           height 56, radius 100 (pill), border 1px #E6E6E6
+     textarea        height 132, radius 16, border 1px #E6E6E6
+     submit button   height 56, radius 100 (pill), bg #6D20EC
+
+   Sizing is fluid by default — clamp() between a mobile and a
+   desktop value — so the page reads as designed at every width
+   rather than as a desktop layout squeezed down.
+   ============================================================ */
+
+/* ============ HERO ============ */
+.ct-hero {
+    position: relative;
+    padding: clamp(126px, 16vw, 186px) 0 clamp(36px, 4.4vw, 64px);
+    text-align: center;
+    background:
+        radial-gradient(60% 100% at 0% 35%, #EFE7FF 0%, rgba(239, 231, 255, 0) 72%),
+        radial-gradient(60% 100% at 100% 35%, #EFE7FF 0%, rgba(239, 231, 255, 0) 72%),
+        var(--white);
+}
+
+.ct-hero-title {
+    font-family: var(--font);
+    font-weight: 900;
+    font-size: clamp(38px, 6.9vw, 100px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin: 0;
+    background: linear-gradient(180deg, #3E3E3E 0%, #1D1D1D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.ct-hero-sub {
+    margin: clamp(10px, 1.2vw, 16px) auto 0;
+    font-weight: 500;
+    font-size: clamp(17px, 2.8vw, 32px);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: rgba(29, 29, 29, .8);
+}
+
+/* ============ INFO + FORM ============ */
+.ct-body {
+    background: var(--white);
+    padding-block: clamp(8px, 1vw, 16px) clamp(56px, 6vw, 88px);
+}
+
+.ct-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 630fr) minmax(0, 630fr);
+    gap: clamp(18px, 1.9vw, 24px);
+    align-items: stretch;
+}
+
+/* ---- Info panel ---- */
+.ct-info {
+    display: flex;
+    flex-direction: column;
+    background: #F0E8FD;
+    border-radius: 10px;
+    padding: clamp(28px, 3.3vw, 48px) clamp(24px, 3.7vw, 53px) clamp(24px, 2.6vw, 38px);
+}
+
+.ct-info-logo {
+    display: block;
+    align-self: flex-start;
+    text-decoration: none;
+    margin-bottom: clamp(18px, 2vw, 28px);
+}
+
+.ct-info-logo img {
+    display: block;
+    width: clamp(110px, 12vw, 150px);
+    height: auto;
+}
+
+.ct-info-title {
+    margin: 0 0 clamp(14px, 1.5vw, 20px);
+    font-family: var(--font);
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 1.38;
+    letter-spacing: -0.015em;
+    color: var(--ink-900);
+}
+
+.ct-info-body {
+    margin: 0;
+    font-family: var(--font);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.83;
+    letter-spacing: 0;
+    color: var(--text-mid);
+}
+
+.ct-info-divider {
+    margin-top: auto;
+    margin-bottom: clamp(18px, 2vw, 26px);
+    height: 1px;
+    background: var(--purple);
+    opacity: .3;
+}
+
+.ct-info-link {
+        display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 700;
+    font-size: clamp(20px, 2.1vw, 26px);
+    color: var(--ink-900);
+    text-decoration: none;
+    width: 100%;
+}
+
+.ct-info-link-arrow {
+    display: block;
+    width: clamp(52px, 4.7vw, 68px);
+    height: auto;
+    transition: transform .25s ease;
+}
+
+.ct-info-link:hover .ct-info-link-arrow {
+    transform: translateX(4px);
+}
+
+/* ---- Form panel ---- */
+.ct-form-card {
+    background: #fff;
+    border: 1px solid #ECECEC;
+    border-radius: 10px;
+    padding: clamp(20px, 2.1vw, 30px);
+}
+
+.ct-alert {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ct-alert-success {
+    background: #EFFBF3;
+    color: #157347;
+    border: 1px solid #BEE7CB;
+}
+
+.ct-alert-error {
+    background: #FDEEEF;
+    color: #B4232F;
+    border: 1px solid #F4C4C8;
+}
+
+.ct-hp {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.ct-field {
+    margin-bottom: 20px;
+}
+
+.ct-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--ink-900);
+}
+
+.ct-field input,
+.ct-field textarea {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--ink-900);
+    background: #fff;
+    border: 1px solid #E6E6E6;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.ct-field input {
+    height: 56px;
+    border-radius: 100px;
+    padding: 0 20px;
+}
+
+.ct-field textarea {
+    height: 132px;
+    border-radius: 16px;
+    padding: 14px 20px;
+    resize: vertical;
+    min-height: 90px;
+    font-family: var(--font);
+    line-height: 1.5;
+}
+
+.ct-field input::placeholder,
+.ct-field textarea::placeholder {
+    color: #A9A9AF;
+}
+
+.ct-field input:focus,
+.ct-field textarea:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(109, 32, 236, .12);
+}
+
+.ct-submit {
+    width: 100%;
+    justify-content: center;
+    margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+    .ct-grid {
+        grid-template-columns: 1fr;
+    }
+    .ct-info-divider {
+        margin-top: clamp(20px, 4vw, 32px);
+    }
+}

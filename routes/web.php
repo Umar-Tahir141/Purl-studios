@@ -14,6 +14,7 @@ use App\Http\Controllers\Dashboard\FacultyDashboardController;
 use App\Http\Controllers\Dashboard\QuotationController;
 use App\Http\Controllers\Dashboard\NotificationController;
 use App\Http\Controllers\StripeCheckoutController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Dashboard\BillingController;
 use App\Http\Controllers\Dashboard\SamplingController;
 use App\Http\Controllers\Dashboard\ProductionQuoteController;
@@ -71,6 +72,16 @@ Route::get('/t-shirts', function () {
 Route::get('/hoodies', function () {
     return view('hoodies');
 })->name('hoodies');
+
+Route::get('/faqs', function () {
+    return view('faqs');
+})->name('faqs');
+
+Route::get('/contact', [ContactController::class, 'show'])->name('contact');
+
+Route::post('/contact', [ContactController::class, 'send'])
+    ->middleware('throttle:contact-send')
+    ->name('contact.send');
 
 /*
 |--------------------------------------------------------------------------

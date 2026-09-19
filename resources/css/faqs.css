@@ -1,0 +1,282 @@
+/* ============================================================
+   FAQ's — page-specific styles only.
+
+   Container width (.ps-container), heading scale, buttons
+   (.button/.button__flair), the palette (--purple, --ink-900 …)
+   and the font stack all come from purlstudios.css, which is
+   loaded on this page alongside this file. The navbar and footer
+   are the shared partials and are not restyled here.
+
+   Figma reference values (desktop 1440, frame "FAQ's"):
+     hero title      Neutral Sans 900 / 100px / 118% / -2%   grad #3E3E3E -> #1D1D1D
+     hero sub        Neutral Sans 500 /  40px / 122% / -2%   #1D1D1D @ 80%
+     accordion title Neutral Sans 400 /  16-18px             #1D1D1D
+     accordion body  Neutral Sans 400 /  15-16px / 1.7        #6B7180
+
+   Sizing is fluid by default — clamp() between a mobile and a
+   desktop value — so the page reads as designed at every width
+   rather than as a desktop layout squeezed down.
+   ============================================================ */
+
+/* ============ HERO ============ */
+.faq-hero {
+    position: relative;
+    padding: clamp(126px, 16vw, 186px) 0 clamp(36px, 4.4vw, 64px);
+    text-align: center;
+    background:
+        radial-gradient(60% 100% at 0% 35%, #EFE7FF 0%, rgba(239, 231, 255, 0) 72%),
+        radial-gradient(60% 100% at 100% 35%, #EFE7FF 0%, rgba(239, 231, 255, 0) 72%),
+        var(--white);
+}
+
+.faq-hero-title {
+    font-family: var(--font);
+    font-weight: 900;
+    font-size: clamp(38px, 6.9vw, 100px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin: 0;
+    background: linear-gradient(180deg, #3E3E3E 0%, #1D1D1D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.faq-hero-sub {
+    margin: clamp(10px, 1.2vw, 16px) auto 0;
+    font-weight: 500;
+    font-size: clamp(17px, 2.8vw, 32px);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: rgba(29, 29, 29, .8);
+}
+
+/* ============ ACCORDION SECTION ============ */
+.faq-list-section {
+    background: var(--white);
+    padding-block: clamp(8px, 1vw, 16px) clamp(56px, 6vw, 88px);
+}
+
+.faq-list-wrap {
+    max-width: 960px;
+}
+
+.faq-acc {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1vw, 14px);
+}
+
+.faq-item {
+    background: #fff;
+    border: 1px solid rgba(189, 191, 196, .55);
+    border-radius: 12px;
+    transition: border-color .25s ease;
+}
+
+.faq-item.is-open {
+    border-color: var(--purple);
+}
+
+.faq-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 56px;
+    margin: 0;
+    padding: 16px 20px;
+    background: none;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.faq-item-head:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+}
+
+.faq-item-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 400;
+    font-size: clamp(14px, 1.1vw, 16px);
+    line-height: 1.4;
+    color: var(--ink-900);
+}
+
+.faq-item.is-open .faq-item-title {
+    font-weight: 600;
+}
+
+.faq-item-chevron {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: #9A93A6;
+    transition: color .25s ease;
+}
+
+.faq-item-chevron svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .3s ease;
+}
+
+.faq-item.is-open .faq-item-chevron {
+    color: var(--purple);
+}
+
+.faq-item.is-open .faq-item-chevron svg {
+    transform: rotate(180deg);
+}
+
+/* Panel — grid-rows trick so height animates without a hard-coded max-height. */
+.faq-item-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .32s ease;
+}
+
+.faq-item.is-open .faq-item-panel {
+    grid-template-rows: 1fr;
+}
+
+.faq-item-panel > div {
+    overflow: hidden;
+}
+
+.faq-item-body {
+    padding: 0 20px 18px;
+}
+
+.faq-item-body p {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(13px, 1vw, 15px);
+    line-height: 1.7;
+    color: var(--text-mid);
+}
+
+@media (max-width: 600px) {
+    .faq-item-head {
+        padding: 14px 16px;
+    }
+    .faq-item-body {
+        padding: 0 16px 16px;
+    }
+}
+
+/* ============================================================
+   "HAVE A PROJECT IN MIND / NEXT MOVE?" — this is the same
+   section used on the homepage (purlstudios.blade.php, class
+   prefix .hv-project) directly before its footer. Ported here
+   verbatim (markup, copy and styling) as the FAQ page's own
+   pre-footer CTA, per the client's request to reuse that exact
+   section instead of the old purple .faq-cta banner it replaces.
+   Only the class prefix changes (hv- -> faq-) so it can't clash
+   with home-v2.css, and the two --hv-* custom properties it
+   depended on (ink color, section padding) are inlined below
+   since this page doesn't load home-v2.css.
+   ============================================================ */
+.faq-project { padding-block: clamp(44px, 5.55vw, 80px); background: #fff; }
+
+.faq-project-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(360px, 44.3vw, 638px);
+    padding: clamp(40px, 6vw, 86px) clamp(22px, 4vw, 56px);
+    background: linear-gradient(135deg, #7B34F0 0%, #6417D9 100%);
+    border-radius: clamp(14px, 1.6vw, 20px);
+    text-align: center;
+    color: #fff;
+}
+
+.faq-project-bloom {
+    position: absolute;
+    z-index: -1;
+    top: clamp(40px, 5vw, 72px);
+    left: 50%;
+    width: clamp(150px, 17.8vw, 256px);
+    height: auto;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.faq-project-title {
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(26px, 4.44vw, 64px);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    color: #fff;
+}
+
+.faq-project-chip {
+    display: inline-block;
+    width: clamp(58px, 7.3vw, 105px);
+    aspect-ratio: 1.75;
+    margin: 0 clamp(8px, .9vw, 14px);
+    vertical-align: middle;
+    border-radius: clamp(8px, 1vw, 14px);
+    overflow: hidden;
+}
+
+.faq-project-chip img { width: 100%; height: 100%; object-fit: cover; }
+
+.faq-project-sub {
+    margin: clamp(14px, 1.7vw, 24px) 0 0;
+    font-size: clamp(12px, 1.04vw, 15px);
+    color: rgba(255, 255, 255, .62);
+}
+
+.faq-project-line {
+    margin: clamp(6px, .7vw, 10px) 0 0;
+    font-size: clamp(13px, 1.11vw, 16px);
+    color: #fff;
+}
+
+.faq-project-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(150px, 13.5vw, 194px);
+    height: clamp(42px, 3.7vw, 53px);
+    margin-top: clamp(20px, 2.4vw, 34px);
+    padding: 0 clamp(18px, 1.8vw, 26px);
+    background: #F2F2F4;
+    border-radius: 999px;
+    font-size: clamp(12px, 1.04vw, 15px);
+    font-weight: 500;
+    color: #1D1D1D;
+    text-decoration: none;
+    transition: transform .25s ease, background-color .25s ease;
+}
+
+.faq-project-btn:hover { background: #fff; transform: translateY(-2px); }
+
+@media (max-width: 600px) {
+    .faq-project-title { font-size: clamp(23px, 6.6vw, 30px); }
+    .faq-project-chip  { width: 54px; margin: 0 8px; }
+    .faq-project-btn   { width: 100%; }
+}

@@ -65,5 +65,9 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('verification-send', function (Request $request) {
             return Limit::perMinute(6)->by($request->user()?->id ?: $request->ip());
         });
+
+        RateLimiter::for('contact-send', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
     }
 }
