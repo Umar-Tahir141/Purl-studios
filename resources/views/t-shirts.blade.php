@@ -1,6 +1,19 @@
-<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    @include('partials.seo', [
+        'metaTitle' => "Custom T-Shirt Manufacturing, Low MOQ | Purl Studios",
+        'metaDescription' => "Custom t-shirt manufacturing with low minimums — cotton, blends and heavyweight jersey, cut and sewn to your specification with printing and embroidery.",
+        'metaImage' => 'images/product1.jpeg',
+    ])
+    @vite(['resources/css/t-shirts.css'])
+</head>
+
+<body>
 <!-- =============== Css file include ============= -->
- @vite(['resources/css/t-shirts.css'])
 
 <!-- ============ NAVBAR ============ -->
  @include('partials.navbar')
@@ -20,22 +33,22 @@
 ══════════════════════════════════════ -->
 <div class="photo-strip">
     <div class="photo-strip-item">
-        <img src={{ asset('images/dummy-image.png') }} alt="T-shirt product 1">
+        <img src={{ asset('images/dummy-image.png') }} alt="Custom t-shirt manufactured by Purl Studios, style 1">
     </div>
     <div class="photo-strip-item">
-        <img src={{ asset('images/dummy-image.png') }} alt="T-shirt product 2">
+        <img src={{ asset('images/dummy-image.png') }} alt="Custom t-shirt manufactured by Purl Studios, style 2">
     </div>
     <div class="photo-strip-item">
-        <img src={{ asset('images/dummy-image.png') }} alt="T-shirt product 3">
+        <img src={{ asset('images/dummy-image.png') }} alt="Custom t-shirt manufactured by Purl Studios, style 3">
     </div>
     <div class="photo-strip-item">
-        <img src={{ asset('images/dummy-image.png') }} alt="T-shirt product 4">
+        <img src={{ asset('images/dummy-image.png') }} alt="Custom t-shirt manufactured by Purl Studios, style 4">
     </div>
     <div class="photo-strip-item">
-        <img src={{ asset('images/dummy-image.png') }} alt="T-shirt product 5">
+        <img src={{ asset('images/dummy-image.png') }} alt="Custom t-shirt manufactured by Purl Studios, style 5">
     </div>
     <div class="photo-strip-item">
-        <img src={{ asset('images/dummy-image.png') }} alt="T-shirt product 6">
+        <img src={{ asset('images/dummy-image.png') }} alt="Custom t-shirt manufactured by Purl Studios, style 6">
     </div>
 </div>
 
@@ -211,3 +224,5 @@ document.querySelectorAll('.button').forEach(btn => {
     btn.addEventListener('mouseleave', () => gsap.to(flair, { scale: 0, duration: .4, ease: 'power2.out' }));
 });
 </script>
+</body>
+</html>

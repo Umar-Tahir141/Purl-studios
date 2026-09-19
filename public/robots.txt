@@ -1,2 +1,18 @@
 User-agent: *
-Disallow:
+Allow: /
+
+# Signed-in areas - nothing here belongs in search results, and crawling them
+# only burns crawl budget on pages that redirect to the login screen.
+Disallow: /dashboard
+Disallow: /user
+Disallow: /admin
+Disallow: /faculty
+Disallow: /products
+Disallow: /notifications
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /email
+Disallow: /auth
+Disallow: /storage
+
+Sitemap: https://purlstudios.com/sitemap.xml

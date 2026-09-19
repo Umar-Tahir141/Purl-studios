@@ -1,6 +1,19 @@
-<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    @include('partials.seo', [
+        'metaTitle' => "Custom Hoodie & Sweatshirt Manufacturing | Purl Studios",
+        'metaDescription' => "Custom hoodies and sweatshirts made to your specification — French terry, fleece and heavyweight knits with embroidery, prints and custom trims. Low MOQ.",
+        'metaImage' => 'images/hoodie-right.png',
+    ])
+    @vite(['resources/css/hoodies.css'])
+</head>
+
+<body>
 <!-- =============== Css file include ============= -->
- @vite(['resources/css/hoodies.css'])
 
 <!-- ============ NAVBAR ============ -->
  @include('partials.navbar')
@@ -25,23 +38,23 @@
 <div class="photo-strip-wrap" aria-hidden="true">
     <div class="photo-strip-track" id="photoTrack">
         <!-- Original set -->
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 1"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 2"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 3"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 4"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 5"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 6"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 7"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 8"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 1"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 2"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 3"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 4"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 5"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 6"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 7"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 8"></div>
         <!-- Duplicate for seamless loop -->
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 1"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 2"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 3"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 4"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 5"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 6"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 7"></div>
-        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Hoodie 8"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 1"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 2"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 3"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 4"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 5"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 6"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 7"></div>
+        <div class="strip-item"><img src={{ asset('images/dummy-image.png') }} alt="Custom hoodie manufactured by Purl Studios, style 8"></div>
     </div>
 </div>
 
@@ -222,3 +235,6 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (track) track.style.animationPlayState = 'paused';
 }
 </script>
+
+</body>
+</html>

@@ -10,14 +10,17 @@
         // Set before paint so the scroll-reveal styles only apply when JS runs.
         document.documentElement.classList.add('hv-js');
     </script>
-    <title>Purl Studios — Custom Garment Manufacturing</title>
-    <meta name="description"
-          content="Purl Studios connects brands with specialized manufacturing partners across Pakistan — sourcing, product development, production, quality control and fulfillment through one coordinated partner.">
     <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
           rel="stylesheet">
     {{-- purlstudios.css keeps the shared palette, container, buttons and type
          helpers that about/terms also rely on; home-v2.css is homepage-only. --}}
     @vite(['resources/css/purlstudios.css', 'resources/css/home-v2.css'])
+    @include('partials.seo', [
+        'metaTitle' => "Custom Clothing Manufacturer & Apparel Sourcing | Purl Studios",
+        'metaDescription' => "Purl Studios connects fashion brands with garment manufacturers across Pakistan. Custom apparel, low MOQ production, sampling, quality control and delivery.",
+        'metaImage' => 'images/home-hero.jpg',
+        'metaOrganization' => true,
+    ])
 </head>
 
 <body class="hv-page">

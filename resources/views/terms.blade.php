@@ -129,15 +129,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
-    <title>Terms &amp; Conditions — Purl Studios</title>
-    <meta name="description"
-          content="The terms and conditions that govern orders, sampling, production, quality and delivery with Purl Studios.">
     <link
         href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
         rel="stylesheet">
     {{-- purlstudios.css carries the shared container, palette and font stack;
          terms.css only adds what this page needs on top. --}}
     @vite(['resources/css/purlstudios.css', 'resources/css/terms.css'])
+    @include('partials.seo', [
+        'metaTitle' => "Terms & Conditions | Purl Studios",
+        'metaDescription' => "The terms that govern orders, sampling, production, quality control and delivery with Purl Studios.",
+        'metaImage' => 'images/tnc-1.png',
+    ])
 </head>
 
 <body class="tnc-page">

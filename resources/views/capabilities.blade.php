@@ -1,7 +1,20 @@
-<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    @include('partials.seo', [
+        'metaTitle' => "Manufacturing Capabilities | Purl Studios",
+        'metaDescription' => "Fabric sourcing, cut and sew, knitwear, denim, embroidery, printing, washing, finishing, branding and packaging — all through one coordinated manufacturing partner.",
+        'metaImage' => 'images/capabilities-img1.png',
+    ])
+    @vite(['resources/css/purlstudios.css', 'resources/css/capabilities.css'])
+</head>
+
+<body>
 <!-- =============== Css file include ============= -->
 {{-- purlstudios.css holds the shared navbar/footer/testimonial/container/heading styles used site-wide --}}
-@vite(['resources/css/purlstudios.css', 'resources/css/capabilities.css'])
 
 <!-- ============ NAVBAR ============ -->
 @include('partials.navbar')
@@ -188,3 +201,5 @@ document.querySelectorAll(".button").forEach(button => {
 
 <!-- ============== js of landing page ============ -->
 @vite(['resources/js/purlstudios.js'])
+</body>
+</html>

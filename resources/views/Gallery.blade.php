@@ -4,8 +4,6 @@
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Purl Studios | Clothing Manufacturing Portfolio</title>
-  <meta name="description" content="Explore the Purl Studios portfolio. Premium apparel manufacturing for brands worldwide." />
   
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,6 +11,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   @vite(['resources/css/gallery.css'])
   
+    @include('partials.seo', [
+        'metaTitle' => "Portfolio — Garments We Have Produced | Purl Studios",
+        'metaDescription' => "A look at garments produced through the Purl Studios network: t-shirts, hoodies, denim, knitwear and activewear made for independent fashion brands.",
+        'metaImage' => 'images/denim-gallery.png',
+    ])
 </head>
 <body>
 

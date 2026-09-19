@@ -5,13 +5,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
-    <title>About — Purl Studios</title>
     <link
         href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
         rel="stylesheet">
     {{-- purlstudios.css carries the shared container, heading scale, buttons and
          palette; about.css only adds what this page needs on top. --}}
     @vite(['resources/css/purlstudios.css', 'resources/css/about.css'])
+    @include('partials.seo', [
+        'metaTitle' => "About Purl Studios — Apparel Manufacturing in Pakistan",
+        'metaDescription' => "Purl Studios is building a better way to make garments, connecting global brands with trusted manufacturing partners across Faisalabad and Karachi.",
+        'metaImage' => 'images/about-hero-phone.jpg',
+    ])
 </head>
 
 <body>

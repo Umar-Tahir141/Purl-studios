@@ -5,12 +5,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
-    <title>How It Works — Purl Studios</title>
     <link
     href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
     rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     @vite(['resources/css/purlstudios.css', 'resources/css/how-it-works.css'])
+    @include('partials.seo', [
+        'metaTitle' => "How It Works — Tech Pack to Delivery | Purl Studios",
+        'metaDescription' => "See how Purl Studios turns an idea into finished garments: share your vision, build a tech pack, approve samples, then production, quality control and delivery.",
+        'metaImage' => 'images/hiw-main.png',
+    ])
 </head>
 
 <body>

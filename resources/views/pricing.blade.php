@@ -1,6 +1,19 @@
-<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    @include('partials.seo', [
+        'metaTitle' => "Pricing — Garment Manufacturing Costs | Purl Studios",
+        'metaDescription' => "Transparent pricing for custom apparel manufacturing. See how sampling, production and finishing are quoted so you know your costs before committing to a run.",
+        'metaImage' => 'images/home-hero.jpg',
+    ])
+    @vite(['resources/css/pricing.css'])
+</head>
+
+<body>
 <!-- =============== Css file include =============== -->
-@vite(['resources/css/pricing.css'])
 
 <!-- ============ NAVBAR ============ -->
      @include('partials.navbar')
@@ -165,3 +178,5 @@
 
      <!-- ============== js of landing page ============ -->
    @vite(['resources/js/purlstudios.js'])
+</body>
+</html>

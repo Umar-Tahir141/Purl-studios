@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PurlStudios-Merchandise</title>
-  <meta name="description" content="PurlStudios' in-house cut-and-sew operation. Atelier-grade garment production for premium brands." />
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
 
 @vite(['resources/css/merchandise.css'])
+    @include('partials.seo', [
+        'metaTitle' => "Custom Merchandise for Brands & Business | Purl Studios",
+        'metaDescription' => "Custom merch for brands, cafes, studios and teams — t-shirts, hoodies, caps and accessories produced in small batches with no wasted inventory.",
+        'metaImage' => 'images/merchandise.png',
+    ])
 </head>
 <body>
 
@@ -84,15 +87,15 @@
             <div class="personalized-mosaic">
                 <!-- tall left image -->
                 <div style="grid-row:span 2; border-radius:10px; overflow:hidden; background:rgba(255,255,255,.1);">
-                    <img src={{ asset('images/pr-1.png') }} alt="Merch item" style="width:100%;height:100%;aspect-ratio:1/2;object-fit:contain;display:block;">
+                    <img src={{ asset('images/pr-1.png') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;height:100%;aspect-ratio:1/2;object-fit:contain;display:block;">
                 </div>
                 <!-- top right -->
                 <div style="border-radius:10px; overflow:hidden; background:rgba(255,255,255,.1);">
-                    <img src={{ asset('images/pr-2.png') }} alt="Merch item" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;">
+                    <img src={{ asset('images/pr-2.png') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;">
                 </div>
                 <!-- bottom right -->
                 <div style="border-radius:10px; overflow:hidden; background:rgba(255,255,255,.1);">
-                    <img src={{ asset('images/pr-3.png') }} alt="Merch item" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;">
+                    <img src={{ asset('images/pr-3.png') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;">
                 </div>
             </div>
         </div>
