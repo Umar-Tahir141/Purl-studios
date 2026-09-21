@@ -16,6 +16,10 @@ class Kernel extends HttpKernel
     protected $middleware = [
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
+        // Runs straight after TrustProxies so the forwarded host is already
+        // resolved, and before sessions/CSRF so a www request is bounced
+        // before any of that work happens.
+        \App\Http\Middleware\RedirectToCanonicalHost::class,
         \Illuminate\Http\Middleware\HandleCors::class,
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
