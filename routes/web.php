@@ -57,6 +57,9 @@ Route::get('/capabilities', function () {
 Route::get('/pricing', function () {
     return view('pricing');
 })->name('pricing');
+Route::get('/sustainability', function () {
+    return view('sustainability-report');
+})->name('sustainability');
 Route::get('/merchandise', function () {
     return view('merchandise');
 })->name('merchandise');

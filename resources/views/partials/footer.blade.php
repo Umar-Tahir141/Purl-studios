@@ -28,7 +28,7 @@
                 <ul>
                     <li><a href="{{ route('about') }}">About</a></li>
                     <li><a href="#">Blog</a></li>
-                    <li><a href="#">Sustainability Report</a></li>
+                    <li><a href="{{ route('sustainability') }}">Sustainability Report</a></li>
                     <li><a href="{{ route('faqs') }}">FAQ</a></li>
                     <li><a href="{{ route('terms') }}">Legal Notice</a></li>
                     <li><a href="{{ route('contact') }}">Contact Us</a></li>

@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/css/gallery.css',
                 'resources/css/merchandise.css',
                 'resources/css/site-chrome.css',
+                'resources/css/sustainability-report.css',
                 'resources/css/userdash.css',
                 'resources/css/chat.css',
                 'resources/css/home-v2.css',
