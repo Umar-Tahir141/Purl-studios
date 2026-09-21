@@ -242,3 +242,104 @@
         margin-top: clamp(20px, 4vw, 32px);
     }
 }
+
+
+/* ============ WHAT HAPPENS NEXT ============
+   Text section below the form. Exists so the page carries real reading
+   value rather than a form alone, and reuses the info panel's lavender
+   so it reads as part of the same page rather than a bolt-on. */
+.ct-next {
+    background: var(--white);
+    padding-block: clamp(40px, 5.5vw, 80px) clamp(56px, 6.5vw, 96px);
+    border-top: 1px solid var(--line);
+}
+
+.ct-next-title {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(26px, 3.6vw, 44px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: #1D1D1D;
+}
+
+.ct-next-lead {
+    margin: clamp(12px, 1.4vw, 18px) 0 0;
+    max-width: 68ch;
+    font-size: clamp(15px, 1.25vw, 18px);
+    line-height: 1.7;
+    color: var(--text-mid);
+}
+
+.ct-next-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 1.9vw, 28px);
+    margin: clamp(28px, 3.2vw, 46px) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ct-next-step {
+    padding: clamp(22px, 2.2vw, 32px);
+    background: #F0E8FD;
+    border-radius: 10px;
+}
+
+.ct-next-num {
+    display: block;
+    font-weight: 800;
+    font-size: clamp(13px, 1vw, 15px);
+    letter-spacing: .12em;
+    color: var(--purple);
+}
+
+.ct-next-step h3 {
+    margin: clamp(8px, .9vw, 12px) 0 0;
+    font-weight: 700;
+    font-size: clamp(17px, 1.53vw, 22px);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: #1D1D1D;
+}
+
+.ct-next-step p {
+    margin: clamp(8px, .9vw, 12px) 0 0;
+    font-size: clamp(14px, 1.11vw, 16px);
+    line-height: 1.65;
+    color: var(--text-mid);
+}
+
+.ct-next-direct {
+    margin-top: clamp(24px, 2.8vw, 40px);
+    padding-top: clamp(20px, 2.2vw, 30px);
+    border-top: 1px solid var(--line);
+}
+
+.ct-next-direct h3 {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(17px, 1.53vw, 22px);
+    letter-spacing: -0.01em;
+    color: #1D1D1D;
+}
+
+.ct-next-direct p {
+    margin: clamp(8px, .9vw, 12px) 0 0;
+    max-width: 68ch;
+    font-size: clamp(14px, 1.11vw, 16px);
+    line-height: 1.7;
+    color: var(--text-mid);
+}
+
+.ct-next a {
+    color: var(--purple);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ct-next a:hover { color: var(--purple-deep); }
+
+@media (max-width: 900px) {
+    .ct-next-steps { grid-template-columns: 1fr; }
+}

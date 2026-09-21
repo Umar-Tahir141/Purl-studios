@@ -280,3 +280,24 @@
     .faq-project-chip  { width: 54px; margin: 0 8px; }
     .faq-project-btn   { width: 100%; }
 }
+
+
+/* ============ HERO INTRO ============
+   Unique copy under the hero so the page is not only a list of answers
+   that reads like every other manufacturer's FAQ. */
+.faq-hero-intro {
+    max-width: 76ch;
+    margin: clamp(16px, 2vw, 26px) auto 0;
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.75;
+    color: var(--text-mid);
+    text-align: center;
+}
+
+.faq-hero-intro a {
+    color: var(--purple);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.faq-hero-intro a:hover { color: var(--purple-deep); }

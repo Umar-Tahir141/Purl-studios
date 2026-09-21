@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -12,9 +11,37 @@
     {{-- purlstudios.css carries the shared container, palette and font stack;
          contact.css only adds what this page needs on top. --}}
     @vite(['resources/css/purlstudios.css', 'resources/css/contact.css'])
+    @php
+        // A ContactPage with a reachable contactPoint: it tells Google this
+        // page exists to start a conversation, and which channels are real.
+        $contactSchema = [
+            '@context' => 'https://schema.org',
+            '@type'    => 'ContactPage',
+            'url'      => url()->current(),
+            'name'     => 'Contact Purl Studios',
+            'description' => 'Start an apparel manufacturing enquiry with Purl Studios - pricing, sampling, tech pack review and production timelines.',
+            'mainEntity' => [
+                '@type' => 'Organization',
+                'name'  => 'Purl Studios',
+                'url'   => url('/'),
+                'email' => 'info@purlstudios.com',
+                'telephone' => '+1-346-805-8224',
+                'address'   => ['@type' => 'PostalAddress', 'addressCountry' => 'PK'],
+                'contactPoint' => [[
+                    '@type'             => 'ContactPoint',
+                    'contactType'       => 'sales',
+                    'email'             => 'info@purlstudios.com',
+                    'telephone'         => '+1-346-805-8224',
+                    'availableLanguage' => ['English', 'Urdu'],
+                    'areaServed'        => 'Worldwide',
+                ]],
+            ],
+        ];
+    @endphp
     @include('partials.seo', [
-        'metaTitle' => "Contact Us | Purl Studios",
+        'metaTitle' => "Contact Purl Studios - Apparel Manufacturing Enquiries",
         'metaDescription' => "Talk to Purl Studios about pricing, sampling or production timelines for your next apparel run - our team replies within one business day.",
+        'metaSchema' => $contactSchema,
     ])
 </head>
 
@@ -101,6 +128,74 @@
                     </form>
                 </div>
 
+            </div>
+        </div>
+    </section>
+
+    {{-- ============ WHAT HAPPENS NEXT ============
+         A contact page that is only a form reads as thin content to a
+         crawler, and leaves a first-time brand guessing about what it has
+         just signed up for. This section answers both: it is the actual
+         intake process, written as text. --}}
+    <section class="ct-next">
+        <div class="ps-container">
+            <h2 class="ct-next-title">What happens after you get in touch</h2>
+
+            <p class="ct-next-lead">
+                Every enquiry is read by our sourcing team in Pakistan rather than routed
+                through a ticket queue. Here is the sequence from your first message to a
+                costed quote, so you know what to expect and roughly when.
+            </p>
+
+            <ol class="ct-next-steps">
+                <li class="ct-next-step">
+                    <span class="ct-next-num">01</span>
+                    <h3>We review your brief within one business day</h3>
+                    <p>
+                        If you attached a tech pack, our product development team reads it
+                        against garment specs, measurements, construction notes and trims,
+                        and comes back with anything that is missing before costing starts.
+                        No tech pack yet? A reference image and a rough quantity are enough
+                        to open the conversation - we build the spec with you from there.
+                    </p>
+                </li>
+                <li class="ct-next-step">
+                    <span class="ct-next-num">02</span>
+                    <h3>We match your style to the right production partner</h3>
+                    <p>
+                        Knitwear, denim, embroidery and embellishment each go to a partner
+                        that specialises in it rather than a single general factory. That
+                        matching step is why quoting takes a conversation and not a
+                        calculator. Our full range of fabrics, washes, printing and
+                        finishing is on the
+                        <a href="{{ route('capabilities') }}">Capabilities</a> page.
+                    </p>
+                </li>
+                <li class="ct-next-step">
+                    <span class="ct-next-num">03</span>
+                    <h3>You get a sampling quote, then a production quote</h3>
+                    <p>
+                        Sampling is invoiced first and paid securely by card through Stripe
+                        Checkout. Digital sampling takes roughly a week and physical
+                        sampling five to seven weeks. Once you approve the physical sample,
+                        you request a production quote for your order quantity - our minimum
+                        is 50 pieces per style - and bulk production runs a further five to
+                        seven weeks. The full sequence is broken down on
+                        <a href="{{ route('how-works') }}">How It Works</a>.
+                    </p>
+                </li>
+            </ol>
+
+            <div class="ct-next-direct">
+                <h3>Prefer to reach us directly?</h3>
+                <p>
+                    Email <a href="mailto:info@purlstudios.com">info@purlstudios.com</a> or
+                    call <a href="tel:+13468058224">+1 (346) 805-8224</a>. For quick questions
+                    about minimum order quantities, lead times or what belongs in a tech pack,
+                    most answers are already on our
+                    <a href="{{ route('faqs') }}">FAQs</a> page, and indicative costs are on
+                    <a href="{{ route('pricing') }}">Pricing</a>.
+                </p>
             </div>
         </div>
     </section>

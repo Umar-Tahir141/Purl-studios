@@ -125,7 +125,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
@@ -138,7 +137,7 @@
     @include('partials.seo', [
         'metaTitle' => "Terms & Conditions | Purl Studios",
         'metaDescription' => "The terms that govern orders, sampling, production, quality control and delivery with Purl Studios.",
-        'metaImage' => 'images/tnc-1.png',
+        'metaImage' => 'images/purl-studios-signed-agreement-document.png',
     ])
 </head>
 
@@ -153,7 +152,7 @@
                 <h1 class="tnc-hero-title">Terms &amp;<br>Conditions</h1>
 
                 <div class="tnc-hero-art">
-                    <img src="{{ asset('images/tnc-1.png') }}"
+                    <img src="{{ asset('images/purl-studios-signed-agreement-document.png') }}"
                          alt="A Purl Studios agreement with twelve active clauses, verified"
                          width="1226" height="929" fetchpriority="high">
                 </div>

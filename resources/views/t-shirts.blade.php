@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     @include('partials.seo', [
         'metaTitle' => "Custom T-Shirt Manufacturing, Low MOQ | Purl Studios",
         'metaDescription' => "Custom t-shirt manufacturing with low minimums — cotton, blends and heavyweight jersey, cut and sewn to your specification with printing and embroidery.",

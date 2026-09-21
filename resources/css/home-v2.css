@@ -1193,3 +1193,27 @@
     .hv-project-chip  { width: 54px; margin: 0 8px; }
     .hv-project-btn   { width: 100%; }
 }
+
+/* --------------------------------------------------------------------------
+   IN-COPY LINKS
+   Contextual links to How It Works / Capabilities / FAQs / Contact sit inside
+   body copy, so they need to read as links without fighting the page.
+   -------------------------------------------------------------------------- */
+.hv-body a,
+.hv-cap-note a {
+    color: var(--hv-purple);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+}
+
+.hv-body a:hover,
+.hv-cap-note a:hover { color: var(--hv-purple-deep, #4C11B0); }
+
+/* Centred variant, for the closing line under the full-width pull-quote. */
+.hv-body--center {
+    max-width: 72ch;
+    margin-inline: auto;
+    margin-top: clamp(16px, 1.8vw, 26px);
+    text-align: center;
+}

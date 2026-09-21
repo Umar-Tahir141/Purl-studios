@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
@@ -12,7 +11,7 @@
     @include('partials.seo', [
         'metaTitle' => "Custom Merchandise for Brands & Business | Purl Studios",
         'metaDescription' => "Custom merch for brands, cafes, studios and teams — t-shirts, hoodies, caps and accessories produced in small batches with no wasted inventory.",
-        'metaImage' => 'images/merchandise.png',
+        'metaImage' => 'images/premium-white-tshirt-blank-mockup.png',
     ])
 </head>
 <body>
@@ -56,7 +55,7 @@
     </div>
     <div class="start-small-image">
         <div class="img-wrap">
-        <img src={{ asset('images/merchandise.png') }} alt="Premium white t-shirt" style="border-radius:8px;object-fit:cover;aspect-ratio:3/4;width:100%;max-width:360px;">
+        <img src={{ asset('images/premium-white-tshirt-blank-mockup.png') }} alt="Premium white t-shirt" style="border-radius:8px;object-fit:cover;aspect-ratio:3/4;width:100%;max-width:360px;">
          </div>
       </div>
 </div>

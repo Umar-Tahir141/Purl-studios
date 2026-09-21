@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     @include('partials.seo', [
         'metaTitle' => "Pricing — Garment Manufacturing Costs | Purl Studios",
         'metaDescription' => "Transparent pricing for custom apparel manufacturing. See how sampling, production and finishing are quoted so you know your costs before committing to a run.",

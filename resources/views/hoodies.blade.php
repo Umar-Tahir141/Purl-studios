@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     @include('partials.seo', [
         'metaTitle' => "Custom Hoodie & Sweatshirt Manufacturing | Purl Studios",
         'metaDescription' => "Custom hoodies and sweatshirts made to your specification — French terry, fleece and heavyweight knits with embroidery, prints and custom trims. Low MOQ.",

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     {{-- reload should start at the top of the page, not the last-scrolled section --}}
@@ -18,7 +17,7 @@
     @include('partials.seo', [
         'metaTitle' => "Custom Clothing Manufacturer & Apparel Sourcing | Purl Studios",
         'metaDescription' => "Purl Studios connects fashion brands with garment manufacturers across Pakistan. Custom apparel, low MOQ production, sampling, quality control and delivery.",
-        'metaImage' => 'images/home-hero.jpg',
+        'metaImage' => 'images/finished-denim-garment-manufacturing.jpg',
         'metaOrganization' => true,
     ])
 </head>
@@ -41,7 +40,7 @@
 
             <div class="hv-hero-body">
                 <figure class="hv-hero-shot" data-rise>
-                    <img src="{{ asset('images/home-hero.jpg') }}"
+                    <img src="{{ asset('images/finished-denim-garment-manufacturing.jpg') }}"
                          alt="Finished denim produced through the Purl Studios network"
                          width="1200" height="820" fetchpriority="high">
                 </figure>
@@ -164,7 +163,11 @@
                     </p>
                     <p class="hv-body">
                         From sourcing and sampling to production and quality control, we manage the
-                        complexity behind your garments.
+                        complexity behind your garments. See the
+                        <a href="{{ route('how-works') }}">seven stages we run from tech pack to
+                        delivery</a>, or browse the
+                        <a href="{{ route('capabilities') }}">fabrics, washes and finishing we
+                        produce in-house</a>.
                     </p>
 
                     <p class="hv-quote">Produce smarter. Move faster. Waste less.</p>
@@ -212,7 +215,7 @@
                 </div>
 
                 <figure class="hv-sustain-photo" data-rise>
-                    <img src="{{ asset('images/smarter-networkimage.png') }}"
+                    <img src="{{ asset('images/hand-embroidery-knitwear-production.png') }}"
                          alt="Hand embroidery and knitwear produced within the Purl Studios network"
                          width="1200" height="1200" loading="lazy">
                 </figure>
@@ -258,16 +261,16 @@
     @php
         $capabilities = [
             ['no' => '01', 'name' => 'Knitwear',
-             'img' => 'knitwear-category.png',
+             'img' => 'knitwear-garment-production.png',
              'text' => 'From basics to structured knits, produced by partners who specialize in fabric behavior, shrinkage control, and finish consistency, not just volume.'],
             ['no' => '02', 'name' => 'Embroidery &amp; Detailing',
-             'img' => 'embroidery.jpg',
+             'img' => 'embroidery-detailing-production.jpg',
              'text' => 'Hand and machine embroidery, prints, and embellishments are executed by partners who specialize in detailed work rather than general assembly.'],
             ['no' => '03', 'name' => 'Embellishment',
-             'img' => 'sequins.jpg',
+             'img' => 'embellishment-beadwork-sequins-production.jpg',
              'text' => 'Beadwork, appliqué, prints, and other decorative work handled by partners equipped to handle fine detail applications without compromising the garment.'],
             ['no' => '04', 'name' => 'Packaging',
-             'img' => 'polybag-plasticbag.jpg',
+             'img' => 'custom-garment-packaging-production.jpg',
              'text' => 'Considered packaging that protects your product down to every detail. From materials to finishing, we make sure packaging is as considered as what\'s inside.'],
         ];
     @endphp
@@ -284,6 +287,11 @@
             </p>
             <p class="hv-cap-note hv-cap-note--lead" data-rise>
                 without forcing your product into someone else's specialty.
+            </p>
+            <p class="hv-cap-note" data-rise>
+                Fabric sourcing, dyeing and washing, screen printing, embellishment, custom
+                branding and packaging are all covered in detail on our
+                <a href="{{ route('capabilities') }}">Capabilities</a> page.
             </p>
 
             <div class="hv-cap-grid" data-rise>
@@ -359,6 +367,14 @@
                 Manufacturing that runs the way it should, so you can focus on the brand, not the factory floor.
             </p>
 
+            <p class="hv-body hv-body--center" data-rise>
+                Wondering about minimum order quantities, sampling time or what a tech pack
+                needs to contain? Those are answered on our
+                <a href="{{ route('faqs') }}">FAQs</a> page. Ready to talk through a specific
+                style? <a href="{{ route('contact') }}">Contact our sourcing team</a> - we
+                reply within one business day.
+            </p>
+
             <div class="hv-cta-row" data-rise>
                 <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
                    class="hv-btn hv-btn--solid" data-turbo="false">
@@ -416,16 +432,16 @@
         $unified = [
             ['Real-Time Brand Dashboard',
              'Get a live overview of your entire operation products, sampling, production, and billing all in one place.',
-             'unified1.png', 'lav'],
+             'real-time-brand-dashboard-overview.png', 'lav'],
             ['End to End Pipeline Visibility',
              'Track every product\'s journey from "Under Review" to "Sampling" to "In Production" to "Billing", with zero guesswork on where things stand.',
-             'unified2.png', 'pink'],
+             'order-pipeline-tracking-dashboard.png', 'pink'],
             ['Data Driven Order Insights',
              'Monitor order volume trends over time, so you can spot growth patterns and plan ahead with confidence',
-             'unified3.png', 'mint'],
+             'order-insights-analytics-dashboard.png', 'mint'],
             ['Unified Brand Control Center',
              'Manage products, samples, production, billing, and communication with your team without switching between multiple tools or platforms.',
-             'unified4.png', 'peach'],
+             'brand-control-center-dashboard.png', 'peach'],
         ];
     @endphp
 
@@ -485,7 +501,7 @@
             </p>
 
             <figure class="hv-pak-map" data-rise>
-                <img src="{{ asset('images/pakistan-home.png') }}"
+                <img src="{{ asset('images/purl-studios-pakistan-manufacturing-network-map.png') }}"
                      alt="The Purl Studios manufacturing network across Pakistan"
                      width="464" height="524" loading="lazy">
             </figure>

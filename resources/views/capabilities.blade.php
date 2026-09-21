@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
 
     {{-- Neutral Sans carries the page; Instrument Serif is the italic accent

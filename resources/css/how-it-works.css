@@ -183,3 +183,24 @@
 @media (prefers-reduced-motion: reduce) {
     .hiw-step { opacity: 1; transform: none; }
 }
+
+
+/* ============ INTRO COPY ============
+   Sits under the H1, above the process graphic, so the page leads with
+   readable text instead of opening on an image. */
+.hiw-intro {
+    max-width: 78ch;
+    margin: clamp(16px, 2vw, 26px) auto 0;
+    font-size: clamp(15px, 1.25vw, 18px);
+    line-height: 1.75;
+    color: var(--text-mid);
+    text-align: center;
+}
+
+.hiw-intro a {
+    color: var(--purple);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.hiw-intro a:hover { color: var(--purple-deep); }

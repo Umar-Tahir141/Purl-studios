@@ -67,35 +67,30 @@ function initCapabilityTabs() {
     });
 }
 
-/* ── Hero video ────────────────────────────────────────────────────────── */
+/* ── Hero video ───────────────────────────────────────── */
+/* The markup carries autoplay + muted + loop + playsinline and deliberately no
+   controls, so the browser drives this on its own. This only nudges playback
+   back when a browser declines the first autoplay attempt or parks the video
+   after the tab has been in the background. */
 function initVideo() {
-    const section = document.querySelector('.hv-video');
     const video = document.getElementById('hvVideo');
-    const button = document.getElementById('hvVideoPlay');
-    if (!section || !video || !button) return;
+    if (!video) return;
 
-    button.addEventListener('click', () => {
-        const playing = !video.paused && !video.ended;
-        if (playing) {
-            video.pause();
-            section.classList.remove('is-playing');
-            return;
-        }
-        // play() rejects on some browsers if the gesture isn't trusted; a
-        // rejection just means the poster stays up, which is a fine fallback.
+    const play = () => {
+        if (!video.paused) return;
+        // Autoplay is only permitted while muted; keep that true no matter what.
+        video.muted = true;
         const attempt = video.play();
+        // A rejection just means the poster stays up, which is a fine fallback.
         if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
-        section.classList.add('is-playing');
-    });
+    };
 
-    // Clicking the frame while it plays pauses it and brings the button back.
-    video.addEventListener('click', () => {
-        if (video.paused) return;
-        video.pause();
-        section.classList.remove('is-playing');
+    play();
+    video.addEventListener('loadeddata', play);
+    video.addEventListener('pause', play);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) play();
     });
-
-    video.addEventListener('pause', () => section.classList.remove('is-playing'));
 }
 
 function initHome() {
