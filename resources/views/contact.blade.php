@@ -155,8 +155,8 @@
                         If you attached a tech pack, our product development team reads it
                         against garment specs, measurements, construction notes and trims,
                         and comes back with anything that is missing before costing starts.
-                        No tech pack yet? A reference image and a rough quantity are enough
-                        to open the conversation - we build the spec with you from there.
+                        No tech pack yet? You can build one using our templates, and a
+                        reference image plus a rough quantity is enough to start the conversation.
                     </p>
                 </li>
                 <li class="ct-next-step">
@@ -176,11 +176,10 @@
                     <h3>You get a sampling quote, then a production quote</h3>
                     <p>
                         Sampling is invoiced first and paid securely by card through Stripe
-                        Checkout. Digital sampling takes roughly a week and physical
-                        sampling five to seven weeks. Once you approve the physical sample,
-                        you request a production quote for your order quantity - our minimum
-                        is 50 pieces per style - and bulk production runs a further five to
-                        seven weeks. The full sequence is broken down on
+                        Checkout. Sampling usually takes five to seven weeks. Once you approve
+                        the sample you request a production quote for your order quantity -
+                        orders start at 50 units per style - and bulk production takes another
+                        five to seven weeks. The full sequence is broken down on
                         <a href="{{ route('how-works') }}">How It Works</a>.
                     </p>
                 </li>

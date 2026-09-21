@@ -26,7 +26,7 @@
                 ['@type' => 'HowToStep', 'position' => 3, 'name' => 'Product Development and Sampling',
                  'text' => 'The sample goes into production once payment clears, and its status is tracked in real time until it is delivered to you for evaluation.'],
                 ['@type' => 'HowToStep', 'position' => 4, 'name' => 'Request Quote',
-                 'text' => 'After approving the sample, request a production quote for your order quantity - the minimum is 50 pieces per style.'],
+                 'text' => 'After approving the sample, request a production quote for your order quantity - orders start at 50 units per style.'],
                 ['@type' => 'HowToStep', 'position' => 5, 'name' => 'Billing',
                  'text' => 'Production invoices appear under Billing, Unpaid Invoices. Pay securely by credit or debit card via Stripe Checkout and the order moves into the Production tab.'],
                 ['@type' => 'HowToStep', 'position' => 6, 'name' => 'Delivery',
@@ -65,7 +65,7 @@
                 quote, billing, manufacturing and delivery. Every stage happens inside one
                 dashboard, so you approve the work and track it rather than chase separate
                 suppliers for updates. Sampling invoices and production invoices are both
-                paid by card through Stripe Checkout, and our minimum order is 50 pieces
+                paid by card through Stripe Checkout, and orders start at 50 units
                 per style. See what we can make on
                 <a href="{{ route('capabilities') }}">Capabilities</a>, indicative costs on
                 <a href="{{ route('pricing') }}">Pricing</a>, or the short answers on

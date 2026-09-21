@@ -3,18 +3,14 @@
      |----------------------------------------------------------------
      | FAQ copy
      |----------------------------------------------------------------
+     | Client-supplied copy, reproduced verbatim. These are the real
+     | answers - do not paraphrase them, and do not "correct" figures
+     | here against other pages. If a number changes, it changes here
+     | first and the other pages follow.
+     |
      | Defined at the top of the file, not inside the accordion, because
      | the <head> builds the FAQPage structured data from this same array.
      | One source, so the schema can never drift from the rendered answers.
-     |
-     | Question 1's answer is the only one written in the Figma "FAQ's"
-     | frame - every other row was left closed with no answer supplied
-     | there (confirmed via the designer's own comment: the rest live
-     | "in pdf" outside the file). The answers below are written from
-     | facts already published elsewhere on this site (MOQ, lead times,
-     | sampling, quality-claim window) so nothing here contradicts the
-     | Pricing, How It Works or Terms pages. Flagged to the client for
-     | a copy pass once the real FAQ PDF is available.
      */
     $faqs = [
         [
@@ -23,55 +19,55 @@
         ],
         [
             'q' => "Do I need experience to produce with you?",
-            'a' => "No. Our team guides you through every stage - from your first sketch or reference image to an approved tech pack and a finished production run - so no manufacturing background is required.",
+            'a' => "Not at all. PURL Studio's process is simple for beginners. Gives expert help at every step. You only need an idea – no manufacturing background is required.",
         ],
         [
             'q' => "What is your Minimum Order Quantity (MOQ)?",
-            'a' => "Our standard minimum is 50 pieces per style. You're welcome to order more - 100, 200 or beyond - once you're ready to scale.",
+            'a' => "PURL Studio takes orders that start at 50 units per style. The exact minimum may change if the fabric or design is more complex.",
         ],
         [
             'q' => "Can I create my clothes from scratch?",
-            'a' => "Yes. We offer full-range capabilities across every stage of garment production, including design and development, so a style can start as nothing more than an idea.",
+            'a' => "Yes. You can design clothes from the ground up. Choose the material, fit, color, wash, decorations, construction details and labels. PURL Studio's trusted network lets you make a range of clothing making PURL Studio your one-stop production partner.",
         ],
         [
             'q' => "What do I need to get started?",
-            'a' => "A tech pack or reference images help us understand your project fastest, but they aren't required to begin - a clear idea of the garment and quantity you want is enough to start a conversation.",
+            'a' => "To begin you only need a product idea and a finished tech pack. You can build the tech pack with PURL Studio's templates. Help or you can send your own mockups and specs. PURL Studio reviews everything to make sure it is ready for production.",
         ],
         [
             'q' => "Can I start without fashion design experience?",
-            'a' => "Yes. Our team can help translate your idea into a proper tech pack and guide fabric, fit and construction decisions along the way.",
+            'a' => "Yes. PURL Studio will guide you through the process. You will also get templates and tools that are made for people who're not designers.",
         ],
         [
             'q' => "What is the timeline for sampling and production?",
-            'a' => "Digital sampling typically takes about a week, physical sampling runs 5-7 weeks, and bulk production runs a further 5-7 weeks once a sample is approved.",
+            'a' => "Sampling usually takes 5–7 weeks. After that bulk production takes another 5–7 weeks.",
         ],
         [
             'q' => "How far in advance should I plan my collection or garment drop?",
-            'a' => "Given sampling and production combined, we recommend planning 10-14 weeks ahead of your target launch date, with extra time built in for design revisions.",
+            'a' => "Good planning is essential. The design and prototype phase can take time. Normally working with suppliers needs 9–18 months. PURL Studio reduces that time. PURL Studio recommends you start planning 4–6 months before you want to launch.",
         ],
         [
             'q' => "When does the lead time for sampling and production begin?",
-            'a' => "Lead times are calculated from the date of receipt of the advance payment or the date of written approval of the pre-production sample, whichever is later.",
+            'a' => "After you pay the invoice PURL Studio prepares your files for production. Sends them to you for approval. Production only starts after you confirm. PURL Studio also needs 1–2 weeks to plan production, secure trims and fabrics before manufacturing starts. If there are any delays PURL Studio will let you know away with a new delivery date.",
         ],
         [
             'q' => "Do I need to manage production myself?",
-            'a' => "No. Once your order is confirmed it moves into our Production tab, where you can track every stage of development without having to chase suppliers yourself.",
+            'a' => "No. PURL Studio takes care of all production logistics so you can focus on designing, branding and creative direction.",
         ],
         [
             'q' => "How can PURL Studio help scale my brand?",
-            'a' => "We connect you to a coordinated manufacturing network across Pakistan through one structured workflow, so growing from a small first run to repeat bulk orders doesn't mean finding and vetting new suppliers each time.",
+            'a' => "PURL Studio links your brand to a network that works for on-demand production. This makes it easy to offer products without stretching your resources. PURL Studio's system lets you do small drops so you can grow your range without losing design or quality and stay flexible as you expand.",
         ],
         [
             'q' => "Who is PURL Studio designed for?",
-            'a' => "Independent fashion brands and creators who want quality manufacturing without having to build an in-house sourcing team.",
+            'a' => "PURL Studio is for fashion brands and small teams that want to launch strong products, grow their line, focus on brand building and scale efficiently without the hassle of running manufacturing in-house.",
         ],
         [
             'q' => "Can I get help during product creation?",
-            'a' => "Yes. Our team supports you through tech pack development, fabric and trim sourcing, and sample review, so you're never working it out alone.",
+            'a' => "Absolutely. PURL Studio gives you access to a team that supports you all the way. PURL Studio does not offer design services but PURL Studio is here to help you bring your vision to life – you bring the idea and PURL Studio helps you execute it.",
         ],
         [
             'q' => "Do you accept returns or exchanges?",
-            'a' => "Because every order is custom-manufactured to your specification, we don't offer general returns or exchanges once bulk production has shipped. Any quality claim raised in writing within 15 days of receipt, and supported by evidence, will be reviewed against the approved pre-production sample.",
+            'a' => "All sales are final. Because every garment is custom-made for your order PURL Studio cannot accept returns or exchanges.",
         ],
     ];
 @endphp
