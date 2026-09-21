@@ -1,228 +1,293 @@
+@php
+    /*
+     |----------------------------------------------------------------
+     | How It Works - step data
+     |----------------------------------------------------------------
+     | Built from the Figma frame "How it works page redesigned"
+     | (1441 x 11746). The type scale, spacing and colours in
+     | resources/css/how-it-works.css are read from that file rather
+     | than estimated.
+     |
+     | Steps alternate automatically: odd steps put the copy on the
+     | left over #FFFFFF, even steps put the mockup on the left over
+     | #F6F6F6, so adding or removing a step keeps the rhythm.
+     |
+     | Titles: 'lead' + 'rest' are both Neutral Sans bold, 70px / 77px
+     | / -0.5px, dark grey. Title Case, no italic, no highlight.
+     |
+     | Optional 'variant' key (drives the colour treatment in the CSS):
+     |   'accent' -> first word purple (step 01 only)
+     |   'final'  -> purple band, white + lavender title (Shipping)
+     */
+    $steps = [
+        [
+            'no' => '01', 'lead' => 'Explore', 'rest' => 'The Possibilities',
+            'variant' => 'accent',
+            'img' => 'explore-apparel-manufacturing-options.png',
+            'alt' => 'Purl Studios platform screen for exploring fabrics, craft techniques and minimum order quantities',
+            'points' => [
+                'Explore an extensive selection of materials to ensure the optimal fit for your product requirements.',
+                'Review advanced craft techniques and comprehensive production capabilities to support your design vision.',
+                'View minimum order quantities tailored to your product specifications for efficient production planning.',
+                'Obtain clear, upfront pricing information to facilitate informed decision-making prior to order placement.',
+                'Receive detailed insights into our manufacturing locations and processes to ensure full transparency throughout production.',
+            ],
+        ],
+        [
+            'no' => '02', 'lead' => 'Shape', 'rest' => 'Your Product',
+            'img' => 'build-custom-product-tech-pack.png',
+            'alt' => 'Creating a new custom garment product in the Purl Studios tech pack builder',
+            'points' => [
+                'Build your product from the ground up materials, fit, construction notes, and embellishments, all in your control.',
+                'Use ready-made tech pack modules and library assets to move faster.',
+                'Or skip the manual work entirely and let the Co-Pilot build it with you, conversation by conversation.',
+                'Either way, your product, your specs, your pace.',
+            ],
+        ],
+        [
+            'no' => '03', 'lead' => 'Upload', 'rest' => 'Your Tech Pack',
+            'img' => 'upload-existing-garment-tech-pack.png',
+            'alt' => 'Uploading an existing garment tech pack PDF to the Purl Studios platform',
+            'cta' => '[upload your tech pack here]',
+            'points' => [
+                'Already have a tech pack ready? Upload it directly to the platform.',
+                'Share your materials, measurements, construction details, and specifications in one place.',
+                "Our team reviews your file to ensure it's clear and complete.",
+                'Skip the manual build process and move straight into production planning.',
+            ],
+        ],
+        [
+            'no' => '04', 'lead' => 'Review', 'rest' => '&amp; Validation',
+            'img' => 'tech-pack-review-validation.png',
+            'alt' => 'Purl Studios team reviewing and validating a garment tech pack before production begins',
+            'points' => [
+                'We review your tech pack before production begins.',
+                'And verify that all specifications are accurate, complete, and ready for manufacturing.',
+                'If anything is missing or unclear, we reach out directly through the built-in chat.',
+                'To ask you to clarify or fill in that missing detail before production starts.',
+                'No guesswork, just clear communication before we move forward.',
+            ],
+        ],
+        [
+            'no' => '05', 'lead' => 'Pre-Production', 'rest' => 'Sample',
+            'img' => 'pre-production-garment-sample.png',
+            'alt' => 'Pre-production garment sample approval screen in the Purl Studios dashboard',
+            'points' => [
+                'Before bulk production begins, we create a sample just for your approval.',
+                'It lets you check materials, fit, construction, and finishing in real life not just on paper.',
+                'Review it, request adjustments, and confirm it matches your expectations exactly.',
+                "Only once you've validated the quality do we move forward with larger volumes.",
+            ],
+        ],
+        [
+            'no' => '06', 'lead' => 'Production', 'rest' => '&amp; Tracking',
+            'img' => 'garment-production-tracking-dashboard.png',
+            'alt' => 'Real-time garment production tracking dashboard showing cutting, sewing and quality control stages',
+            'points' => [
+                'Your approval is the last checkpoint.',
+                'Following approval, your order enters the production stage without delay.',
+                'Receive real-time visibility into every stage of production.',
+                'Follow timelines, milestones, and progress from a single dashboard.',
+                'From cutting and sewing to printing and quality control, every step is documented.',
+            ],
+        ],
+        [
+            'no' => '07', 'lead' => 'Labels', 'rest' => '',
+            'img' => 'custom-garment-brand-care-labels.png',
+            'alt' => 'Selecting and positioning custom brand, care and size labels on a garment in the platform',
+            'points' => [
+                'Choose from a comprehensive selection of brand, care, and size labels available on the platform, or upload your custom label designs to ensure full brand alignment.',
+                'Easily position and preview each label directly on your product within the platform before moving to production, ensuring precise placement and visual accuracy.',
+                'Verify all label specifications alongside your tech pack to maintain consistency and alignment throughout the production process.',
+                'Every finished product is delivered with precise labeling, fully prepared for retail display, shelf placement, or direct-to-customer fulfillment.',
+            ],
+        ],
+        [
+            'no' => '08', 'lead' => 'Packaging', 'rest' => '&amp; Finishing',
+            'img' => 'garment-packaging-and-finishing.png',
+            'alt' => 'Choosing garment packaging, presentation accessories and export carton options',
+            'points' => [
+                'Individual garment packaging, presentation accessories, and carton packaging options tailored to your product requirements.',
+                'Each item may be chosen with or without custom design artwork, offering flexibility to match your brand standards.',
+                'Identification details are incorporated to ensure accurate tracking, handling, and traceability throughout the supply chain.',
+                'All packaging selections are formally documented within your tech pack to ensure consistent and precise execution during production.',
+            ],
+        ],
+        [
+            'no' => '09', 'lead' => 'Request', 'rest' => 'Quote',
+            'img' => 'request-sampling-production-quote.png',
+            'alt' => 'Requesting a sampling and bulk production quote from a finalised garment tech pack',
+            'points' => [
+                'Submit a request for a sample quote based on your finalized tech pack specifications, with transparent pricing covering materials, construction, and sample development.',
+                'Review and approve the quote prior to the commencement of sample production.',
+                'Upon sample approval, request a formal production quote reflecting your confirmed specifications and Minimum Order Quantity.',
+                'Review and approve this quote before production is scheduled, ensuring full cost transparency and accurate budgeting at every stage.',
+            ],
+        ],
+        [
+            'no' => '10', 'lead' => 'Billing', 'rest' => '',
+            'img' => 'billing-invoices-and-payments.png',
+            'alt' => 'Billing dashboard showing invoice status, amounts and due dates with online card payment',
+            'points' => [
+                'Track payment status at a glance, whether unpaid, paid, or pending due dates.',
+                'Access detailed invoice breakdowns, including amounts, issue dates, and due dates for every order.',
+                'Make payments and download receipts directly through the platform, with complete financial transparency at every stage.',
+            ],
+        ],
+        [
+            'no' => 'FINAL STEP', 'lead' => 'Shipping', 'rest' => '&amp; Delivery',
+            'variant' => 'final',
+            'img' => 'garment-shipping-and-delivery-tracking.png',
+            'alt' => 'Shipping and delivery tracking with live shipment status and export documentation',
+            'points' => [
+                'Once packaging is complete, your order is prepared for dispatch to your designated destination.',
+                'Shipment status and estimated delivery timelines can be tracked in real time.',
+                'All relevant shipping documentation is made available directly through the platform.',
+                'Products are delivered complete, on schedule, and ready for market distribution.',
+            ],
+        ],
+        [
+            'no' => 'ALWAYS AVAILABLE', 'lead' => 'Dedicated', 'rest' => 'Support Chat',
+            'img' => 'dedicated-production-support-chat.png',
+            'alt' => 'Built-in support chat connecting brands with the Purl Studios team at every production stage',
+            'points' => [
+                'Get direct access to our team through the built-in chat, available at every stage of your journey.',
+                'Ask questions, request updates, or resolve issues without leaving the platform.',
+                'No lengthy emails or external tools just quick, real-time communication.',
+                'Support is always one message away, from your first idea to final delivery.',
+            ],
+        ],
+    ];
+
+    $processSchema = [
+        '@context' => 'https://schema.org',
+        '@type'    => 'HowTo',
+        'name'     => 'How apparel manufacturing works with Purl Studios',
+        'description' => 'The stages Purl Studios runs between a brand\'s first idea and a delivered production order.',
+        'totalTime'   => 'P12W',
+        'step' => array_map(fn ($s, $i) => [
+            '@type'    => 'HowToStep',
+            'position' => $i + 1,
+            'name'     => trim(html_entity_decode($s['lead'] . ' ' . $s['rest'])),
+            'text'     => $s['points'][0],
+        ], $steps, array_keys($steps)),
+    ];
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
-    <link
-    href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
-    rel="stylesheet">
+    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
+          rel="stylesheet">
+    {{-- Instrument Serif is kept only for the hero <em> rule in the CSS; step titles no longer use it. --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     @vite(['resources/css/purlstudios.css', 'resources/css/how-it-works.css'])
-    @php
-        // HowTo describes a process as an ordered set of steps, which is
-        // exactly what this page is. Each name/text pair matches a rendered
-        // <h2> and its opening paragraph below.
-        $processSchema = [
-            '@context' => 'https://schema.org',
-            '@type'    => 'HowTo',
-            'name'     => 'How apparel manufacturing works with Purl Studios',
-            'description' => 'The seven stages Purl Studios runs between a brand\'s first idea and a delivered production order.',
-            'totalTime'   => 'P12W',
-            'step' => [
-                ['@type' => 'HowToStep', 'position' => 1, 'name' => 'Our Strategy',
-                 'text' => 'Build your product in the Tech Pack Builder - fabric sourcing, measurements, trims, assembly, finishing, labelling and packing - or choose Build From Scratch and upload a tech pack you already have.'],
-                ['@type' => 'HowToStep', 'position' => 2, 'name' => 'Price Quoting',
-                 'text' => 'Request a quote on the product. Purl Studios issues a sampling invoice under Billing, payable by card through Stripe Checkout.'],
-                ['@type' => 'HowToStep', 'position' => 3, 'name' => 'Product Development and Sampling',
-                 'text' => 'The sample goes into production once payment clears, and its status is tracked in real time until it is delivered to you for evaluation.'],
-                ['@type' => 'HowToStep', 'position' => 4, 'name' => 'Request Quote',
-                 'text' => 'After approving the sample, request a production quote for your order quantity - orders start at 50 units per style.'],
-                ['@type' => 'HowToStep', 'position' => 5, 'name' => 'Billing',
-                 'text' => 'Production invoices appear under Billing, Unpaid Invoices. Pay securely by credit or debit card via Stripe Checkout and the order moves into the Production tab.'],
-                ['@type' => 'HowToStep', 'position' => 6, 'name' => 'Delivery',
-                 'text' => 'Once the full run is finished and has passed quality inspection, the order is packed, dispatched, and tracked to your delivery address.'],
-                ['@type' => 'HowToStep', 'position' => 7, 'name' => 'Upload Your Tech Pack',
-                 'text' => 'Already have a tech pack? Upload the PDF and our product development team reviews specs, construction notes, measurements and materials before development begins.'],
-            ],
-        ];
-    @endphp
     @include('partials.seo', [
         'metaTitle' => "How It Works - Tech Pack to Delivery | Purl Studios",
-        'metaDescription' => "See how Purl Studios turns an idea into finished garments: share your vision, build a tech pack, approve samples, then production, quality control and delivery.",
-        'metaImage' => 'images/purl-studios-manufacturing-process-overview.png',
+        'metaDescription' => "See how Purl Studios turns an idea into finished garments: shape your product, upload a tech pack, approve a sample, then production, labels, packaging, billing and delivery.",
+        'metaImage' => 'images/build-custom-product-tech-pack.png',
         'metaSchema' => $processSchema,
     ])
 </head>
 
-<body>
-    <!--=========== NAVBAR (shared) ===========-->
+<body class="hiw-page">
     @include('partials.navbar')
 
-    <!-- ============ PAGE HEADER ============ -->
-    <header class="hiw-header">
-        <div class="ps-container">
-            <h1 class="hiw-title">
-                <span class="hiw-title-hl">
-                    How
-                    <img src="{{ asset('images/Vector.png') }}" class="hiw-underline" alt="">
-                </span>
-                it works
-            </h1>
-
-            <p class="hiw-intro">
-                Purl Studios runs seven stages between a brand's first idea and a delivered
-                production order: tech pack, sampling quote, physical sample, production
-                quote, billing, manufacturing and delivery. Every stage happens inside one
-                dashboard, so you approve the work and track it rather than chase separate
-                suppliers for updates. Sampling invoices and production invoices are both
-                paid by card through Stripe Checkout, and orders start at 50 units
-                per style. See what we can make on
-                <a href="{{ route('capabilities') }}">Capabilities</a>, indicative costs on
-                <a href="{{ route('pricing') }}">Pricing</a>, or the short answers on
-                <a href="{{ route('faqs') }}">FAQs</a>.
+    {{-- ============ HERO ============ --}}
+    <header class="hiw-hero">
+        <div class="hiw-wrap">
+            <h1 class="hiw-hero-title">From Product Concept to <span style="color:#6D20EC">Production</span></h1>
+            <p class="hiw-hero-sub">
+                Purl Studios simplifies the product development and manufacturing process by bringing
+                product specifications, sampling, production, and order management together in one
+                streamlined platform.
             </p>
         </div>
     </header>
 
-    <!-- ============ HERO PROCESS DIAGRAM ============ -->
-    <section class="hiw-diagram-wrap">
-        <div class="ps-container">
-            <div class="hiw-diagram">
-                <img src="{{ asset('images/purl-studios-manufacturing-process-overview.png') }}" alt="Purl Studios process overview: Share Your Vision, Price Quoting, Product Development & Sampling, Request Quote, Billing, Delivery">
-            </div>
+    {{-- ============ STEPS ============ --}}
+    <h2 class="hiw-sr-only">The Purl Studios manufacturing process, step by step</h2>
 
-            <div class="hiw-diagram-cta">
-                <a href="{{ route('contact') }}" class="button button--solid">
-                    <span class="button__flair"></span>
-                    <span class="button__label">Start Your Project</span>
-                    <span class="button__arrow">&#8599;</span>
+    @foreach ($steps as $i => $step)
+        <section class="hiw-step{{ $i % 2 ? ' hiw-step--alt' : '' }}{{ !empty($step['variant']) ? ' hiw-step--' . $step['variant'] : '' }}"
+                 aria-labelledby="hiw-step-{{ $i }}">
+            <div class="hiw-wrap hiw-step-grid">
+
+                <figure class="hiw-step-shot">
+                    <img src="{{ asset('images/' . $step['img']) }}"
+                         alt="{{ $step['alt'] }}"
+                         width="1560" height="1160"
+                         @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+                </figure>
+
+                <div class="hiw-step-copy">
+                    {{-- "01".."10" get the big number + line; "FINAL STEP" / "ALWAYS AVAILABLE" get a small label. --}}
+                    <p class="hiw-step-no{{ ctype_digit($step['no']) ? '' : ' hiw-step-no--label' }}">{{ $step['no'] }}</p>
+
+                    <h3 class="hiw-step-title" id="hiw-step-{{ $i }}">
+                        <span class="hiw-step-lead">{{ $step['lead'] }}</span>@if ($step['rest']) <span class="hiw-step-rest">{!! $step['rest'] !!}</span>@endif
+                    </h3>
+
+                    <ul class="hiw-step-points">
+                        @foreach ($step['points'] as $point)
+                            <li>{{ $point }}</li>
+                        @endforeach
+                    </ul>
+
+                    @if (!empty($step['cta']))
+                        <p class="hiw-step-cta">
+                            <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                               data-turbo="false">{{ $step['cta'] }}</a>
+                        </p>
+                    @endif
+                </div>
+
+            </div>
+        </section>
+    @endforeach
+
+    {{-- ============ ONE PLATFORM STATEMENT (Figma: between the last step and "Ready to Build") ============ --}}
+    <section class="hiw-platform" aria-labelledby="hiw-platform-title">
+        <div class="hiw-wrap">
+            <h2 class="hiw-platform-title" id="hiw-platform-title">One Platform. One Process.</h2>
+            <p class="hiw-platform-sub">From Concept to Production.</p>
+            <p class="hiw-platform-text">
+                Purl Studios empowers you to develop, approve, and manage your products with full
+                visibility at every step.
+            </p>
+        </div>
+    </section>
+
+    {{-- ============ CLOSING CTA ============ --}}
+    <section class="hiw-outro">
+        <div class="hiw-wrap">
+            <p class="hiw-outro-lead">
+                Every stage above runs inside one platform, so you approve the work and watch it move
+                instead of chasing separate suppliers for updates. Orders start at 50 units per style.
+            </p>
+            <div class="hiw-outro-actions">
+                <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+                   class="hiw-btn hiw-btn--solid" data-turbo="false">
+                    Start Your Project <span aria-hidden="true">&#8599;</span>
+                </a>
+                <a href="{{ route('capabilities') }}" class="hiw-btn hiw-btn--outline">
+                    Explore Capabilities
                 </a>
             </div>
+            <p class="hiw-outro-links">
+                Indicative costs are on <a href="{{ route('pricing') }}">Pricing</a>, and the short
+                answers on MOQ, sampling and lead times are on <a href="{{ route('faqs') }}">FAQs</a>.
+            </p>
         </div>
     </section>
 
-    <!-- ============ STEPS ============ -->
-    <section class="hiw-steps" id="steps">
-        <h2 class="sr-only">Our seven-stage manufacturing process</h2>
-        <div class="ps-container">
-
-            <div class="hiw-step">
-                <div class="hiw-step-content">
-                    <h2>Our Strategy</h2>
-                    <p>Using the Tech Pack Builder, an in-depth guide covering fabric sourcing, measurement, trims and accessories, assembly, finishing, labelling, and packing, you can create your product. Choose Build From Scratch to upload your own tech pack.</p>
-                    <p>The product will show up in the Products tab after it has been created.</p>
-                </div>
-                <div class="hiw-step-visual">
-                    <img src="{{ asset('images/pre-developed-fits-build-from-scratch-cards.png') }}" alt="Pre Developed Fits and Build from Scratch product creation cards">
-                </div>
-            </div>
-
-            <div class="hiw-step">
-                <div class="hiw-step-content">
-                    <h2>Price Quoting</h2>
-                    <p>Put in a request quote for the product. The request goes through by Purl Studios.</p>
-                    <p>A sampling invoice from Purl Studios can be perused under Billing (Unpaid Invoices). Use a credit or debit card to pay the invoice via Stripe Checkout.</p>
-                </div>
-                <div class="hiw-step-visual">
-                    <img src="{{ asset('images/all-products-dashboard-preview.png') }}" alt="All Products dashboard preview">
-                </div>
-            </div>
-
-            <div class="hiw-step">
-                <div class="hiw-step-content">
-                    <h2>Product Development &amp; Sampling Production</h2>
-                    <p>The sample is placed into production after payment, appears under the tab for sampling. From the initial phase of the procedure to the final product, you may monitor the sample status in real time.</p>
-                    <p>After satisfactory completion, the sample is delivered to the client for standard evaluation.</p>
-                </div>
-                <div class="hiw-step-visual">
-                    <img src="{{ asset('images/manufacturing-timeline-dashboard-preview.png') }}" alt="Manufacturing timeline dashboard preview">
-                </div>
-            </div>
-
-            <div class="hiw-step">
-                <div class="hiw-step-content">
-                    <h2>Request Quote</h2>
-                    <p>When a user selects the request quotation button for his freshly generated product, we get his request and provide him with a quote for the sample product invoice.</p>
-                    <p>After approving the sample, submit a Request for Production Quote for an order quantity, such as 50, which is our Minimum Order Quantity, or you can order 100 or 200 pieces.</p>
-                    <p>A production invoice is issued by Purl Studios under Billing. Following payment, the order is moved to the Production tab, where you can keep track of its development at every turn.</p>
-                </div>
-                <div class="hiw-step-visual">
-                    <img src="{{ asset('images/request-quote-product-cards-preview.png') }}" alt="Request Quote product cards preview">
-                </div>
-            </div>
-
-            <div class="hiw-step">
-                <div class="hiw-step-content">
-                    <h2>Billing</h2>
-                    <p>The invoice is placed in the Billings &rarr; Unpaid Invoices section once the Faculty/Team has issued the customer with the corresponding pricing for the product sample. The billing document is subsequently opened by the client, who selects "<strong>Pay Now</strong>." The customer can securely pay with a credit or debit card at Stripe Checkout after accomplishing this procedure. The invoice status is updated to "Paid" and sample fabrication can start as soon as the payment has been completed successfully. The customer can request a quotation for the intended quantity after receiving and signing off on the sample.</p>
-                </div>
-                <div class="hiw-step-visual">
-                    <img src="{{ asset('images/invoice-preview-dashboard.png') }}" alt="Invoice preview">
-                </div>
-            </div>
-
-            <div class="hiw-step">
-                <div class="hiw-step-content">
-                    <h2>Delivery</h2>
-                    <p>The purchase order is packed and ready for delivery after the entire production order has been finished and passed quality inspections.</p>
-                    <p>The client will be notified that the status has changed to: <strong>you can follow the package</strong> until it arrives at their delivery location by inspecting the available <strong>shipping and tracking information</strong> after the purchase is dispatched.</p>
-                </div>
-                <div class="hiw-step-visual">
-                    <img src="{{ asset('images/quality-verification-packing-shipping-delivery.png') }}" alt="Quality verification, packing, shipping, delivery flow">
-                </div>
-            </div>
-
-            <div class="hiw-step">
-                <div class="hiw-step-content">
-                    <h2>Upload Your Tech Pack (PDF)</h2>
-                    <p>Have a ready-made clothing tech pack? Let our team handle it after you upload it here.</p>
-                    <p>Our product development team will go over every detail, including garment specs, clothing specifications, construction notes, measurements, and materials, whether it's a completely detailed garment tech pack or a fashion tech pack that's still under development.</p>
-                    <p>A fundamental component of our approach to both garment product development and apparel product development is our tech pack evaluation process. Our team approaches clothing product development as a collaborative process, whether you're working on a single style or an entire collection. We'll identify any gaps in garment construction details, verify product specifications with you directly, and ensure your file is production-ready before development starts.</p>
-                </div>
-                <div class="hiw-step-visual">
-                    <img src="{{ asset('images/new-product-creation-preview.png') }}" alt="New Product creation preview">
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- ============ ONGOING SUPPORT (dark) ============ -->
-    <section class="hiw-support">
-        <div class="ps-container">
-            <div class="hiw-support-grid">
-                <div class="hiw-support-content">
-                    <h2>Ongoing <span class="grad-text">Support</span></h2>
-                    <p>You can still use 24/7 chat assistance at any stage of the process, from the initial concept to the finished product. This includes discussions on the product in chat. This enables clients to discuss their order with the Purl Studios staff at any point throughout the procedure. Chat support is available at every step. For questions and product-specific queries, from the initial concept through delivery.</p>
-                    <a href="{{ route('contact') }}" class="button button--solid">
-                        <span class="button__flair"></span>
-                        <span class="button__label">Start Your Project</span>
-                        <span class="button__arrow">&#8599;</span>
-                    </a>
-                </div>
-                <div class="hiw-support-visual">
-                    <img src="{{ asset('images/ongoing-support-illustration.png') }}" alt="Ongoing support illustration">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============ CTA ROW / TESTIMONIALS (shared) ============ -->
     @include('partials.cta-row')
-
-    <!-- ============ FOOTER (shared) ============ -->
     @include('partials.footer')
 
     @vite(['resources/js/purlstudios.js'])
-
-    <script>
-    /* Reveal each step on scroll */
-    document.addEventListener('DOMContentLoaded', function () {
-        const steps = document.querySelectorAll('.hiw-step');
-        if ('IntersectionObserver' in window && steps.length) {
-            const io = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('in-view');
-                        io.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.18 });
-            steps.forEach(step => io.observe(step));
-        } else {
-            steps.forEach(step => step.classList.add('in-view'));
-        }
-    });
-    </script>
 </body>
 </html>
