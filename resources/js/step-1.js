@@ -112,8 +112,10 @@ window.TPStep1 = (function () {
 
     // Rib is its own dedicated section (separate from the Fabric rows
     // above), so it only ever needs these two placement options.
-    // Rib-only Composition select — rib is described by its ratio,
-    // not the fabric composition list used for regular Fabric rows.
+    // Rib-only select — rib is described by its ratio, not the fabric
+    // composition list used for regular Fabric rows. Shown in the UI under
+    // the label "Size"; the underlying field is still row.composition, so
+    // nothing downstream (saving, the tech pack sheet) has to change.
     const RIB_COMPOSITIONS = [
         '1x1',
         '2x2',
@@ -1037,7 +1039,11 @@ window.TPStep1 = (function () {
             errors.name = isCustom ? 'Enter a material name.' : 'Select a fabric.';
         }
         if (blank(row.composition)) {
-            errors.composition = isCustom ? 'Enter the composition.' : 'Select a composition.';
+            // Rib's composition field is labelled "Size" in the UI (1x1 / 2x2),
+            // so its message has to match what the user actually sees.
+            errors.composition = isCustom ? 'Enter the composition.'
+                : isRib ? 'Select a size.'
+                : 'Select a composition.';
         }
         if (blank(row.gsm) && !isRib) {
             errors.gsm = isCustom ? 'Enter the GSM.' : 'Select a GSM.';
@@ -1198,7 +1204,7 @@ window.TPStep1 = (function () {
 
     // Rib-only Composition select.
     function ribCompositionOptionsHtml(row) {
-        let html = '<option value="">Select composition…</option>';
+        let html = '<option value="">Select size…</option>';
         RIB_COMPOSITIONS.forEach(c => {
             const selected = row.composition === c ? 'selected' : '';
             html += `<option value="${c}" ${selected}>${c}</option>`;
@@ -1304,7 +1310,7 @@ window.TPStep1 = (function () {
             : isRib
                 // Mirrored from the main Fabric row and disabled, so no asterisk.
                 ? `<div class="tp-field">
-                       <label class="form-label">Rib Fabric <span style="font-size:11px;color:var(--text-light);">(same as main fabric)</span></label>
+                       <label class="form-label">Rib Fabric <span style="font-size:9px;color:var(--text-light);">(same as main fabric)</span></label>
                        <select class="form-input" disabled>
                            <option selected>${row.name || 'Select fabric above…'}</option>
                        </select>
@@ -1351,12 +1357,12 @@ window.TPStep1 = (function () {
                 <div class="tp-fabric-row-grid">
                     ${nameFieldHtml}
 
-                    ${fieldHtml(row, 'composition', 'Composition' + REQ, compositionFieldHtml)}
+                    ${fieldHtml(row, 'composition', (isRib ? 'Size' : 'Composition') + REQ, compositionFieldHtml)}
 
                     ${isRib
                         // Mirrored from the main Fabric row and disabled.
                         ? `<div class="tp-field">
-                               <label class="form-label">GSM <span style="font-size:11px;color:var(--text-light);">(same as main fabric)</span></label>
+                               <label class="form-label">GSM <span style="font-size:9px;color:var(--text-light);">(same as main fabric)</span></label>
                                ${gsmFieldHtml}
                            </div>`
                         : fieldHtml(row, 'gsm', 'GSM' + REQ, gsmFieldHtml)}
