@@ -9,7 +9,7 @@
 
 @vite(['resources/css/merchandise.css'])
     @include('partials.seo', [
-        'metaTitle' => "Custom Merchandise for Brands & Business | Purl Studios",
+        'metaTitle' => "Custom Branded Merchandise, Low MOQ 50 | Purl Studios",
         'metaDescription' => "Custom merch for brands, cafes, studios and teams — t-shirts, hoodies, caps and accessories produced in small batches with no wasted inventory.",
         'metaImage' => 'images/premium-white-tshirt-blank-mockup.png',
     ])

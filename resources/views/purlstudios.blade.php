@@ -15,8 +15,8 @@
          helpers that about/terms also rely on; home-v2.css is homepage-only. --}}
     @vite(['resources/css/purlstudios.css', 'resources/css/home-v2.css'])
     @include('partials.seo', [
-        'metaTitle' => "Custom Clothing Manufacturer & Apparel Sourcing | Purl Studios",
-        'metaDescription' => "Purl Studios connects fashion brands with garment manufacturers across Pakistan. Custom apparel, low MOQ production, sampling, quality control and delivery.",
+        'metaTitle' => "Low MOQ Clothing Manufacturer in Pakistan | Purl Studios",
+        'metaDescription' => "Low MOQ clothing manufacturer in Pakistan for independent fashion brands. Custom apparel and streetwear from 50 pieces per style - sampling, production, QC and delivery.",
         'metaImage' => 'images/finished-denim-garment-manufacturing.jpg',
         'metaOrganization' => true,
     ])
@@ -30,7 +30,7 @@
         <span class="hv-hero-glow" aria-hidden="true"></span>
 
         <div class="ps-container">
-            <p class="hv-hero-eyebrow" data-rise>Build better. Produce smarter. Grow with confidence.</p>
+            <p class="hv-hero-eyebrow" data-rise>Low MOQ clothing manufacturing in Pakistan. Build better.</p>
 
             <h1 class="hv-hero-title" data-rise>
                 The <em>Future</em> of<br>

@@ -15,7 +15,7 @@
           rel="stylesheet">
 
     @include('partials.seo', [
-        'metaTitle' => "Manufacturing Capabilities | Purl Studios",
+        'metaTitle' => "Apparel Manufacturing Capabilities in Pakistan | Purl Studios",
         'metaDescription' => "Fabric sourcing, dyeing, washing and finishing, printing and embellishment, custom branding and packaging, quality control and full-cycle production - every apparel manufacturing capability through one partner.",
         'metaImage' => 'images/fabric-sourcing-rolls.png',
     ])

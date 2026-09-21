@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.seo', [
-        'metaTitle' => "Custom Hoodie & Sweatshirt Manufacturing | Purl Studios",
-        'metaDescription' => "Custom hoodies and sweatshirts made to your specification — French terry, fleece and heavyweight knits with embroidery, prints and custom trims. Low MOQ.",
+        'metaTitle' => "Hoodie Manufacturer in Pakistan - Low MOQ 50 | Purl Studios",
+        'metaDescription' => "Custom hoodie manufacturer in Pakistan with a low MOQ of 50 pieces. Heavyweight fleece and French terry hoodies in oversized streetwear fits, with embroidery, prints and custom trims.",
         'metaImage' => 'images/hoodie-right.png',
     ])
     @vite(['resources/css/hoodies.css'])

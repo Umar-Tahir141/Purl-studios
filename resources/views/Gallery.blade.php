@@ -11,8 +11,8 @@
   @vite(['resources/css/gallery.css'])
   
     @include('partials.seo', [
-        'metaTitle' => "Portfolio — Garments We Have Produced | Purl Studios",
-        'metaDescription' => "A look at garments produced through the Purl Studios network: t-shirts, hoodies, denim, knitwear and activewear made for independent fashion brands.",
+        'metaTitle' => "Streetwear & Apparel Portfolio in Pakistan | Purl Studios",
+        'metaDescription' => "Custom streetwear and apparel produced in Pakistan for independent fashion brands: t-shirts, hoodies, denim, knitwear and activewear, all made to spec from 50 pieces.",
         'metaImage' => 'images/denim-gallery.png',
     ])
 </head>
