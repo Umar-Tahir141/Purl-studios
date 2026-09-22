@@ -907,7 +907,12 @@
 
 .cap-spec-head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 420fr);
+    /* The intro is a FIXED 420px box in Figma; the title takes what is left
+       (1240 content - 48 gap - 420 = 772). Writing the second track as 420fr
+       would make this a 1:420 RATIO - the title column resolves to ~2.9px,
+       every word wraps onto its own line and the overflowing headline lands
+       on top of the intro paragraph. It must be a px length, not fr. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
     gap: clamp(20px, 3.33vw, 48px);
     align-items: end;
     margin-bottom: clamp(28px, 3.33vw, 48px);

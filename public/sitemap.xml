@@ -21,6 +21,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://purlstudios.com/sustainability</loc>
+    <lastmod>2026-09-22</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://purlstudios.com/t-shirts</loc>
     <lastmod>2026-09-19</lastmod>
     <priority>0.8</priority>
@@ -58,6 +63,6 @@
   <url>
     <loc>https://purlstudios.com/terms</loc>
     <lastmod>2026-09-19</lastmod>
-    <priority>0.3</priority>
+    <priority>0.2</priority>
   </url>
 </urlset>

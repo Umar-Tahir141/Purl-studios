@@ -517,7 +517,11 @@
     padding: 0;
     list-style: none;
 }
-
+.psf-social li{
+border: 1px solid #fff;
+    border-radius: 50px;
+    padding: 5px;
+}
 .psf-social a {
     display: grid;
     place-items: center;
@@ -535,6 +539,8 @@
     object-fit: contain;
     /* same reason as the wordmark: white glyphs on the purple card */
     filter: brightness(0) invert(1);
+    max-width: 24px;
+    max-height: 24px;
 }
 
 .psf-copy {
@@ -543,7 +549,7 @@
     line-height: 1.57;
     color: #BDBFC4;
 }
-
+    
 /* ---- responsive ---- */
 @media (max-width: 900px) {
     .psf-top { grid-template-columns: minmax(0, 1fr); }

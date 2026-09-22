@@ -22,7 +22,14 @@
                 <p class="psf-lead-sub">for apparel brands working across a global manufacturing network.</p>
             </div>
 
-            <nav class="psf-cols" aria-label="Footer">
+            {{-- Deliberately a div with role="navigation", NOT a <nav>.
+                 navbar.css styles the bare `nav` element selector, so any
+                 <nav> anywhere on the page - including this one - was picked
+                 up as `position: fixed; top: 0; background: purple;
+                 z-index: 300` and covered the real navbar. role="navigation"
+                 gives the identical landmark to assistive tech and crawlers
+                 without matching that selector. --}}
+            <div class="psf-cols" role="navigation" aria-label="Footer">
                 <div class="psf-col">
                     <h3>Resources</h3>
                     <ul>
@@ -50,7 +57,7 @@
                         <li>Phone: <a href="tel:+13468058224">+1 (346) 805-8224</a></li>
                     </ul>
                 </div>
-            </nav>
+            </div>
         </div>
 
         <hr class="psf-rule">
