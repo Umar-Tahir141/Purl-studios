@@ -370,3 +370,194 @@
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+/* ============================================================
+   FOOTER - rebuilt from Figma "Footer" (node 2733:20700,
+   card 2733:20701). Measured, not estimated:
+
+     page wrap   1440 x 591.27, padding 80, bg #FBFBFB
+     card        1290 x 431.27, radius 35.83, gap 43, bg #6D20EC
+                 padding 71.67 / 57.33 / 35.83 / 57.33
+     lead title  Neutral Sans 500 / 36px / 124%   box 439.85  #FFFFFF
+     lead sub    Neutral Sans 500 / 16px / 128%   box 439.85  #F0E7FF
+     col head    Neutral Sans 700 / 18px / 19.71px            #FFFFFF
+     link        Neutral Sans 400 / 16px / 25.08px            #FFFFFF
+     wordmark    143.33 x 53.75
+     copyright   Neutral Sans 400 / 16px / 25.08px            #BDBFC4
+
+   The old .site-footer / .footer-* rules above are left alone: this
+   block uses its own psf- prefix so the two never collide.
+   ============================================================ */
+
+.psf-footer {
+    background: #FBFBFB;
+    padding: clamp(24px, 5.56vw, 80px) clamp(16px, 5.56vw, 80px);
+}
+
+.psf-card {
+    max-width: 1290px;                       /* Figma card width */
+    margin-inline: auto;
+    /* 71.67 / 57.33 / 35.83 / 57.33 */
+    padding: clamp(32px, 4.98vw, 71.67px) clamp(20px, 3.98vw, 57.33px)
+             clamp(24px, 2.49vw, 35.83px);
+    border-radius: clamp(18px, 2.49vw, 35.83px);
+    background: #6D20EC;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 2.99vw, 43px);          /* Figma gap 43 */
+    color: #fff;
+}
+
+/* ---- top row ---- */
+.psf-top {
+    display: grid;
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 64px);
+}
+
+.psf-lead-title {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(22px, 2.5vw, 36px);
+    line-height: 1.24;                       /* Figma 124% */
+    letter-spacing: 0;
+    color: #fff;
+}
+
+.psf-lead-sub {
+    margin: clamp(10px, 1.11vw, 16px) 0 0;
+    font-weight: 500;
+    font-size: clamp(13px, 1.11vw, 16px);
+    line-height: 1.28;                       /* Figma 128% */
+    color: #F0E7FF;
+}
+
+/* ---- link columns ---- */
+.psf-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, auto));
+    justify-content: space-between;
+    gap: clamp(20px, 3vw, 48px);
+}
+
+.psf-col h3 {
+    margin: 0 0 clamp(10px, 1.11vw, 16px);
+    font-weight: 700;
+    font-size: clamp(14px, 1.25vw, 18px);
+    line-height: 1.1;                        /* Figma 19.71 / 18 */
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.psf-col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.psf-col li {
+    font-size: clamp(13px, 1.11vw, 16px);
+    line-height: 1.57;                       /* Figma 25.08 / 16 */
+    color: #fff;
+}
+
+.psf-col li + li { margin-top: clamp(4px, 0.42vw, 6px); }
+
+.psf-col a {
+    color: #fff;
+    text-decoration: none;
+    transition: opacity .2s ease;
+}
+
+.psf-col a:hover { opacity: .72; text-decoration: underline; }
+
+.psf-col--contact { white-space: nowrap; }
+
+/* ---- divider ---- */
+.psf-rule {
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: rgba(255, 255, 255, .25);
+}
+
+/* ---- bottom row ---- */
+.psf-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(16px, 2vw, 28px);
+}
+
+.psf-mark { display: inline-block; line-height: 0; }
+
+.psf-mark img {
+    display: block;
+    width: clamp(104px, 9.95vw, 143px);       /* Figma 143.33 */
+    height: auto;
+    /* The stored wordmark is the colour logo; the footer sits on purple
+       and Figma uses the white lockup, so it is knocked out to white. */
+    filter: brightness(0) invert(1);
+}
+
+.psf-end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: clamp(8px, 0.83vw, 12px);
+}
+
+.psf-social {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.11vw, 16px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.psf-social a {
+    display: grid;
+    place-items: center;
+    width: clamp(20px, 1.67vw, 24px);
+    height: clamp(20px, 1.67vw, 24px);
+    transition: opacity .2s ease;
+}
+
+.psf-social a:hover { opacity: .72; }
+
+.psf-social img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* same reason as the wordmark: white glyphs on the purple card */
+    filter: brightness(0) invert(1);
+}
+
+.psf-copy {
+    margin: 0;
+    font-size: clamp(12px, 1.11vw, 16px);
+    line-height: 1.57;
+    color: #BDBFC4;
+}
+
+/* ---- responsive ---- */
+@media (max-width: 900px) {
+    .psf-top { grid-template-columns: minmax(0, 1fr); }
+    .psf-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: start; }
+    .psf-col--contact { white-space: normal; }
+}
+
+@media (max-width: 620px) {
+    .psf-cols { grid-template-columns: minmax(0, 1fr); }
+
+    .psf-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .psf-end { align-items: flex-start; }
+}

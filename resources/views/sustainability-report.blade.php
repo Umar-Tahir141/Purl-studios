@@ -5,10 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quality &amp; Sustainability Report | Purl Studios</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-
     @vite(['resources/css/purlstudios.css', 'resources/css/sustainability-report.css'])
 </head>
 <body>
@@ -67,7 +63,7 @@
                 </div>
 
                 <div class="waste-section__image">
-                    <img src="{{ asset('images/sus1.png') }}" alt="Waste management in production">
+                    <img src="{{ asset('images/garment-production-waste-reduction.png') }}" alt="Fabric offcuts sorted for reuse in a Purl Studios partner factory, reducing garment production waste">
                 </div>
             </div>
         </div>
@@ -80,7 +76,7 @@
         <div class="container">
             <div class="row">
                 <div class="materials-section__image">
-                    <img src="{{ asset('images/sus2.png') }}" alt="Sustainable materials">
+                    <img src="{{ asset('images/sustainable-fabric-materials.png') }}" alt="Recycled and organic fabric rolls used for sustainable apparel manufacturing">
                 </div>
 
                 <div>
@@ -109,7 +105,7 @@
                     {{-- <div class="feature-cards">
                         <div class="feature-card">
                             <div class="feature-card__icon">
-                                <img src="{{ asset('images/leaficon.png') }}" alt="Recycled icon">
+                                <img src="{{ asset('images/recycled-materials-icon.png') }}" alt="Recycled icon">
                             </div>
                             <h3 class="feature-card__title">Built to be recycled, not just produced</h3>
                             <p class="feature-card__desc">
@@ -125,7 +121,7 @@
 
                         <div class="feature-card">
                             <div class="feature-card__icon">
-                                <img src="{{ asset('images/loopicon.png') }}" alt="Closing the loop icon">
+                                <img src="{{ asset('images/closed-loop-recycling-icon.png') }}" alt="Closing the loop icon">
                             </div>
                             <h3 class="feature-card__title">Closing the loop on polyester</h3>
                             <p class="feature-card__desc">
@@ -143,7 +139,7 @@
               <div class="feature-cards">
                         <div class="feature-card">
                             <div class="feature-card__icon">
-                                <img src="{{ asset('images/leaficon.png') }}" alt="Recycled icon">
+                                <img src="{{ asset('images/recycled-materials-icon.png') }}" alt="Recycled icon">
                             </div>
                             <h3 class="feature-card__title">Built to be recycled, not just produced</h3>
                             <p class="feature-card__desc">
@@ -159,7 +155,7 @@
 
                         <div class="feature-card">
                             <div class="feature-card__icon">
-                                <img src="{{ asset('images/loopicon.png') }}" alt="Closing the loop icon">
+                                <img src="{{ asset('images/closed-loop-recycling-icon.png') }}" alt="Closing the loop icon">
                             </div>
                             <h3 class="feature-card__title">Closing the loop on polyester</h3>
                             <p class="feature-card__desc">
@@ -222,7 +218,7 @@
                 </div>
 
                 <div class="manufacturing-section__image">
-                    <img src="{{ asset('images/sus3.png') }}" alt="Localized manufacturing">
+                    <img src="{{ asset('images/localized-garment-manufacturing.png') }}" alt="Localized garment manufacturing floor in Pakistan, keeping production close to the supply chain">
                 </div>
             </div>
         </div>
@@ -235,7 +231,7 @@
         <div class="container">
             <div class="row">
                 <div class="split-section__image">
-                    <img src="{{ asset('images/sus4.png') }}" alt="Workforce empowerment">
+                    <img src="{{ asset('images/garment-workforce-empowerment.png') }}" alt="Machinists at work in a fair-wage garment facility in the Purl Studios network">
                 </div>
 
                 <div>
@@ -339,7 +335,7 @@
                 </div>
 
                 <div class="split-section__image">
-                    <img src="{{ asset('images/sus5.png') }}" alt="Quality control inspection">
+                    <img src="{{ asset('images/garment-quality-control-inspection.png') }}" alt="Finished garments being checked against the approved sample during quality control inspection">
                 </div>
             </div>
         </div>

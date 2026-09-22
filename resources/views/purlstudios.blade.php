@@ -9,7 +9,9 @@
         // Set before paint so the scroll-reveal styles only apply when JS runs.
         document.documentElement.classList.add('hv-js');
     </script>
-    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet">
     {{-- purlstudios.css keeps the shared palette, container, buttons and type
          helpers that about/terms also rely on; home-v2.css is homepage-only. --}}

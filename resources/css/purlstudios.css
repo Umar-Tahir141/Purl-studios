@@ -10,38 +10,47 @@ html, body {
     overflow-x: hidden;
 }
 
-/* ============ FONT — Neutral Sans (self-hosted) ============ */
-/* Drop your licensed Neutral Sans woff2 files at public/fonts/neutral-sans/ */
+/* ============ FONT ============
+   Neutral Sans is a LICENSED face and the .woff2 files are not in this
+   repo, so every @font-face below currently 404s at
+   /fonts/neutral-sans/*.woff2. When that happens the browser silently
+   falls back - which is why headings were rendering in Helvetica.
+
+   The rules are kept so that dropping the licensed files into
+   public/fonts/neutral-sans/ makes them work with no other change.
+   Until then Archivo (Google Fonts, free) carries the site: it is the
+   closest free grotesque and is listed immediately after Neutral Sans
+   in --font, so Neutral Sans wins automatically the moment it exists. */
 @font-face {
-    font-family: 'Neutral Sans';
+    font-family: var(--font);
     src: url('/fonts/neutral-sans/NeutralSans-Regular.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Neutral Sans';
+    font-family: var(--font);
     src: url('/fonts/neutral-sans/NeutralSans-Medium.woff2') format('woff2');
     font-weight: 500;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Neutral Sans';
+    font-family: var(--font);
     src: url('/fonts/neutral-sans/NeutralSans-SemiBold.woff2') format('woff2');
     font-weight: 600;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Neutral Sans';
+    font-family: var(--font);
     src: url('/fonts/neutral-sans/NeutralSans-Bold.woff2') format('woff2');
     font-weight: 700;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Neutral Sans';
+    font-family: var(--font);
     src: url('/fonts/neutral-sans/NeutralSans-ExtraBold.woff2') format('woff2');
     font-weight: 800;
     font-style: normal;
@@ -62,7 +71,7 @@ html, body {
     --text-mid: #5c5566;
     --text-soft: #837c8c;
     --line: #ece6f2;
-    --font: 'Neutral Sans', 'Helvetica Neue', 'Inter', sans-serif;
+    --font: 'Neutral Sans', 'Archivo', 'Helvetica Neue', Inter, sans-serif;
 }
 
 html {

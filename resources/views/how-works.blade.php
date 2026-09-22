@@ -12,17 +12,12 @@
      | left over #FFFFFF, even steps put the mockup on the left over
      | #F6F6F6, so adding or removing a step keeps the rhythm.
      |
-     | Titles: 'lead' + 'rest' are both Neutral Sans bold, 70px / 77px
-     | / -0.5px, dark grey. Title Case, no italic, no highlight.
-     |
-     | Optional 'variant' key (drives the colour treatment in the CSS):
-     |   'accent' -> first word purple (step 01 only)
-     |   'final'  -> purple band, white + lavender title (Shipping)
+     | 'lead' is the word set in Instrument Serif italic; 'rest' is the
+     | remainder in Neutral Sans bold. Both are 70px / 77px / -0.5px.
      */
     $steps = [
         [
-            'no' => '01', 'lead' => 'Explore', 'rest' => 'The Possibilities',
-            'variant' => 'accent',
+            'no' => '01', 'lead' => 'EXPLORE', 'rest' => 'THE POSSIBILITIES',
             'img' => 'explore-apparel-manufacturing-options.png',
             'alt' => 'Purl Studios platform screen for exploring fabrics, craft techniques and minimum order quantities',
             'points' => [
@@ -34,7 +29,7 @@
             ],
         ],
         [
-            'no' => '02', 'lead' => 'Shape', 'rest' => 'Your Product',
+            'no' => '02', 'lead' => 'SHAPE', 'rest' => 'YOUR PRODUCT',
             'img' => 'build-custom-product-tech-pack.png',
             'alt' => 'Creating a new custom garment product in the Purl Studios tech pack builder',
             'points' => [
@@ -45,7 +40,7 @@
             ],
         ],
         [
-            'no' => '03', 'lead' => 'Upload', 'rest' => 'Your Tech Pack',
+            'no' => '03', 'lead' => 'UPLOAD', 'rest' => 'YOUR TECH PACK',
             'img' => 'upload-existing-garment-tech-pack.png',
             'alt' => 'Uploading an existing garment tech pack PDF to the Purl Studios platform',
             'cta' => '[upload your tech pack here]',
@@ -57,7 +52,7 @@
             ],
         ],
         [
-            'no' => '04', 'lead' => 'Review', 'rest' => '&amp; Validation',
+            'no' => '04', 'lead' => 'REVIEW', 'rest' => '&amp; VALIDATION',
             'img' => 'tech-pack-review-validation.png',
             'alt' => 'Purl Studios team reviewing and validating a garment tech pack before production begins',
             'points' => [
@@ -69,7 +64,7 @@
             ],
         ],
         [
-            'no' => '05', 'lead' => 'Pre-Production', 'rest' => 'Sample',
+            'no' => '05', 'lead' => 'PRE-PRODUCTION', 'rest' => 'SAMPLE',
             'img' => 'pre-production-garment-sample.png',
             'alt' => 'Pre-production garment sample approval screen in the Purl Studios dashboard',
             'points' => [
@@ -80,7 +75,7 @@
             ],
         ],
         [
-            'no' => '06', 'lead' => 'Production', 'rest' => '&amp; Tracking',
+            'no' => '06', 'lead' => 'PRODUCTION', 'rest' => '&amp; TRACKING',
             'img' => 'garment-production-tracking-dashboard.png',
             'alt' => 'Real-time garment production tracking dashboard showing cutting, sewing and quality control stages',
             'points' => [
@@ -92,7 +87,7 @@
             ],
         ],
         [
-            'no' => '07', 'lead' => 'Labels', 'rest' => '',
+            'no' => '07', 'lead' => 'LABELS', 'rest' => '',
             'img' => 'custom-garment-brand-care-labels.png',
             'alt' => 'Selecting and positioning custom brand, care and size labels on a garment in the platform',
             'points' => [
@@ -103,7 +98,7 @@
             ],
         ],
         [
-            'no' => '08', 'lead' => 'Packaging', 'rest' => '&amp; Finishing',
+            'no' => '08', 'lead' => 'PACKAGING', 'rest' => '&amp; FINISHING',
             'img' => 'garment-packaging-and-finishing.png',
             'alt' => 'Choosing garment packaging, presentation accessories and export carton options',
             'points' => [
@@ -114,7 +109,7 @@
             ],
         ],
         [
-            'no' => '09', 'lead' => 'Request', 'rest' => 'Quote',
+            'no' => '09', 'lead' => 'REQUEST', 'rest' => 'QUOTE',
             'img' => 'request-sampling-production-quote.png',
             'alt' => 'Requesting a sampling and bulk production quote from a finalised garment tech pack',
             'points' => [
@@ -125,7 +120,7 @@
             ],
         ],
         [
-            'no' => '10', 'lead' => 'Billing', 'rest' => '',
+            'no' => '10', 'lead' => 'BILLING', 'rest' => '',
             'img' => 'billing-invoices-and-payments.png',
             'alt' => 'Billing dashboard showing invoice status, amounts and due dates with online card payment',
             'points' => [
@@ -136,7 +131,6 @@
         ],
         [
             'no' => 'FINAL STEP', 'lead' => 'Shipping', 'rest' => '&amp; Delivery',
-            'variant' => 'final',
             'img' => 'garment-shipping-and-delivery-tracking.png',
             'alt' => 'Shipping and delivery tracking with live shipment status and export documentation',
             'points' => [
@@ -179,9 +173,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }</script>
-    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet">
-    {{-- Instrument Serif is kept only for the hero <em> rule in the CSS; step titles no longer use it. --}}
+    {{-- Instrument Serif carries the step numbers and the italic lead word. --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -200,7 +196,7 @@
     {{-- ============ HERO ============ --}}
     <header class="hiw-hero">
         <div class="hiw-wrap">
-            <h1 class="hiw-hero-title">From Product Concept to <span style="color:#6D20EC">Production</span></h1>
+            <h1 class="hiw-hero-title">From Product Concept to<br class="hiw-hero-break"> Production</h1>
             <p class="hiw-hero-sub">
                 Purl Studios simplifies the product development and manufacturing process by bringing
                 product specifications, sampling, production, and order management together in one
@@ -213,8 +209,7 @@
     <h2 class="hiw-sr-only">The Purl Studios manufacturing process, step by step</h2>
 
     @foreach ($steps as $i => $step)
-        <section class="hiw-step{{ $i % 2 ? ' hiw-step--alt' : '' }}{{ !empty($step['variant']) ? ' hiw-step--' . $step['variant'] : '' }}"
-                 aria-labelledby="hiw-step-{{ $i }}">
+        <section class="hiw-step{{ $i % 2 ? ' hiw-step--alt' : '' }}" aria-labelledby="hiw-step-{{ $i }}">
             <div class="hiw-wrap hiw-step-grid">
 
                 <figure class="hiw-step-shot">
@@ -225,11 +220,10 @@
                 </figure>
 
                 <div class="hiw-step-copy">
-                    {{-- "01".."10" get the big number + line; "FINAL STEP" / "ALWAYS AVAILABLE" get a small label. --}}
-                    <p class="hiw-step-no{{ ctype_digit($step['no']) ? '' : ' hiw-step-no--label' }}">{{ $step['no'] }}</p>
+                    <p class="hiw-step-no">{{ $step['no'] }}</p>
 
                     <h3 class="hiw-step-title" id="hiw-step-{{ $i }}">
-                        <span class="hiw-step-lead">{{ $step['lead'] }}</span>@if ($step['rest']) <span class="hiw-step-rest">{!! $step['rest'] !!}</span>@endif
+                        <em>{{ $step['lead'] }}</em>@if ($step['rest'])<span>{!! $step['rest'] !!}</span>@endif
                     </h3>
 
                     <ul class="hiw-step-points">
@@ -249,18 +243,6 @@
             </div>
         </section>
     @endforeach
-
-    {{-- ============ ONE PLATFORM STATEMENT (Figma: between the last step and "Ready to Build") ============ --}}
-    <section class="hiw-platform" aria-labelledby="hiw-platform-title">
-        <div class="hiw-wrap">
-            <h2 class="hiw-platform-title" id="hiw-platform-title">One Platform. One Process.</h2>
-            <p class="hiw-platform-sub">From Concept to Production.</p>
-            <p class="hiw-platform-text">
-                Purl Studios empowers you to develop, approve, and manage your products with full
-                visibility at every step.
-            </p>
-        </div>
-    </section>
 
     {{-- ============ CLOSING CTA ============ --}}
     <section class="hiw-outro">

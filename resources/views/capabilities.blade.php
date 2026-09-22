@@ -7,7 +7,9 @@
 
     {{-- Neutral Sans carries the page; Instrument Serif is the italic accent
          used for the highlighted words and the stat figures in the Figma file. --}}
-    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -390,6 +392,130 @@
 </section>
 
 {{-- ========================= PRODUCT GALLERY ========================= --}}
+{{-- ============ SPEC YOUR WORKWEAR ============
+     Figma "Capabilities page design" > Workwear (node 2725:19841, 1441 x 1269).
+     Image 616 x 813 on the left, a 2-column spec grid on the right. --}}
+@php
+    $workwearSpecs = [
+        'Fabric and material specifications (canvas, twill, ripstop, blends)',
+        'Fabric weight and GSM requirements',
+        'Construction and stitch details (triple-needle seams, bartacks, reinforced stress points)',
+        'Measurements, sizing, and fit',
+        'Colors and colorways',
+        'Logos, embroidery, and print placement',
+        'Trims and hardware (zippers, snaps, buttons, reflective tape)',
+        'Pocket, tool loop, and utility details',
+        'Compliance and performance requirements (hi-vis, flame-resistant, water-repellent)',
+        'Sampling and production requirements',
+    ];
+    $workwearChips = ['Canvas &amp; Twill', 'Ripstop', 'Hi-Vis', 'Flame-Resistant', 'Water-Repellent'];
+
+    $knitwearSpecs = [
+        'Yarn and material specifications',
+        'Gauge and GSM requirements',
+        'Stitch and knit structures',
+        'Measurements and sizing',
+        'Colors and colorways',
+        'Artwork and patterns',
+        'Trims and finishing details',
+        'Sampling and production requirements',
+    ];
+@endphp
+
+<section class="cap-spec" aria-labelledby="cap-workwear">
+    <div class="cap-wrap">
+
+        <div class="cap-spec-head">
+            <div>
+                <p class="cap-spec-eyebrow">Workwear</p>
+                <h2 class="cap-spec-title" id="cap-workwear">Spec Your<br class="cap-spec-br"> Workwear</h2>
+            </div>
+            <p class="cap-spec-intro">
+                Starting with an idea rather than a finished tech pack? Create your workwear
+                product directly in our software. Develop your design, customize specifications,
+                and prepare your product for manufacturing all within one platform.
+            </p>
+        </div>
+
+        <div class="cap-spec-grid">
+            <figure class="cap-spec-shot">
+                <img src="{{ asset('images/workwear-manufacturing.png') }}"
+                     alt="Industrial workwear garments on the production line at a Purl Studios partner factory"
+                     width="616" height="813" loading="lazy">
+                <span class="cap-spec-pill">Workwear Spec Platform</span>
+                <figcaption class="cap-spec-caption">
+                    <p>Our digital workflow helps you manage the important details of your
+                       workwear product, including:</p>
+                    <ul class="cap-spec-chips">
+                        @foreach ($workwearChips as $chip)
+                            <li>{!! $chip !!}</li>
+                        @endforeach
+                    </ul>
+                </figcaption>
+            </figure>
+
+            <ul class="cap-spec-cards">
+                @foreach ($workwearSpecs as $spec)
+                    <li class="cap-spec-card">{{ $spec }}</li>
+                @endforeach
+            </ul>
+        </div>
+
+    </div>
+</section>
+
+{{-- ============ DESIGN IT YOUR WAY (KNITWEAR) ============
+     Figma "Capabilities page design" > Knitwear (node 2728:20332).
+     Mirror of the workwear block: spec grid left, image 616 x 651 right. --}}
+<section class="cap-spec cap-spec--flip" aria-labelledby="cap-knitwear">
+    <div class="cap-wrap">
+
+        <div class="cap-spec-head">
+            <div>
+                <p class="cap-spec-eyebrow">Knitwear</p>
+                <h2 class="cap-spec-title" id="cap-knitwear">Design it Your Way</h2>
+                <p class="cap-spec-sub">Design Your Knitwear in Our Software</p>
+            </div>
+            <p class="cap-spec-intro">
+                Starting with an idea rather than a finished tech pack? Create your knitwear
+                product directly in our software. Develop your design, customize specifications,
+                and prepare your product for manufacturing all within one platform.
+            </p>
+        </div>
+
+        <div class="cap-spec-grid">
+            <div class="cap-spec-col">
+                <ul class="cap-spec-cards cap-spec-cards--single">
+                    @foreach ($knitwearSpecs as $spec)
+                        <li class="cap-spec-card">{{ $spec }}</li>
+                    @endforeach
+                </ul>
+
+                <div class="cap-spec-note">
+                    <h3>From Knitwear Concept to Production</h3>
+                    <p class="cap-spec-note-lead">Upload your Tech pack or design.</p>
+                    <p>
+                        Create or upload your knitwear product, finalize the specifications, and
+                        send it through a streamlined process toward sampling and production.
+                    </p>
+                </div>
+            </div>
+
+            <figure class="cap-spec-shot">
+                <img src="{{ asset('images/knitweardesign-manufacturing.png') }}"
+                     alt="Knitted fabric swatches in natural and indigo yarns used for custom knitwear development"
+                     width="616" height="651" loading="lazy">
+                <span class="cap-spec-pill">Knitwear Spec Platform</span>
+                <figcaption class="cap-spec-caption">
+                    <p>Our digital workflow helps you manage the important details of your
+                       knitwear product, including:</p>
+                </figcaption>
+            </figure>
+        </div>
+
+    </div>
+</section>
+
 <section class="cap-section cap-section--pad100" aria-labelledby="cap-gallery">
     <div class="cap-wrap">
         <div class="cap-gallery-head">

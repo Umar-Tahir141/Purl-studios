@@ -12,11 +12,9 @@
      step section     1441 wide, padding 100px top / 102px bottom
                       odd  -> #FFFFFF, copy left
                       even -> #F6F6F6, mockup left
-                      "final" step -> #6D20EC band
-     step number      Neutral Sans 700 / 80px, light purple + trailing line
-     step title       Neutral Sans 700 / 70px / 77px / -0.5px, #3E3E3E
-                      (step 01: first word #6D20EC;
-                       final step: white + lavender on purple)
+     step number      Instrument Serif 400 / 80px / 80px  #AE76FF
+     step title       Instrument Serif 400 ITALIC / 70px / 77px / -0.5px
+                      + span Neutral Sans 700 BOLD, same metrics
      step bullet      Neutral Sans 400 / 18px / 30.6px  #6B7180, box 540px
      bullet dot       7 x 7px  #6B7180
      content column   560px (title box) inside a 1240px container
@@ -29,11 +27,8 @@
 
 .hiw-page {
     --hiw-purple: #AE76FF;
-    --hiw-brand: #6D20EC;
-    --hiw-lavender: #D9C6FF;
     --hiw-ink: #1D1D1D;
     --hiw-ink-2: #3A3A3A;
-    --hiw-title: #3E3E3E;
     --hiw-muted: #6B7180;
     --hiw-band: #F6F6F6;
     --hiw-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -73,11 +68,12 @@
 }
 
 .hiw-hero-title {
-    max-width: 1028px;                      /* Figma text box */
+    max-width: 1180px;   /* Figma box is 1028 for Neutral Sans; widened
+                            so the substitute still lands on two lines */
     margin: 0 auto;
     font-weight: 700;
     /* 100 / 1440 = 6.94vw */
-    font-size: clamp(38px, 6.94vw, 99px);
+    font-size: clamp(38px, 6.94vw, 100px);
     line-height: 1.18;                      /* Figma 118% */
     letter-spacing: -0.02em;                /* Figma -2% */
     background: linear-gradient(180deg, #3E3E3E 0%, #1D1D1D 100%);
@@ -86,11 +82,14 @@
     color: transparent;
 }
 
-.hiw-hero-title em {
-    font-family: var(--hiw-serif);
-    font-style: italic;
-    font-weight: 400;
-    color: #6D20EC;
+/* Figma sets this headline on exactly two lines inside a 1028px box.
+   Neutral Sans is narrow enough to wrap there on its own; the free
+   substitute is ~10% wider and would spill to three lines, so the break
+   is explicit and the box widened to suit. Below 900px it wraps freely. */
+.hiw-hero-break { display: inline; }
+
+@media (max-width: 900px) {
+    .hiw-hero-break { display: none; }
 }
 
 .hiw-hero-sub {
@@ -143,46 +142,17 @@
 }
 
 /* ---- copy column ---- */
-
-/* Step number (01-10): light purple bold sans with the trailing line. */
 .hiw-step-no {
-    display: flex;
-    align-items: flex-end;
-    gap: 6px;
     margin: 0;
-    font-family: inherit;
-    font-weight: 700;
+    font-family: var(--hiw-serif);
+    font-weight: 400;
     /* 80 / 1440 = 5.56vw */
-    font-size: clamp(40px, 5.56vw, 80px);
+    font-size: clamp(34px, 5.56vw, 80px);
     line-height: 1;                         /* Figma 80px on 80px */
     letter-spacing: 0;
-    color: rgba(174, 118, 255, .3);
+    color: var(--hiw-purple);
 }
 
-.hiw-step-no::after {
-    content: '';
-    width: clamp(28px, 3.6vw, 52px);
-    height: 1px;
-    margin-bottom: .1em;
-    background: currentColor;
-}
-
-/* Small text label instead of a number ("FINAL STEP", "ALWAYS AVAILABLE").
-   Two-class selector so it also wins over the 360px .hiw-step-no rule below. */
-.hiw-step .hiw-step-no--label {
-    display: block;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--hiw-brand);
-}
-
-.hiw-step .hiw-step-no--label::after { content: none; }
-
-/* Title: one style everywhere - Neutral Sans bold, dark grey.
-   No italic, no highlight. */
 .hiw-step-title {
     max-width: 560px;                       /* Figma text box */
     margin: clamp(6px, 0.83vw, 12px) 0 0;
@@ -190,25 +160,28 @@
     font-size: clamp(30px, 4.86vw, 70px);
     line-height: 1.1;                       /* 77 / 70 */
     letter-spacing: -0.5px;
-    font-weight: 700;
-    color: var(--hiw-title);
+    color: var(--hiw-ink);
     text-transform: none;
 }
 
-.hiw-step-lead,
-.hiw-step-rest {
-    font-style: normal;
-    font-weight: 700;
-    background: none;
+/* Lead word: Instrument Serif italic. Remainder: Neutral Sans bold. */
+.hiw-step-title em {
+    font-family: var(--hiw-serif);
+    font-style: italic;
+    font-weight: 400;
 }
 
-/* The lead word never splits at its own hyphen ("Pre-Production" stays
-   whole). The space between lead and rest is a normal space in the
-   Blade markup, so the title can wrap there ("Pre-Production" / "Sample").
-   Do NOT re-add a `white-space: pre` space via ::before - a preserved
-   space is not a wrap point, which glued "Production Sample" together
-   and forced the break after "Pre-". */
-.hiw-step-lead { white-space: nowrap; }
+.hiw-step-title span {
+    font-weight: 700;
+    font-style: normal;
+}
+
+/* One space between the two runs, kept out of the markup so the
+   inline elements can sit flush in the template. */
+.hiw-step-title em + span::before {
+    content: ' ';
+    white-space: pre;
+}
 
 .hiw-step-points {
     margin: clamp(18px, 2.22vw, 32px) 0 0;
@@ -255,68 +228,6 @@
 }
 
 .hiw-step-cta a:hover { background: rgba(174, 118, 255, .22); }
-
-/* --------------------------------------------------------------
-   STEP VARIANTS (driven by the 'variant' key in the Blade data)
-   Kept after the base rules so they win at equal specificity.
-   -------------------------------------------------------------- */
-
-/* accent - step 01: first word purple, rest stays dark. */
-.hiw-step--accent .hiw-step-lead { color: var(--hiw-brand); }
-
-/* final - Shipping & Delivery: purple band, white + lavender title. */
-.hiw-step--final { background: var(--hiw-brand); }
-.hiw-step--final .hiw-step-title { color: #fff; }
-.hiw-step--final .hiw-step-rest { color: var(--hiw-lavender); }
-.hiw-step--final .hiw-step-no--label { color: var(--hiw-lavender); }
-.hiw-step--final .hiw-step-points li { color: rgba(255, 255, 255, .85); }
-.hiw-step--final .hiw-step-points li::before { background: rgba(255, 255, 255, .85); }
-
-/* --------------------------------------------------------------
-   ONE PLATFORM STATEMENT
-   Figma: white band after the last step, centred.
-     title  Neutral Sans 700 / 72px / #3E3E3E
-     sub    Neutral Sans 600 / 32px / #3E3E3E
-     text   Neutral Sans 400 / 18px / 30.6px / #6B7180, box ~600px
-   Fluid via clamp() only - no extra media queries needed.
-   -------------------------------------------------------------- */
-.hiw-platform {
-    background: #fff;
-    padding-block: clamp(56px, 6.94vw, 100px);
-    text-align: center;
-}
-
-.hiw-platform-title {
-    margin: 0;
-    font-weight: 700;
-    /* 72 / 1441 = 5vw */
-    font-size: clamp(30px, 5vw, 72px);
-    line-height: 1.1;
-    letter-spacing: -0.5px;
-    color: var(--hiw-title);
-    text-wrap: balance;
-}
-
-.hiw-platform-sub {
-    margin: clamp(10px, 1.1vw, 16px) 0 0;
-    font-weight: 600;
-    font-size: clamp(18px, 2.22vw, 32px);
-    line-height: 1.25;
-    color: var(--hiw-title);
-}
-
-.hiw-platform-text {
-    max-width: 600px;
-    margin: clamp(14px, 1.6vw, 22px) auto 0;
-    font-weight: 400;
-    font-size: clamp(14px, 1.25vw, 18px);
-    line-height: 1.7;                       /* 30.6 / 18 */
-    color: var(--hiw-muted);
-}
-
-/* The existing closing text sits directly under it on the same white,
-   so drop its top padding to avoid a double gap. */
-.hiw-platform + .hiw-outro { padding-top: 0; }
 
 /* --------------------------------------------------------------
    CLOSING CTA

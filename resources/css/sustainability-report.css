@@ -16,8 +16,13 @@
   --white: #FFFFFF;
   --border-light: #ECECEC;
 
-  --font-heading: 'Poppins', 'Segoe UI', Arial, sans-serif;
-  --font-body: 'Inter', 'Segoe UI', Arial, sans-serif;
+  /* This page used to pull Poppins + Inter from Google Fonts, which made it
+     the only page on the site not set in the brand face. Both now point at
+     the shared --font stack from purlstudios.css (Neutral Sans when the
+     licensed files are present, Archivo otherwise), so headings and body
+     here match every other page. */
+  --font-heading: var(--font);
+  --font-body: var(--font);
 
   --container-width: 1200px;
 }

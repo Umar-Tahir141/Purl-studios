@@ -884,3 +884,218 @@
         transition: none;
     }
 }
+
+/* ============================================================
+   SPEC YOUR WORKWEAR / DESIGN IT YOUR WAY
+   Figma "Capabilities page design" > Workwear 2725:19841 and
+   Knitwear 2728:20332. Measured, not estimated:
+
+     eyebrow    Neutral Sans 500 / 16px / 19.5px / +3px / UPPER  #6D20EC
+     title      Neutral Sans 700 / 70px / 115% (knit 106%) / -2% #3A3A3A
+     sub        Neutral Sans 500 / 22px / 33px                   #6B7180
+     intro      Neutral Sans 400 / 18px / 30.96px   box 420px    #6B7180
+     card text  Neutral Sans 400 / 16px / 150%      box 261px    #3A3A3A
+     card box   302 x 167, padding 20, gap 12
+     shot       616 x 813 (workwear) / 616 x 651 (knitwear)
+     caption    Neutral Sans 400 / 16px / 150%                   #BDBFC4
+   ============================================================ */
+
+.cap-spec {
+    background: #fff;
+    padding-block: clamp(48px, 6.94vw, 100px);
+}
+
+.cap-spec-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420fr);
+    gap: clamp(20px, 3.33vw, 48px);
+    align-items: end;
+    margin-bottom: clamp(28px, 3.33vw, 48px);
+}
+
+.cap-spec-eyebrow {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(13px, 1.11vw, 16px);
+    line-height: 1.22;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #6D20EC;
+}
+
+.cap-spec-title {
+    margin: clamp(8px, 0.97vw, 14px) 0 0;
+    font-weight: 700;
+    font-size: clamp(30px, 4.86vw, 70px);   /* 70 / 1440 */
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #3A3A3A;
+}
+
+.cap-spec-sub {
+    margin: clamp(8px, 0.83vw, 12px) 0 0;
+    font-weight: 500;
+    font-size: clamp(15px, 1.53vw, 22px);
+    line-height: 1.5;
+    color: #6B7180;
+}
+
+.cap-spec-intro {
+    margin: 0;
+    max-width: 420px;                        /* Figma text box */
+    font-size: clamp(14px, 1.25vw, 18px);
+    line-height: 1.72;                       /* 30.96 / 18 */
+    color: #6B7180;
+}
+
+.cap-spec-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 616fr) minmax(0, 604fr);
+    gap: clamp(20px, 1.67vw, 24px);
+    align-items: start;
+}
+
+/* Knitwear mirrors the layout: specs left, image right. */
+.cap-spec--flip .cap-spec-grid { grid-template-columns: minmax(0, 604fr) minmax(0, 616fr); }
+
+/* ---- image ---- */
+.cap-spec-shot {
+    position: relative;
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.cap-spec-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    object-fit: cover;
+}
+
+.cap-spec-pill {
+    position: absolute;
+    top: clamp(12px, 1.11vw, 16px);
+    left: clamp(12px, 1.11vw, 16px);
+    padding: 6px 14px;
+    border-radius: 100px;
+    background: #6D20EC;
+    color: #fff;
+    font-weight: 500;
+    font-size: clamp(10px, 0.9vw, 13px);
+    line-height: 1.5;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.cap-spec--flip .cap-spec-pill { left: auto; right: clamp(12px, 1.11vw, 16px); }
+
+.cap-spec-caption {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: clamp(16px, 1.67vw, 24px);
+    /* the photo runs behind the text, so it needs a scrim to stay legible */
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .78) 55%);
+    color: #BDBFC4;
+    font-size: clamp(13px, 1.11vw, 16px);
+    line-height: 1.5;
+}
+
+.cap-spec-caption p { margin: 0; }
+
+.cap-spec-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: clamp(10px, 1.11vw, 16px) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-spec-chips li {
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 255, 255, .45);
+    border-radius: 100px;
+    color: #fff;
+    font-size: clamp(10px, 0.83vw, 12px);
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+/* ---- spec cards ---- */
+.cap-spec-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 0.83vw, 12px);          /* Figma gap 12 */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-spec-cards--single { grid-template-columns: minmax(0, 1fr); }
+
+.cap-spec-card {
+    padding: clamp(14px, 1.39vw, 20px);      /* Figma padding 20 */
+    border: 1px solid #ECECEC;
+    border-radius: 10px;
+    background: #FCFCFC;
+    font-size: clamp(13px, 1.11vw, 16px);
+    line-height: 1.5;                        /* Figma 150% */
+    color: #3A3A3A;
+}
+
+.cap-spec-col {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.11vw, 16px);
+}
+
+.cap-spec-note {
+    padding: clamp(18px, 1.67vw, 24px);
+    border-radius: 10px;
+    background: #3A3A3A;
+    color: #fff;
+}
+
+.cap-spec-note h3 {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(16px, 1.39vw, 20px);
+    line-height: 1.5;
+    color: #fff;
+}
+
+.cap-spec-note-lead {
+    margin: clamp(6px, 0.55vw, 8px) 0 0;
+    font-weight: 500;
+    font-size: clamp(13px, 1.04vw, 15px);
+    line-height: 1.7;
+    color: #BDBFC4;
+}
+
+.cap-spec-note p:last-child {
+    margin: clamp(6px, 0.55vw, 8px) 0 0;
+    font-size: clamp(13px, 1.04vw, 15px);
+    line-height: 1.7;                        /* 25.5 / 15 */
+    color: #fff;
+}
+
+/* ---- responsive ---- */
+@media (max-width: 1000px) {
+    .cap-spec-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .cap-spec-intro { max-width: none; }
+
+    .cap-spec-grid,
+    .cap-spec--flip .cap-spec-grid { grid-template-columns: minmax(0, 1fr); }
+
+    /* stacked: picture first in both variants */
+    .cap-spec-shot { order: 1; }
+    .cap-spec-cards, .cap-spec-col { order: 2; }
+
+    .cap-spec-shot img { height: auto; min-height: 0; }
+}
+
+@media (max-width: 560px) {
+    .cap-spec-cards { grid-template-columns: minmax(0, 1fr); }
+}
