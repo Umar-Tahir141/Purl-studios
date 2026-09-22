@@ -69,35 +69,62 @@
      {{-- ============ FOUNDER STORY ============ --}}
     <section class="ab-founder">
         <div class="ps-container">
-            <div class="ab-founder-grid">
-                <div class="ab-founder-left">
-                    <h2 class="ab-section-title">Founder Story</h2>
-                    <div class="ab-founder-photo">
-                        <img src="{{ asset('images/about-founder.jpg') }}"
-                             alt="Founder, Purl Studios"
-                             width="613" height="920" loading="lazy">
-                    </div>
+            <div class="ab-founder-panel">
+                <div class="quote-box">
+                <img src="{{ asset('images/quotes.png') }}" alt="" width="64" height="48" aria-hidden="true">
+                <p class="ab-founder-eyebrow">Founder Story</p>
                 </div>
 
-                <div class="ab-founder-text">
-                    <p>
-                        I Started Purl Because Manufacturing Shouldn't Be This Complicated.
-                        Behind every great fashion brand is a supply chain. But for many
-                        brands, that supply chain becomes one of their biggest challenges. I
-                        experienced this firsthand. Manufacturing often means dealing with
-                        different suppliers, factories, departments, timelines, minimum
-                        quantities, samples, quality issues, production updates, and endless
-                        follow-ups. And the bigger a brand becomes, the more complicated it can
-                        get. I believed there had to be a better way. So I started Purl Studios
-                        with a simple mission: Make garment manufacturing easier for brands and
-                        better for the supply chain. Purl was built to connect the capabilities
-                        of Pakistan's manufacturing ecosystem and make them accessible through
-                        one coordinated production partner. Today, our vision goes beyond
-                        making garments. We're building a more flexible manufacturing system
-                        where brands can produce according to demand, move faster, reduce
-                        unnecessary inventory, and maintain the quality their customers expect.
-                    </p>
-                    <p class="ab-founder-sign">Founder, Purl Studios</p>
+                <h2 class="ab-founder-title">
+                    I Started Purl Because Manufacturing
+                    <span class="ab-founder-title-accent">Shouldn't Be This Complicated.</span>
+                </h2>
+
+                <div class="ab-founder-body">
+                    <div class="ab-founder-col">
+                        <p>
+                            Behind every great fashion brand is a supply chain. But for many
+                            brands, that supply chain becomes one of their biggest
+                            challenges. I experienced this firsthand.
+                        </p>
+                        <p>
+                            Manufacturing often involves working with multiple suppliers,
+                            factories, and departments; managing timelines, minimum
+                            quantities, samples, and quality issues; tracking production
+                            updates; and handling endless follow-ups. And the bigger a brand
+                            becomes, the more complicated it can get.
+                        </p>
+
+                        <div class="ab-founder-person">
+                            <img class="ab-founder-avatar"
+                                 src="{{ asset('images/about-founder.jpg') }}"
+                                 alt="Umair Bajwa, Founder of Purl Studios"
+                                 width="84" height="84" loading="lazy">
+                            <div>
+                                <p class="ab-founder-name">Umair <span>Bajwa</span></p>
+                                <p class="ab-founder-role">Founder, Purl Studios</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ab-founder-col">
+                        <p>
+                            I believed there had to be a better way. So I started Purl
+                            Studios with a simple mission: Make garment manufacturing easier
+                            for brands and better for the supply chain.
+                        </p>
+                        <p>
+                            Purl was built to connect the capabilities of Pakistan's
+                            manufacturing ecosystem and make them accessible through one
+                            coordinated production partner.
+                        </p>
+                        <p>
+                            Today, our vision goes beyond making garments. We're building a
+                            more flexible manufacturing system where brands can produce
+                            according to demand, move faster, reduce unnecessary inventory,
+                            and maintain the quality their customers expect.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>

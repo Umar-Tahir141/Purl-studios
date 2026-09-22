@@ -317,57 +317,137 @@
     display: block;
 }
 
-/* ============ FOUNDER STORY ============ */
+/* ============ FOUNDER STORY ============
+   Figma: a full-width rounded lavender panel. A blocky double-quote
+   mark sits top-left, then a small tracked "FOUNDER STORY" eyebrow,
+   then a large two-tone headline (ink + purple), then a two-column
+   body. The avatar + name sit under the first column, not centred.
+   A giant, very-low-opacity "PURL" wordmark bleeds off the left/
+   bottom edge of the panel as a background texture. */
 .ab-founder {
     padding: clamp(46px, 6vw, 76px) 0 clamp(56px, 8vw, 96px);
     background: var(--white);
 }
 
-.ab-founder-grid {
-    display: grid;
-    /* measured on a 1240 container: 499px box / 86px gap / 653px text.
-       The text column is the taller of the two, and the design centres the
-       image against it rather than top-aligning them. */
-    grid-template-columns: minmax(0, 0.766fr) minmax(0, 1fr);
-    gap: clamp(28px, 6.9vw, 86px);
-    align-items: center;
+.ab-founder-panel {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: clamp(16px, 1.9vw, 24px);
+    padding: clamp(56px, 7.5vw, 96px) clamp(24px, 5.2vw, 72px) clamp(48px, 6vw, 72px);
+    background: linear-gradient(175deg, #E9DEFC 0%, #DED0FA 100%);
 }
 
-.ab-founder-photo {
-    margin-top: clamp(22px, 3vw, 38px);
-    background: var(--purple);
-    /* Measured off the isolated frame export (403x403):
-       the purple is a LEAF - top-left and bottom-right rounded to ~37% of the
-       side, top-right and bottom-left left square. The portrait inside is a
-       symmetric squircle at ~40%, inset an even 5.5% all round. */
-    aspect-ratio: 1 / 1;
-    padding: 5.5%;
-    border-radius: 37% 0 37% 0;
+.ab-founder-panel::before {
+    content: "PURL";
+    position: absolute;
+    z-index: 0;
+    left: clamp(-100px, -7vw, -40px);
+    bottom: clamp(-50px, -4vw, -10px);
+    font-family: var(--font);
+    font-weight: 900;
+    font-size: clamp(160px, 22vw, 320px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: rgba(109, 32, 236, .07);
+    pointer-events: none;
+    white-space: nowrap;
 }
 
-.ab-founder-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 28%;
+.ab-founder-quote-icon {
+    position: relative;
+    z-index: 1;
     display: block;
-    border-radius: 40%;
+    width: clamp(44px, 4.6vw, 64px);
+    height: auto;
+    margin: 0 0 clamp(20px, 2.6vw, 28px);
 }
 
-.ab-founder-text p {
+.ab-founder-eyebrow {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font);
+    font-weight: 600;
+    font-size: clamp(13px, 1vw, 15px);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #6E6E7A;
+}
+
+.ab-founder-title {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 clamp(34px, 4.4vw, 56px);
+    max-width: 920px;
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: clamp(32px, 4.7vw, 64px);
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    color: var(--ink-900);
+}
+
+.ab-founder-title-accent {
+    color: var(--purple);
+}
+
+.ab-founder-body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(24px, 4vw, 56px);
+}
+
+.ab-founder-col p {
+    margin: 0 0 clamp(18px, 2vw, 26px);
     /* Figma layer: 22px */
-    font-size: clamp(15px, 1.6vw, 22px);
+    font-size: clamp(15px, 1.35vw, 22px);
     line-height: 1.5;
     color: var(--text-mid);
-    margin: 0;
 }
 
-.ab-founder-sign {
-    margin-top: clamp(18px, 2.2vw, 28px) !important;
-    font-family: Georgia, 'Times New Roman', Times, serif;
-    font-style: italic;
-    font-weight: 400;
-    color: var(--purple) !important;
+.ab-founder-col p:last-of-type {
+    margin-bottom: 0;
+}
+
+.ab-founder-person {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.6vw, 20px);
+    margin-top: clamp(22px, 2.8vw, 32px);
+}
+
+.ab-founder-avatar {
+    flex: none;
+    width: clamp(64px, 6vw, 84px);
+    height: clamp(64px, 6vw, 84px);
+    border-radius: 50%;
+    border: 3px solid var(--purple);
+    padding: 3px;
+    background: var(--white);
+    background-clip: content-box;
+    object-fit: cover;
+}
+
+.ab-founder-name {
+    margin: 0;
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: clamp(22px, 2.05vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink-900);
+}
+
+.ab-founder-name span {
+    color: var(--purple);
+}
+
+.ab-founder-role {
+    margin: 2px 0 0;
+    font-size: clamp(14px, 1.1vw, 16px);
+    color: var(--text-mid);
 }
 
 /* ============ CTA ============ */
@@ -487,17 +567,20 @@
 
 /* Tablet — matches the site-wide 1200px tablet line. */
 @media (max-width: 1200px) {
-    .ab-next-grid,
-    .ab-founder-grid {
+    .ab-next-grid {
         grid-template-columns: 1fr;
     }
 
     .ab-next-visual {
         max-width: 520px;
     }
+}
 
-    .ab-founder-photo {
-        max-width: 420px;   /* stays 1:1 - the 38% radius depends on it */
+/* Founder body drops to a single column before the site-wide tablet
+   line, since its two columns are narrower than .ab-next's. */
+@media (max-width: 860px) {
+    .ab-founder-body {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -515,8 +598,8 @@
         aspect-ratio: 16 / 10;
     }
 
-    .ab-founder-photo {
-        max-width: 360px;
+    .ab-founder-panel::before {
+        font-size: clamp(120px, 32vw, 200px);
     }
 
     /* let the headline breathe instead of forcing the designed line breaks */
@@ -527,6 +610,12 @@
 
     .ab-cta-btn {
         width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .ab-founder-panel::before {
+        display: none;   /* too cramped to read as texture at this size */
     }
 }
 
@@ -543,4 +632,11 @@
     .ab-mv-media {
         background: #E9E9EF center / cover no-repeat;
     }
+}
+
+.quote-box {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: clamp(14px, 1.6vw, 20px);
 }
