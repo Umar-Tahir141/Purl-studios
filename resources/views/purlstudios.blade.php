@@ -122,7 +122,7 @@
                 </div>
 
                 <figure class="hv-founder-photo" data-rise>
-                    <img src="{{ asset('images/about-founder.jpg') }}"
+                    <img src="{{ asset('images/founder-image-home.png') }}"
                          alt="Umair Bajwa, Founder and CEO of Purl Studios"
                          width="900" height="1000" loading="lazy">
                 </figure>
