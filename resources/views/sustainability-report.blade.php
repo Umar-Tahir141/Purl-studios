@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quality &amp; Sustainability Report | Purl Studios</title>
+    @include('partials.seo', [
+        'metaTitle'       => "Quality & Sustainability Report | Purl Studios",
+        'metaDescription' => "How Purl Studios builds quality and sustainability into apparel production in Pakistan - certified fibres, responsible finishing and QC at every stage.",
+        'metaImage'       => 'images/sustainable-fabric-materials.png',
+    ])
 
     {{-- Neutral Sans is the brand face, and THIS stylesheet is the only
          thing that declares the family. navbar.css, purlstudios.css and the

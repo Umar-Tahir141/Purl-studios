@@ -86,7 +86,7 @@
 
                     <a href="#contactForm" class="ct-info-link" id="ctGetInTouch">
                         Get in Touch
-                        <img src="{{ asset('images/contact-arrow.png') }}" alt="" class="ct-info-link-arrow">
+                        <img src="{{ asset('images/contact-arrow.png') }}" alt="Arrow icon" class="ct-info-link-arrow">
                     </a>
                 </div>
 

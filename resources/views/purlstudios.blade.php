@@ -188,7 +188,7 @@
                 <div class="hv-network" data-rise>
                     <h3 class="hv-network-title">One Network.<br>Built Around Your<br>Product.</h3>
                     <img class="hv-network-arrow" src="{{ asset('images/one-networkarrow.png') }}"
-                         alt="" width="220" height="150" loading="lazy">
+                         alt="Arrow linking fashion brands to the Purl Studios manufacturing network" width="220" height="150" loading="lazy">
                     <p class="hv-network-sub">More Than a Factory</p>
                     <p class="hv-network-text">
                         No single factory is right for every product. That's why Purl Studios doesn't
@@ -546,11 +546,11 @@
         <div class="ps-container">
             <div class="hv-project-panel" data-rise>
                 <img class="hv-project-bloom" src="{{ asset('images/flower.png') }}"
-                     alt="" width="900" height="900" aria-hidden="true" loading="lazy">
+                     alt="Decorative purple flower graphic" width="900" height="900" aria-hidden="true" loading="lazy">
 
                 <h2 class="hv-project-title">
                     Have a<span class="hv-project-chip" aria-hidden="true"><img
-                        src="{{ asset('images/about-fabric-rolls.jpg') }}" alt=""
+                        src="{{ asset('images/about-fabric-rolls.jpg') }}" alt="Rolls of fabric ready for garment production"
                         width="510" height="315" loading="lazy"></span>Project in Mind
                     <br>Next Move?
                 </h2>

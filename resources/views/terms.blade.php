@@ -292,7 +292,7 @@
                 <div class="tnc-resp">
                     <article class="tnc-resp-card">
                         <span class="tnc-resp-icon">
-                            <img src="{{ asset('images/tnc-2.png') }}" alt="" width="44" height="44" loading="lazy">
+                            <img src="{{ asset('images/tnc-2.png') }}" alt="Buyer responsibilities icon" width="44" height="44" loading="lazy">
                         </span>
                         <h2 class="tnc-card-title">Buyer Responsibilities</h2>
                         <p class="tnc-card-copy">
@@ -310,7 +310,7 @@
 
                     <article class="tnc-resp-card">
                         <span class="tnc-resp-icon">
-                            <img src="{{ asset('images/tnc-3.png') }}" alt="" width="40" height="49" loading="lazy">
+                            <img src="{{ asset('images/tnc-3.png') }}" alt="Our responsibilities icon" width="40" height="49" loading="lazy">
                         </span>
                         <h2 class="tnc-card-title">Our Responsibilities</h2>
                         <p class="tnc-card-copy">
@@ -361,7 +361,7 @@
 
                 <div class="tnc-trade-art">
                     <img src="{{ asset('images/tnc-4.png') }}"
-                         alt="" width="364" height="394" loading="lazy">
+                         alt="Illustration of apparel trade and shipping terms" width="364" height="394" loading="lazy">
                 </div>
             </div>
         </div>

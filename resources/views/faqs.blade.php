@@ -171,11 +171,11 @@
         <div class="ps-container">
             <div class="faq-project-panel">
                 <img class="faq-project-bloom" src="{{ asset('images/flower.png') }}"
-                     alt="" width="900" height="900" aria-hidden="true" loading="lazy">
+                     alt="Decorative purple flower graphic" width="900" height="900" aria-hidden="true" loading="lazy">
 
                 <h2 class="faq-project-title">
                     Have a<span class="faq-project-chip" aria-hidden="true"><img
-                        src="{{ asset('images/about-fabric-rolls.jpg') }}" alt=""
+                        src="{{ asset('images/about-fabric-rolls.jpg') }}" alt="Rolls of fabric ready for garment production"
                         width="510" height="315" loading="lazy"></span>Project in Mind
                     <br>Next Move?
                 </h2>

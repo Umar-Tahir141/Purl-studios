@@ -563,11 +563,11 @@
     <div class="cap-wrap">
         <div class="cap-cta-panel">
             <img class="cap-cta-bloom" src="{{ asset('images/flower.png') }}"
-                 alt="" width="900" height="900" aria-hidden="true" loading="lazy">
+                 alt="Decorative purple flower graphic" width="900" height="900" aria-hidden="true" loading="lazy">
 
             <h2 class="cap-cta-title">
                 Ready<span class="cap-cta-chip" aria-hidden="true"><img
-                    src="{{ asset('images/about-fabric-rolls.jpg') }}" alt=""
+                    src="{{ asset('images/about-fabric-rolls.jpg') }}" alt="Rolls of fabric ready for garment production"
                     width="510" height="315" loading="lazy"></span>to Make Your
                 <br>Next Move?
             </h2>

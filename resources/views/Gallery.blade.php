@@ -359,7 +359,7 @@
   <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
     <div class="lightbox-inner">
       <button class="lightbox-close" onclick="closeLightbox(event)"><i class="fas fa-times"></i></button>
-      <img id="lightboxImg" src="" alt="" />
+      <img id="lightboxImg" src="" alt="Purl Studios gallery garment preview" />
       <div class="lightbox-meta">
         <span class="lightbox-tag" id="lightboxTag"></span>
         <h3 class="lightbox-title" id="lightboxTitle"></h3>

@@ -56,7 +56,7 @@
             </p>
 
             <img class="ab-belief-mark" src="{{ asset('images/about-belief-icon.png') }}"
-                 alt="" width="160" height="160" aria-hidden="true">
+                 alt="Purl Studios belief mark" width="160" height="160" aria-hidden="true">
 
             <p class="ab-belief-body">
                 We started <strong>Purl Studios</strong> after seeing how complicated garment manufacturing
@@ -71,7 +71,7 @@
         <div class="ps-container">
             <div class="ab-founder-panel">
                 <div class="quote-box">
-                <img src="{{ asset('images/quotes.png') }}" alt="" width="64" height="48" aria-hidden="true">
+                <img src="{{ asset('images/quotes.png') }}" alt="Quotation mark" width="64" height="48" aria-hidden="true">
                 <p class="ab-founder-eyebrow">Founder Story</p>
                 </div>
 
@@ -253,7 +253,7 @@
             <div class="ab-cta-panel">
                 <h2 class="ab-cta-title">
                     Ready<span class="ab-cta-chip" aria-hidden="true"><img
-                        src="{{ asset('images/about-fabric-rolls.jpg') }}" alt=""
+                        src="{{ asset('images/about-fabric-rolls.jpg') }}" alt="Rolls of fabric ready for garment production"
                         width="510" height="315" loading="lazy"></span>to Make Your
                     <br>Next Move?
                 </h2>
