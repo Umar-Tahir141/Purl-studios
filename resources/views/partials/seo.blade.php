@@ -27,10 +27,28 @@
     of serving the one they cached.
 --}}
 @php
+    // asset()/url() are SUPPOSED to always return an absolute URL, but on
+    // this deployment they have been observed to fall back to a host-less
+    // path (e.g. "/images/foo.jpg" instead of "https://purlstudios.com/
+    // images/foo.jpg") - almost certainly an APP_URL/ASSET_URL mismatch in
+    // the Fly environment. og:image, og:url, twitter:image and the
+    // Organization logo are all read by crawlers (Facebook, LinkedIn,
+    // Google) that do NOT resolve a relative URL against the page like a
+    // browser does for <img src> - per the OpenGraph/schema.org spec these
+    // must be absolute, or the crawler silently drops the image/URL. So
+    // every one of them is forced absolute here rather than trusted to the
+    // helper, independent of whatever APP_URL is set to.
+    $absolute = function (string $path) {
+        if (preg_match('#^https?://#i', $path)) {
+            return $path; // already absolute - leave it alone
+        }
+        return rtrim(request()->getSchemeAndHttpHost(), '/') . '/' . ltrim($path, '/');
+    };
+
     $seoTitle = $metaTitle ?? 'Purl Studios | Custom Clothing Manufacturer';
     $seoDesc  = $metaDescription ?? 'Purl Studios connects fashion brands with specialised garment manufacturers across Pakistan - custom apparel, low MOQ production, sampling, quality control and delivery.';
-    $seoImage = asset($metaImage ?? 'images/home-hero.jpg');
-    $seoUrl   = url()->current();
+    $seoImage = $absolute(asset($metaImage ?? 'images/home-hero.jpg'));
+    $seoUrl   = $absolute(url()->current());
 
     // Bump this when the favicon artwork changes - see the note above.
     $faviconVersion = '2';
@@ -41,8 +59,8 @@
         '@context'    => 'https://schema.org',
         '@type'       => 'Organization',
         'name'        => 'Purl Studios',
-        'url'         => url('/'),
-        'logo'        => asset('images/purl-studios-final.png'),
+        'url'         => $absolute(url('/')),
+        'logo'        => $absolute(asset('images/purl-studios-final.png')),
         'description' => 'Custom garment manufacturing and apparel sourcing for independent fashion brands, connecting them with specialised production partners across Pakistan.',
         'address'     => ['@type' => 'PostalAddress', 'addressCountry' => 'PK'],
         // Exactly the profiles the footer already links to.
