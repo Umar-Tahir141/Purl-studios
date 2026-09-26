@@ -38,7 +38,7 @@
             <p class="ab-hero-sub">Building a Better Way to Make Garments</p>
 
             <div class="ab-hero-media">
-                <img src="{{ asset('images/about-hero-phone.jpg') }}"
+                <img src="{{ asset('images/about-hero-phone.webp') }}"
                      alt="The Purl Studios app — build the fashion brand you believe in"
                      width="1600" height="1200" fetchpriority="high">
             </div>
@@ -55,7 +55,7 @@
                 profitability, and a more responsible way of producing.
             </p>
 
-            <img class="ab-belief-mark" src="{{ asset('images/about-belief-icon.png') }}"
+            <img loading="lazy" decoding="async" class="ab-belief-mark" src="{{ asset('images/about-belief-icon.png') }}"
                  alt="Purl Studios belief mark" width="160" height="160" aria-hidden="true">
 
             <p class="ab-belief-body">
@@ -71,7 +71,7 @@
         <div class="ps-container">
             <div class="ab-founder-panel">
                 <div class="quote-box">
-                <img src="{{ asset('images/quotes.png') }}" alt="Quotation mark" width="64" height="48" aria-hidden="true">
+                <img loading="lazy" decoding="async" src="{{ asset('images/quotes.png') }}" alt="Quotation mark" width="64" height="48" aria-hidden="true">
                 <p class="ab-founder-eyebrow">Founder Story</p>
                 </div>
 
@@ -97,7 +97,7 @@
 
                         <div class="ab-founder-person">
                             <img class="ab-founder-avatar"
-                                 src="{{ asset('images/about-founder.jpg') }}"
+                                 src="{{ asset('images/about-founder.webp') }}"
                                  alt="Umair Bajwa, Founder of Purl Studios"
                                  width="84" height="84" loading="lazy">
                             <div>
@@ -161,7 +161,7 @@
             </div>
 
             <div class="ab-cycle">
-                <img src="{{ asset('images/about-brand-cycle.jpg') }}"
+                <img src="{{ asset('images/about-brand-cycle.webp') }}"
                      alt="The power of Made Around Brands — manufacturing turns ideas into products, brands bring products to people, and brands are built around manufacturing"
                      width="1400" height="933" loading="lazy">
             </div>

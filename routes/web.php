@@ -42,9 +42,16 @@ use App\Http\Controllers\Dashboard\TechPackController;
 Route::get('/', function () {
     return view('purlstudios');
 })->name('home');
-Route::get('/how-works', function () {
+// Public URL is /how-it-works. The route NAME stays 'how-works' so every
+// route('how-works') link across the site (navbar, footer, CTAs) picks up the
+// new URL automatically.
+Route::get('/how-it-works', function () {
     return view('how-works');
 })->name('how-works');
+
+// The old URL was already indexed by Google - a 301 passes its ranking signals
+// to the new one and keeps any existing links/bookmarks working.
+Route::permanentRedirect('/how-works', '/how-it-works');
 Route::get('/about', function () {
     return view('about');
 })->name('about');

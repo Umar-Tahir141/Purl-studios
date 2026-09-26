@@ -55,7 +55,7 @@
     </div>
     <div class="start-small-image">
         <div class="img-wrap">
-        <img src={{ asset('images/premium-white-tshirt-blank-mockup.png') }} alt="Premium white t-shirt" style="border-radius:8px;object-fit:cover;aspect-ratio:3/4;width:100%;max-width:360px;">
+        <img fetchpriority="high" decoding="async" src={{ asset('images/premium-white-tshirt-blank-mockup.webp') }} alt="Premium white t-shirt" style="border-radius:8px;object-fit:cover;aspect-ratio:3/4;width:100%;max-width:360px;">
          </div>
       </div>
 </div>
@@ -86,15 +86,15 @@
             <div class="personalized-mosaic">
                 <!-- tall left image -->
                 <div style="grid-row:span 2; border-radius:10px; overflow:hidden; background:rgba(255,255,255,.1);">
-                    <img src={{ asset('images/pr-1.png') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;height:100%;aspect-ratio:1/2;object-fit:contain;display:block;">
+                    <img loading="lazy" decoding="async" src={{ asset('images/pr-1.webp') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;height:100%;aspect-ratio:1/2;object-fit:contain;display:block;">
                 </div>
                 <!-- top right -->
                 <div style="border-radius:10px; overflow:hidden; background:rgba(255,255,255,.1);">
-                    <img src={{ asset('images/pr-2.png') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;">
+                    <img loading="lazy" decoding="async" src={{ asset('images/pr-2.webp') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;">
                 </div>
                 <!-- bottom right -->
                 <div style="border-radius:10px; overflow:hidden; background:rgba(255,255,255,.1);">
-                    <img src={{ asset('images/pr-3.png') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;">
+                    <img loading="lazy" decoding="async" src={{ asset('images/pr-3.webp') }} alt="Custom branded merchandise produced by Purl Studios" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;">
                 </div>
             </div>
         </div>

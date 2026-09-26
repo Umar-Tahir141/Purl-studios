@@ -18,7 +18,7 @@
     $steps = [
         [
             'no' => '01', 'lead' => 'EXPLORE', 'rest' => 'THE POSSIBILITIES',
-            'img' => 'explore-apparel-manufacturing-options.png',
+            'img' => 'explore-apparel-manufacturing-options.webp',
             'alt' => 'Purl Studios platform screen for exploring fabrics, craft techniques and minimum order quantities',
             'points' => [
                 'Explore an extensive selection of materials to ensure the optimal fit for your product requirements.',
@@ -30,7 +30,7 @@
         ],
         [
             'no' => '02', 'lead' => 'SHAPE', 'rest' => 'YOUR PRODUCT',
-            'img' => 'build-custom-product-tech-pack.png',
+            'img' => 'build-custom-product-tech-pack.webp',
             'alt' => 'Creating a new custom garment product in the Purl Studios tech pack builder',
             'points' => [
                 'Build your product from the ground up materials, fit, construction notes, and embellishments, all in your control.',
@@ -41,7 +41,7 @@
         ],
         [
             'no' => '03', 'lead' => 'UPLOAD', 'rest' => 'YOUR TECH PACK',
-            'img' => 'upload-existing-garment-tech-pack.png',
+            'img' => 'upload-existing-garment-tech-pack.webp',
             'alt' => 'Uploading an existing garment tech pack PDF to the Purl Studios platform',
             'cta' => '[upload your tech pack here]',
             'points' => [
@@ -53,7 +53,7 @@
         ],
         [
             'no' => '04', 'lead' => 'REVIEW', 'rest' => '&amp; VALIDATION',
-            'img' => 'tech-pack-review-validation.png',
+            'img' => 'tech-pack-review-validation.webp',
             'alt' => 'Purl Studios team reviewing and validating a garment tech pack before production begins',
             'points' => [
                 'We review your tech pack before production begins.',
@@ -65,7 +65,7 @@
         ],
         [
             'no' => '05', 'lead' => 'PRE-PRODUCTION', 'rest' => 'SAMPLE',
-            'img' => 'pre-production-garment-sample.png',
+            'img' => 'pre-production-garment-sample.webp',
             'alt' => 'Pre-production garment sample approval screen in the Purl Studios dashboard',
             'points' => [
                 'Before bulk production begins, we create a sample just for your approval.',
@@ -76,7 +76,7 @@
         ],
         [
             'no' => '06', 'lead' => 'PRODUCTION', 'rest' => '&amp; TRACKING',
-            'img' => 'garment-production-tracking-dashboard.png',
+            'img' => 'garment-production-tracking-dashboard.webp',
             'alt' => 'Real-time garment production tracking dashboard showing cutting, sewing and quality control stages',
             'points' => [
                 'Your approval is the last checkpoint.',
@@ -88,7 +88,7 @@
         ],
         [
             'no' => '07', 'lead' => 'LABELS', 'rest' => '',
-            'img' => 'custom-garment-brand-care-labels.png',
+            'img' => 'custom-garment-brand-care-labels.webp',
             'alt' => 'Selecting and positioning custom brand, care and size labels on a garment in the platform',
             'points' => [
                 'Choose from a comprehensive selection of brand, care, and size labels available on the platform, or upload your custom label designs to ensure full brand alignment.',
@@ -99,7 +99,7 @@
         ],
         [
             'no' => '08', 'lead' => 'PACKAGING', 'rest' => '&amp; FINISHING',
-            'img' => 'garment-packaging-and-finishing.png',
+            'img' => 'garment-packaging-and-finishing.webp',
             'alt' => 'Choosing garment packaging, presentation accessories and export carton options',
             'points' => [
                 'Individual garment packaging, presentation accessories, and carton packaging options tailored to your product requirements.',
@@ -110,7 +110,7 @@
         ],
         [
             'no' => '09', 'lead' => 'REQUEST', 'rest' => 'QUOTE',
-            'img' => 'request-sampling-production-quote.png',
+            'img' => 'request-sampling-production-quote.webp',
             'alt' => 'Requesting a sampling and bulk production quote from a finalised garment tech pack',
             'points' => [
                 'Submit a request for a sample quote based on your finalized tech pack specifications, with transparent pricing covering materials, construction, and sample development.',
@@ -121,7 +121,7 @@
         ],
         [
             'no' => '10', 'lead' => 'BILLING', 'rest' => '',
-            'img' => 'billing-invoices-and-payments.png',
+            'img' => 'billing-invoices-and-payments.webp',
             'alt' => 'Billing dashboard showing invoice status, amounts and due dates with online card payment',
             'points' => [
                 'Track payment status at a glance, whether unpaid, paid, or pending due dates.',
@@ -131,7 +131,7 @@
         ],
         [
             'no' => 'FINAL STEP', 'lead' => 'Shipping', 'rest' => '&amp; Delivery',
-            'img' => 'garment-shipping-and-delivery-tracking.png',
+            'img' => 'garment-shipping-and-delivery-tracking.webp',
             'alt' => 'Shipping and delivery tracking with live shipment status and export documentation',
             'points' => [
                 'Once packaging is complete, your order is prepared for dispatch to your designated destination.',
@@ -142,7 +142,7 @@
         ],
         [
             'no' => 'ALWAYS AVAILABLE', 'lead' => 'Dedicated', 'rest' => 'Support Chat',
-            'img' => 'dedicated-production-support-chat.png',
+            'img' => 'dedicated-production-support-chat.webp',
             'alt' => 'Built-in support chat connecting brands with the Purl Studios team at every production stage',
             'points' => [
                 'Get direct access to our team through the built-in chat, available at every stage of your journey.',

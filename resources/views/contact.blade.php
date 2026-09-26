@@ -75,7 +75,7 @@
                 {{-- Info panel --}}
                 <div class="ct-info">
                     <a href="{{ route('home') }}" class="ct-info-logo" data-turbo="false">
-                        <img src="{{ asset('images/contact-logo.png') }}" alt="Purl Studios">
+                        <img src="{{ asset('images/contact-logo.webp') }}" alt="Purl Studios">
                     </a>
 
                     <h2 class="ct-info-title">Whether you're refining an idea or ready to place an order, our team is here to help guide you through every step.</h2>
@@ -86,7 +86,7 @@
 
                     <a href="#contactForm" class="ct-info-link" id="ctGetInTouch">
                         Get in Touch
-                        <img src="{{ asset('images/contact-arrow.png') }}" alt="Arrow icon" class="ct-info-link-arrow">
+                        <img loading="lazy" decoding="async" src="{{ asset('images/contact-arrow.png') }}" alt="Arrow icon" class="ct-info-link-arrow">
                     </a>
                 </div>
 

@@ -24,7 +24,7 @@
                         <p>"Purl Studios turned an idea on a mood board into a finished collection in under two
                             months. I always knew exactly where my order stood."</p>
                         <div class="testi-person">
-                            <img src={{ asset('images/testi-image.png') }} alt="Isabella">
+                            <img loading="lazy" decoding="async" src={{ asset('images/testi-image.webp') }} alt="Isabella">
                             <div>
                                 <strong>Isabella</strong>
                                 <span>Founder, Studio Basalt</span>
@@ -35,7 +35,7 @@
                         <p>"I'd been chasing suppliers for a year before this. One point of contact, transparent
                             pricing, and samples that actually matched my tech pack."</p>
                         <div class="testi-person">
-                            <img src={{ asset('images/testi-image.png') }} alt="Natasha">
+                            <img loading="lazy" decoding="async" src={{ asset('images/testi-image.webp') }} alt="Natasha">
                             <div>
                                 <strong>Natasha</strong>
                                 <span>Founder, Natasha Row</span>
@@ -46,7 +46,7 @@
                         <p>"Really helpful, kind and professional throughout. The quality of the finished garments
                             was better than what we'd been getting locally."</p>
                         <div class="testi-person">
-                            <img src={{ asset('images/testi-image.png') }} alt="Amina">
+                            <img loading="lazy" decoding="async" src={{ asset('images/testi-image.webp') }} alt="Amina">
                             <div>
                                 <strong>Amina</strong>
                                 <span>Founder, Amina Collective</span>
@@ -57,7 +57,7 @@
                         <p>"The turnaround was faster than any local supplier I'd worked with, and the pattern
                             grading was spot on across every size."</p>
                         <div class="testi-person">
-                            <img src={{ asset('images/testi-image.png') }} alt="Farah">
+                            <img loading="lazy" decoding="async" src={{ asset('images/testi-image.webp') }} alt="Farah">
                             <div>
                                 <strong>Farah</strong>
                                 <span>Founder, Farah & Co</span>
@@ -68,7 +68,7 @@
                         <p>"Clear communication from sampling to bulk production. I never had to chase anyone
                             for an update - they came to me first."</p>
                         <div class="testi-person">
-                            <img src={{ asset('images/testi-image.png') }} alt="Leyla">
+                            <img loading="lazy" decoding="async" src={{ asset('images/testi-image.webp') }} alt="Leyla">
                             <div>
                                 <strong>Leyla</strong>
                                 <span>Founder, Leyla Studio</span>

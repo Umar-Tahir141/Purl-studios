@@ -162,7 +162,7 @@
                 <h1 class="tnc-hero-title">Terms &amp;<br>Conditions</h1>
 
                 <div class="tnc-hero-art">
-                    <img src="{{ asset('images/purl-studios-signed-agreement-document.png') }}"
+                    <img src="{{ asset('images/purl-studios-signed-agreement-document.webp') }}"
                          alt="A Purl Studios agreement with twelve active clauses, verified"
                          width="1226" height="929" fetchpriority="high">
                 </div>

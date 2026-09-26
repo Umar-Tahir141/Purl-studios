@@ -95,14 +95,17 @@
 
     {{-- ============================ VIDEO ============================ --}}
     <section class="hv-video" aria-label="Inside a Purl Studios partner factory">
+{{-- No autoplay / preload="none": the video is below the fold, and loading it on
+     page open (it was an 86 MB 4K file) starved every image above it of bandwidth.
+     home-v2.js starts it once it is ~400px from the viewport, then it autoplays
+     and loops exactly as before. hero-video-main-web.mp4 is the 1920px web encode. --}}
 <video id="hvVideo"
-       poster="{{ asset('images/vid-poster.jpg') }}"
+       poster="{{ asset('images/vid-poster.webp') }}"
        playsinline
        muted
-       autoplay
        loop
-       preload="auto">
-    <source src="{{ asset('images/hero-video-main.mp4') }}" type="video/mp4">
+       preload="none">
+    <source src="{{ asset('images/hero-video-main-web.mp4') }}" type="video/mp4">
 </video>
     </section>
 
@@ -125,7 +128,7 @@
                 </div>
 
                 <figure class="hv-founder-photo" data-rise>
-                    <img src="{{ asset('images/founder-image-home.png') }}"
+                    <img src="{{ asset('images/founder-image-home.webp') }}"
                          alt="Umair Bajwa, Founder and CEO of Purl Studios"
                          width="900" height="1000" loading="lazy">
                 </figure>
@@ -229,7 +232,7 @@
                 </div>
 
                 <figure class="hv-sustain-photo" data-rise>
-                    <img src="{{ asset('images/hand-embroidery-knitwear-production.png') }}"
+                    <img src="{{ asset('images/hand-embroidery-knitwear-production.webp') }}"
                          alt="Hand embroidery and knitwear produced within the Purl Studios network"
                          width="1200" height="1200" loading="lazy">
                 </figure>
@@ -275,7 +278,7 @@
     @php
         $capabilities = [
             ['no' => '01', 'name' => 'Knitwear',
-             'img' => 'knitwear-garment-production.png',
+             'img' => 'knitwear-garment-production.webp',
              'text' => 'From basics to structured knits, produced by partners who specialize in fabric behavior, shrinkage control, and finish consistency, not just volume.'],
             ['no' => '02', 'name' => 'Embroidery &amp; Detailing',
              'img' => 'embroidery-detailing-production.jpg',
@@ -446,16 +449,16 @@
         $unified = [
             ['Real-Time Brand Dashboard',
              'Get a live overview of your entire operation products, sampling, production, and billing all in one place.',
-             'real-time-brand-dashboard-overview.png', 'lav'],
+             'real-time-brand-dashboard-overview.webp', 'lav'],
             ['End to End Pipeline Visibility',
              'Track every product\'s journey from "Under Review" to "Sampling" to "In Production" to "Billing", with zero guesswork on where things stand.',
-             'order-pipeline-tracking-dashboard.png', 'pink'],
+             'order-pipeline-tracking-dashboard.webp', 'pink'],
             ['Data Driven Order Insights',
              'Monitor order volume trends over time, so you can spot growth patterns and plan ahead with confidence',
-             'order-insights-analytics-dashboard.png', 'mint'],
+             'order-insights-analytics-dashboard.webp', 'mint'],
             ['Unified Brand Control Center',
              'Manage products, samples, production, billing, and communication with your team without switching between multiple tools or platforms.',
-             'brand-control-center-dashboard.png', 'peach'],
+             'brand-control-center-dashboard.webp', 'peach'],
         ];
     @endphp
 
@@ -515,7 +518,7 @@
             </p>
 
             <figure class="hv-pak-map" data-rise>
-                <img src="{{ asset('images/purl-studios-pakistan-manufacturing-network-map.png') }}"
+                <img src="{{ asset('images/purl-studios-pakistan-manufacturing-network-map.webp') }}"
                      alt="The Purl Studios manufacturing network across Pakistan"
                      width="464" height="524" loading="lazy">
             </figure>

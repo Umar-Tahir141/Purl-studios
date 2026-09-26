@@ -108,8 +108,8 @@
             </div>
 
             <figure class="cap-split-media">
-                <img src="{{ asset('images/fabric-sourcing-rolls.png') }}"
-                     width="600" height="540" loading="lazy" decoding="async"
+                <img src="{{ asset('images/fabric-sourcing-rolls.webp') }}"
+                     width="600" height="540" fetchpriority="high" decoding="async"
                      alt="Rolls of cotton, fleece and jersey fabric sourced for garment production at Purl Studios">
             </figure>
         </div>
@@ -155,7 +155,7 @@
             </div>
 
             <figure class="cap-split-media">
-                <img src="{{ asset('images/garment-dyeing-washing.png') }}"
+                <img src="{{ asset('images/garment-dyeing-washing.webp') }}"
                      width="1200" height="1120" loading="lazy" decoding="async"
                      alt="Garment worker dyeing fabric by hand in an indigo washing unit">
             </figure>
@@ -178,7 +178,7 @@
 
         <div class="cap-deco">
             <figure class="cap-deco-shot">
-                <img src="{{ asset('images/screen-printing-apparel.png') }}"
+                <img src="{{ asset('images/screen-printing-apparel.webp') }}"
                      width="920" height="1040" loading="lazy" decoding="async"
                      alt="Screen printing a graphic onto a cut t-shirt panel in the print room">
             </figure>
@@ -242,7 +242,7 @@
             </div>
 
             <figure class="cap-brand-media">
-                <img src="{{ asset('images/custom-branding-packaging.png') }}"
+                <img src="{{ asset('images/custom-branding-packaging.webp') }}"
                      width="1040" height="1120" loading="lazy" decoding="async"
                      alt="Folded fabric rolls prepared for custom branding, labelling and packaging">
                 <figcaption class="cap-brand-caption">
@@ -292,7 +292,7 @@
             </div>
 
             <figure class="cap-split-media">
-                <img src="{{ asset('images/garment-quality-inspection.png') }}"
+                <img src="{{ asset('images/garment-quality-inspection.webp') }}"
                      width="1120" height="960" loading="lazy" decoding="async"
                      alt="Production line team stitching and inspecting finished garments before packing">
             </figure>
@@ -448,7 +448,7 @@
 
         <div class="cap-spec-grid">
             <figure class="cap-spec-shot">
-                <img src="{{ asset('images/workwear-manufacturing.png') }}"
+                <img src="{{ asset('images/workwear-manufacturing.webp') }}"
                      alt="Industrial workwear garments on the production line at a Purl Studios partner factory"
                      width="616" height="813" loading="lazy">
                 <span class="cap-spec-pill">Workwear Spec Platform</span>
@@ -511,7 +511,7 @@
             </div>
 
             <figure class="cap-spec-shot">
-                <img src="{{ asset('images/knitweardesign-manufacturing.png') }}"
+                <img src="{{ asset('images/knitweardesign-manufacturing.webp') }}"
                      alt="Knitted fabric swatches in natural and indigo yarns used for custom knitwear development"
                      width="616" height="651" loading="lazy">
                 <span class="cap-spec-pill">Knitwear Spec Platform</span>
@@ -541,7 +541,7 @@
         </div>
 
         <figure class="cap-gallery-shot">
-            <img src="{{ asset('images/apparel-product-gallery.png') }}"
+            <img src="{{ asset('images/apparel-product-gallery.webp') }}"
                  width="2561" height="1560" loading="lazy" decoding="async"
                  alt="Gallery of custom streetwear, sportswear and fashion apparel produced by Purl Studios">
         </figure>

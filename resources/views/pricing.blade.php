@@ -82,7 +82,7 @@
                     </ul>
                 </div>
                 <div class="price-card-frame">
-                    <img src="images/dummy-image.png" alt="Pricing estimate preview">
+                    <img loading="lazy" decoding="async" src="images/dummy-image.png" alt="Pricing estimate preview">
                 </div>
             </div>
         </div>

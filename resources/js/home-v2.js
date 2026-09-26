@@ -68,10 +68,12 @@ function initCapabilityTabs() {
 }
 
 /* ── Hero video ───────────────────────────────────────── */
-/* The markup carries autoplay + muted + loop + playsinline and deliberately no
-   controls, so the browser drives this on its own. This only nudges playback
-   back when a browser declines the first autoplay attempt or parks the video
-   after the tab has been in the background. */
+/* The markup carries muted + loop + playsinline + preload="none" and deliberately
+   no controls or autoplay. The video sits below the fold, so it is only started
+   once it is about to scroll into view - loading it on page open made it compete
+   with the above-the-fold images for bandwidth. Once started it autoplays and
+   loops as before; the listeners only nudge playback back when a browser declines
+   the first attempt or parks the video after the tab has been in the background. */
 function initVideo() {
     const video = document.getElementById('hvVideo');
     if (!video) return;
@@ -85,12 +87,28 @@ function initVideo() {
         if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
     };
 
-    play();
-    video.addEventListener('loadeddata', play);
-    video.addEventListener('pause', play);
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) play();
-    });
+    const start = () => {
+        play();
+        video.addEventListener('loadeddata', play);
+        video.addEventListener('pause', play);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) play();
+        });
+    };
+
+    // Very old browsers without IntersectionObserver just start straight away.
+    if (!('IntersectionObserver' in window)) {
+        start();
+        return;
+    }
+
+    const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            start();
+        }
+    }, { rootMargin: '400px 0px' });
+    io.observe(video);
 }
 
 function initHome() {

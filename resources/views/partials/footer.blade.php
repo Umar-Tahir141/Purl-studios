@@ -64,18 +64,18 @@
 
         <div class="psf-bottom">
             <a href="{{ route('home') }}" class="psf-mark" data-turbo="false">
-                <img src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios"
+                <img loading="lazy" decoding="async" src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios"
                      width="143" height="54">
             </a>
 
             <div class="psf-end">
                 <ul class="psf-social">
-                    <li><a href="https://youtube.com/@purlstudiosofficial" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on YouTube"><img src="{{ asset('images/Youtube.png') }}" alt="Purl Studios YouTube channel"></a></li>
-                    <li><a href="https://www.facebook.com/purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on Facebook"><img src="{{ asset('images/Facebok.png') }}" alt="Purl Studios Facebook page"></a></li>
-                    <li><a href="https://www.instagram.com/purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on Instagram"><img src="{{ asset('images/Instagra.png') }}" alt="Purl Studios Instagram"></a></li>
-                    <li><a href="https://wa.me/13468058224" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on WhatsApp"><img src="{{ asset('images/Whatsapp.png') }}" alt="Chat with Purl Studios on WhatsApp"></a></li>
-                    <li><a href="https://www.tiktok.com/@purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on TikTok"><img src="{{ asset('images/Tiktok.png') }}" alt="Purl Studios TikTok"></a></li>
-                    <li><a href="https://www.linkedin.com/company/purl-studios/" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on LinkedIn"><img src="{{ asset('images/Linkedin.png') }}" alt="Purl Studios LinkedIn company page"></a></li>
+                    <li><a href="https://youtube.com/@purlstudiosofficial" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on YouTube"><img loading="lazy" decoding="async" src="{{ asset('images/Youtube.png') }}" alt="Purl Studios YouTube channel"></a></li>
+                    <li><a href="https://www.facebook.com/purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on Facebook"><img loading="lazy" decoding="async" src="{{ asset('images/Facebok.png') }}" alt="Purl Studios Facebook page"></a></li>
+                    <li><a href="https://www.instagram.com/purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on Instagram"><img loading="lazy" decoding="async" src="{{ asset('images/Instagra.png') }}" alt="Purl Studios Instagram"></a></li>
+                    <li><a href="https://wa.me/13468058224" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on WhatsApp"><img loading="lazy" decoding="async" src="{{ asset('images/Whatsapp.png') }}" alt="Chat with Purl Studios on WhatsApp"></a></li>
+                    <li><a href="https://www.tiktok.com/@purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on TikTok"><img loading="lazy" decoding="async" src="{{ asset('images/Tiktok.png') }}" alt="Purl Studios TikTok"></a></li>
+                    <li><a href="https://www.linkedin.com/company/purl-studios/" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on LinkedIn"><img loading="lazy" decoding="async" src="{{ asset('images/Linkedin.png') }}" alt="Purl Studios LinkedIn company page"></a></li>
                 </ul>
 
                 <p class="psf-copy">&copy; {{ date('Y') }} Purl Studios. All rights reserved.</p>
