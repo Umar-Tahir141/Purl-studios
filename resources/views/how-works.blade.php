@@ -193,7 +193,7 @@
     @vite(['resources/css/purlstudios.css', 'resources/css/how-it-works.css'])
     @include('partials.seo', [
         'metaTitle' => "How It Works - Tech Pack to Delivery | Purl Studios",
-        'metaDescription' => "See how Purl Studios turns an idea into finished garments: shape your product, upload a tech pack, approve a sample, then production, labels, packaging, billing and delivery.",
+        'metaDescription' => "See how Purl Studios turns your idea into finished garments: tech pack, sample approval, production, labels, packaging and delivery - step by step.",
         'metaImage' => 'images/build-custom-product-tech-pack.png',
         'metaSchema' => $processSchema,
     ])

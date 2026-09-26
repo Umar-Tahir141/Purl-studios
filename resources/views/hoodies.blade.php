@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.seo', [
         'metaTitle' => "Hoodie Manufacturer in Pakistan - Low MOQ 50 | Purl Studios",
-        'metaDescription' => "Custom hoodie manufacturer in Pakistan with a low MOQ of 50 pieces. Heavyweight fleece and French terry hoodies in oversized streetwear fits, with embroidery, prints and custom trims.",
+        'metaDescription' => "Custom hoodie manufacturer in Pakistan with a 50-piece MOQ. Heavyweight fleece and French terry, oversized streetwear fits, embroidery, prints and trims.",
         'metaImage' => 'images/hoodie-right.png',
     ])
     @vite(['resources/css/hoodies.css'])

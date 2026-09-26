@@ -166,6 +166,9 @@
 .hv-hero-eyebrow {
     margin: 0 0 clamp(14px, 1.5vw, 22px);
     font-size: clamp(12px, 1.04vw, 15px);
+    /* This line is the homepage <h1> (keyword-bearing). An h1 defaults to
+       bold, so the weight is pinned to keep it looking like the eyebrow. */
+    font-weight: 400;
     color: var(--hv-sec);
 }
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.seo', [
         'metaTitle' => "Clothing Manufacturing Pricing & MOQ | Purl Studios",
-        'metaDescription' => "Transparent pricing for custom apparel manufacturing. See how sampling, production and finishing are quoted so you know your costs before committing to a run.",
+        'metaDescription' => "Transparent pricing for custom apparel manufacturing. See how sampling, production and finishing are quoted so you know costs before you commit.",
         'metaImage' => 'images/home-hero.jpg',
     ])
     @vite(['resources/css/pricing.css'])

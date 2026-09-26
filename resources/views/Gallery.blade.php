@@ -12,7 +12,7 @@
   
     @include('partials.seo', [
         'metaTitle' => "Streetwear & Apparel Portfolio in Pakistan | Purl Studios",
-        'metaDescription' => "Custom streetwear and apparel produced in Pakistan for independent fashion brands: t-shirts, hoodies, denim, knitwear and activewear, all made to spec from 50 pieces.",
+        'metaDescription' => "Custom streetwear and apparel made in Pakistan for independent brands: t-shirts, hoodies, denim, knitwear and activewear, made to spec from 50 pieces.",
         'metaImage' => 'images/denim-gallery.png',
     ])
 </head>

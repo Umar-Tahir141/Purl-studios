@@ -27,7 +27,7 @@
     @vite(['resources/css/purlstudios.css', 'resources/css/home-v2.css'])
     @include('partials.seo', [
         'metaTitle' => "Low MOQ Clothing Manufacturer in Pakistan | Purl Studios",
-        'metaDescription' => "Low MOQ clothing manufacturer in Pakistan for independent fashion brands. Custom apparel and streetwear from 50 pieces per style - sampling, production, QC and delivery.",
+        'metaDescription' => "Low MOQ clothing manufacturer in Pakistan for independent fashion brands. Custom apparel from 50 pieces per style - sampling, production, QC and delivery.",
         'metaImage' => 'images/finished-denim-garment-manufacturing.jpg',
         'metaOrganization' => true,
     ])
@@ -41,13 +41,16 @@
         <span class="hv-hero-glow" aria-hidden="true"></span>
 
         <div class="ps-container">
-            <p class="hv-hero-eyebrow" data-rise>Low MOQ clothing manufacturing in Pakistan. Build better.</p>
+            {{-- SEO: the keyword line is the page's single H1; the large display
+                 line below is a styled <p>. Visually identical to before - the only
+                 computed-style difference (h1 bold default) is reset in home-v2.css. --}}
+            <h1 class="hv-hero-eyebrow" data-rise>Low MOQ clothing manufacturing in Pakistan. Build better.</h1>
 
-            <h1 class="hv-hero-title" data-rise>
+            <p class="hv-hero-title" data-rise>
                 The <em>Future</em> of<br>
                 Garment Manufacturing<br>
                 Is More Flexible.
-            </h1>
+            </p>
 
             <div class="hv-hero-body">
                 <figure class="hv-hero-shot" data-rise>
