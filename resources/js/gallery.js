@@ -4,7 +4,9 @@ window.openLightbox = function(el) {
     const title = el.querySelector('.gallery-meta h3').textContent;
     const desc = el.querySelector('.gallery-meta p').textContent;
 
-    document.getElementById('lightboxImg').src = img;
+    const box = document.getElementById('lightboxImg');
+    box.src = img;
+    box.alt = el.querySelector('img').alt;
     document.getElementById('lightboxTag').textContent = tag;
     document.getElementById('lightboxTitle').textContent = title;
     document.getElementById('lightboxDesc').textContent = desc;
@@ -15,6 +17,7 @@ window.openLightbox = function(el) {
 
 window.closeLightbox = function(e) {
     if (
+        e.key === 'Escape' ||
         e.target.id === 'lightbox' ||
         e.target.closest('.lightbox-close')
     ) {
@@ -22,3 +25,9 @@ window.closeLightbox = function(e) {
         document.body.style.overflow = '';
     }
 };
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.getElementById('lightbox')?.classList.contains('active')) {
+        window.closeLightbox(e);
+    }
+});

@@ -46,263 +46,256 @@
 
   <!-- CUT & SEW -->
   <section class="category-section" id="cut-sew">
-    <div class="container" style="max-width: 100%; width:95%; padding:5px !important">
-      <h2 class="section-title">Cut & Sew</h2>
-      <p class="section-sub">T-shirts, hoodies, and custom streetwear manufactured with precision.</p>
-      <div class="gallery-grid">
-        <article class="gallery-item" onclick="openLightbox(this)">
+    <div class="container container--wide">
+      <h2 class="section-title">Cut &amp; Sew</h2>
+      <p class="section-sub">The jersey, interlock, pique and performance fabrics we cut and sew into t-shirts, hoodies and custom streetwear.</p>
+      <div class="gallery-grid gallery-grid--square">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Single Jersey" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Oversized+Tee" alt="Oversized T-Shirt" />
-            <div class="gallery-overlay"><span>Cut & Sew</span><h3>Oversized Vintage Tee</h3></div>
+            <img src="{{ asset('images/gallery/cut-and-sew/single-jersey-knit-fabric.webp') }}" alt="Grey single jersey knit fabric used for custom t-shirts" width="800" height="703" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Single Jersey</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">T-Shirts</span><h3>Oversized Vintage Tee</h3><p>Heavyweight cotton, garment dyed</p></div>
+          <div class="gallery-meta"><span class="tag">Jersey</span><h3>Single Jersey</h3><p>Lightweight knit for tees and tops</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Interlock Knit" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/3a0152/ffffff?text=French+Terry" alt="French Terry Hoodie" />
-            <div class="gallery-overlay"><span>Cut & Sew</span><h3>French Terry Hoodie</h3></div>
+            <img src="{{ asset('images/gallery/cut-and-sew/interlock-knit-fabric.webp') }}" alt="Pink interlock knit fabric with a pinked edge for cut and sew garments" width="800" height="874" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Interlock Knit</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Hoodies</span><h3>French Terry Hoodie</h3><p>450gsm brushed interior</p></div>
+          <div class="gallery-meta"><span class="tag">Knit Fabric</span><h3>Interlock Knit</h3><p>Smooth double knit for tees and polos</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Piqué Knit" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/550273/ffffff?text=Washed+Tee" alt="Washed Tee" />
-            <div class="gallery-overlay"><span>Cut & Sew</span><h3>Vintage Wash Tee</h3></div>
+            <img src="{{ asset('images/gallery/cut-and-sew/pique-knit-fabric.webp') }}" alt="Beige pique knit fabric for custom polo shirts" width="800" height="703" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Piqu&eacute; Knit</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">T-Shirts</span><h3>Vintage Wash Tee</h3><p>Enzyme wash, distressed hem</p></div>
+          <div class="gallery-meta"><span class="tag">Knit Fabric</span><h3>Piqu&eacute; Knit</h3><p>Textured knit for polo shirts</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Jacquard Knit" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/1a0a22/ffffff?text=Zip+Fleece" alt="Zip Fleece" />
-            <div class="gallery-overlay"><span>Cut & Sew</span><h3>Zip Fleece Jacket</h3></div>
+            <img src="{{ asset('images/gallery/cut-and-sew/jacquard-knit-fabric.webp') }}" alt="Olive green jacquard knit fabric with a woven geometric pattern" width="800" height="704" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Jacquard Knit</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Outerwear</span><h3>Zip Fleece Jacket</h3><p>Polar lining, YKK hardware</p></div>
+          <div class="gallery-meta"><span class="tag">Knit Fabric</span><h3>Jacquard Knit</h3><p>Patterned knit for statement pieces</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Athletic Mesh" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/844986/ffffff?text=Longsleeve" alt="Longsleeve" />
-            <div class="gallery-overlay"><span>Cut & Sew</span><h3>Heavy Longsleeve</h3></div>
+            <img src="{{ asset('images/gallery/cut-and-sew/athletic-mesh-fabric.webp') }}" alt="White athletic mesh fabric for breathable sportswear" width="800" height="704" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Athletic Mesh</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">T-Shirts</span><h3>Heavy Longsleeve</h3><p>240gsm ring-spun cotton</p></div>
+          <div class="gallery-meta"><span class="tag">Performance</span><h3>Athletic Mesh</h3><p>Breathable mesh for sportswear panels</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Polyester" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Cargo+Pants" alt="Cargo Pants" />
-            <div class="gallery-overlay"><span>Cut & Sew</span><h3>Technical Cargo</h3></div>
+            <img src="{{ asset('images/gallery/cut-and-sew/polyester-performance-fabric.webp') }}" alt="Grey polyester fabric for activewear and performance garments" width="800" height="704" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Polyester</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Bottoms</span><h3>Technical Cargo</h3><p>Double knee, bar-tacked seams</p></div>
+          <div class="gallery-meta"><span class="tag">Performance</span><h3>Polyester</h3><p>Durable, quick-dry synthetic</p></div>
         </article>
-         <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Poly-Cotton Blend" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/844986/ffffff?text=Longsleeve" alt="Longsleeve" />
-            <div class="gallery-overlay"><span>Cut & Sew</span><h3>Heavy Longsleeve</h3></div>
+            <img src="{{ asset('images/gallery/cut-and-sew/polyester-cotton-blend-fabric.webp') }}" alt="Cream polyester cotton blend fabric for hoodies and sweatshirts" width="800" height="704" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Poly-Cotton Blend</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">T-Shirts</span><h3>Heavy Longsleeve</h3><p>240gsm ring-spun cotton</p></div>
-        </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
-          <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Cargo+Pants" alt="Cargo Pants" />
-            <div class="gallery-overlay"><span>Cut & Sew</span><h3>Technical Cargo</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Bottoms</span><h3>Technical Cargo</h3><p>Double knee, bar-tacked seams</p></div>
+          <div class="gallery-meta"><span class="tag">Blends</span><h3>Poly-Cotton Blend</h3><p>Soft, easy-care everyday fabric</p></div>
         </article>
       </div>
     </div>
   </section>
 
   <!-- KNITWEAR -->
-  <section class="category-section" id="knitwear" >
-    <div class="container" style="max-width: 100%; width:95%; padding:5px !important">
+  <section class="category-section" id="knitwear">
+    <div class="container container--wide">
       <h2 class="section-title">Knitwear</h2>
       <p class="section-sub">Fine gauge sweaters, cardigans, and seamless knit pieces.</p>
-      <div class="gallery-grid">
-        <article class="gallery-item" onclick="openLightbox(this)">
+      <div class="gallery-grid gallery-grid--tall">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Merino Crewneck" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/3a0152/ffffff?text=Merino+Crew" alt="Merino Crewneck" />
+            <img src="{{ asset('images/gallery/knitwear/merino-crew-neck-sweater.webp') }}" alt="Purple merino wool crew neck sweater knitted by Purl Studios" width="800" height="1067" loading="lazy" decoding="async" />
             <div class="gallery-overlay"><span>Knitwear</span><h3>Merino Crewneck</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Sweaters</span><h3>Merino Crewneck</h3><p>18-gauge fine knit</p></div>
+          <div class="gallery-meta"><span class="tag">Sweaters</span><h3>Merino Crewneck</h3><p>Fine-gauge merino wool</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Cashmere Blend" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/550273/ffffff?text=Cashmere+Blend" alt="Cashmere Blend" />
+            <img src="{{ asset('images/gallery/knitwear/cashmere-blend-sweater.webp') }}" alt="Beige cashmere blend crew neck sweater with ribbed trims" width="800" height="1067" loading="lazy" decoding="async" />
             <div class="gallery-overlay"><span>Knitwear</span><h3>Cashmere Blend</h3></div>
           </figure>
           <div class="gallery-meta"><span class="tag">Sweaters</span><h3>Cashmere Blend</h3><p>Soft-touch, ribbed trims</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Knit Cardigan" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/1a0a22/ffffff?text=Cardigan" alt="Cardigan" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Chunky Cardigan</h3></div>
+            <img src="{{ asset('images/gallery/knitwear/knit-cardigan.webp') }}" alt="Brown knit cardigan with a button front and ribbed cuffs" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Knitwear</span><h3>Knit Cardigan</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Cardigans</span><h3>Chunky Cardigan</h3><p>5-gauge wool blend</p></div>
+          <div class="gallery-meta"><span class="tag">Cardigans</span><h3>Knit Cardigan</h3><p>Button front, ribbed trims</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Knit Polo" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/844986/ffffff?text=Knit+Polo" alt="Knit Polo" />
+            <img src="{{ asset('images/gallery/knitwear/knit-polo-shirt.webp') }}" alt="Mauve textured knit polo shirt with a three-button placket" width="800" height="1067" loading="lazy" decoding="async" />
             <div class="gallery-overlay"><span>Knitwear</span><h3>Knit Polo</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Polos</span><h3>Knit Polo</h3><p>12-gauge cotton-silk</p></div>
+          <div class="gallery-meta"><span class="tag">Polos</span><h3>Knit Polo</h3><p>Textured knit, 3-button placket</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Seamless Rib Top" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Seamless+Top" alt="Seamless Top" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Seamless Tank</h3></div>
+            <img src="{{ asset('images/gallery/knitwear/seamless-rib-knit-top.webp') }}" alt="Brown seamless rib knit long sleeve top" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Knitwear</span><h3>Seamless Rib Top</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Seamless</span><h3>Seamless Tank</h3><p>Whole-garment construction</p></div>
+          <div class="gallery-meta"><span class="tag">Seamless</span><h3>Seamless Rib Top</h3><p>Whole-garment rib knit</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Mock Neck" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/3a0152/ffffff?text=Mock+Neck" alt="Mock Neck" />
+            <img src="{{ asset('images/gallery/knitwear/mock-neck-sweater.webp') }}" alt="Dusty pink mock neck knit sweater" width="800" height="1067" loading="lazy" decoding="async" />
             <div class="gallery-overlay"><span>Knitwear</span><h3>Mock Neck</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Sweaters</span><h3>Mock Neck</h3><p>Merino wool, tubular knit</p></div>
+          <div class="gallery-meta"><span class="tag">Sweaters</span><h3>Mock Neck</h3><p>Fine knit, mock collar</p></div>
         </article>
-         <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Turtleneck" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Seamless+Top" alt="Seamless Top" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Seamless Tank</h3></div>
+            <img src="{{ asset('images/gallery/knitwear/turtleneck-sweater.webp') }}" alt="Grey ribbed turtleneck sweater" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Knitwear</span><h3>Turtleneck</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Seamless</span><h3>Seamless Tank</h3><p>Whole-garment construction</p></div>
+          <div class="gallery-meta"><span class="tag">Sweaters</span><h3>Turtleneck</h3><p>Ribbed roll neck</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Cable Knit Vest" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/3a0152/ffffff?text=Mock+Neck" alt="Mock Neck" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Mock Neck</h3></div>
+            <img src="{{ asset('images/gallery/knitwear/cable-knit-sweater-vest.webp') }}" alt="Grey cable knit V-neck sweater vest" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Knitwear</span><h3>Cable Knit Vest</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Sweaters</span><h3>Mock Neck</h3><p>Merino wool, tubular knit</p></div>
+          <div class="gallery-meta"><span class="tag">Vests</span><h3>Cable Knit Vest</h3><p>Cable knit, V-neck</p></div>
         </article>
       </div>
     </div>
   </section>
 
   <!-- ACTIVEWEAR -->
-  <section class="category-section" id="activewear" >
-    <div class="container" style="max-width: 100%; width:95%; padding:5px !important">
+  <section class="category-section" id="activewear">
+    <div class="container container--wide">
       <h2 class="section-title">Activewear</h2>
       <p class="section-sub">Performance fabrics, compression fits, and moisture-wicking layers.</p>
-      <div class="gallery-grid">
-        <article class="gallery-item" onclick="openLightbox(this)">
+      <div class="gallery-grid gallery-grid--tall">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Seamless Leggings" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/550273/ffffff?text=Seamless+Leggings" alt="Seamless Leggings" />
+            <img src="{{ asset('images/gallery/activewear/seamless-leggings.webp') }}" alt="Purple seamless compression leggings" width="800" height="1067" loading="lazy" decoding="async" />
             <div class="gallery-overlay"><span>Activewear</span><h3>Seamless Leggings</h3></div>
           </figure>
           <div class="gallery-meta"><span class="tag">Leggings</span><h3>Seamless Leggings</h3><p>Compressive, moisture-wicking</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Compression Set" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/1a0a22/ffffff?text=Compression+Set" alt="Compression Set" />
+            <img src="{{ asset('images/gallery/activewear/compression-set.webp') }}" alt="Charcoal compression t-shirt and compression shorts set" width="800" height="1067" loading="lazy" decoding="async" />
             <div class="gallery-overlay"><span>Activewear</span><h3>Compression Set</h3></div>
           </figure>
           <div class="gallery-meta"><span class="tag">Sets</span><h3>Compression Set</h3><p>4-way stretch, flatlock seams</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Running Shorts" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Running+Shorts" alt="Running Shorts" />
+            <img src="{{ asset('images/gallery/activewear/running-shorts.webp') }}" alt="Brown running shorts with a drawcord waist" width="800" height="1067" loading="lazy" decoding="async" />
             <div class="gallery-overlay"><span>Activewear</span><h3>Running Shorts</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Shorts</span><h3>Running Shorts</h3><p>Liner brief, laser-cut hem</p></div>
+          <div class="gallery-meta"><span class="tag">Shorts</span><h3>Running Shorts</h3><p>Drawcord waist, lightweight shell</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Sports Bra" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/844986/ffffff?text=Sports+Bra" alt="Sports Bra" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>High-Impact Bra</h3></div>
+            <img src="{{ asset('images/gallery/activewear/sports-bra.webp') }}" alt="Mauve racerback sports bra" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Activewear</span><h3>Sports Bra</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Bras</span><h3>High-Impact Bra</h3><p>Power mesh, bonded edges</p></div>
+          <div class="gallery-meta"><span class="tag">Bras</span><h3>Sports Bra</h3><p>Racerback, high support</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Training Top" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/3a0152/ffffff?text=Training+Top" alt="Training Top" />
+            <img src="{{ asset('images/gallery/activewear/training-top.webp') }}" alt="Beige raglan sleeve training t-shirt" width="800" height="1067" loading="lazy" decoding="async" />
             <div class="gallery-overlay"><span>Activewear</span><h3>Training Top</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Tops</span><h3>Training Top</h3><p>Perforated back panel</p></div>
+          <div class="gallery-meta"><span class="tag">Tops</span><h3>Training Top</h3><p>Raglan sleeves, quick-dry</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Track Pants" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/550273/ffffff?text=Track+Pants" alt="Track Pants" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Tapered Track Pants</h3></div>
+            <img src="{{ asset('images/gallery/activewear/track-pants.webp') }}" alt="Beige track pants with a drawcord waist" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Activewear</span><h3>Track Pants</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Bottoms</span><h3>Tapered Track Pants</h3><p>Brushed fleece, zip cuffs</p></div>
+          <div class="gallery-meta"><span class="tag">Bottoms</span><h3>Track Pants</h3><p>Relaxed fit, drawcord waist</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Zip-Up Track Jacket" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/3a0152/ffffff?text=Training+Top" alt="Training Top" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Training Top</h3></div>
+            <img src="{{ asset('images/gallery/activewear/zip-up-track-jacket.webp') }}" alt="Tan full-zip track jacket with a stand collar" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Activewear</span><h3>Zip-Up Track Jacket</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Tops</span><h3>Training Top</h3><p>Perforated back panel</p></div>
+          <div class="gallery-meta"><span class="tag">Outerwear</span><h3>Zip-Up Track Jacket</h3><p>Full zip, stand collar</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Athletic Hoodie" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/550273/ffffff?text=Track+Pants" alt="Track Pants" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Tapered Track Pants</h3></div>
+            <img src="{{ asset('images/gallery/activewear/athletic-hoodie.webp') }}" alt="Blue athletic pullover hoodie with a kangaroo pocket" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Activewear</span><h3>Athletic Hoodie</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Bottoms</span><h3>Tapered Track Pants</h3><p>Brushed fleece, zip cuffs</p></div>
+          <div class="gallery-meta"><span class="tag">Hoodies</span><h3>Athletic Hoodie</h3><p>Brushed fleece, kangaroo pocket</p></div>
+        </article>
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Training Set" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
+          <figure>
+            <img src="{{ asset('images/gallery/activewear/training-tee-and-shorts-set.webp') }}" alt="Charcoal training t-shirt and shorts set" width="800" height="1067" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Activewear</span><h3>Training Set</h3></div>
+          </figure>
+          <div class="gallery-meta"><span class="tag">Sets</span><h3>Training Set</h3><p>Moisture-wicking tee and shorts</p></div>
         </article>
       </div>
     </div>
   </section>
 
   <!-- ACCESSORIES -->
-  <section class="category-section" id="accessories" style="max-width: 100%; width:95%; padding:5px !important">
-    <div class="container" style="max-width: 100%; width:95%; padding:5px !important">
+  <section class="category-section" id="accessories">
+    <div class="container container--wide">
       <h2 class="section-title">Accessories</h2>
-      <p class="section-sub">Bags, caps, and finishing touches produced to the same standard as our apparel.</p>
-      <div class="gallery-grid">
-        <article class="gallery-item" onclick="openLightbox(this)">
+      <p class="section-sub">Zippers, buttons, drawcords and brand badges sourced to the same standard as our apparel.</p>
+      <div class="gallery-grid gallery-grid--wide">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Garment Zippers" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Canvas+Tote" alt="Canvas Tote" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Canvas Tote</h3></div>
+            <img src="{{ asset('images/gallery/accessories/garment-zippers.webp') }}" alt="Assorted metal, nylon and plastic garment zippers" width="960" height="640" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Accessories</span><h3>Garment Zippers</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Bags</span><h3>Canvas Tote</h3><p>14oz organic cotton</p></div>
+          <div class="gallery-meta"><span class="tag">Zippers</span><h3>Garment Zippers</h3><p>Metal, nylon and plastic teeth</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Zipper Pullers" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/1a0a22/ffffff?text=Woven+Cap" alt="Woven Cap" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Woven Label Cap</h3></div>
+            <img src="{{ asset('images/gallery/accessories/zipper-pullers.webp') }}" alt="Assorted rubber, cord and metal zipper pullers" width="960" height="640" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Accessories</span><h3>Zipper Pullers</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Headwear</span><h3>Woven Label Cap</h3><p>6-panel twill, custom label</p></div>
+          <div class="gallery-meta"><span class="tag">Trims</span><h3>Zipper Pullers</h3><p>Rubber, cord and metal pullers</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Antique Metal Buttons" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/3a0152/ffffff?text=Bucket+Hat" alt="Bucket Hat" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Reversible Bucket</h3></div>
+            <img src="{{ asset('images/gallery/accessories/antique-metal-buttons.webp') }}" alt="Antique brass and gunmetal four-hole metal buttons" width="960" height="640" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Accessories</span><h3>Antique Metal Buttons</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Headwear</span><h3>Reversible Bucket</h3><p>Printed nylon, mesh lining</p></div>
+          <div class="gallery-meta"><span class="tag">Buttons</span><h3>Antique Metal Buttons</h3><p>Brass and gunmetal finishes</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Draw Cords" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/550273/ffffff?text=Duffel+Bag" alt="Duffel Bag" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Technical Duffel</h3></div>
+            <img src="{{ asset('images/gallery/accessories/drawcords.webp') }}" alt="Assorted flat and round hoodie drawcords in multiple colours" width="960" height="640" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Accessories</span><h3>Draw Cords</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Bags</span><h3>Technical Duffel</h3><p>Water-resistant tarpaulin</p></div>
+          <div class="gallery-meta"><span class="tag">Cords</span><h3>Draw Cords</h3><p>Flat and round, custom tipped</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Drawcord Tips" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/844986/ffffff?text=Scarf" alt="Scarf" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Jacquard Scarf</h3></div>
+            <img src="{{ asset('images/gallery/accessories/drawcord-tips.webp') }}" alt="Metal and plastic drawcord tips in assorted colours" width="960" height="640" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Accessories</span><h3>Drawcord Tips</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Winter</span><h3>Jacquard Scarf</h3><p>Merino-acrylic blend</p></div>
+          <div class="gallery-meta"><span class="tag">Trims</span><h3>Drawcord Tips</h3><p>Metal and plastic aglets</p></div>
         </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Fabric Badges" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Crossbody" alt="Crossbody" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Mini Crossbody</h3></div>
+            <img src="{{ asset('images/gallery/accessories/woven-fabric-badges.webp') }}" alt="Assorted woven and printed fabric brand badges" width="960" height="640" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Accessories</span><h3>Fabric Badges</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Bags</span><h3>Mini Crossbody</h3><p>Recycled ripstop</p></div>
+          <div class="gallery-meta"><span class="tag">Labels</span><h3>Fabric Badges</h3><p>Woven and printed brand badges</p></div>
         </article>
-         <article class="gallery-item" onclick="openLightbox(this)">
+        <article class="gallery-item" tabindex="0" role="button" aria-label="View Rubber Badges" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
           <figure>
-            <img src="https://placehold.co/600x800/844986/ffffff?text=Scarf" alt="Scarf" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Jacquard Scarf</h3></div>
+            <img src="{{ asset('images/gallery/accessories/rubber-badges.webp') }}" alt="Raised rubber PVC brand badges for apparel" width="960" height="640" loading="lazy" decoding="async" />
+            <div class="gallery-overlay"><span>Accessories</span><h3>Rubber Badges</h3></div>
           </figure>
-          <div class="gallery-meta"><span class="tag">Winter</span><h3>Jacquard Scarf</h3><p>Merino-acrylic blend</p></div>
-        </article>
-        <article class="gallery-item" onclick="openLightbox(this)">
-          <figure>
-            <img src="https://placehold.co/600x800/2e1a3a/ffffff?text=Crossbody" alt="Crossbody" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Mini Crossbody</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Bags</span><h3>Mini Crossbody</h3><p>Recycled ripstop</p></div>
+          <div class="gallery-meta"><span class="tag">Labels</span><h3>Rubber Badges</h3><p>Raised PVC brand patches</p></div>
         </article>
       </div>
     </div>

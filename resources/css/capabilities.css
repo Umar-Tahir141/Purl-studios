@@ -710,37 +710,28 @@
     color: rgba(255, 255, 255, .62);
 }
 
-/* ============ GALLERY ============ */
-/* Figma: heading 804 + paragraph 420 inside the 1280 content box,
-   heading 60/66 (not the 70/80 used by the split sections). */
+/* ============ SPEC YOUR WORKWEAR — product grid (Figma 2789:2844) ============ */
+/* Title box 790 + intro 420 inside the 1280 content box, title top-aligned
+   with the intro. Image 1280 wide (60 below the head), CTA 76 below. */
 .cap-gallery-head {
     display: grid;
-    grid-template-columns: minmax(0, 804fr) minmax(0, 420fr);
-    gap: clamp(16px, 3.89vw, 56px);
-    align-items: end;
-}
-
-.cap-gallery-head .cap-eyebrow + .cap-h2 {
-    margin-top: clamp(8px, 0.83vw, 12px);
-}
-
-.cap-gallery-head .cap-h2 {
-    font-size: clamp(30px, 4.17vw, 60px);
-    line-height: 1.1;                 /* 66 / 60 */
+    grid-template-columns: minmax(0, 790fr) minmax(0, 420fr);
+    gap: clamp(16px, 4.86vw, 70px);
+    align-items: start;
 }
 
 .cap-gallery-head .cap-lead {
-    font-size: clamp(13px, 1.25vw, 18px);
-    line-height: 1.7;                 /* 30.6 / 18 */
+    margin: 0;
+    font-size: clamp(14px, 1.25vw, 18px);
+    line-height: 1.72;                /* 30.96 / 18 */
 }
 
 .cap-gallery-shot {
-    margin-top: clamp(24px, 2.78vw, 40px);
-    border-radius: clamp(12px, 1.11vw, 16px);
-    overflow: hidden;
+    margin: clamp(28px, 4.17vw, 60px) 0 0;
 }
 
 .cap-gallery-shot img {
+    display: block;
     width: 100%;
     height: auto;
 }
@@ -748,8 +739,16 @@
 .cap-gallery-actions {
     display: flex;
     justify-content: center;
-    margin-top: clamp(24px, 2.78vw, 40px);
+    margin-top: clamp(28px, 5.28vw, 76px);
 }
+
+/* Figma CTA: 244 x 56, radius 100, padding 20, gap 10 */
+.cap-btn--lg {
+    min-height: clamp(48px, 3.89vw, 56px);
+    min-width: min(244px, 100%);
+    padding-inline: 20px;
+}
+
 
 /* ============ CTA — ready to make your next move ============ */
 .cap-cta {
@@ -886,36 +885,145 @@
 }
 
 /* ============================================================
-   SPEC YOUR WORKWEAR / DESIGN IT YOUR WAY
-   Figma "Capabilities page design" > Workwear 2725:19841 and
-   Knitwear 2728:20332. Measured, not estimated:
-
-     eyebrow    Neutral Sans 500 / 16px / 19.5px / +3px / UPPER  #6D20EC
-     title      Neutral Sans 700 / 70px / 115% (knit 106%) / -2% #3A3A3A
-     sub        Neutral Sans 500 / 22px / 33px                   #6B7180
-     intro      Neutral Sans 400 / 18px / 30.96px   box 420px    #6B7180
-     card text  Neutral Sans 400 / 16px / 150%      box 261px    #3A3A3A
-     card box   302 x 167, padding 20, gap 12
-     shot       616 x 813 (workwear) / 616 x 651 (knitwear)
-     caption    Neutral Sans 400 / 16px / 150%                   #BDBFC4
+   SPEC YOUR WORKWEAR (cards)  — Figma 2795:2967
+   1440 x 1365, padding 80. Row: left 624 / right 624, gap 42.
+     title      Neutral Sans 700 / 70px / 115% / -2%, #1D1D1D 80% -> #1D1D1D
+     intro      Neutral Sans 400 / 18px / 30.96px (title -> intro gap 28)
+     image      612 x 403.54, radius 6.69, border .48 #D6D6D6 (40 below copy)
+     cards      2 columns 302 x 168.49, gap 20 / 20, radius 14,
+                border .25 #6D20EC, bg #FCFBFF, padding 20, gap 12
+     icon box   44 x 44, radius 10, #AE76FF 8% fill, 20% top border,
+                28px glyph, stroke #AE76FF 60% / 1.2
+     card text  Neutral Sans 400 / 16px / 150%, #3A3A3A
+     CTA        244 x 56, 40 below the cards
    ============================================================ */
+.cap-ww {
+    background: #fff;
+    padding-block: clamp(48px, 5.55vw, 80px);
+}
 
+.cap-ww-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 2.92vw, 42px);
+    align-items: start;
+}
+
+.cap-ww-left {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 2.78vw, 40px);
+}
+
+.cap-ww-copy {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 1.94vw, 28px);
+}
+
+.cap-ww-title {
+    margin: 0;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: clamp(34px, 4.86vw, 70px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #1D1D1D;
+    background: linear-gradient(180deg, rgba(29, 29, 29, .8) 0%, #1D1D1D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.cap-ww-intro {
+    margin: 0;
+    font-size: clamp(15px, 1.25vw, 18px);
+    line-height: 1.72;                       /* 30.96 / 18 */
+    color: #6B7180;
+}
+
+.cap-ww-img {
+    display: block;
+    width: 100%;
+    max-width: 612px;
+    height: auto;
+    aspect-ratio: 612 / 403.54;
+    object-fit: cover;
+    border: .5px solid #D6D6D6;
+    border-radius: 6.69px;
+}
+
+.cap-ww-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(28px, 2.78vw, 40px);
+}
+
+.cap-ww-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.39vw, 20px);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-ww-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: clamp(140px, 11.7vw, 168.49px);
+    padding: clamp(16px, 1.39vw, 20px);
+    border: 1px solid rgba(109, 32, 236, .22);   /* Figma .25px #6D20EC */
+    border-radius: 14px;
+    background: #FCFBFF;
+    font-size: clamp(14px, 1.11vw, 16px);
+    line-height: 1.5;
+    color: #3A3A3A;
+}
+
+.cap-ww-ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgba(174, 118, 255, .08);
+    box-shadow: inset 0 .77px 0 rgba(174, 118, 255, .2);
+    color: rgba(174, 118, 255, .6);
+}
+
+.cap-ww-ico svg { width: 28px; height: 28px; }
+
+/* ============================================================
+   DESIGN IT YOUR WAY (KNITWEAR) — Figma 2728:20326
+   1440, padding 80 / 80. Head: title block + 420 intro, top aligned,
+   62 above the body. Body 616 / 616, gap 48.
+     eyebrow    Neutral Sans 500 / 16px / +3px uppercase #6D20EC
+     title      Neutral Sans 700 / 70px / 106% / -2%
+     sub        Neutral Sans 500 / 22px
+     intro      Neutral Sans 400 / 18px / 30.96px, box 420
+     cards      grid 2 x 4, gap 12, 302 x 86.36, radius 14, border .25
+                #6D20EC, bg #FCFBFF, padding 20 18 (+ 58 icon slot)
+     note       radius 18, border .25 #6D20EC, bg #FCFBFF, padding 32 / 28
+                h3 700 20/30 #3A3A3A, lead 500 16/24, body 400 15/25.5 #1D1D1D 62%
+     image      616 x 651
+   ============================================================ */
 .cap-spec {
     background: #fff;
-    padding-block: clamp(48px, 6.94vw, 100px);
+    padding-block: clamp(48px, 5.55vw, 80px);
 }
 
 .cap-spec-head {
     display: grid;
-    /* The intro is a FIXED 420px box in Figma; the title takes what is left
-       (1240 content - 48 gap - 420 = 772). Writing the second track as 420fr
-       would make this a 1:420 RATIO - the title column resolves to ~2.9px,
-       every word wraps onto its own line and the overflowing headline lands
-       on top of the intro paragraph. It must be a px length, not fr. */
+    /* the intro is a FIXED 420px box - a px track, never 420fr */
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
     gap: clamp(20px, 3.33vw, 48px);
-    align-items: end;
-    margin-bottom: clamp(28px, 3.33vw, 48px);
+    align-items: start;
+    margin-bottom: clamp(28px, 4.3vw, 62px);
 }
 
 .cap-spec-eyebrow {
@@ -931,8 +1039,8 @@
 .cap-spec-title {
     margin: clamp(8px, 0.97vw, 14px) 0 0;
     font-weight: 700;
-    font-size: clamp(30px, 4.86vw, 70px);   /* 70 / 1440 */
-    line-height: 1.15;
+    font-size: clamp(34px, 4.86vw, 70px);
+    line-height: 1.06;
     letter-spacing: -0.02em;
     color: #3A3A3A;
 }
@@ -947,25 +1055,79 @@
 
 .cap-spec-intro {
     margin: 0;
-    max-width: 420px;                        /* Figma text box */
-    font-size: clamp(14px, 1.25vw, 18px);
-    line-height: 1.72;                       /* 30.96 / 18 */
+    max-width: 420px;
+    font-size: clamp(15px, 1.25vw, 18px);
+    line-height: 1.72;
     color: #6B7180;
 }
 
 .cap-spec-grid {
     display: grid;
-    grid-template-columns: minmax(0, 616fr) minmax(0, 604fr);
-    gap: clamp(20px, 1.67vw, 24px);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(20px, 3.33vw, 48px);
+    align-items: stretch;
 }
 
-/* Knitwear mirrors the layout: specs left, image right. */
-.cap-spec--flip .cap-spec-grid { grid-template-columns: minmax(0, 604fr) minmax(0, 616fr); }
+.cap-spec-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;               /* bottom-aligned to the photo */
+    gap: 16px;
+}
 
-/* ---- image ---- */
+.cap-spec-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cap-spec-card {
+    display: flex;
+    align-items: center;
+    min-height: clamp(72px, 6vw, 86.36px);
+    padding: clamp(14px, 1.39vw, 20px) 18px clamp(14px, 1.39vw, 20px) clamp(18px, 5.28vw, 76px);
+    border: 1px solid rgba(109, 32, 236, .22);
+    border-radius: 14px;
+    background: #FCFBFF;
+    font-size: clamp(14px, 1.11vw, 16px);
+    line-height: 1.5;
+    color: #3A3A3A;
+}
+
+.cap-spec-note {
+    padding: clamp(20px, 2.22vw, 32px) clamp(18px, 1.94vw, 28px);
+    border: 1px solid rgba(109, 32, 236, .22);
+    border-radius: 18px;
+    background: #FCFBFF;
+}
+
+.cap-spec-note h3 {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(17px, 1.39vw, 20px);
+    line-height: 1.5;
+    color: #3A3A3A;
+}
+
+.cap-spec-note-lead {
+    margin: 8px 0 0;
+    font-weight: 500;
+    font-size: clamp(14px, 1.11vw, 16px);
+    line-height: 1.5;
+    color: #3A3A3A;
+}
+
+.cap-spec-note p:last-child {
+    margin: 12px 0 0;
+    font-size: clamp(14px, 1.04vw, 15px);
+    line-height: 1.7;                        /* 25.5 / 15 */
+    color: rgba(29, 29, 29, .62);
+}
+
 .cap-spec-shot {
-    position: relative;
     margin: 0;
     border-radius: 12px;
     overflow: hidden;
@@ -975,132 +1137,31 @@
     display: block;
     width: 100%;
     height: 100%;
-    min-height: 100%;
+    aspect-ratio: 616 / 651;
     object-fit: cover;
-}
-
-.cap-spec-pill {
-    position: absolute;
-    top: clamp(12px, 1.11vw, 16px);
-    left: clamp(12px, 1.11vw, 16px);
-    padding: 6px 14px;
-    border-radius: 100px;
-    background: #6D20EC;
-    color: #fff;
-    font-weight: 500;
-    font-size: clamp(10px, 0.9vw, 13px);
-    line-height: 1.5;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-.cap-spec--flip .cap-spec-pill { left: auto; right: clamp(12px, 1.11vw, 16px); }
-
-.cap-spec-caption {
-    position: absolute;
-    inset: auto 0 0 0;
-    padding: clamp(16px, 1.67vw, 24px);
-    /* the photo runs behind the text, so it needs a scrim to stay legible */
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .78) 55%);
-    color: #BDBFC4;
-    font-size: clamp(13px, 1.11vw, 16px);
-    line-height: 1.5;
-}
-
-.cap-spec-caption p { margin: 0; }
-
-.cap-spec-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: clamp(10px, 1.11vw, 16px) 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.cap-spec-chips li {
-    padding: 5px 12px;
-    border: 1px solid rgba(255, 255, 255, .45);
-    border-radius: 100px;
-    color: #fff;
-    font-size: clamp(10px, 0.83vw, 12px);
-    line-height: 1.5;
-    white-space: nowrap;
-}
-
-/* ---- spec cards ---- */
-.cap-spec-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(10px, 0.83vw, 12px);          /* Figma gap 12 */
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.cap-spec-cards--single { grid-template-columns: minmax(0, 1fr); }
-
-.cap-spec-card {
-    padding: clamp(14px, 1.39vw, 20px);      /* Figma padding 20 */
-    border: 1px solid #ECECEC;
-    border-radius: 10px;
-    background: #FCFCFC;
-    font-size: clamp(13px, 1.11vw, 16px);
-    line-height: 1.5;                        /* Figma 150% */
-    color: #3A3A3A;
-}
-
-.cap-spec-col {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(12px, 1.11vw, 16px);
-}
-
-.cap-spec-note {
-    padding: clamp(18px, 1.67vw, 24px);
-    border-radius: 10px;
-    background: #3A3A3A;
-    color: #fff;
-}
-
-.cap-spec-note h3 {
-    margin: 0;
-    font-weight: 700;
-    font-size: clamp(16px, 1.39vw, 20px);
-    line-height: 1.5;
-    color: #fff;
-}
-
-.cap-spec-note-lead {
-    margin: clamp(6px, 0.55vw, 8px) 0 0;
-    font-weight: 500;
-    font-size: clamp(13px, 1.04vw, 15px);
-    line-height: 1.7;
-    color: #BDBFC4;
-}
-
-.cap-spec-note p:last-child {
-    margin: clamp(6px, 0.55vw, 8px) 0 0;
-    font-size: clamp(13px, 1.04vw, 15px);
-    line-height: 1.7;                        /* 25.5 / 15 */
-    color: #fff;
 }
 
 /* ---- responsive ---- */
 @media (max-width: 1000px) {
-    .cap-spec-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .cap-ww-grid,
+    .cap-spec-grid { grid-template-columns: minmax(0, 1fr); }
+    .cap-ww-img { max-width: none; }
+
+    .cap-spec-head { grid-template-columns: minmax(0, 1fr); }
     .cap-spec-intro { max-width: none; }
 
-    .cap-spec-grid,
-    .cap-spec--flip .cap-spec-grid { grid-template-columns: minmax(0, 1fr); }
-
-    /* stacked: picture first in both variants */
+    /* stacked: picture first, then the spec list */
     .cap-spec-shot { order: 1; }
-    .cap-spec-cards, .cap-spec-col { order: 2; }
-
-    .cap-spec-shot img { height: auto; min-height: 0; }
+    .cap-spec-col  { order: 2; }
+    .cap-spec-shot img { height: auto; aspect-ratio: 616 / 520; }
 }
 
 @media (max-width: 560px) {
+    .cap-ww-cards,
     .cap-spec-cards { grid-template-columns: minmax(0, 1fr); }
+    .cap-ww-card { min-height: 0; flex-direction: row; align-items: center; gap: 14px; }
+    .cap-spec-card { min-height: 0; padding-left: 18px; }
+    .cap-ww-right .cap-btn--lg,
+    .cap-gallery-actions .cap-btn--lg { width: 100%; }
+    .cap-gallery-head { gap: 16px; }
 }

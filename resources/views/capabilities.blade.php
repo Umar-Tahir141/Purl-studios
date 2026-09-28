@@ -155,11 +155,144 @@
             </div>
 
             <figure class="cap-split-media">
-                <img src="{{ asset('images/garment-dyeing-washing.webp') }}"
-                     width="1200" height="1120" loading="lazy" decoding="async"
-                     alt="Garment worker dyeing fabric by hand in an indigo washing unit">
+                <img src="{{ asset('images/garment-dyeing-washing.webp') }}?v=2"
+                     width="600" height="560" loading="lazy" decoding="async"
+                     alt="Gloved hands garment-dyeing a lavender fabric in a washing bath">
             </figure>
         </div>
+    </div>
+</section>
+
+{{-- ============ SPEC YOUR WORKWEAR ============
+     Figma "Capabilities page design" > Spec Your Workwear (node 2795:2967).
+     1440 wide, padding 80, two columns 624 / 624 with a 42 gap:
+     left  = title (70/115) + intro (18/30.96), gap 28, then the 612 x 404 image (gap 40)
+     right = 2-column cards 302 x 168 (gap 20), then the CTA (gap 40). --}}
+@php
+    $ico = [
+        'fabric'  => '<rect x="7" y="4" width="10" height="16" rx="1"/><path d="M5 4h14M5 20h14M9 9l6 3M9 13l6 3"/>',
+        'stitch'  => '<path d="M12 3 5 21M12 3l7 18M8 14h8"/>',
+        'colors'  => '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/>',
+        'measure' => '<path d="M12 4 21 20H3z"/>',
+        'trims'   => '<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+        'weight'  => '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m9 9 6 6M15 9l-6 6"/>',
+        'logo'    => '<path d="M5 9h12v11H5z"/><path d="M8 9V7a3 3 0 0 1 6 0v2"/><path d="M19 3v4M17 5h4"/>',
+        'pocket'  => '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+        'shield'  => '<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+        'sample'  => '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',
+        'tools'   => '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5h6v2M10 12h4"/>',
+    ];
+    $workwearSpecs = [
+        ['fabric',  'Fabric and material specifications (canvas, twill, ripstop, blends)'],
+        ['stitch',  'Construction and stitch details (triple-needle seams, bartacks, reinforced stress points)'],
+        ['colors',  'Colors and colorways'],
+        ['measure', 'Measurements, sizing, and fit'],
+        ['trims',   'Trims and hardware (zippers, snaps, buttons, reflective tape)'],
+        ['weight',  'Fabric weight and GSM requirements'],
+        ['logo',    'Logos, embroidery, and print placement'],
+        ['pocket',  'Pocket, tool loop, and utility details'],
+        ['shield',  'Compliance and performance requirements (hi-vis, flame-resistant, water-repellent)'],
+        ['sample',  'Sampling and production requirements'],
+        ['tools',   'Pocket, tool loop, and utility details'],
+    ];
+    $knitwearSpecs = [
+        'Yarn and material specifications',
+        'Gauge and GSM requirements',
+        'Stitch and knit structures',
+        'Measurements and sizing',
+        'Colors and colorways',
+        'Artwork and patterns',
+        'Trims and finishing details',
+        'Sampling and production requirements',
+    ];
+@endphp
+
+<section class="cap-ww" aria-labelledby="cap-workwear">
+    <div class="cap-wrap cap-ww-grid">
+
+        <div class="cap-ww-left">
+            <div class="cap-ww-copy">
+                <h2 class="cap-ww-title" id="cap-workwear">Spec Your<br> Workwear</h2>
+                <p class="cap-ww-intro">
+                    Starting with an idea rather than a finished tech pack? Create your workwear
+                    product directly in our software. Develop your design, customize specifications,
+                    and prepare your product for manufacturing all within one platform.
+                </p>
+            </div>
+            <img class="cap-ww-img" src="{{ asset('images/production-whole-package.webp') }}"
+                 width="1224" height="808" loading="lazy" decoding="async"
+                 alt="Custom workwear production package: hi-vis jacket, cargo trousers, fabric swatches, zippers, buckles and trims">
+        </div>
+
+        <div class="cap-ww-right">
+            <ul class="cap-ww-cards">
+                @foreach ($workwearSpecs as [$icon, $spec])
+                    <li class="cap-ww-card">
+                        <span class="cap-ww-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.03" stroke-linecap="round" stroke-linejoin="round">{!! $ico[$icon] !!}</svg></span>
+                        <span>{{ $spec }}</span>
+                    </li>
+                @endforeach
+            </ul>
+
+            <a href="{{ Auth::check() ? route('dashboard') : route('login') }}"
+               class="cap-btn cap-btn--lg" data-turbo="false">
+                Start Your Project
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4.5 11.5 11.5 4.5M5.8 4.5h5.7v5.7" stroke="currentColor"
+                          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{{-- ============ DESIGN IT YOUR WAY (KNITWEAR) ============
+     Figma "Capabilities page design" > Container (node 2728:20326).
+     Head: title block left, 420 intro right (top aligned), 62 below.
+     Body: 616 / 616, gap 48. Left = 2x4 card grid (gap 12) + note (gap 16),
+     bottom-aligned to the 616 x 651 image. --}}
+<section class="cap-spec cap-spec--flip" aria-labelledby="cap-knitwear">
+    <div class="cap-wrap">
+
+        <div class="cap-spec-head">
+            <div>
+                <p class="cap-spec-eyebrow">Knitwear</p>
+                <h2 class="cap-spec-title" id="cap-knitwear">Design it Your Way</h2>
+                <p class="cap-spec-sub">Design Your Knitwear in Our Software</p>
+            </div>
+            <p class="cap-spec-intro">
+                Starting with an idea rather than a finished tech pack? Create your knitwear
+                product directly in our software. Develop your design, customize specifications,
+                and prepare your product for manufacturing all within one platform.
+            </p>
+        </div>
+
+        <div class="cap-spec-grid">
+            <div class="cap-spec-col">
+                <ul class="cap-spec-cards">
+                    @foreach ($knitwearSpecs as $spec)
+                        <li class="cap-spec-card">{{ $spec }}</li>
+                    @endforeach
+                </ul>
+
+                <div class="cap-spec-note">
+                    <h3>From Knitwear Concept to Production</h3>
+                    <p class="cap-spec-note-lead">Upload your Tech pack or design.</p>
+                    <p>
+                        Create or upload your knitwear product, finalize the specifications, and
+                        send it through a streamlined process toward sampling and production.
+                    </p>
+                </div>
+            </div>
+
+            <figure class="cap-spec-shot">
+                <img src="{{ asset('images/garments-with-accessories-for-design.webp') }}"
+                     alt="Custom knit sweater with yarn cones, knit swatches, colour cards, buttons and labels for knitwear design"
+                     width="1233" height="1314" loading="lazy" decoding="async">
+            </figure>
+        </div>
+
     </div>
 </section>
 
@@ -292,9 +425,9 @@
             </div>
 
             <figure class="cap-split-media">
-                <img src="{{ asset('images/garment-quality-inspection.webp') }}"
+                <img src="{{ asset('images/garment-quality-inspection.webp') }}?v=2"
                      width="1120" height="960" loading="lazy" decoding="async"
-                     alt="Production line team stitching and inspecting finished garments before packing">
+                     alt="QC inspector checking a workwear jacket for stitch strength, colour match and measurements">
             </figure>
         </div>
     </div>
@@ -400,138 +533,13 @@
     </div>
 </section>
 
-{{-- ========================= PRODUCT GALLERY ========================= --}}
-{{-- ============ SPEC YOUR WORKWEAR ============
-     Figma "Capabilities page design" > Workwear (node 2725:19841, 1441 x 1269).
-     Image 616 x 813 on the left, a 2-column spec grid on the right. --}}
-@php
-    $workwearSpecs = [
-        'Fabric and material specifications (canvas, twill, ripstop, blends)',
-        'Fabric weight and GSM requirements',
-        'Construction and stitch details (triple-needle seams, bartacks, reinforced stress points)',
-        'Measurements, sizing, and fit',
-        'Colors and colorways',
-        'Logos, embroidery, and print placement',
-        'Trims and hardware (zippers, snaps, buttons, reflective tape)',
-        'Pocket, tool loop, and utility details',
-        'Compliance and performance requirements (hi-vis, flame-resistant, water-repellent)',
-        'Sampling and production requirements',
-    ];
-    $workwearChips = ['Canvas &amp; Twill', 'Ripstop', 'Hi-Vis', 'Flame-Resistant', 'Water-Repellent'];
-
-    $knitwearSpecs = [
-        'Yarn and material specifications',
-        'Gauge and GSM requirements',
-        'Stitch and knit structures',
-        'Measurements and sizing',
-        'Colors and colorways',
-        'Artwork and patterns',
-        'Trims and finishing details',
-        'Sampling and production requirements',
-    ];
-@endphp
-
-<section class="cap-spec" aria-labelledby="cap-workwear">
-    <div class="cap-wrap">
-
-        <div class="cap-spec-head">
-            <div>
-                <p class="cap-spec-eyebrow">Workwear</p>
-                <h2 class="cap-spec-title" id="cap-workwear">Spec Your<br class="cap-spec-br"> Workwear</h2>
-            </div>
-            <p class="cap-spec-intro">
-                Starting with an idea rather than a finished tech pack? Create your workwear
-                product directly in our software. Develop your design, customize specifications,
-                and prepare your product for manufacturing all within one platform.
-            </p>
-        </div>
-
-        <div class="cap-spec-grid">
-            <figure class="cap-spec-shot">
-                <img src="{{ asset('images/workwear-manufacturing.webp') }}"
-                     alt="Industrial workwear garments on the production line at a Purl Studios partner factory"
-                     width="616" height="813" loading="lazy">
-                <span class="cap-spec-pill">Workwear Spec Platform</span>
-                <figcaption class="cap-spec-caption">
-                    <p>Our digital workflow helps you manage the important details of your
-                       workwear product, including:</p>
-                    <ul class="cap-spec-chips">
-                        @foreach ($workwearChips as $chip)
-                            <li>{!! $chip !!}</li>
-                        @endforeach
-                    </ul>
-                </figcaption>
-            </figure>
-
-            <ul class="cap-spec-cards">
-                @foreach ($workwearSpecs as $spec)
-                    <li class="cap-spec-card">{{ $spec }}</li>
-                @endforeach
-            </ul>
-        </div>
-
-    </div>
-</section>
-
-{{-- ============ DESIGN IT YOUR WAY (KNITWEAR) ============
-     Figma "Capabilities page design" > Knitwear (node 2728:20332).
-     Mirror of the workwear block: spec grid left, image 616 x 651 right. --}}
-<section class="cap-spec cap-spec--flip" aria-labelledby="cap-knitwear">
-    <div class="cap-wrap">
-
-        <div class="cap-spec-head">
-            <div>
-                <p class="cap-spec-eyebrow">Knitwear</p>
-                <h2 class="cap-spec-title" id="cap-knitwear">Design it Your Way</h2>
-                <p class="cap-spec-sub">Design Your Knitwear in Our Software</p>
-            </div>
-            <p class="cap-spec-intro">
-                Starting with an idea rather than a finished tech pack? Create your knitwear
-                product directly in our software. Develop your design, customize specifications,
-                and prepare your product for manufacturing all within one platform.
-            </p>
-        </div>
-
-        <div class="cap-spec-grid">
-            <div class="cap-spec-col">
-                <ul class="cap-spec-cards cap-spec-cards--single">
-                    @foreach ($knitwearSpecs as $spec)
-                        <li class="cap-spec-card">{{ $spec }}</li>
-                    @endforeach
-                </ul>
-
-                <div class="cap-spec-note">
-                    <h3>From Knitwear Concept to Production</h3>
-                    <p class="cap-spec-note-lead">Upload your Tech pack or design.</p>
-                    <p>
-                        Create or upload your knitwear product, finalize the specifications, and
-                        send it through a streamlined process toward sampling and production.
-                    </p>
-                </div>
-            </div>
-
-            <figure class="cap-spec-shot">
-                <img src="{{ asset('images/knitweardesign-manufacturing.webp') }}"
-                     alt="Knitted fabric swatches in natural and indigo yarns used for custom knitwear development"
-                     width="616" height="651" loading="lazy">
-                <span class="cap-spec-pill">Knitwear Spec Platform</span>
-                <figcaption class="cap-spec-caption">
-                    <p>Our digital workflow helps you manage the important details of your
-                       knitwear product, including:</p>
-                </figcaption>
-            </figure>
-        </div>
-
-    </div>
-</section>
-
+{{-- ============ SPEC YOUR WORKWEAR (product grid) ============
+     Figma "Capabilities page design" > Spec Your Workwear (node 2789:2844).
+     Title 790 (70/115, -2%) + 420 intro, image 1280 wide, CTA centred. --}}
 <section class="cap-section cap-section--pad100" aria-labelledby="cap-gallery">
     <div class="cap-wrap">
         <div class="cap-gallery-head">
-            <div>
-                <p class="cap-eyebrow">Product Gallery</p>
-                <h2 class="cap-h2" id="cap-gallery">Browse our <em>curated</em> selection</h2>
-            </div>
+            <h2 class="cap-ww-title" id="cap-gallery">Spec Your Workwear</h2>
 
             <p class="cap-lead">
                 Browse our curated selection of apparel proudly produced for fashion, sportswear,
@@ -541,17 +549,17 @@
         </div>
 
         <figure class="cap-gallery-shot">
-            <img src="{{ asset('images/apparel-product-gallery.webp') }}"
-                 width="2561" height="1560" loading="lazy" decoding="async"
-                 alt="Gallery of custom streetwear, sportswear and fashion apparel produced by Purl Studios">
+            <img src="{{ asset('images/work-wear-spec-images.webp') }}"
+                 width="2558" height="1728" loading="lazy" decoding="async"
+                 alt="Custom workwear and activewear made by Purl Studios: t-shirt and shorts set, hoodie, leggings, zip-up track jacket and shorts">
         </figure>
 
         <div class="cap-gallery-actions">
-            <a href="{{ route('gallery') }}" class="cap-btn">
-                View Full Gallery
+            <a href="{{ Auth::check() ? route('dashboard') : route('login') }}" class="cap-btn cap-btn--lg" data-turbo="false">
+                Start Your Project
                 <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M2.5 8h11M9.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"
-                          stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4.5 11.5 11.5 4.5M5.8 4.5h5.7v5.7" stroke="currentColor"
+                          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </a>
         </div>
