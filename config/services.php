@@ -43,4 +43,13 @@ return [
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
+    // IndexNow (Bing, Yandex, Seznam, Naver) - `php artisan indexnow:submit`.
+    // The key is PUBLIC by design: engines verify it by fetching
+    // {site}/{key}.txt, which lives in public/. Change both together.
+    'indexnow' => [
+        'key'      => env('INDEXNOW_KEY', 'bb8e86fdc4964b099d46865207a09678'),
+        'site'     => env('INDEXNOW_SITE', 'https://purlstudios.com'),
+        'endpoint' => 'https://api.indexnow.org/indexnow',
+    ],
+
 ];
