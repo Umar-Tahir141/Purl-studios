@@ -28,7 +28,7 @@
     @include('partials.seo', [
         'metaTitle' => "Low MOQ Clothing Manufacturer in Pakistan | Purl Studios",
         'metaDescription' => "Low MOQ clothing manufacturer in Pakistan for independent fashion brands. Custom apparel from 50 pieces per style - sampling, production, QC and delivery.",
-        'metaImage' => 'images/finished-denim-garment-manufacturing.jpg',
+        'metaImage' => 'images/finished-denim-garment-manufacturing.png',
         'metaOrganization' => true,
     ])
 </head>
@@ -54,7 +54,7 @@
 
             <div class="hv-hero-body">
                 <figure class="hv-hero-shot" data-rise>
-                    <img src="{{ asset('images/finished-denim-garment-manufacturing.jpg') }}"
+                    <img src="{{ asset('images/finished-denim-garment-manufacturing.png') }}"
                          alt="Finished denim produced through the Purl Studios network"
                          width="1200" height="820" fetchpriority="high">
                 </figure>
@@ -184,11 +184,15 @@
                         <a href="{{ route('how-works') }}">seven stages we run from tech pack to
                         delivery</a>, or browse the
                         <a href="{{ route('capabilities') }}">fabrics, washes and finishing we
-                        produce in-house</a>.
+                        produce in-house</a>.<br>
+                        Produce smarter. Move faster. Waste less.
                     </p>
 
-                    <p class="hv-quote">Produce smarter. Move faster. Waste less.</p>
-                    <p class="hv-quote">You bring the vision. We make it happen</p>
+                    <figure class="hv-solution-map">
+                        <img src="{{ asset('images/pakistan-apparel-network.webp') }}"
+                             alt="Map of the Purl Studios apparel manufacturing network across Pakistan, with partner factories connected to a single product"
+                             width="1308" height="876" loading="lazy" decoding="async">
+                    </figure>
                 </div>
 
                 <div class="hv-network" data-rise>
@@ -281,13 +285,13 @@
              'img' => 'knitwear-garment-production.webp',
              'text' => 'From basics to structured knits, produced by partners who specialize in fabric behavior, shrinkage control, and finish consistency, not just volume.'],
             ['no' => '02', 'name' => 'Embroidery &amp; Detailing',
-             'img' => 'embroidery-detailing-production.jpg',
+             'img' => 'embroidery-detailing-production.webp',
              'text' => 'Hand and machine embroidery, prints, and embellishments are executed by partners who specialize in detailed work rather than general assembly.'],
             ['no' => '03', 'name' => 'Embellishment',
-             'img' => 'embellishment-beadwork-sequins-production.jpg',
+             'img' => 'embellishment-beadwork-sequins-production.webp',
              'text' => 'Beadwork, appliqué, prints, and other decorative work handled by partners equipped to handle fine detail applications without compromising the garment.'],
             ['no' => '04', 'name' => 'Packaging',
-             'img' => 'custom-garment-packaging-production.jpg',
+             'img' => 'custom-garment-packaging-production.webp',
              'text' => 'Considered packaging that protects your product down to every detail. From materials to finishing, we make sure packaging is as considered as what\'s inside.'],
         ];
     @endphp

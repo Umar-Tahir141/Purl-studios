@@ -417,6 +417,19 @@
     gap: clamp(28px, 5vw, 72px);
 }
 
+/* Network map under the solution copy - Figma: 654 x 438, 40px below the
+   text, full width of the left column. The purple frame is part of the image. */
+.hv-solution-map {
+    margin: clamp(24px, 2.78vw, 40px) 0 0;
+}
+
+.hv-solution-map img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 654 / 438;
+}
+
 .hv-network {
     position: relative;
     overflow: hidden;
