@@ -1,0 +1,171 @@
+/* ──────────────────────────────────────────────────────────────────────────
+ | Purl Studios — dashboard tutorial (spotlight tour). Pairs with
+ | resources/js/userdashboard-js/tour.js. Colours follow userdash.css
+ | (--purple-main #5b2fd4, --text-primary #1e1b4b, Inter).
+ * ────────────────────────────────────────────────────────────────────────── */
+
+.ptour {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;            /* above the sidebar (400), its overlay and the topbar */
+    opacity: 0;
+    transition: opacity .18s ease;
+    font-family: "Inter", sans-serif;
+}
+.ptour.is-on { opacity: 1; }
+.ptour.is-leaving { opacity: 0; }
+
+/* Four frosted panels around the spotlight. They block clicks on the page
+   underneath so the tour can't be broken mid-step. */
+.ptour-frost {
+    position: fixed;
+    background: rgba(30, 16, 64, .28);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    transition: top .22s ease, left .22s ease, width .22s ease, height .22s ease;
+}
+
+.ptour-ring {
+    position: fixed;
+    border-radius: 14px;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 6px rgba(91, 47, 212, .35);
+    pointer-events: none;
+    transition: top .22s ease, left .22s ease, width .22s ease, height .22s ease;
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────── */
+.ptour-card {
+    position: fixed;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    padding: 20px 22px 18px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 22px 60px rgba(30, 16, 64, .28), 0 2px 8px rgba(30, 16, 64, .08);
+    color: #1e1b4b;
+    transition: top .22s ease, left .22s ease, opacity .15s ease, transform .15s ease;
+}
+.ptour.is-moving .ptour-card { opacity: .55; transform: scale(.985); }
+.ptour-card.is-docked { width: auto; right: 12px; }
+
+.ptour-x {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #6b7280;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+.ptour-x:hover { background: #f5f3ff; color: #1e1b4b; }
+
+.ptour-title {
+    margin: 0 28px 6px 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1e1b4b;
+}
+
+.ptour-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #6b7280;
+}
+
+.ptour-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #efedf7;
+}
+
+.ptour-progress { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.ptour-dots { display: flex; flex-wrap: wrap; gap: 5px; max-width: 170px; }
+.ptour-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: #d9d4ef;
+    transition: width .2s ease, background .2s ease;
+}
+.ptour-dot.is-active { width: 16px; background: #5b2fd4; }
+
+.ptour-count { font-size: 12.5px; color: #9ca3af; white-space: nowrap; }
+
+.ptour-btns { display: flex; gap: 8px; flex-shrink: 0; }
+
+.ptour-btn {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 99px;
+    font: 600 14px/1 "Inter", sans-serif;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, opacity .15s ease;
+}
+.ptour-btn--ghost { border: 1px solid #e5e7eb; background: #fff; color: #1e1b4b; }
+.ptour-btn--ghost:hover:not(:disabled) { background: #f5f3ff; }
+.ptour-btn--ghost:disabled { opacity: .45; cursor: default; }
+.ptour-btn--primary { border: 0; background: #5b2fd4; color: #fff; }
+.ptour-btn--primary:hover { background: #3a1a8a; }
+.ptour-btn:focus-visible, .ptour-x:focus-visible { outline: 2px solid #7c4dff; outline-offset: 2px; }
+
+/* Shown while a tab's content is still loading (Turbo frames). */
+.ptour-scrim {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(30, 16, 64, .12);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .18s ease, visibility .18s ease;
+}
+.ptour-scrim.is-on { opacity: 1; visibility: visible; }
+.ptour-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid rgba(255, 255, 255, .6);
+    border-top-color: #5b2fd4;
+    border-radius: 50%;
+    animation: ptour-spin .8s linear infinite;
+}
+@keyframes ptour-spin { to { transform: rotate(360deg); } }
+
+/* ── "Tutorial" button in the top bar ─────────────────────────────────── */
+.tour-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1.5px solid #5b2fd4;
+    border-radius: 99px;
+    background: #fff;
+    color: #5b2fd4;
+    font: 600 14px/1 "Inter", sans-serif;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+.tour-btn:hover { background: #5b2fd4; color: #fff; }
+.tour-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+@media (max-width: 768px) {
+    .tour-btn { width: 38px; padding: 0; justify-content: center; }
+    .tour-btn-label { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ptour, .ptour-frost, .ptour-ring, .ptour-card, .ptour-dot { transition: none; }
+    .ptour-spinner { animation-duration: 2s; }
+}

@@ -19,6 +19,8 @@
     'resources/js/userdashboard-js/production-panel.js',
     'resources/css/chat.css',
     'resources/js/chat.js',
+    'resources/css/userdashboard-css/tour.css',
+    'resources/js/userdashboard-js/tour.js',
 ])
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -150,6 +152,17 @@
             <div class="topbar-title" id="page-title">Brand Dashboard</div>
         </div>
         <div class="topbar-right">
+            {{-- Dashboard tutorial (resources/js/userdashboard-js/tour.js). Runs on a
+                 user's first visit; this button replays it. data-user keys the
+                 "already seen" flag per account. --}}
+            <button type="button" class="tour-btn" id="purlTourBtn" data-user="{{ $user->id }}"
+                    onclick="window.PurlTour && window.PurlTour.start()" aria-label="Open dashboard tutorial">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5h-6A1.5 1.5 0 0 1 2 16z"/>
+                    <path d="M22 5.5A1.5 1.5 0 0 0 20.5 4H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6a1.5 1.5 0 0 0 1.5-1.5z"/>
+                </svg>
+                <span class="tour-btn-label">Tutorial</span>
+            </button>
            <div class="notif-wrap" style="position:relative;">
     <button class="icon-btn" id="notifBellBtn" title="Notifications" onclick="toggleNotifDropdown()">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path fill="#5b2fd4" d="M309.3 65.5c-14.1 3.8-25 14.1-29.9 28-1.3 3.7-1.9 9.7-2.3 22.8l-.6 17.9-8.5 3.3c-19.4 7.4-36 17.8-50.2 31.3-18.5 17.7-31.4 37.8-39.2 61.3-6.8 20.3-6.8 20.4-7.6 76.4-.8 53.5-1.2 58.6-6 76-2.8 9.8-5.3 16.1-10.9 27.3-7.2 14.3-16.1 26.1-29.7 39.7-15.5 15.4-16.9 18-16.9 30.5 0 8 .4 10.2 2.3 13.8 3.5 6.6 8.8 11.9 15 14.9l5.7 2.8 57.7.3 57.8.3.6 2.7c3.2 14.8 9.1 26.4 18.1 36.1 14.2 15.5 30.4 23.4 50.7 24.8 21.9 1.5 41.2-6.1 57.6-22.6 11.2-11.3 16.8-21.8 20.4-38.3l.6-2.7 57.8-.3 57.7-.3 5.7-2.8c6.2-3 11.5-8.3 15-14.9 1.9-3.6 2.3-5.8 2.3-13.8 0-12.6-1.5-15.2-16.9-30.5-20.6-20.5-33.2-41.3-40.7-67.2-4.6-16.1-5.1-22.5-5.9-75.8-.8-55.9-.9-56.1-7.5-76.1-7.8-23.6-20.8-44-39.3-61.6-14.2-13.5-30.8-23.9-50.2-31.3l-8.5-3.3-.6-17.9c-.5-14.4-1-18.9-2.6-23.5-7.8-21.2-29.8-33-51-27.3m21 22.7c2.3 1.3 5.5 4.2 7.2 6.6 3 4.3 3 4.5 3.3 19l.3 14.7H299v-13.3c0-9.7.4-14.3 1.5-17 4.9-11.6 18.6-16.2 29.8-10m12.9 63.4c45.7 8.7 83.7 41.7 98.2 85.4 5.7 17.3 5.8 18.7 6.6 73.5.7 54.7 1.1 59.3 6.7 78.5 8.5 29.3 26.7 58.9 47.8 77.6 9.5 8.5 11.2 12.3 7.9 18.5-3.2 6.3 8.9 5.9-190.4 5.9s-187.2.4-190.4-5.9c-3.3-6.2-1.6-10 7.9-18.5 21.1-18.7 39.3-48.3 47.8-77.6 5.5-19.1 5.9-23.8 6.7-78.5s.9-56.3 6.6-73.5c9.8-29.5 31.5-55.7 59.2-71.4 13.4-7.6 31.8-13.5 48.4-15.6 9.3-1.1 26.4-.4 37 1.6m28.4 363.1c-1.4 6-7.5 17.1-12.2 22.2-10.3 11.4-23.3 17.2-38.9 17.4-15.6.1-29.2-5.8-39.5-17-5-5.5-11.1-16.4-12.6-22.6l-.6-2.7h104.4z"/></svg>
