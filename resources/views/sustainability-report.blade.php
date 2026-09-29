@@ -7,6 +7,29 @@
         'metaTitle'       => "Sustainable Apparel Production & Quality | Purl Studios",
         'metaDescription' => "How Purl Studios builds quality and sustainability into apparel production in Pakistan: certified fibres, responsible finishing, QC.",
         'metaImage'       => 'images/sustainable-fabric-materials.png',
+        // Structured data: the report as a WebPage about sustainable apparel
+        // production, published by Purl Studios, plus a breadcrumb.
+        'metaSchema'      => [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'WebPage',
+                    'name' => 'Quality & Sustainability Report',
+                    'url' => 'https://purlstudios.com/sustainability',
+                    'description' => 'How Purl Studios builds quality and sustainability into apparel production in Pakistan: certified fibres, responsible finishing, QC.',
+                    'about' => ['Sustainable apparel manufacturing', 'Quality control', 'Localized manufacturing', 'Waste reduction'],
+                    'primaryImageOfPage' => 'https://purlstudios.com/images/sustainable-fabric-materials.png',
+                    'publisher' => ['@type' => 'Organization', 'name' => 'Purl Studios', 'url' => 'https://purlstudios.com/'],
+                ],
+                [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://purlstudios.com/'],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Sustainability', 'item' => 'https://purlstudios.com/sustainability'],
+                ],
+            ],
+            ],
+        ],
     ])
 
     {{-- Neutral Sans is the brand face, and THIS stylesheet is the only

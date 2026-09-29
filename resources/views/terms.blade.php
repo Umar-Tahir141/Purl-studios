@@ -148,6 +148,26 @@
         'metaTitle' => "Terms & Conditions for Orders and Production | Purl Studios",
         'metaDescription' => "The terms that govern orders, sampling, production, quality control and delivery with Purl Studios.",
         'metaImage' => 'images/purl-studios-signed-agreement-document.png',
+        // Structured data: the terms page as a WebPage, plus a breadcrumb.
+        'metaSchema' => [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'WebPage',
+                    'name' => 'Terms & Conditions',
+                    'url' => 'https://purlstudios.com/terms',
+                    'description' => 'The terms that govern orders, sampling, production, quality control and delivery with Purl Studios.',
+                    'publisher' => ['@type' => 'Organization', 'name' => 'Purl Studios', 'url' => 'https://purlstudios.com/'],
+                ],
+                [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://purlstudios.com/'],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Terms & Conditions', 'item' => 'https://purlstudios.com/terms'],
+                ],
+            ],
+            ],
+        ],
     ])
 </head>
 

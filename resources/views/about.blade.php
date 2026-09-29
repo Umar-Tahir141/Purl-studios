@@ -24,6 +24,36 @@
         'metaTitle' => "About Purl Studios — Apparel Manufacturing in Pakistan",
         'metaDescription' => "Purl Studios is building a better way to make garments, connecting global brands with trusted factories in Faisalabad and Karachi.",
         'metaImage' => 'images/about-hero-phone.jpg',
+        // Structured data: AboutPage describing the company and its founder,
+        // plus a breadcrumb. Only facts that are visible on this page.
+        'metaSchema' => [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'AboutPage',
+                    'name' => 'About Purl Studios',
+                    'url' => 'https://purlstudios.com/about',
+                    'description' => 'Purl Studios is building a better way to make garments, connecting global brands with trusted factories in Faisalabad and Karachi.',
+                    'mainEntity' => [
+                        '@type' => 'Organization',
+                        'name' => 'Purl Studios',
+                        'url' => 'https://purlstudios.com/',
+                        'logo' => 'https://purlstudios.com/images/purl-studios-final.png',
+                        'founder' => ['@type' => 'Person', 'name' => 'Umair Bajwa', 'jobTitle' => 'Founder'],
+                        'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'PK'],
+                        'email' => 'info@purlstudios.com',
+                        'telephone' => '+1-346-805-8224',
+                    ],
+                ],
+                [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://purlstudios.com/'],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'About', 'item' => 'https://purlstudios.com/about'],
+                ],
+            ],
+            ],
+        ],
     ])
 </head>
 
