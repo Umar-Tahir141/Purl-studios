@@ -44,7 +44,7 @@
                     <h3>Company</h3>
                     <ul>
                         <li><a href="{{ route('about') }}">About</a></li>
-                        <li><a href="#">Blogs</a></li>
+                        <li><a href="{{ route('blogs') }}">Blogs</a></li>
                         <li><a href="{{ route('contact') }}">Contact</a></li>
                         <li><a href="{{ route('faqs') }}">FAQs</a></li>
                     </ul>

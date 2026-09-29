@@ -87,6 +87,13 @@ Route::get('/faqs', function () {
     return view('faqs');
 })->name('faqs');
 
+// Blog: /blogs (paginated cards) and /blog/{slug} (one post, own URL).
+Route::get('/blogs', [\App\Http\Controllers\BlogController::class, 'index'])->name('blogs');
+Route::permanentRedirect('/blog', '/blogs');
+Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('blog.show');
+
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 
 Route::post('/contact', [ContactController::class, 'send'])

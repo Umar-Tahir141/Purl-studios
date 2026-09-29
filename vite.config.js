@@ -33,6 +33,7 @@ export default defineConfig({
                 'resources/css/admindashboard-css/billing.css',
                 'resources/css/terms.css',
                 'resources/css/faqs.css',
+                'resources/css/blog.css',
                 'resources/css/contact.css',
                 'resources/js/nav-footer.js',
                 'resources/js/login.js',

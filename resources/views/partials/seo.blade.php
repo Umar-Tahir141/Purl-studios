@@ -48,7 +48,10 @@
     $seoTitle = $metaTitle ?? 'Purl Studios | Custom Clothing Manufacturer';
     $seoDesc  = $metaDescription ?? 'Purl Studios connects fashion brands with specialised garment manufacturers across Pakistan - custom apparel, low MOQ production, sampling, quality control and delivery.';
     $seoImage = $absolute(asset($metaImage ?? 'images/home-hero.jpg'));
-    $seoUrl   = $absolute(url()->current());
+    // metaCanonical lets a paginated page (/blogs?page=2) keep its query
+    // string in the canonical; everything else uses the bare current URL.
+    $seoUrl   = $absolute($metaCanonical ?? url()->current());
+    $seoType  = $metaType ?? 'website';   // 'article' on blog posts
 
     // Bump this when the favicon artwork changes - see the note above.
     $faviconVersion = '2';
@@ -116,11 +119,21 @@
     <meta name="description" content="{{ $seoDesc }}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ $seoUrl }}">
+@if (!empty($metaPrev))
+    <link rel="prev" href="{{ $absolute($metaPrev) }}">
+@endif
+@if (!empty($metaNext))
+    <link rel="next" href="{{ $absolute($metaNext) }}">
+@endif
     {{-- Single-language site: self-referencing hreflang + x-default. --}}
     <link rel="alternate" hreflang="en" href="{{ $seoUrl }}">
     <link rel="alternate" hreflang="x-default" href="{{ $seoUrl }}">
 
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ $seoType }}">
+@if (!empty($metaPublished))
+    <meta property="article:published_time" content="{{ $metaPublished }}">
+    <meta property="article:modified_time" content="{{ $metaUpdated ?? $metaPublished }}">
+@endif
     <meta property="og:site_name" content="Purl Studios">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="{{ $seoTitle }}">
