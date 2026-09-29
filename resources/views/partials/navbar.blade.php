@@ -13,7 +13,7 @@
                 class="{{ request()->routeIs('capabilities') ? 'active' : '' }}">Capabilities</a></li>
         <li><a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Pricing</a>
         </li>
-        <li><a href="{{ route('about') }}">About</a></li>
+        <li><a href="{{ route('blogs') }}">Blogs</a></li>
         <li><a href="{{ route('gallery') }}">Custom Clothes Gallery</a></li>
     </ul>
 
