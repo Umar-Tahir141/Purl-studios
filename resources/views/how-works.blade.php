@@ -193,7 +193,7 @@
     @vite(['resources/css/purlstudios.css', 'resources/css/how-it-works.css'])
     @include('partials.seo', [
         'metaTitle' => "How It Works - Tech Pack to Delivery | Purl Studios",
-        'metaDescription' => "See how Purl Studios turns your idea into finished garments: tech pack, sample approval, production, labels, packaging and delivery - step by step.",
+        'metaDescription' => "How Purl Studios turns your idea into finished garments: tech pack, sampling, production, labels, packaging and delivery.",
         'metaImage' => 'images/build-custom-product-tech-pack.png',
         'metaSchema' => $processSchema,
     ])
@@ -232,7 +232,7 @@
                     <p class="hiw-step-no">{{ $step['no'] }}</p>
 
                     <h3 class="hiw-step-title" id="hiw-step-{{ $i }}">
-                        <em>{{ $step['lead'] }}</em>@if ($step['rest'])<span>{!! $step['rest'] !!}</span>@endif
+                        <em>{{ $step['lead'] }}</em>@if ($step['rest']) <span>{!! $step['rest'] !!}</span>@endif
                     </h3>
 
                     <ul class="hiw-step-points">

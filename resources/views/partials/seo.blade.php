@@ -81,7 +81,7 @@
 
     <title>{{ $seoTitle }}</title>
     <meta name="description" content="{{ $seoDesc }}">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ $seoUrl }}">
 
     <meta property="og:type" content="website">
@@ -96,6 +96,18 @@
     <meta name="twitter:title" content="{{ $seoTitle }}">
     <meta name="twitter:description" content="{{ $seoDesc }}">
     <meta name="twitter:image" content="{{ $seoImage }}">
+@if ($gaId = config('services.ga4.id'))
+
+    {{-- Google Analytics 4. Renders only when GA4_MEASUREMENT_ID is set in
+         the environment, so local/dev traffic is never tracked. --}}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ $gaId }}');
+    </script>
+@endif
 @if ($seoOrganization)
 
     {{-- Tells Google what the company is, so the brand can earn a knowledge panel. --}}

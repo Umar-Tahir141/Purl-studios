@@ -27,8 +27,8 @@
     @vite(['resources/css/purlstudios.css', 'resources/css/home-v2.css'])
     @include('partials.seo', [
         'metaTitle' => "Low MOQ Clothing Manufacturer in Pakistan | Purl Studios",
-        'metaDescription' => "Low MOQ clothing manufacturer in Pakistan for independent fashion brands. Custom apparel from 50 pieces per style - sampling, production, QC and delivery.",
-        'metaImage' => 'images/finished-denim-garment-manufacturing.png',
+        'metaDescription' => "Low MOQ clothing manufacturer in Pakistan. Custom apparel from 50 pieces per style, with sampling, production, QC and delivery.",
+        'metaImage' => 'images/finished-denim-garment-manufacturing-og.jpg',
         'metaOrganization' => true,
     ])
 </head>
@@ -54,9 +54,9 @@
 
             <div class="hv-hero-body">
                 <figure class="hv-hero-shot" data-rise>
-                    <img src="{{ asset('images/finished-denim-garment-manufacturing.png') }}"
+                    <img src="{{ asset('images/finished-denim-garment-manufacturing.webp') }}"
                          alt="Finished denim produced through the Purl Studios network"
-                         width="1200" height="820" fetchpriority="high">
+                         width="1056" height="632" fetchpriority="high" decoding="async">
                 </figure>
 
                 <div class="hv-hero-copy" data-rise>
@@ -115,7 +115,7 @@
             <div class="hv-founder-grid">
                 <div class="hv-founder-copy" data-rise>
                     <p class="hv-eyebrow hv-eyebrow--plain">The Vision Behind Purl Studios</p>
-                    <h2 class="hv-founder-title">Meet<br><em>UMAIR BAJWA</em></h2>
+                    <h2 class="hv-founder-title">Meet <br><em>UMAIR BAJWA</em></h2>
                     <p class="hv-founder-role">FOUNDER &amp; CEO</p>
                     <p class="hv-founder-text">
                         What began with a vision for better apparel manufacturing has grown into a
@@ -172,7 +172,7 @@
             <div class="hv-solution-grid">
                 <div data-rise>
                     <p class="hv-eyebrow hv-eyebrow--left">The Purl Solution</p>
-                    <h2 class="hv-h2">One Partner.<br>Multiple Abilities.</h2>
+                    <h2 class="hv-h2">One Partner. <br>Multiple Abilities.</h2>
 
                     <p class="hv-body">
                         Purl Studios connects your brand to a network of specialized manufacturing
@@ -196,7 +196,7 @@
                 </div>
 
                 <div class="hv-network" data-rise>
-                    <h3 class="hv-network-title">One Network.<br>Built Around Your<br>Product.</h3>
+                    <h3 class="hv-network-title">One Network. <br>Built Around Your <br>Product.</h3>
                     <img class="hv-network-arrow" src="{{ asset('images/one-networkarrow.png') }}"
                          alt="Arrow linking fashion brands to the Purl Studios manufacturing network" width="220" height="150" loading="lazy">
                     <p class="hv-network-sub">More Than a Factory</p>
@@ -251,7 +251,7 @@
 
             <div class="hv-quality-head">
                 <h2 class="hv-h2" data-rise>
-                    <em class="hv-purple">Quality</em> Isn't<br>Inspected. It's<br>embedded in.
+                    <em class="hv-purple">Quality</em> Isn't <br>Inspected. It's <br>embedded in.
                 </h2>
                 <p class="hv-body" data-rise>
                     Most quality control happens at the end, after the damage is already done. Ours
@@ -300,7 +300,7 @@
         <div class="ps-container">
             <p class="hv-eyebrow hv-eyebrow--left" data-rise>Capabilities</p>
             <h2 class="hv-h2" data-rise>
-                Every Category. The <em class="hv-purple">Right Partner</em><br>for Each One.
+                Every Category. The <em class="hv-purple">Right Partner</em> <br>for Each One.
             </h2>
             <p class="hv-cap-note" data-rise>
                 We don't force every product through the same line. Our network spans specialized

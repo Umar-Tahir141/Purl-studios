@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.seo', [
         'metaTitle'       => "Quality & Sustainability Report | Purl Studios",
-        'metaDescription' => "How Purl Studios builds quality and sustainability into apparel production in Pakistan - certified fibres, responsible finishing and QC at every stage.",
+        'metaDescription' => "How Purl Studios builds quality and sustainability into apparel production in Pakistan: certified fibres, responsible finishing, QC.",
         'metaImage'       => 'images/sustainable-fabric-materials.png',
     ])
 

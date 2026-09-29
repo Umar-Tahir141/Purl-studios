@@ -50,7 +50,7 @@
     @endphp
     @include('partials.seo', [
         'metaTitle' => "Contact Purl Studios - Apparel Manufacturing Enquiries",
-        'metaDescription' => "Talk to Purl Studios about pricing, sampling or production timelines for your next apparel run - our team replies within one business day.",
+        'metaDescription' => "Talk to Purl Studios about pricing, sampling or production timelines for your next apparel run. We reply within one business day.",
         'metaSchema' => $contactSchema,
     ])
 </head>

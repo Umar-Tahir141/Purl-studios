@@ -109,7 +109,7 @@
     @endphp
     @include('partials.seo', [
         'metaTitle' => "Apparel Manufacturing FAQs: MOQ & Lead Times | Purl Studios",
-        'metaDescription' => "Answers to common questions about minimum order quantities, sampling, production timelines and how Purl Studios manufactures for independent brands.",
+        'metaDescription' => "Answers on minimum order quantities, sampling, production timelines and how Purl Studios manufactures for independent brands.",
         'metaSchema' => $faqSchema,
     ])
 </head>

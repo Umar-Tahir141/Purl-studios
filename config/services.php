@@ -52,4 +52,9 @@ return [
         'endpoint' => 'https://api.indexnow.org/indexnow',
     ],
 
+
+    // Google Analytics 4 measurement ID (G-XXXXXXXXXX). Empty = no tracking tag.
+    'ga4' => [
+        'id' => env('GA4_MEASUREMENT_ID'),
+    ],
 ];

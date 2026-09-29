@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('partials.seo', [
         'metaTitle' => "T-Shirt Manufacturer in Pakistan - Low MOQ 50 | Purl Studios",
-        'metaDescription' => "Custom t-shirt manufacturer in Pakistan, low MOQ of 50 pieces. Heavyweight cotton jersey, screen printing and embroidery for private label brands.",
+        'metaDescription' => "Custom t-shirt manufacturer in Pakistan, 50-piece MOQ. Heavyweight cotton jersey, screen printing and embroidery for private label.",
         'metaImage' => 'images/product1.jpeg',
     ])
     @vite(['resources/css/t-shirts.css'])

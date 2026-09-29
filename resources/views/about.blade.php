@@ -22,7 +22,7 @@
     @vite(['resources/css/purlstudios.css', 'resources/css/about.css'])
     @include('partials.seo', [
         'metaTitle' => "About Purl Studios — Apparel Manufacturing in Pakistan",
-        'metaDescription' => "Purl Studios is building a better way to make garments, connecting global brands with trusted manufacturing partners across Faisalabad and Karachi.",
+        'metaDescription' => "Purl Studios is building a better way to make garments, connecting global brands with trusted factories in Faisalabad and Karachi.",
         'metaImage' => 'images/about-hero-phone.jpg',
     ])
 </head>

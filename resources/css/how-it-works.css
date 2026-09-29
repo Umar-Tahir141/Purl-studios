@@ -176,12 +176,8 @@
     font-style: normal;
 }
 
-/* One space between the two runs, kept out of the markup so the
-   inline elements can sit flush in the template. */
-.hiw-step-title em + span::before {
-    content: ' ';
-    white-space: pre;
-}
+/* The space between the two runs is a real space in the markup, so
+   crawlers read "EXPLORE THE POSSIBILITIES", not "EXPLORETHE". */
 
 .hiw-step-points {
     margin: clamp(18px, 2.22vw, 32px) 0 0;
