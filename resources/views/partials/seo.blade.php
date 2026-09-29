@@ -71,6 +71,39 @@
             'https://www.tiktok.com/@purlstudios',
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+
+    // Fallback structured data for every page that does not pass its own
+    // (metaSchema) or the Organization block (homepage): a WebPage plus a
+    // Home > Page breadcrumb, built from the page's own title, description
+    // and URL - so no page ships without schema.
+    $seoPageName = trim(explode('|', $seoTitle)[0]);
+    $seoAutoSchema = (!empty($metaSchema) || !empty($metaOrganization)) ? null : json_encode([
+        '@context' => 'https://schema.org',
+        '@graph'   => [
+            [
+                '@type'       => 'WebPage',
+                'name'        => $seoPageName,
+                'url'         => $seoUrl,
+                'description' => $seoDesc,
+                'inLanguage'  => 'en',
+                'isPartOf'    => ['@type' => 'WebSite', 'name' => 'Purl Studios', 'url' => $absolute(url('/'))],
+                'publisher'   => [
+                    '@type' => 'Organization',
+                    'name'  => 'Purl Studios',
+                    'url'   => $absolute(url('/')),
+                    'logo'  => $absolute(asset('images/purl-studios-final.png')),
+                ],
+                'primaryImageOfPage' => $seoImage,
+            ],
+            [
+                '@type'           => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $absolute(url('/'))],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $seoPageName, 'item' => $seoUrl],
+                ],
+            ],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 @endphp
     {{-- Favicon. /favicon.ico covers the bare root request browsers and
          crawlers make on their own; the 192x192 PNG is the one Google picks
@@ -83,6 +116,9 @@
     <meta name="description" content="{{ $seoDesc }}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ $seoUrl }}">
+    {{-- Single-language site: self-referencing hreflang + x-default. --}}
+    <link rel="alternate" hreflang="en" href="{{ $seoUrl }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $seoUrl }}">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Purl Studios">
@@ -96,10 +132,10 @@
     <meta name="twitter:title" content="{{ $seoTitle }}">
     <meta name="twitter:description" content="{{ $seoDesc }}">
     <meta name="twitter:image" content="{{ $seoImage }}">
-@if ($gaId = config('services.ga4.id'))
+@if (($gaId = config('services.ga4.id')) && str_ends_with(request()->getHost(), 'purlstudios.com'))
 
-    {{-- Google Analytics 4. Renders only when GA4_MEASUREMENT_ID is set in
-         the environment, so local/dev traffic is never tracked. --}}
+    {{-- Google Analytics 4 (G-C1TVEQN6QQ, set in config/services.php).
+         Only on the live domain, so localhost visits never pollute the data. --}}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -113,6 +149,13 @@
     {{-- Tells Google what the company is, so the brand can earn a knowledge panel. --}}
     <script type="application/ld+json">
 {!! $seoOrganization !!}
+    </script>
+@endif
+@if ($seoAutoSchema)
+
+    {{-- Default WebPage + breadcrumb schema (page passed none of its own). --}}
+    <script type="application/ld+json">
+{!! $seoAutoSchema !!}
     </script>
 @endif
 @if (!empty($metaSchema))
