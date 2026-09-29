@@ -77,6 +77,8 @@ function initCapabilityTabs() {
 function initVideo() {
     const video = document.getElementById('hvVideo');
     if (!video) return;
+    // Hero background: honour reduced-motion - the poster frame stays up.
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const play = () => {
         if (!video.paused) return;

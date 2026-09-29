@@ -14,7 +14,7 @@
         <li><a href="{{ route('pricing') }}" class="{{ request()->routeIs('pricing') ? 'active' : '' }}">Pricing</a>
         </li>
         <li><a href="{{ route('about') }}">About</a></li>
-        <li><a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">Contact Us</a></li>
+        <li><a href="{{ route('gallery') }}">Custom Clothes Gallery</a></li>
     </ul>
 
     <div class="nav-right">

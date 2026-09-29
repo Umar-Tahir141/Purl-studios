@@ -248,6 +248,68 @@
 
 .hv-hero-actions { display: flex; flex-wrap: wrap; gap: clamp(10px, 1vw, 14px); }
 
+/* ---- Hero with the sewing-machine video as its background ----
+   Layers: video (-3) < dark overlay (-2) < violet glow (-1) < content.
+   A light-touch dark wash (heavier on the left, behind the copy) keeps the
+   footage visible; hero text switches to white/lavender for contrast. */
+.hv-hero--video { background: #0E0B16; }
+
+.hv-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+}
+
+.hv-hero-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.hv-hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(14, 11, 22, .62) 0%, rgba(14, 11, 22, .45) 50%, rgba(14, 11, 22, .22) 100%),
+        linear-gradient(180deg, rgba(14, 11, 22, .25) 0%, rgba(14, 11, 22, 0) 35%, rgba(14, 11, 22, .3) 100%);
+}
+
+.hv-hero--video .hv-hero-glow  { opacity: .35; }
+.hv-hero--video .hv-hero-eyebrow { color: rgba(255, 255, 255, .82); }
+.hv-hero--video .hv-hero-title   { color: #fff; }
+.hv-hero--video .hv-hero-title em { color: #B99BFF; }
+.hv-hero--video .hv-hero-lead {
+    color: #fff;
+    border-bottom-color: rgba(255, 255, 255, .22);
+}
+.hv-hero--video .hv-hero-sub     { color: rgba(255, 255, 255, .8); }
+.hv-hero--video .hv-chips li {
+    border-color: rgba(255, 255, 255, .38);
+    background: rgba(255, 255, 255, .06);
+    color: #CDB8FF;
+}
+.hv-hero--video .hv-chips li span { color: #fff; }
+.hv-hero--video .hv-chips li:hover { background: rgba(255, 255, 255, .16); border-color: #fff; }
+
+/* The photo column is gone: the copy keeps its old column width. */
+.hv-hero--video .hv-hero-body {
+    display: block;
+    max-width: 620px;
+}
+
+@media (max-width: 900px) {
+    /* stacked layout: copy spans the frame, so wash evenly */
+    .hv-hero-overlay {
+        background: linear-gradient(180deg, rgba(14, 11, 22, .58) 0%, rgba(14, 11, 22, .5) 100%);
+    }
+    .hv-hero--video .hv-hero-body { max-width: none; }
+}
+
 /* --------------------------------------------------------------------------
    VIDEO
    -------------------------------------------------------------------------- */

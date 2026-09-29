@@ -37,7 +37,25 @@
     @include('partials.navbar')
 
     {{-- ============================ HERO ============================ --}}
-    <header class="hv-hero">
+    <header class="hv-hero hv-hero--video">
+        {{-- Sewing-machine footage as the hero background (moved up from the
+             old standalone video section). Muted/looping/decorative, so it is
+             aria-hidden; home-v2.js starts playback and skips it for users who
+             prefer reduced motion. The overlay keeps the dark copy readable. --}}
+        <div class="hv-hero-media" aria-hidden="true">
+            <video id="hvVideo"
+                   poster="{{ asset('images/vid-poster.webp') }}"
+                   playsinline
+                   muted
+                   loop
+                   preload="metadata">
+                {{-- 1280px, no audio, faststart. WebM (1.2 MB) first for browsers
+                     that support it, MP4 (1.6 MB) fallback for Safari/older. --}}
+                <source src="{{ asset('images/hero-sewing-bg.webm') }}" type="video/webm">
+                <source src="{{ asset('images/hero-sewing-bg.mp4') }}" type="video/mp4">
+            </video>
+        </div>
+        <span class="hv-hero-overlay" aria-hidden="true"></span>
         <span class="hv-hero-glow" aria-hidden="true"></span>
 
         <div class="ps-container">
@@ -53,12 +71,6 @@
             </p>
 
             <div class="hv-hero-body">
-                <figure class="hv-hero-shot" data-rise>
-                    <img src="{{ asset('images/finished-denim-garment-manufacturing.webp') }}"
-                         alt="Finished denim produced through the Purl Studios network"
-                         width="1056" height="632" fetchpriority="high" decoding="async">
-                </figure>
-
                 <div class="hv-hero-copy" data-rise>
                     <p class="hv-hero-lead">
                         We help ambitious brands manufacture high-quality garments through a
@@ -92,22 +104,6 @@
             </div>
         </div>
     </header>
-
-    {{-- ============================ VIDEO ============================ --}}
-    <section class="hv-video" aria-label="Inside a Purl Studios partner factory">
-{{-- No autoplay / preload="none": the video is below the fold, and loading it on
-     page open (it was an 86 MB 4K file) starved every image above it of bandwidth.
-     home-v2.js starts it once it is ~400px from the viewport, then it autoplays
-     and loops exactly as before. hero-video-main-web.mp4 is the 1920px web encode. --}}
-<video id="hvVideo"
-       poster="{{ asset('images/vid-poster.webp') }}"
-       playsinline
-       muted
-       loop
-       preload="none">
-    <source src="{{ asset('images/hero-video-main-web.mp4') }}" type="video/mp4">
-</video>
-    </section>
 
     {{-- ============================ FOUNDER ============================ --}}
     <section class="hv-founder">
