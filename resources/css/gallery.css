@@ -221,7 +221,8 @@
       margin-bottom: 10px;
     }
 
-    .gallery-meta h3 {
+    .gallery-meta h3,
+    .gallery-meta-title {
       font-size: 16px;
       color: var(--charcoal);
       margin-bottom: 6px;
@@ -453,7 +454,7 @@
       font-size: 18px;
       font-weight: 600;
       color: var(--white);
-      margin-bottom: 8px;
+      margin: 0 0 8px;
     }
 
     .lightbox-desc {

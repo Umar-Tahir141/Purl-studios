@@ -145,7 +145,7 @@
          terms.css only adds what this page needs on top. --}}
     @vite(['resources/css/purlstudios.css', 'resources/css/terms.css'])
     @include('partials.seo', [
-        'metaTitle' => "Terms & Conditions | Purl Studios",
+        'metaTitle' => "Terms & Conditions for Orders and Production | Purl Studios",
         'metaDescription' => "The terms that govern orders, sampling, production, quality control and delivery with Purl Studios.",
         'metaImage' => 'images/purl-studios-signed-agreement-document.png',
     ])

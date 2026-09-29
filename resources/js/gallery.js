@@ -1,7 +1,7 @@
 window.openLightbox = function(el) {
     const img = el.querySelector('img').src;
     const tag = el.querySelector('.gallery-meta .tag').textContent;
-    const title = el.querySelector('.gallery-meta h3').textContent;
+    const title = el.querySelector('.gallery-meta-title').textContent;
     const desc = el.querySelector('.gallery-meta p').textContent;
 
     const box = document.getElementById('lightboxImg');

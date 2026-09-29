@@ -26,7 +26,7 @@
           rel="stylesheet">
 
     @include('partials.seo', [
-        'metaTitle' => "Apparel Manufacturing Capabilities in Pakistan | Purl Studios",
+        'metaTitle' => "Apparel Manufacturing Capabilities, Pakistan | Purl Studios",
         'metaDescription' => "Fabric sourcing, dyeing, printing, embellishment, packaging and QC: full apparel manufacturing in Pakistan through one partner.",
         'metaImage' => 'images/fabric-sourcing-rolls.png',
     ])
@@ -287,7 +287,7 @@
             </div>
 
             <figure class="cap-spec-shot">
-                <img src="{{ asset('images/garments-with-accessories-for-design.webp') }}"
+                <img src="{{ asset('images/garments-with-accessories-for-design.webp') }}?v=2"
                      alt="Custom knit sweater with yarn cones, knit swatches, colour cards, buttons and labels for knitwear design"
                      width="1233" height="1314" loading="lazy" decoding="async">
             </figure>
