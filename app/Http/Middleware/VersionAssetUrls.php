@@ -25,12 +25,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * so nothing is re-downloaded needlessly.
  *
  * No Blade changes needed: works for every page, every asset() call and
- * og:image/twitter:image meta tags. URLs that already carry a query string
- * (e.g. ?v=2) are left untouched.
+ * og:image/twitter:image meta tags. A hand-written ?v=2 in a Blade file is
+ * REPLACED by the content hash - otherwise the URL never changes when the
+ * image is swapped and browsers keep showing the old picture.
  */
 class VersionAssetUrls
 {
-    private const PATTERN = '#(?<=["\'\s,(])((?:https?://[^/"\'\s]+)?/(?:images|videos|fonts)/[^"\'\s?\#,)]+\.(?:webp|png|jpe?g|gif|svg|avif|ico|mp4|webm|woff2?))(?=["\'\s,)])#i';
+    private const PATTERN = '#(?<=["\'\s,(])((?:https?://[^/"\'\s]+)?/(?:images|videos|fonts)/[^"\'\s?\#,)]+\.(?:webp|png|jpe?g|gif|svg|avif|ico|mp4|webm|woff2?))(?:\?v=[\w.\-]*)?(?=["\'\s,)&])#i';
 
     /** @var array<string, string|null> per-request memo */
     private array $versions = [];
