@@ -81,7 +81,7 @@
                     <div class="stat-card">
                         <div class="stat-card__number">14%</div>
                         <div class="stat-card__label">Cutting waste</div>
-                        <p class="stat-card__desc">Held below industry norms through CAD marker optimisation and lean cut planning across our factory network.</p>
+                        <p class="stat-card__desc">Held below industry norms through computer aided design marker optimisation and lean cut planning across our factory network.</p>
                     </div>
 
                     <div class="stat-card">

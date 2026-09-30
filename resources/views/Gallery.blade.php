@@ -1,366 +1,247 @@
+@php
+    /*
+     |------------------------------------------------------------------
+     | Custom Clothes Gallery — content
+     |------------------------------------------------------------------
+     | One entry per category, one row per product. To add a style, drop
+     | the webp into public/images/gallery/{category}/ and add a row here;
+     | the tabs, counts, grid and quick-view all update from this array.
+     | shape: tall = 3:4 garment packshots, square = fabrics, wide = trims.
+     */
+    $categories = [
+        [
+            'id' => 'cut-sew', 'name' => 'Cut &amp; Sew', 'shape' => 'square',
+            'intro' => 'The jersey, interlock, pique and performance fabrics we cut and sew into t-shirts, hoodies and custom streetwear.',
+            'items' => [
+                ['img' => 'images/gallery/cut-and-sew/single-jersey-knit-fabric.webp', 'w' => 800, 'h' => 703, 'title' => 'Single Jersey', 'tag' => 'Jersey', 'desc' => 'Lightweight knit for tees and tops', 'alt' => 'Grey single jersey knit fabric used for custom t-shirts'],
+                ['img' => 'images/gallery/cut-and-sew/interlock-knit-fabric.webp', 'w' => 800, 'h' => 874, 'title' => 'Interlock Knit', 'tag' => 'Knit Fabric', 'desc' => 'Smooth double knit for tees and polos', 'alt' => 'Pink interlock knit fabric with a pinked edge for cut and sew garments'],
+                ['img' => 'images/gallery/cut-and-sew/pique-knit-fabric.webp', 'w' => 800, 'h' => 703, 'title' => 'Piqu&eacute; Knit', 'tag' => 'Knit Fabric', 'desc' => 'Textured knit for polo shirts', 'alt' => 'Beige pique knit fabric for custom polo shirts'],
+                ['img' => 'images/gallery/cut-and-sew/jacquard-knit-fabric.webp', 'w' => 800, 'h' => 704, 'title' => 'Jacquard Knit', 'tag' => 'Knit Fabric', 'desc' => 'Patterned knit for statement pieces', 'alt' => 'Olive green jacquard knit fabric with a woven geometric pattern'],
+                ['img' => 'images/gallery/cut-and-sew/athletic-mesh-fabric.webp', 'w' => 800, 'h' => 704, 'title' => 'Athletic Mesh', 'tag' => 'Performance', 'desc' => 'Breathable mesh for sportswear panels', 'alt' => 'White athletic mesh fabric for breathable sportswear'],
+                ['img' => 'images/gallery/cut-and-sew/polyester-performance-fabric.webp', 'w' => 800, 'h' => 704, 'title' => 'Polyester', 'tag' => 'Performance', 'desc' => 'Durable, quick-dry synthetic', 'alt' => 'Grey polyester fabric for activewear and performance garments'],
+                ['img' => 'images/gallery/cut-and-sew/polyester-cotton-blend-fabric.webp', 'w' => 800, 'h' => 704, 'title' => 'Poly-Cotton Blend', 'tag' => 'Blends', 'desc' => 'Soft, easy-care everyday fabric', 'alt' => 'Cream polyester cotton blend fabric for hoodies and sweatshirts'],
+            ],
+        ],
+        [
+            'id' => 'knitwear', 'name' => 'Knitwear', 'shape' => 'tall',
+            'intro' => 'Fine gauge sweaters, cardigans, and seamless knit pieces.',
+            'items' => [
+                ['img' => 'images/gallery/knitwear/merino-crew-neck-sweater.webp', 'w' => 800, 'h' => 1067, 'title' => 'Merino Crewneck', 'tag' => 'Sweaters', 'desc' => 'Fine-gauge merino wool', 'alt' => 'Purple merino wool crew neck sweater knitted by Purl Studios'],
+                ['img' => 'images/gallery/knitwear/cashmere-blend-sweater.webp', 'w' => 800, 'h' => 1067, 'title' => 'Cashmere Blend', 'tag' => 'Sweaters', 'desc' => 'Soft-touch, ribbed trims', 'alt' => 'Beige cashmere blend crew neck sweater with ribbed trims'],
+                ['img' => 'images/gallery/knitwear/knit-cardigan.webp', 'w' => 800, 'h' => 1067, 'title' => 'Knit Cardigan', 'tag' => 'Cardigans', 'desc' => 'Button front, ribbed trims', 'alt' => 'Brown knit cardigan with a button front and ribbed cuffs'],
+                ['img' => 'images/gallery/knitwear/knit-polo-shirt.webp', 'w' => 800, 'h' => 1067, 'title' => 'Knit Polo', 'tag' => 'Polos', 'desc' => 'Textured knit, 3-button placket', 'alt' => 'Mauve textured knit polo shirt with a three-button placket'],
+                ['img' => 'images/gallery/knitwear/seamless-rib-knit-top.webp', 'w' => 800, 'h' => 1067, 'title' => 'Seamless Rib Top', 'tag' => 'Seamless', 'desc' => 'Whole-garment rib knit', 'alt' => 'Brown seamless rib knit long sleeve top'],
+                ['img' => 'images/gallery/knitwear/mock-neck-sweater.webp', 'w' => 800, 'h' => 1067, 'title' => 'Mock Neck', 'tag' => 'Sweaters', 'desc' => 'Fine knit, mock collar', 'alt' => 'Dusty pink mock neck knit sweater'],
+                ['img' => 'images/gallery/knitwear/turtleneck-sweater.webp', 'w' => 800, 'h' => 1067, 'title' => 'Turtleneck', 'tag' => 'Sweaters', 'desc' => 'Ribbed roll neck', 'alt' => 'Grey ribbed turtleneck sweater'],
+                ['img' => 'images/gallery/knitwear/cable-knit-sweater-vest.webp', 'w' => 800, 'h' => 1067, 'title' => 'Cable Knit Vest', 'tag' => 'Vests', 'desc' => 'Cable knit, V-neck', 'alt' => 'Grey cable knit V-neck sweater vest'],
+            ],
+        ],
+        [
+            'id' => 'activewear', 'name' => 'Activewear', 'shape' => 'tall',
+            'intro' => 'Performance fabrics, compression fits, and moisture-wicking layers.',
+            'items' => [
+                ['img' => 'images/gallery/activewear/seamless-leggings.webp', 'w' => 800, 'h' => 1067, 'title' => 'Seamless Leggings', 'tag' => 'Leggings', 'desc' => 'Compressive, moisture-wicking', 'alt' => 'Purple seamless compression leggings'],
+                ['img' => 'images/gallery/activewear/compression-set.webp', 'w' => 800, 'h' => 1067, 'title' => 'Compression Set', 'tag' => 'Sets', 'desc' => '4-way stretch, flatlock seams', 'alt' => 'Charcoal compression t-shirt and compression shorts set'],
+                ['img' => 'images/gallery/activewear/running-shorts.webp', 'w' => 800, 'h' => 1067, 'title' => 'Running Shorts', 'tag' => 'Shorts', 'desc' => 'Drawcord waist, lightweight shell', 'alt' => 'Brown running shorts with a drawcord waist'],
+                ['img' => 'images/gallery/activewear/sports-bra.webp', 'w' => 800, 'h' => 1067, 'title' => 'Sports Bra', 'tag' => 'Bras', 'desc' => 'Racerback, high support', 'alt' => 'Mauve racerback sports bra'],
+                ['img' => 'images/gallery/activewear/training-top.webp', 'w' => 800, 'h' => 1067, 'title' => 'Training Top', 'tag' => 'Tops', 'desc' => 'Raglan sleeves, quick-dry', 'alt' => 'Beige raglan sleeve training t-shirt'],
+                ['img' => 'images/gallery/activewear/track-pants.webp', 'w' => 800, 'h' => 1067, 'title' => 'Track Pants', 'tag' => 'Bottoms', 'desc' => 'Relaxed fit, drawcord waist', 'alt' => 'Beige track pants with a drawcord waist'],
+                ['img' => 'images/gallery/activewear/zip-up-track-jacket.webp', 'w' => 800, 'h' => 1067, 'title' => 'Zip-Up Track Jacket', 'tag' => 'Outerwear', 'desc' => 'Full zip, stand collar', 'alt' => 'Tan full-zip track jacket with a stand collar'],
+                ['img' => 'images/gallery/activewear/athletic-hoodie.webp', 'w' => 800, 'h' => 1067, 'title' => 'Athletic Hoodie', 'tag' => 'Hoodies', 'desc' => 'Brushed fleece, kangaroo pocket', 'alt' => 'Blue athletic pullover hoodie with a kangaroo pocket'],
+                ['img' => 'images/gallery/activewear/training-tee-and-shorts-set.webp', 'w' => 800, 'h' => 1067, 'title' => 'Training Set', 'tag' => 'Sets', 'desc' => 'Moisture-wicking tee and shorts', 'alt' => 'Charcoal training t-shirt and shorts set'],
+            ],
+        ],
+        [
+            'id' => 'accessories', 'name' => 'Accessories', 'shape' => 'wide',
+            'intro' => 'Zippers, buttons, drawcords and brand badges sourced to the same standard as our apparel.',
+            'items' => [
+                ['img' => 'images/gallery/accessories/garment-zippers.webp', 'w' => 960, 'h' => 640, 'title' => 'Garment Zippers', 'tag' => 'Zippers', 'desc' => 'Metal, nylon and plastic teeth', 'alt' => 'Assorted metal, nylon and plastic garment zippers'],
+                ['img' => 'images/gallery/accessories/zipper-pullers.webp', 'w' => 960, 'h' => 640, 'title' => 'Zipper Pullers', 'tag' => 'Trims', 'desc' => 'Rubber, cord and metal pullers', 'alt' => 'Assorted rubber, cord and metal zipper pullers'],
+                ['img' => 'images/gallery/accessories/antique-metal-buttons.webp', 'w' => 960, 'h' => 640, 'title' => 'Antique Metal Buttons', 'tag' => 'Buttons', 'desc' => 'Brass and gunmetal finishes', 'alt' => 'Antique brass and gunmetal four-hole metal buttons'],
+                ['img' => 'images/gallery/accessories/drawcords.webp', 'w' => 960, 'h' => 640, 'title' => 'Draw Cords', 'tag' => 'Cords', 'desc' => 'Flat and round, custom tipped', 'alt' => 'Assorted flat and round hoodie drawcords in multiple colours'],
+                ['img' => 'images/gallery/accessories/drawcord-tips.webp', 'w' => 960, 'h' => 640, 'title' => 'Drawcord Tips', 'tag' => 'Trims', 'desc' => 'Metal and plastic aglets', 'alt' => 'Metal and plastic drawcord tips in assorted colours'],
+                ['img' => 'images/gallery/accessories/woven-fabric-badges.webp', 'w' => 960, 'h' => 640, 'title' => 'Fabric Badges', 'tag' => 'Labels', 'desc' => 'Woven and printed brand badges', 'alt' => 'Assorted woven and printed fabric brand badges'],
+                ['img' => 'images/gallery/accessories/rubber-badges.webp', 'w' => 960, 'h' => 640, 'title' => 'Rubber Badges', 'tag' => 'Labels', 'desc' => 'Raised PVC brand patches', 'alt' => 'Raised rubber PVC brand badges for apparel'],
+            ],
+        ],
+    ];
+
+    $factories = [
+        ['icon' => 'cut',   'title' => 'Cut & Sew Unit',     'copy' => 'Jersey, fleece and woven garments cut, sewn and finished in small runs from 50 pieces per style.'],
+        ['icon' => 'knit',  'title' => 'Knitwear Mill',      'copy' => 'Flat-knit and fully fashioned sweaters, cardigans and polos across fine and chunky gauges.'],
+        ['icon' => 'run',   'title' => 'Activewear Lab',     'copy' => 'Stretch fabrics, flatlock seams and bonded edges for leggings, sets and training tops.'],
+        ['icon' => 'drop',  'title' => 'Dye & Wash House',   'copy' => 'Garment dyeing, enzyme and acid washes, softening and custom colour matching.'],
+        ['icon' => 'print', 'title' => 'Print & Embroidery', 'copy' => 'Screen print, DTG, heat transfer and high-density embroidery, matched to your artwork.'],
+        ['icon' => 'box',   'title' => 'Packaging Studio',   'copy' => 'Custom polybags, hangtags, woven labels and retail-ready packing for every order.'],
+    ];
+
+    $icons = [
+        'cut'   => '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+        'knit'  => '<path d="M12 3c-3 0-5 2-5 5v1l-3 2v7h16v-7l-3-2V8c0-3-2-5-5-5Z"/><path d="M9 14h6M9 17h6"/>',
+        'run'   => '<circle cx="15" cy="4.5" r="1.8"/><path d="m5 21 4-5 3 2 2-5 4 3M9 11l3-3 4 1"/>',
+        'drop'  => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>',
+        'print' => '<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M6 14h12v7H6z"/>',
+        'box'   => '<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    ];
+
+    $totalStyles = collect($categories)->sum(fn ($c) => count($c['items']));
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  @vite(['resources/css/gallery.css'])
-  
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {{-- Brand faces, same as every other page: Neutral Sans + Instrument Serif italic accents. --}}
+    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @vite(['resources/css/purlstudios.css', 'resources/css/gallery.css'])
+
     @include('partials.seo', [
         'metaTitle' => "Streetwear & Apparel Portfolio in Pakistan | Purl Studios",
         'metaDescription' => "Custom streetwear made in Pakistan for independent brands: t-shirts, hoodies, knitwear, activewear and trims, from 50 pieces.",
-        'metaImage' => 'images/denim-gallery.png',
+        'metaImage' => 'images/gallery/knitwear/cashmere-blend-sweater.webp',
     ])
 </head>
-<body>
+<body class="gx-page">
 
-  <!-- ============ NAVBAR ============ -->
-     @include('partials.navbar')
+    @include('partials.navbar')
 
-  
-
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container">
-      <h1>Purlstudios <br class="desk-only"> Gallery</h1>
-      <p>Explore the Purl Studios gallery to see garments we've produced for brands worldwide. Use these references as inspiration to create your own custom clothing collections.</p>
-    </div>
-  </section>
-
-  <!-- CATEGORY PILLS -->
-  <nav class="section-nav2" style="background-color: transparent !important;">
-    <div class="container">
-      <div class="pill-row">
-        <a href="#cut-sew" class="pill-btn">Cut & Sew</a>
-        <a href="#knitwear" class="pill-btn">Knitwear</a>
-        <a href="#activewear" class="pill-btn">Activewear</a>
-        <a href="#accessories" class="pill-btn">Accessories</a>
-        <a href="#factories" class="pill-btn">Factories</a>
-      </div>
-    </div>
-  </nav>
-
-  <!-- CUT & SEW -->
-  <section class="category-section" id="cut-sew">
-    <div class="container container--wide">
-      <h2 class="section-title">Cut &amp; Sew</h2>
-      <p class="section-sub">The jersey, interlock, pique and performance fabrics we cut and sew into t-shirts, hoodies and custom streetwear.</p>
-      <div class="gallery-grid gallery-grid--square">
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Single Jersey" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/cut-and-sew/single-jersey-knit-fabric.webp') }}" alt="Grey single jersey knit fabric used for custom t-shirts" width="800" height="703" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Single Jersey</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Jersey</span><p class="gallery-meta-title">Single Jersey</p><p>Lightweight knit for tees and tops</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Interlock Knit" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/cut-and-sew/interlock-knit-fabric.webp') }}" alt="Pink interlock knit fabric with a pinked edge for cut and sew garments" width="800" height="874" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Interlock Knit</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Knit Fabric</span><p class="gallery-meta-title">Interlock Knit</p><p>Smooth double knit for tees and polos</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Piqué Knit" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/cut-and-sew/pique-knit-fabric.webp') }}" alt="Beige pique knit fabric for custom polo shirts" width="800" height="703" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Piqu&eacute; Knit</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Knit Fabric</span><p class="gallery-meta-title">Piqu&eacute; Knit</p><p>Textured knit for polo shirts</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Jacquard Knit" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/cut-and-sew/jacquard-knit-fabric.webp') }}" alt="Olive green jacquard knit fabric with a woven geometric pattern" width="800" height="704" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Jacquard Knit</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Knit Fabric</span><p class="gallery-meta-title">Jacquard Knit</p><p>Patterned knit for statement pieces</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Athletic Mesh" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/cut-and-sew/athletic-mesh-fabric.webp') }}" alt="White athletic mesh fabric for breathable sportswear" width="800" height="704" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Athletic Mesh</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Performance</span><p class="gallery-meta-title">Athletic Mesh</p><p>Breathable mesh for sportswear panels</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Polyester" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/cut-and-sew/polyester-performance-fabric.webp') }}" alt="Grey polyester fabric for activewear and performance garments" width="800" height="704" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Polyester</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Performance</span><p class="gallery-meta-title">Polyester</p><p>Durable, quick-dry synthetic</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Poly-Cotton Blend" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/cut-and-sew/polyester-cotton-blend-fabric.webp') }}" alt="Cream polyester cotton blend fabric for hoodies and sweatshirts" width="800" height="704" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Cut &amp; Sew</span><h3>Poly-Cotton Blend</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Blends</span><p class="gallery-meta-title">Poly-Cotton Blend</p><p>Soft, easy-care everyday fabric</p></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- KNITWEAR -->
-  <section class="category-section" id="knitwear">
-    <div class="container container--wide">
-      <h2 class="section-title">Knitwear</h2>
-      <p class="section-sub">Fine gauge sweaters, cardigans, and seamless knit pieces.</p>
-      <div class="gallery-grid gallery-grid--tall">
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Merino Crewneck" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/knitwear/merino-crew-neck-sweater.webp') }}" alt="Purple merino wool crew neck sweater knitted by Purl Studios" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Merino Crewneck</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Sweaters</span><p class="gallery-meta-title">Merino Crewneck</p><p>Fine-gauge merino wool</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Cashmere Blend" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/knitwear/cashmere-blend-sweater.webp') }}" alt="Beige cashmere blend crew neck sweater with ribbed trims" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Cashmere Blend</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Sweaters</span><p class="gallery-meta-title">Cashmere Blend</p><p>Soft-touch, ribbed trims</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Knit Cardigan" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/knitwear/knit-cardigan.webp') }}" alt="Brown knit cardigan with a button front and ribbed cuffs" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Knit Cardigan</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Cardigans</span><p class="gallery-meta-title">Knit Cardigan</p><p>Button front, ribbed trims</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Knit Polo" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/knitwear/knit-polo-shirt.webp') }}" alt="Mauve textured knit polo shirt with a three-button placket" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Knit Polo</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Polos</span><p class="gallery-meta-title">Knit Polo</p><p>Textured knit, 3-button placket</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Seamless Rib Top" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/knitwear/seamless-rib-knit-top.webp') }}" alt="Brown seamless rib knit long sleeve top" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Seamless Rib Top</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Seamless</span><p class="gallery-meta-title">Seamless Rib Top</p><p>Whole-garment rib knit</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Mock Neck" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/knitwear/mock-neck-sweater.webp') }}" alt="Dusty pink mock neck knit sweater" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Mock Neck</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Sweaters</span><p class="gallery-meta-title">Mock Neck</p><p>Fine knit, mock collar</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Turtleneck" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/knitwear/turtleneck-sweater.webp') }}" alt="Grey ribbed turtleneck sweater" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Turtleneck</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Sweaters</span><p class="gallery-meta-title">Turtleneck</p><p>Ribbed roll neck</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Cable Knit Vest" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/knitwear/cable-knit-sweater-vest.webp') }}" alt="Grey cable knit V-neck sweater vest" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Knitwear</span><h3>Cable Knit Vest</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Vests</span><p class="gallery-meta-title">Cable Knit Vest</p><p>Cable knit, V-neck</p></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACTIVEWEAR -->
-  <section class="category-section" id="activewear">
-    <div class="container container--wide">
-      <h2 class="section-title">Activewear</h2>
-      <p class="section-sub">Performance fabrics, compression fits, and moisture-wicking layers.</p>
-      <div class="gallery-grid gallery-grid--tall">
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Seamless Leggings" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/seamless-leggings.webp') }}" alt="Purple seamless compression leggings" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Seamless Leggings</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Leggings</span><p class="gallery-meta-title">Seamless Leggings</p><p>Compressive, moisture-wicking</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Compression Set" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/compression-set.webp') }}" alt="Charcoal compression t-shirt and compression shorts set" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Compression Set</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Sets</span><p class="gallery-meta-title">Compression Set</p><p>4-way stretch, flatlock seams</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Running Shorts" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/running-shorts.webp') }}" alt="Brown running shorts with a drawcord waist" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Running Shorts</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Shorts</span><p class="gallery-meta-title">Running Shorts</p><p>Drawcord waist, lightweight shell</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Sports Bra" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/sports-bra.webp') }}" alt="Mauve racerback sports bra" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Sports Bra</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Bras</span><p class="gallery-meta-title">Sports Bra</p><p>Racerback, high support</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Training Top" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/training-top.webp') }}" alt="Beige raglan sleeve training t-shirt" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Training Top</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Tops</span><p class="gallery-meta-title">Training Top</p><p>Raglan sleeves, quick-dry</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Track Pants" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/track-pants.webp') }}" alt="Beige track pants with a drawcord waist" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Track Pants</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Bottoms</span><p class="gallery-meta-title">Track Pants</p><p>Relaxed fit, drawcord waist</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Zip-Up Track Jacket" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/zip-up-track-jacket.webp') }}" alt="Tan full-zip track jacket with a stand collar" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Zip-Up Track Jacket</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Outerwear</span><p class="gallery-meta-title">Zip-Up Track Jacket</p><p>Full zip, stand collar</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Athletic Hoodie" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/athletic-hoodie.webp') }}" alt="Blue athletic pullover hoodie with a kangaroo pocket" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Athletic Hoodie</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Hoodies</span><p class="gallery-meta-title">Athletic Hoodie</p><p>Brushed fleece, kangaroo pocket</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Training Set" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/activewear/training-tee-and-shorts-set.webp') }}" alt="Charcoal training t-shirt and shorts set" width="800" height="1067" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Activewear</span><h3>Training Set</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Sets</span><p class="gallery-meta-title">Training Set</p><p>Moisture-wicking tee and shorts</p></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACCESSORIES -->
-  <section class="category-section" id="accessories">
-    <div class="container container--wide">
-      <h2 class="section-title">Accessories</h2>
-      <p class="section-sub">Zippers, buttons, drawcords and brand badges sourced to the same standard as our apparel.</p>
-      <div class="gallery-grid gallery-grid--wide">
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Garment Zippers" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/accessories/garment-zippers.webp') }}" alt="Assorted metal, nylon and plastic garment zippers" width="960" height="640" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Garment Zippers</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Zippers</span><p class="gallery-meta-title">Garment Zippers</p><p>Metal, nylon and plastic teeth</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Zipper Pullers" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/accessories/zipper-pullers.webp') }}" alt="Assorted rubber, cord and metal zipper pullers" width="960" height="640" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Zipper Pullers</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Trims</span><p class="gallery-meta-title">Zipper Pullers</p><p>Rubber, cord and metal pullers</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Antique Metal Buttons" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/accessories/antique-metal-buttons.webp') }}" alt="Antique brass and gunmetal four-hole metal buttons" width="960" height="640" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Antique Metal Buttons</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Buttons</span><p class="gallery-meta-title">Antique Metal Buttons</p><p>Brass and gunmetal finishes</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Draw Cords" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/accessories/drawcords.webp') }}" alt="Assorted flat and round hoodie drawcords in multiple colours" width="960" height="640" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Draw Cords</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Cords</span><p class="gallery-meta-title">Draw Cords</p><p>Flat and round, custom tipped</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Drawcord Tips" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/accessories/drawcord-tips.webp') }}" alt="Metal and plastic drawcord tips in assorted colours" width="960" height="640" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Drawcord Tips</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Trims</span><p class="gallery-meta-title">Drawcord Tips</p><p>Metal and plastic aglets</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Fabric Badges" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/accessories/woven-fabric-badges.webp') }}" alt="Assorted woven and printed fabric brand badges" width="960" height="640" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Fabric Badges</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Labels</span><p class="gallery-meta-title">Fabric Badges</p><p>Woven and printed brand badges</p></div>
-        </article>
-        <article class="gallery-item" tabindex="0" role="button" aria-label="View Rubber Badges" onclick="openLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(this)}">
-          <figure>
-            <img src="{{ asset('images/gallery/accessories/rubber-badges.webp') }}" alt="Raised rubber PVC brand badges for apparel" width="960" height="640" loading="lazy" decoding="async" />
-            <div class="gallery-overlay"><span>Accessories</span><h3>Rubber Badges</h3></div>
-          </figure>
-          <div class="gallery-meta"><span class="tag">Labels</span><p class="gallery-meta-title">Rubber Badges</p><p>Raised PVC brand patches</p></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- FACTORIES -->
-  <section class="category-section" id="factories">
-    <div class="container fact-p">
-      <h2 class="section-title">Factories</h2>
-      <p class="section-sub">Our vetted manufacturing network built on transparency, capacity, and craft.</p>
-      <div class="factories-grid">
-        <div class="factory-card">
-          <div class="factory-icon"><i class="fas fa-cut"></i></div>
-          <h3>Cut & Sew Unit</h3>
-          <p>Portugal-based CMT facility specializing in premium jersey and woven garments with small minimums.</p>
+    {{-- ============================ HERO ============================ --}}
+    <header class="gx-hero">
+        <div class="ps-container gx-hero-grid">
+            <div class="gx-hero-copy">
+                <p class="gx-eyebrow">Made in Pakistan &middot; Made for your brand</p>
+                <h1 class="gx-hero-title">Custom Clothes <em>Gallery</em></h1>
+            </div>
+            <div class="gx-hero-side">
+                <p class="gx-hero-sub">
+                    Explore the Purl Studios gallery to see garments we've produced for brands worldwide.
+                    Use these references as inspiration to create your own custom clothing collections.
+                </p>
+                <dl class="gx-stats">
+                    <div><dt>Styles</dt><dd>{{ $totalStyles }}</dd></div>
+                    <div><dt>Categories</dt><dd>{{ count($categories) }}</dd></div>
+                    <div><dt>MOQ from</dt><dd>50<span>pcs</span></dd></div>
+                </dl>
+            </div>
         </div>
-        <div class="factory-card">
-          <div class="factory-icon"><i class="fas fa-temperature-low"></i></div>
-          <h3>Knitwear Mill</h3>
-          <p>Italian and Portuguese knitwear partners offering 5-gauge to 18-gauge production and fully fashioned seams.</p>
+    </header>
+
+    {{-- ===================== STICKY CATEGORY BAR ===================== --}}
+    <div class="gx-tabs" id="gxTabs">
+        <div class="ps-container">
+            <div class="gx-tabs-row" role="navigation" aria-label="Gallery categories">
+                @foreach ($categories as $cat)
+                    <a href="#{{ $cat['id'] }}" class="gx-tab" data-target="{{ $cat['id'] }}">
+                        {!! $cat['name'] !!}<span class="gx-tab-count">{{ str_pad(count($cat['items']), 2, '0', STR_PAD_LEFT) }}</span>
+                    </a>
+                @endforeach
+                <a href="#factories" class="gx-tab" data-target="factories">Factories</a>
+            </div>
         </div>
-        <div class="factory-card">
-          <div class="factory-icon"><i class="fas fa-running"></i></div>
-          <h3>Activewear Lab</h3>
-          <p>Technical sportswear factory with seamless knitting, bonding, and four-way stretch fabrication.</p>
-        </div>
-        <div class="factory-card">
-          <div class="factory-icon"><i class="fas fa-paint-brush"></i></div>
-          <h3>Dye & Wash House</h3>
-          <p>GOTS-certified dyeing, garment washing, enzyme treatments, and vintage finishing.</p>
-        </div>
-        <div class="factory-card">
-          <div class="factory-icon"><i class="fas fa-print"></i></div>
-          <h3>Print & Embroidery</h3>
-          <p>Screen print, DTG, heat transfer, and high-density embroidery with color matching.</p>
-        </div>
-        <div class="factory-card">
-          <div class="factory-icon"><i class="fas fa-box-open"></i></div>
-          <h3>Packaging Studio</h3>
-          <p>Custom polybags, hangtags, woven labels, and retail-ready packaging fulfillment.</p>
-        </div>
-      </div>
     </div>
-  </section>
 
-  <!-- ============ CTA ROW ============ -->
-     @include('partials.cta-row')
+    <main>
+        {{-- ========================== CATEGORIES ========================== --}}
+        @foreach ($categories as $ci => $cat)
+            <section class="gx-cat" id="{{ $cat['id'] }}" aria-labelledby="{{ $cat['id'] }}-title">
+                <div class="ps-container">
+                    <div class="gx-cat-head">
+                        <p class="gx-cat-index">{{ str_pad($ci + 1, 2, '0', STR_PAD_LEFT) }} <span>/ {{ str_pad(count($categories), 2, '0', STR_PAD_LEFT) }}</span></p>
+                        <h2 class="gx-cat-title" id="{{ $cat['id'] }}-title">{!! $cat['name'] !!}</h2>
+                        <p class="gx-cat-intro">{{ $cat['intro'] }}</p>
+                        <a class="gx-cat-link" href="{{ Auth::check() ? route('dashboard') : route('login') }}" data-turbo="false">
+                            Start a {!! $cat['name'] !!} project <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
 
-  <!-- ============ FOOTER ============ -->
-    <!-- ========= Php partials footer =========== -->
-     @include('partials.footer')
+                    <ul class="gx-grid gx-grid--{{ $cat['shape'] }}">
+                        @foreach ($cat['items'] as $item)
+                            <li>
+                                <button type="button" class="gx-item" data-gx-open
+                                        data-img="{{ asset($item['img']) }}"
+                                        data-cat="{!! $cat['name'] !!}"
+                                        data-tag="{{ $item['tag'] }}"
+                                        data-desc="{{ $item['desc'] }}"
+                                        aria-label="Quick view: {!! strip_tags($item['title']) !!}">
+                                    <span class="gx-item-media">
+                                        <img src="{{ asset($item['img']) }}" alt="{{ $item['alt'] }}"
+                                             width="{{ $item['w'] }}" height="{{ $item['h'] }}"
+                                             loading="lazy" decoding="async">
+                                        <span class="gx-item-view" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                                        </span>
+                                    </span>
+                                    <span class="gx-item-meta">
+                                        <span class="gx-item-title">{!! $item['title'] !!}</span>
+                                        <span class="gx-item-sub">{{ $item['desc'] }}</span>
+                                    </span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </section>
+        @endforeach
 
-   <!-- LIGHTBOX -->
-  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
-    <div class="lightbox-inner">
-      <button class="lightbox-close" onclick="closeLightbox(event)"><i class="fas fa-times"></i></button>
-      <img id="lightboxImg" src="" alt="Purl Studios gallery garment preview" />
-      <div class="lightbox-meta">
-        <span class="lightbox-tag" id="lightboxTag"></span>
-        <p class="lightbox-title" id="lightboxTitle"></p>
-        <p class="lightbox-desc" id="lightboxDesc"></p>
-      </div>
+        {{-- =========================== FACTORIES =========================== --}}
+        <section class="gx-fact" id="factories" aria-labelledby="factories-title">
+            <div class="ps-container">
+                <div class="gx-cat-head gx-cat-head--light">
+                    <p class="gx-cat-index">Our network</p>
+                    <h2 class="gx-cat-title" id="factories-title">Factories <em>behind</em> every piece</h2>
+                    <p class="gx-cat-intro">Our vetted manufacturing network across Pakistan, built on transparency, capacity, and craft.</p>
+                </div>
+
+                <ul class="gx-fact-grid">
+                    @foreach ($factories as $i => $f)
+                        <li class="gx-fact-card">
+                            <span class="gx-fact-num">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="gx-fact-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{!! $icons[$f['icon']] !!}</svg>
+                            </span>
+                            <h3>{{ $f['title'] }}</h3>
+                            <p>{{ $f['copy'] }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    @include('partials.cta-row')
+    @include('partials.footer')
+
+    {{-- ========================= QUICK VIEW ========================= --}}
+    <div class="gx-qv" id="gxQuickView" role="dialog" aria-modal="true" aria-labelledby="gxQvTitle" hidden>
+        <div class="gx-qv-backdrop" data-gx-close></div>
+        <div class="gx-qv-panel">
+            <button type="button" class="gx-qv-close" data-gx-close aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <div class="gx-qv-media">
+                <img id="gxQvImg" src="" alt="">
+                <button type="button" class="gx-qv-nav gx-qv-prev" data-gx-step="-1" aria-label="Previous style">&larr;</button>
+                <button type="button" class="gx-qv-nav gx-qv-next" data-gx-step="1" aria-label="Next style">&rarr;</button>
+            </div>
+            <div class="gx-qv-info">
+                <p class="gx-qv-cat" id="gxQvCat"></p>
+                <p class="gx-qv-title" id="gxQvTitle"></p>
+                <p class="gx-qv-tag" id="gxQvTag"></p>
+                <p class="gx-qv-desc" id="gxQvDesc"></p>
+                <ul class="gx-qv-points">
+                    <li>Made to your spec, from 50 pieces per style</li>
+                    <li>Sampling before bulk production</li>
+                    <li>Your labels, trims and packaging</li>
+                </ul>
+                <a class="gx-btn" href="{{ Auth::check() ? route('dashboard') : route('login') }}" data-turbo="false">Start Your Project <span aria-hidden="true">&nearr;</span></a>
+                <a class="gx-btn gx-btn--ghost" href="{{ route('contact') }}">Ask about this style</a>
+            </div>
+        </div>
     </div>
-  </div>
 
-  @vite(['resources/js/gallery.js'])
+    @vite(['resources/js/gallery.js'])
 </body>
 </html>

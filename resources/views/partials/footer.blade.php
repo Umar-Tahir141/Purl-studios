@@ -34,7 +34,7 @@
                     <h3>Resources</h3>
                     <ul>
                         <li><a href="{{ route('gallery') }}">Custom Clothes Gallery</a></li>
-                        <li><a href="{{ route('merchandise') }}">Merch For Your business</a></li>
+                        {{-- <li><a href="{{ route('merchandise') }}">Merch For Your business</a></li> --}}
                         <li><a href="{{ route('sustainability') }}">Sustainability</a></li>
                         <li><a href="{{ route('terms') }}">Terms &amp; Condition</a></li>
                     </ul>
