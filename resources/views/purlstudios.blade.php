@@ -234,7 +234,7 @@
                 <figure class="hv-sustain-photo" data-rise>
                     <img src="{{ asset('images/hand-embroidery-knitwear-production.webp') }}"
                          alt="Hand embroidery and knitwear produced within the Purl Studios network"
-                         width="1200" height="1200" loading="lazy">
+                         width="1000" height="1368" loading="lazy" decoding="async">
                 </figure>
             </div>
         </div>
@@ -334,9 +334,14 @@
                                  role="tabpanel"
                                  aria-labelledby="cap-tab-{{ $cap['no'] }}"
                                  @if ($i !== 0) hidden @endif>
+                            {{-- Hidden tab panels must NOT be loading="lazy": a lazy image inside a
+                                 hidden panel never starts downloading until its tab is clicked,
+                                 which is why the other tabs looked slow. They load up front at low
+                                 priority so switching tabs is instant. --}}
                             <img src="{{ asset('images/' . $cap['img']) }}"
                                  alt="{{ strip_tags($cap['name']) }} produced within the Purl Studios network"
-                                 width="800" height="420" loading="lazy">
+                                 width="1096" height="350" decoding="async"
+                                 @if ($i === 0) loading="lazy" @else fetchpriority="low" @endif>
                             <h3>{{ $cap['no'] }} / {!! $cap['name'] !!}</h3>
                             <p>{{ $cap['text'] }}</p>
                             <p class="hv-cap-quote">"Every stitch calibrated to your specification."</p>

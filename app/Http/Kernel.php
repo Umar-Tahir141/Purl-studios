@@ -41,6 +41,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\CheckAccountActive::class,  // add at the end
+            \App\Http\Middleware\VersionAssetUrls::class,    // ?v=<content hash> on /images URLs (cache busting)
         ],
 
         'api' => [
