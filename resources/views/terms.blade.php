@@ -102,12 +102,13 @@
                 'The remaining fifty percent (50%) balance shall be paid after final inspection and before the goods are released for shipment, unless other terms have been agreed in writing. The advance covers raw materials and production capacity committed to the Buyer\'s order and is therefore non-refundable once materials have been purchased or cutting has commenced. Delays in receipt of the advance shall extend the confirmed lead time accordingly.',
             ],
         ],
-        [
+       [
             'no'    => '14',
-            'title' => 'Custom Fabric at 50 MOQ',
+            'title' => 'Custom Fabric (Minimum 500 MOQ)',
             'body'  => [
-                'Custom-developed fabric, including custom colours, dyes, knits, weaves or compositions, is available from a minimum order quantity of fifty (50) pieces per style. Custom fabric is produced specifically for the Buyer\'s order once the fabric specification, lab dip or strike-off has been approved in writing.',
-                'Because custom fabric is made to order, it cannot be cancelled, returned or reallocated once production of the fabric has begun, and it may carry a longer lead time than stock fabric. Minor variation in shade and hand feel between lab dip and bulk fabric is inherent to textile processing and shall be accepted within commercially recognised tolerances. Any surplus fabric remaining after production may be supplied to the Buyer on request, subject to freight charges.',
+                'Orders from our standard minimum of fifty (50) pieces per style are produced using available stock fabrics, selected from the qualities, weights and colours offered at the time of quotation. Custom fabric is not available on 50-piece orders.',
+                'Custom-developed fabric requires a minimum order quantity of five hundred (500) pieces per style (sampling piece cost will be charged). Custom fabric is produced specifically for the Buyer\'s order once the fabric specification, lab dip or strike-off has been approved in writing.',
+                'Because custom fabric is made to order, it cannot be cancelled, returned or reallocated once production of the fabric has begun, and it may carry a longer lead time than stock fabric. Minor variation in shade and hand feel between lab dip and bulk fabric is inherent to textile processing and shall be accepted within commercially recognised tolerances.',
             ],
         ],
     ];
