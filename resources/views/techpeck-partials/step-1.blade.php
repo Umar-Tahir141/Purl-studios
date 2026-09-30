@@ -46,10 +46,14 @@
 
     {{-- Trigger for the Custom Material draft --}}
     <div class="tp-custom-material-toggle">
-        <button type="button" class="btn-custom-request" onclick="TPStep1.toggleCustomMaterialDraft()">
+        <button type="button" class="btn-custom-request" id="tp-custom-material-btn"
+                onclick="TPStep1.toggleCustomMaterialDraft()" disabled aria-disabled="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Add Custom Material
         </button>
+        <p class="tp-custom-material-note" id="tp-custom-material-note">
+            Custom material is available on orders of 500+ pieces.
+        </p>
     </div>
 
     {{-- Custom Material draft form renders here (hidden until toggled) --}}

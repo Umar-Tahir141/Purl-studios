@@ -220,6 +220,10 @@ function redirectToProductsTab() {
     /** Order quantity entered on the form step — Step 2's size
      *  distribution must add up to exactly this. */
     function syncStep2OrderQuantity(quantity) {
+        // Step 1 also needs it: custom material unlocks at 500+ pieces.
+        if (window.TPStep1 && typeof window.TPStep1.setOrderQuantity === 'function') {
+            window.TPStep1.setOrderQuantity(quantity);
+        }
         if (window.TPStep2 && typeof window.TPStep2.setOrderQuantity === 'function') {
             const qty = parseInt(quantity, 10);
             window.TPStep2.setOrderQuantity(isNaN(qty) ? 0 : qty);

@@ -1067,8 +1067,17 @@ select.form-input:focus {
 
 .tp-custom-material-toggle {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     margin: 4px 0 4px;
+    text-align: center;
+}
+.tp-custom-material-note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #6b7280;
 }
 .btn-custom-request {
     display: inline-flex;
@@ -1084,7 +1093,16 @@ select.form-input:focus {
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.btn-custom-request:hover {
+.btn-custom-request:disabled,
+.btn-custom-request:disabled:hover {
+    opacity: .5;
+    cursor: not-allowed;
+    background: transparent;
+    color: var(--purple-main);
+    border-style: dashed;
+    box-shadow: none;
+}
+.btn-custom-request:not(:disabled):hover {
     background: var(--purple-main);
     color: #fff;
     border-style: solid;

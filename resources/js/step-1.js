@@ -641,6 +641,41 @@ window.TPStep1 = (function () {
     let ribRows = [];           // committed Rib rows (separate section from Fabric)
     let draft = null;           // in-progress Custom Material row (not yet submitted)
     let draftOpen = false;
+
+    // Custom material is only offered on orders of 500+ pieces (see the
+    // Terms & Conditions, clause 14). techpeck.js pushes the intake form's
+    // quantity in through setOrderQuantity().
+    const CUSTOM_MATERIAL_MIN_QTY = 500;
+    let orderQuantity = 0;
+
+    function customMaterialAllowed() {
+        return orderQuantity >= CUSTOM_MATERIAL_MIN_QTY;
+    }
+
+    function syncCustomMaterialButton() {
+        const btn = document.getElementById('tp-custom-material-btn');
+        const note = document.getElementById('tp-custom-material-note');
+        const allowed = customMaterialAllowed();
+        if (btn) {
+            btn.disabled = !allowed;
+            btn.setAttribute('aria-disabled', allowed ? 'false' : 'true');
+            btn.title = allowed ? '' : 'Custom material is available on orders of ' + CUSTOM_MATERIAL_MIN_QTY + '+ pieces';
+        }
+        if (note) note.style.display = allowed ? 'none' : 'block';
+    }
+
+    /** Called by techpeck.js with the quantity from the intake form. */
+    function setOrderQuantity(quantity) {
+        const qty = parseInt(quantity, 10);
+        orderQuantity = isNaN(qty) || qty < 0 ? 0 : qty;
+        if (!customMaterialAllowed() && draftOpen) {
+            draftOpen = false;
+            draft = null;
+            if (openPaletteId === 'draft') openPaletteId = null;
+            render();
+        }
+        syncCustomMaterialButton();
+    }
     let openPaletteId = null;   // id of the row whose color palette is open
     let rowIdCounter = 1;
     let ribRowIdCounter = 1;
@@ -978,6 +1013,10 @@ window.TPStep1 = (function () {
     // ── Public: Custom Material draft flow ─────────────────
 
     function toggleCustomMaterialDraft() {
+        if (!draftOpen && !customMaterialAllowed()) {
+            syncCustomMaterialButton();
+            return;
+        }
         draftOpen = !draftOpen;
         draft = draftOpen ? newRow('custom') : null;
         if (openPaletteId === 'draft') openPaletteId = null;
@@ -1123,6 +1162,16 @@ window.TPStep1 = (function () {
                     message: missing === 1
                         ? 'One required field is still empty — it is highlighted in red below.'
                         : missing + ' required fields are still empty — they are highlighted in red below.',
+                };
+            }
+
+            // Custom material rows added earlier stay only while the order
+            // is 500+ pieces (e.g. the quantity was edited down afterwards).
+            if (!customMaterialAllowed() && rows.some((r) => r.kind === 'custom')) {
+                return {
+                    valid: false,
+                    message: 'Custom material is only available on orders of ' + CUSTOM_MATERIAL_MIN_QTY
+                        + '+ pieces. Remove the custom material row or increase the order quantity.',
                 };
             }
 
@@ -1417,6 +1466,7 @@ window.TPStep1 = (function () {
         const ribRowsContainer = document.getElementById('tp-rib-rows');
         const ribSection = document.getElementById('tp-rib-section');
         if (!rowsContainer || !draftContainer) return; // Step 1 markup not mounted yet
+        syncCustomMaterialButton();
 
         // Any edit repaints the row list, which means the previous
         // validation error (if any) may no longer apply — clear it and
@@ -1481,6 +1531,7 @@ window.TPStep1 = (function () {
         useCustomTcx,
         clearColor,
         toggleCustomMaterialDraft,
+        setOrderQuantity,
         cancelCustomMaterialDraft,
         submitCustomMaterialDraft,
         validateStep,
