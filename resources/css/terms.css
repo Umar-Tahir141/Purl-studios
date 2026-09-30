@@ -276,26 +276,11 @@
 .tnc-item-body p + p { margin-top: .75em; }
 
 /* --------------------------------------------------------------------------
-   AGREEMENT  (Figma: 1440 x 1166, background #FBFBFB)
+   RESPONSIBILITIES  (two equal cards, background #FBFBFB)
    -------------------------------------------------------------------------- */
 .tnc-agreement {
     background: var(--tnc-bg);
     padding-block: var(--tnc-pad);
-}
-
-.tnc-agreement-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 656fr) minmax(0, 604fr);   /* Figma 656.5 / 604 */
-    align-items: start;
-    gap: clamp(18px, 1.4vw, 20px);
-}
-
-/* --- signature card (purple) ------------------------------------------- */
-.tnc-sign {
-    background: var(--tnc-violet);
-    border-radius: 12px;
-    padding: clamp(20px, 2.08vw, 30px);
-    color: #fff;
 }
 
 .tnc-card-title {
@@ -304,9 +289,8 @@
     font-size: clamp(24px, 2.78vw, 40px);      /* 40 / 1440 */
     line-height: 1.25;
     letter-spacing: 0;
+    color: var(--tnc-ink);
 }
-
-.tnc-sign .tnc-card-title { color: #fff; }
 
 .tnc-card-copy {
     margin: clamp(8px, .9vw, 13px) 0 0;
@@ -316,75 +300,33 @@
     color: var(--tnc-sec);
 }
 
-.tnc-sign .tnc-card-copy { color: var(--tnc-ter); }
-
-.tnc-fields {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(12px, 1.25vw, 18px);
-    margin-top: clamp(16px, 1.53vw, 22px);
-}
-
-.tnc-field { display: flex; flex-direction: column; gap: 6px; }
-
-.tnc-field > span {
-    font-weight: 400;
-    font-size: clamp(12px, .97vw, 14px);
-    line-height: 1.4;
-    color: #fff;
-}
-
-.tnc-field input {
-    width: 100%;
-    height: clamp(40px, 3.2vw, 46px);
-    padding: 0 clamp(12px, 1.11vw, 16px);
-    background: #fff;
-    border: 0;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: clamp(12px, .97vw, 14px);
-    color: var(--tnc-ink);
-}
-
-.tnc-field input::placeholder { color: #B6B8BE; }
-
-.tnc-field input:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, .85);
-    outline-offset: 2px;
-}
-
-.tnc-stamp {
-    display: grid;
-    place-items: center;
-    min-height: clamp(96px, 8.8vw, 127px);
-    margin-top: 6px;
-    background: #fff;
-    border-radius: 12px;
-    font-size: clamp(11px, .9vw, 13px);
-    color: #B6B8BE;
-}
-
-/* --- responsibility cards ---------------------------------------------- */
+/* --- responsibility cards: two equal 50/50 columns ---------------------- */
 .tnc-resp {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(14px, 1.4vw, 20px);
-    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;                      /* equal-height cards */
+    gap: clamp(16px, 1.4vw, 20px);
 }
 
 .tnc-resp-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
     background: #fff;
     border: 1px solid rgba(189, 191, 196, .35);
     border-radius: 12px;
-    padding: clamp(20px, 2.08vw, 30px);
+    padding: clamp(22px, 2.5vw, 36px);
+    overflow-wrap: break-word;
 }
 
 .tnc-resp-icon {
     display: grid;
     place-items: center;
+    flex-shrink: 0;
     width: clamp(48px, 4.44vw, 64px);
     height: clamp(48px, 4.44vw, 64px);
-    margin-bottom: clamp(12px, 1.25vw, 18px);
+    margin-bottom: clamp(14px, 1.4vw, 20px);
     background: #F1EBFE;
     border-radius: 16px;
 }
@@ -394,8 +336,6 @@
     width: auto;
     height: clamp(24px, 2.22vw, 32px);
 }
-
-.tnc-resp-card .tnc-card-copy { color: var(--tnc-sec); }
 
 /* --------------------------------------------------------------------------
    TRADE TERMS  (Figma: 1440 x 613, background #FBFBFB)
@@ -444,8 +384,6 @@
         margin-right: 0;
     }
 
-    .tnc-agreement-grid { grid-template-columns: minmax(0, 1fr); }
-
     .tnc-card-title { font-size: clamp(24px, 3.6vw, 36px); }
 
     .tnc-trade-grid {
@@ -462,8 +400,6 @@
     .tnc-item-num   { font-size: clamp(13px, 1.5vw, 15px); }
     .tnc-item-toggle { width: 22px; height: 22px; }
 
-    .tnc-field > span,
-    .tnc-field input { font-size: 14px; }
     .tnc-card-copy   { font-size: clamp(14px, 1.6vw, 16px); }
     .tnc-resp-icon   { width: 56px; height: 56px; }
     .tnc-resp-icon img { height: 28px; }
@@ -486,6 +422,9 @@
     }
 
     .tnc-trade-art { order: -1; }
+
+    /* cards stack once two columns get too narrow to read comfortably */
+    .tnc-resp { grid-template-columns: minmax(0, 1fr); }
     .tnc-trade-art img { max-width: 160px; }
 }
 
@@ -513,8 +452,7 @@
 
     .tnc-item-body { padding: 0 16px 16px; }
 
-    .tnc-sign,
-    .tnc-resp-card { padding: 20px 18px; }
+    .tnc-resp-card { padding: 22px 18px; }
 
     .tnc-resp-icon { width: 52px; height: 52px; border-radius: 14px; }
 }

@@ -42,7 +42,7 @@
             'no'    => '05',
             'title' => 'Pricing and Payment Terms',
             'body'  => [
-                'Prices are quoted per unit in the currency stated on the order confirmation and are based on the specifications, quantities and raw-material costs prevailing at the time of quotation. Unless otherwise agreed in writing, an advance deposit is payable on order confirmation and the balance prior to shipment. Bank charges, duties and taxes levied outside the country of manufacture are payable by the Buyer.',
+                'Prices are quoted per unit in the currency stated on the order confirmation and are based on the specifications, quantities and raw-material costs prevailing at the time of quotation. Unless otherwise agreed in writing, a fifty percent (50%) advance payment is payable on order confirmation and the balance prior to shipment, as set out in Clause 13. Bank charges, duties and taxes levied outside the country of manufacture are payable by the Buyer.',
             ],
         ],
         [
@@ -92,6 +92,22 @@
             'title' => 'Export Documentation',
             'body'  => [
                 'Purl Studios shall issue the commercial invoice, packing list and certificate of origin required for export from the country of manufacture. Additional documentation — including inspection certificates, GSP forms or laboratory test reports — shall be provided where requested and may be subject to additional charges. Import clearance, duties and regulatory compliance in the destination country remain the responsibility of the Buyer.',
+            ],
+        ],
+        [
+            'no'    => '13',
+            'title' => '50% Advance Payment',
+            'body'  => [
+                'All bulk orders require an advance payment of fifty percent (50%) of the total order value, payable upon issue of the order confirmation. Fabric booking, trim purchasing and production scheduling shall begin only once the advance has been received in full in Purl Studios\' nominated account.',
+                'The remaining fifty percent (50%) balance shall be paid after final inspection and before the goods are released for shipment, unless other terms have been agreed in writing. The advance covers raw materials and production capacity committed to the Buyer\'s order and is therefore non-refundable once materials have been purchased or cutting has commenced. Delays in receipt of the advance shall extend the confirmed lead time accordingly.',
+            ],
+        ],
+        [
+            'no'    => '14',
+            'title' => 'Custom Fabric at 50 MOQ',
+            'body'  => [
+                'Custom-developed fabric, including custom colours, dyes, knits, weaves or compositions, is available from a minimum order quantity of fifty (50) pieces per style. Custom fabric is produced specifically for the Buyer\'s order once the fabric specification, lab dip or strike-off has been approved in writing.',
+                'Because custom fabric is made to order, it cannot be cancelled, returned or reallocated once production of the fabric has begun, and it may carry a longer lead time than stock fabric. Minor variation in shade and hand feel between lab dip and bulk fabric is inherent to textile processing and shall be accepted within commercially recognised tolerances. Any surplus fabric remaining after production may be supplied to the Buyer on request, subject to freight charges.',
             ],
         ],
     ];
@@ -259,92 +275,44 @@
         </div>
     </section>
 
-    {{-- ============ AGREEMENT ============ --}}
+    {{-- ============ RESPONSIBILITIES ============ --}}
     <section class="tnc-agreement">
         <div class="ps-container">
-            <div class="tnc-agreement-grid">
-
-                {{-- Signature card --}}
-                <div class="tnc-sign">
-                    <h2 class="tnc-card-title">Agreement and Acceptance</h2>
+            <div class="tnc-resp">
+                <article class="tnc-resp-card">
+                    <span class="tnc-resp-icon">
+                        <img src="{{ asset('images/tnc-2.png') }}" alt="Buyer responsibilities icon" width="44" height="44" loading="lazy">
+                    </span>
+                    <h2 class="tnc-card-title">Buyer Responsibilities</h2>
                     <p class="tnc-card-copy">
-                        The placement of an order shall constitute the Buyer's acceptance of
-                        all terms and conditions set forth herein. These terms and conditions
-                        shall supersede any prior verbal or written communications or
-                        agreements between the parties, unless expressly amended in writing
-                        and signed by both parties.
+                        The Buyer shall be responsible for providing accurate and complete
+                        specifications, artwork, and reference materials required for
+                        production. The Buyer shall review and approve samples, tech packs,
+                        and pre-production references within the timeframe communicated at
+                        the time of order confirmation. Any delay on the Buyer's part in
+                        providing approvals, feedback, or requested changes shall extend the
+                        production timeline accordingly, and responsibility for any resulting
+                        delays shall rest with the Buyer. The Buyer shall further ensure that
+                        payments are remitted in accordance with the agreed schedule and terms.
                     </p>
+                </article>
 
-                    <div class="tnc-fields">
-                        <label class="tnc-field">
-                            <span>Product Name</span>
-                            <input type="text" name="tnc_product" placeholder="Enter product name here" autocomplete="off">
-                        </label>
-
-                        <label class="tnc-field">
-                            <span>Buyer:</span>
-                            <input type="text" name="tnc_buyer" placeholder="Enter product name here" autocomplete="off">
-                        </label>
-
-                        <label class="tnc-field">
-                            <span>Authorized Representative:</span>
-                            <input type="text" name="tnc_rep" placeholder="Enter product name here" autocomplete="off">
-                        </label>
-
-                        <label class="tnc-field">
-                            <span>Order/PO Number:</span>
-                            <input type="text" name="tnc_po" placeholder="PO Number here" autocomplete="off">
-                        </label>
-
-                        <label class="tnc-field">
-                            <span>Date</span>
-                            <input type="text" name="tnc_date" placeholder="Date here" autocomplete="off">
-                        </label>
-
-                        <div class="tnc-field">
-                            <span>Signature and Company Stamp:</span>
-                            <div class="tnc-stamp">Signature &amp; Stamp Area</div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Responsibilities --}}
-                <div class="tnc-resp">
-                    <article class="tnc-resp-card">
-                        <span class="tnc-resp-icon">
-                            <img src="{{ asset('images/tnc-2.png') }}" alt="Buyer responsibilities icon" width="44" height="44" loading="lazy">
-                        </span>
-                        <h2 class="tnc-card-title">Buyer Responsibilities</h2>
-                        <p class="tnc-card-copy">
-                            The Buyer shall be responsible for providing accurate and complete
-                            specifications, artwork, and reference materials required for
-                            production. The Buyer shall review and approve samples, tech packs,
-                            and pre-production references within the timeframe communicated at
-                            the time of order confirmation. Any delay on the Buyer's part in
-                            providing approvals, feedback, or requested changes shall extend the
-                            production timeline accordingly, and responsibility for any resulting
-                            delays shall rest with the Buyer. The Buyer shall further ensure that
-                            payments are remitted in accordance with the agreed schedule and terms.
-                        </p>
-                    </article>
-
-                    <article class="tnc-resp-card">
-                        <span class="tnc-resp-icon">
-                            <img src="{{ asset('images/tnc-3.png') }}" alt="Our responsibilities icon" width="40" height="49" loading="lazy">
-                        </span>
-                        <h2 class="tnc-card-title">Our Responsibilities</h2>
-                        <p class="tnc-card-copy">
-                            We shall produce all goods strictly in accordance with the
-                            specifications, quantities, and quality standards approved by the
-                            Buyer. We shall maintain the agreed quality standards throughout the
-                            production process and shall promptly notify the Buyer of any
-                            anticipated delays or deviations from the agreed timeline. We shall
-                            further ensure that goods are appropriately packaged, labeled, and
-                            documented in preparation for shipment, in accordance with the
-                            agreed terms.
-                        </p>
-                    </article>
-                </div>
+                <article class="tnc-resp-card">
+                    <span class="tnc-resp-icon">
+                        <img src="{{ asset('images/tnc-3.png') }}" alt="Our responsibilities icon" width="40" height="49" loading="lazy">
+                    </span>
+                    <h2 class="tnc-card-title">Our Responsibilities</h2>
+                    <p class="tnc-card-copy">
+                        We shall produce all goods strictly in accordance with the
+                        specifications, quantities, and quality standards approved by the
+                        Buyer. We shall maintain the agreed quality standards throughout the
+                        production process and shall promptly notify the Buyer of any
+                        anticipated delays or deviations from the agreed timeline. We shall
+                        further ensure that goods are appropriately packaged, labeled, and
+                        documented in preparation for shipment, in accordance with the
+                        agreed terms.
+                    </p>
+                </article>
             </div>
         </div>
     </section>

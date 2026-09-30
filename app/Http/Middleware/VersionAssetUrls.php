@@ -35,6 +35,9 @@ class VersionAssetUrls
     /** @var array<string, string|null> per-request memo */
     private array $versions = [];
 
+    /** set after the first cache failure so we never wait on it twice */
+    private static bool $cacheDown = false;
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
@@ -96,11 +99,20 @@ class VersionAssetUrls
         // hash itself (content based) stays stable across deploys.
         $key = 'asset-v:' . md5($path . '|' . filesize($file) . '|' . filemtime($file));
 
-        try {
-            $hash = Cache::rememberForever($key, fn () => substr(hash_file('crc32b', $file), 0, 8));
-        } catch (\Throwable $e) {
-            $hash = substr(hash_file('crc32b', $file), 0, 8);
+        // Always the local FILE cache, never the default store: the default
+        // is Redis, and when Redis isn't running (e.g. local dev on Windows)
+        // every lookup waited ~2s for the refused connection - dozens of
+        // images per page made the site appear to never load.
+        $hash = null;
+        if (! self::$cacheDown) {
+            try {
+                $hash = Cache::store('file')->rememberForever($key, fn () => substr(hash_file('crc32b', $file), 0, 8));
+            } catch (\Throwable $e) {
+                self::$cacheDown = true;   // don't retry for the rest of the request
+            }
         }
+
+        $hash ??= substr((string) hash_file('crc32b', $file), 0, 8);
 
         return $this->versions[$path] = $hash;
     }
