@@ -100,7 +100,7 @@ jobs:
       - name: Health endpoint returns 200
         run: |
           for i in $(seq 1 10); do
-            code=$(curl -s -o /tmp/health.json -w '%{http_code}' https://purlstudios.com/up || true)
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' https://purlstudios-web.fly.dev/up || true)
             if [ "$code" = "200" ]; then
               echo "health ok"; cat /tmp/health.json; exit 0
             fi
