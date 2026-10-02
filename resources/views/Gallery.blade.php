@@ -56,7 +56,7 @@
                 ['img' => 'images/activewear/Navy%20Blue%20Panelled%20Track%20Joggers.webp', 'w' => 1024, 'h' => 1536, 'title' => 'Panelled Track Joggers', 'tag' => 'Joggers', 'desc' => 'Contrast piping, zip pockets', 'alt' => 'Navy blue track joggers with light blue side panels and zip pockets'],
                 ['img' => 'images/activewear/Navy%20Blue%20%20Track%20Jacket.webp', 'w' => 1141, 'h' => 1379, 'title' => 'Panelled Track Jacket', 'tag' => 'Outerwear', 'desc' => 'Full zip, contrast sleeves', 'alt' => 'Navy blue full-zip track jacket with light blue sleeve panels and chest logo'],
                 ['img' => 'images/activewear/zip-up-track-jacket.webp', 'w' => 800, 'h' => 1067, 'title' => 'Zip-Up Track Jacket', 'tag' => 'Outerwear', 'desc' => 'Full zip, stand collar', 'alt' => 'Tan full-zip track jacket with a stand collar, custom activewear manufacturer'],
-                ['img' => 'images/activewear/Athletic%20hoodie.webp', 'w' => 1086, 'h' => 1449, 'title' => 'Athletic Hoodie', 'tag' => 'Hoodies', 'desc' => 'Contrast panels, kangaroo pocket', 'alt' => 'Grey athletic pullover hoodie with charcoal side panels and kangaroo pocket'],
+                ['img' => 'images/activewear/Athletic%20Hoodie.webp', 'w' => 1086, 'h' => 1449, 'title' => 'Athletic Hoodie', 'tag' => 'Hoodies', 'desc' => 'Contrast panels, kangaroo pocket', 'alt' => 'Grey athletic pullover hoodie with charcoal side panels and kangaroo pocket'],
             ],
         ],
         [
