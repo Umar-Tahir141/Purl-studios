@@ -67,12 +67,17 @@
   </url>
   <url>
     <loc>https://purlstudios.com/blogs</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-10-02</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://purlstudios.com/blog/fashion-tech-pack-guide</loc>
     <lastmod>2026-09-29</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://purlstudios.com/blog/ultimate-guide-find-reliable-clothing-manufacturer</loc>
+    <lastmod>2026-10-02</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>

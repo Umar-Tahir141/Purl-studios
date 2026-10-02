@@ -17,6 +17,22 @@ return [
 
     'posts' => [
         [
+            'slug'             => 'ultimate-guide-find-reliable-clothing-manufacturer',
+            'title'            => 'The Ultimate Guide to Find a Reliable Clothing Manufacturer',
+            'meta_title'       => 'The Ultimate Guide to Find a Reliable Clothing Manufacturer',
+            'meta_description' => "Learn how to find a clothing manufacturer who matches your brand's vision and goals, with tips for choosing reliable suppliers and ensuring quality production.",
+            'excerpt'          => 'How to vet a clothing manufacturer: write a clear brief, verify capabilities, review samples, compare quotes, and spot the red flags early.',
+            'category'         => 'Manufacturing',
+            'keywords'         => ['red flags', 'manufacturers', 'apparel factory', 'timeline', 'location'],
+            'published'        => '2026-10-02',
+            'updated'          => '2026-10-02',
+            'read_minutes'     => 7,
+            'image'            => 'images/find-reliable-clothing-manufacturer.webp',
+            'image_width'      => 1600,
+            'image_height'     => 900,
+            'image_alt'        => 'Checklist comparing reliable and unreliable clothing manufacturers.',
+        ],
+        [
             'slug'             => 'fashion-tech-pack-guide',
             'title'            => 'The Ultimate Guide to Fashion Tech Pack (2026)',
             'meta_title'       => 'Fashion Tech Pack Guide: What Goes In and How to Make One',
