@@ -35,6 +35,10 @@
                 ['img' => 'images/knitwear/Regular%20Fit%20%20Black%20Tank%20Top.webp', 'w' => 1049, 'h' => 1500, 'title' => 'Regular Fit Tank Top', 'tag' => 'Tank Tops', 'desc' => 'Rib neck, woven label', 'alt' => 'Black regular fit tank top with custom woven brand label'],
                 ['img' => 'images/knitwear/Olive%20Tera%20Core%20Hoodie.webp', 'w' => 1133, 'h' => 1388, 'title' => 'Pullover Hoodie', 'tag' => 'Hoodies', 'desc' => 'Fleece, kangaroo pocket', 'alt' => 'Olive green pullover hoodie with kangaroo pocket and custom chest print'],
                 ['img' => 'images/knitwear/Terrain%20Shift%20Zip%20Hoodie.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Colour-Block Zip Hoodie', 'tag' => 'Hoodies', 'desc' => 'Full zip, contrast panels', 'alt' => 'Navy, cream and beige colour-block zip-up hoodie, custom hoodie manufacturer'],
+                ['img' => 'images/knitwear/Beige%20Wide-Leg%20Trousers%20on%20Grey.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Wide-Leg Trousers', 'tag' => 'Trousers', 'desc' => 'Relaxed wide leg, knit jersey', 'alt' => 'Beige wide-leg knit trousers on a grey background, custom knitwear bottoms'],
+                ['img' => 'images/knitwear/Black%20Tailored%20Sweatpants%20on%20Grey.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Tailored Sweatpants', 'tag' => 'Sweatpants', 'desc' => 'Clean tapered fit', 'alt' => 'Black tailored sweatpants on a grey background, custom sweatpants manufacturer'],
+                ['img' => 'images/knitwear/Blush%20Pink%20Jogger%20Sweatpants.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Jogger Sweatpants', 'tag' => 'Joggers', 'desc' => 'Elastic waist, ribbed cuffs', 'alt' => 'Blush pink jogger sweatpants with ribbed cuffs'],
+                ['img' => 'images/knitwear/High-Waisted%20Wide-Leg%20Trousers.webp', 'w' => 1096, 'h' => 1435, 'title' => 'High-Waisted Trousers', 'tag' => 'Trousers', 'desc' => 'High rise, wide leg', 'alt' => 'High-waisted wide-leg knit trousers'],
             ],
         ],
         [
@@ -53,6 +57,20 @@
                 ['img' => 'images/activewear/Navy%20Blue%20%20Track%20Jacket.webp', 'w' => 1141, 'h' => 1379, 'title' => 'Panelled Track Jacket', 'tag' => 'Outerwear', 'desc' => 'Full zip, contrast sleeves', 'alt' => 'Navy blue full-zip track jacket with light blue sleeve panels and chest logo'],
                 ['img' => 'images/activewear/zip-up-track-jacket.webp', 'w' => 800, 'h' => 1067, 'title' => 'Zip-Up Track Jacket', 'tag' => 'Outerwear', 'desc' => 'Full zip, stand collar', 'alt' => 'Tan full-zip track jacket with a stand collar, custom activewear manufacturer'],
                 ['img' => 'images/activewear/Athletic%20hoodie.webp', 'w' => 1086, 'h' => 1449, 'title' => 'Athletic Hoodie', 'tag' => 'Hoodies', 'desc' => 'Contrast panels, kangaroo pocket', 'alt' => 'Grey athletic pullover hoodie with charcoal side panels and kangaroo pocket'],
+            ],
+        ],
+        [
+            'id' => 'workwear', 'name' => 'Workwear', 'shape' => 'tall',
+            'intro' => 'Hi-vis uniforms, industrial sets and durable two-tone workwear.',
+            'items' => [
+                ['img' => 'images/workwear/Charcoal%20and%20Orange%20Workwear%20Set.webp', 'w' => 1312, 'h' => 1199, 'title' => 'Charcoal & Orange Set', 'tag' => 'Uniform Sets', 'desc' => 'Contrast panels, utility pockets', 'alt' => 'Charcoal and orange workwear jacket and trousers set'],
+                ['img' => 'images/workwear/Hi-Vis%20Jacket%20and%20Trousers%20Set.webp', 'w' => 1312, 'h' => 1199, 'title' => 'Hi-Vis Jacket & Trousers', 'tag' => 'Hi-Vis', 'desc' => 'Reflective tape, durable twill', 'alt' => 'High-visibility workwear jacket and trousers set with reflective tape'],
+                ['img' => 'images/workwear/High-Visibility%20Uniform%20Front%20and%20Back.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Hi-Vis Uniform', 'tag' => 'Hi-Vis', 'desc' => 'Front and back view', 'alt' => 'High-visibility work uniform shown front and back'],
+                ['img' => 'images/workwear/High-Visibility%20Workwear%20Uniform%20Set.webp', 'w' => 1312, 'h' => 1199, 'title' => 'Hi-Vis Uniform Set', 'tag' => 'Hi-Vis', 'desc' => 'Two-piece, reflective bands', 'alt' => 'High-visibility two-piece workwear uniform set'],
+                ['img' => 'images/workwear/Navy%20and%20Red%20Workwear%20Uniform%20Set.webp', 'w' => 1312, 'h' => 1199, 'title' => 'Navy & Red Uniform Set', 'tag' => 'Uniform Sets', 'desc' => 'Colour-block work uniform', 'alt' => 'Navy and red colour-block workwear uniform set'],
+                ['img' => 'images/workwear/Navy%20Reflective%20Industrial%20Workwear%20Set.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Reflective Industrial Set', 'tag' => 'Industrial', 'desc' => 'Navy with reflective strips', 'alt' => 'Navy industrial workwear set with reflective strips'],
+                ['img' => 'images/workwear/Two-Tone%20Blue%20and%20Grey%20Workwear%20Uniform.webp', 'w' => 1312, 'h' => 1199, 'title' => 'Blue & Grey Uniform', 'tag' => 'Uniform Sets', 'desc' => 'Two-tone work jacket and trousers', 'alt' => 'Two-tone blue and grey workwear uniform'],
+                ['img' => 'images/workwear/Two-Tone%20Navy%20Workwear%20Uniform%20Set.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Two-Tone Navy Uniform', 'tag' => 'Uniform Sets', 'desc' => 'Tonal navy panels', 'alt' => 'Two-tone navy workwear uniform set'],
             ],
         ],
         [
