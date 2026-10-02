@@ -19,7 +19,7 @@ return [
         [
             'slug'             => 'fashion-tech-pack-guide',
             'title'            => 'The Ultimate Guide to Fashion Tech Pack (2026)',
-            'meta_title'       => 'The Ultimate Guide to Fashion Tech Packs | What goes in and How',
+            'meta_title'       => 'Fashion Tech Pack Guide: What Goes In and How to Make One',
             'meta_description' => 'What a fashion tech pack is, why it matters and what goes in one: sketches, measurements, materials, construction, plus a template.',
             'excerpt'          => 'What a tech pack is, what goes inside, how to build one step by step, and a ready-to-use template for your next style.',
             'category'         => 'Tech Packs',
