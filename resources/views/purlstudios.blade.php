@@ -329,7 +329,7 @@
 
                 <div class="hv-cap-panels">
                     @foreach ($capabilities as $i => $cap)
-                        <article class="hv-cap-panel{{ $i === 0 ? ' is-active' : '' }}"
+                        <div class="hv-cap-panel{{ $i === 0 ? ' is-active' : '' }}"
                                  id="cap-panel-{{ $cap['no'] }}"
                                  role="tabpanel"
                                  aria-labelledby="cap-tab-{{ $cap['no'] }}"
@@ -345,7 +345,7 @@
                             <h3>{{ $cap['no'] }} / {!! $cap['name'] !!}</h3>
                             <p>{{ $cap['text'] }}</p>
                             <p class="hv-cap-quote">"Every stitch calibrated to your specification."</p>
-                        </article>
+                        </div>
                     @endforeach
                 </div>
             </div>
