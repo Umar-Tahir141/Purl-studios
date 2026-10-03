@@ -554,8 +554,12 @@ body.gx-lock { overflow: hidden; }
         border-radius: 18px 18px 0 0;
         animation-name: gx-sheet;
     }
-    .gx-qv-media { aspect-ratio: 4 / 3; }
-    .gx-qv-media img { max-height: none; }
+    .gx-qv-panel { width: 100%; }
+    /* Fixed-height media box: the photo is contained inside it and can never
+       spill over the text below, whatever its aspect ratio. */
+    .gx-qv-media { display: block; height: clamp(180px, 44dvh, 100vw); overflow: hidden; }
+    .gx-qv-media img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; }
+    .gx-qv-info { min-height: 0; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 640px) {
@@ -567,7 +571,7 @@ body.gx-lock { overflow: hidden; }
     .gx-fact-grid { grid-template-columns: minmax(0, 1fr); }
     .gx-stats { justify-content: space-between; }
     .gx-tab { padding: 15px 0 13px; font-size: 14px; }
-    .gx-qv-info .gx-btn { width: 100%; }
+    .gx-qv-info .gx-btn { width: 100%; box-sizing: border-box; }
 }
 
 @keyframes gx-sheet { from { transform: translateY(40px); opacity: 0; } }
@@ -577,4 +581,11 @@ body.gx-lock { overflow: hidden; }
     .gx-tabs,
     .gx-qv-panel,
     .gx-qv-backdrop { transition: none; animation: none; }
+}
+
+/* Short landscape phones: photo left, details right, both inside the sheet. */
+@media (max-width: 860px) and (orientation: landscape) and (max-height: 520px) {
+    .gx-qv-panel { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 96dvh; max-height: 96dvh; }
+    .gx-qv-media { height: 100%; }
+    .gx-qv-info { padding: 18px 20px; }
 }

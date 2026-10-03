@@ -53,8 +53,14 @@
         <li><a href="{{ route('pricing') }}">Pricing<svg viewBox="0 0 14 14">
                     <path d="M3 7h8M8 4l3 3-3 3" />
                 </svg></a></li>
+        <li><a href="{{ route('blogs') }}">Blogs<svg viewBox="0 0 14 14">
+                    <path d="M3 7h8M8 4l3 3-3 3" />
+                </svg></a></li>
+        <li><a href="{{ route('about') }}">About<svg viewBox="0 0 14 14">
+                    <path d="M3 7h8M8 4l3 3-3 3" />
+                </svg></a></li>
     </ul>
-    <a href="/login" class="mob-drawer-cta">Get in Touch</a>
+    <a href="{{ Auth::check() ? route('dashboard') : route('login') }}" class="mob-drawer-cta" data-turbo="false">PurlStudio</a>
 </div>
 
 @vite(['resources/js/nav-footer.js'])

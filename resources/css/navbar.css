@@ -216,6 +216,8 @@ nav.scrolled {
 .mob-drawer.open .mob-drawer-links li:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.19s; }
 .mob-drawer.open .mob-drawer-links li:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.26s; }
 .mob-drawer.open .mob-drawer-links li:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.33s; }
+.mob-drawer.open .mob-drawer-links li:nth-child(5) { opacity: 1; transform: none; transition-delay: 0.40s; }
+.mob-drawer.open .mob-drawer-links li:nth-child(6) { opacity: 1; transform: none; transition-delay: 0.47s; }
 
 .mob-drawer-links a {
     display: flex;
@@ -311,3 +313,7 @@ nav.scrolled {
         transition-duration: 0.01ms !important;
     }
 }
+/* Six links + CTA must stay reachable on short phones (landscape too). */
+.mob-drawer { overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.mob-drawer-links { flex: 0 0 auto; }
+.mob-drawer-cta { flex: 0 0 auto; }
