@@ -149,12 +149,28 @@
 
     {{-- Google Analytics 4 (G-C1TVEQN6QQ, set in config/services.php).
          Only on the live domain, so localhost visits never pollute the data. --}}
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', '{{ $gaId }}');
+        // The 175 KB gtag library is fetched on the first interaction, or 5s
+        // after load, so it never competes with the page's first render.
+        (function () {
+            var done = false, evs = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'];
+            function load() {
+                if (done) return; done = true;
+                evs.forEach(function (e) { window.removeEventListener(e, load); });
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id={{ $gaId }}';
+                document.head.appendChild(s);
+            }
+            evs.forEach(function (e) { window.addEventListener(e, load, { passive: true, once: true }); });
+            window.addEventListener('load', function () { setTimeout(load, 5000); });
+            // Leaving early still records the visit.
+            document.addEventListener('visibilitychange', function () { if (document.hidden) load(); });
+        })();
     </script>
 @endif
 @if ($seoOrganization)

@@ -2,7 +2,7 @@
 <!-- ============ NAVBAR ============ -->
 <nav id="psNavbar">
     <a href="{{ url('/') }}" class="nav-logo">
-        <img src={{ asset('images/purl-studios-final.png') }} alt="Purl Studios">
+        <img src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios" width="335" height="156">
     </a>
 
     <ul class="nav-links">
@@ -33,7 +33,7 @@
 <div class="mob-backdrop" id="psBackdrop"></div>
 <div class="mob-drawer" id="psDrawer">
     <div class="mob-drawer-head">
-        <img src={{ asset('images/purl-studios-final.png') }} alt="Purl Studios">
+        <img src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios" width="335" height="156">
         <div class="mob-drawer-close" id="psClose">
             <svg viewBox="0 0 16 16">
                 <path d="M3 3l10 10M13 3L3 13" stroke-linecap="round" />

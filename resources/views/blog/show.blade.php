@@ -55,7 +55,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans" rel="stylesheet">
+    @include('partials.font-neutral')
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="{{ asset($post['image']) }}" fetchpriority="high">
     @vite(['resources/css/purlstudios.css', 'resources/css/blog.css'])

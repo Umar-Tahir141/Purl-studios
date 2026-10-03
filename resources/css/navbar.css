@@ -179,6 +179,7 @@ nav.scrolled {
 
 .mob-drawer-head img {
     max-width: 80px;
+    height: auto;   /* keeps the ratio now the <img> carries width/height attributes */
 }
 
 .mob-drawer-close {

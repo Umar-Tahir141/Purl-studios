@@ -85,8 +85,7 @@
          browser's default sans. It stays until a licensed copy is self-hosted
          in public/fonts. Archivo below is only the fallback if this host is
          unreachable - it is not a replacement. --}}
-    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
-          rel="stylesheet">
+    @include('partials.font-neutral')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"

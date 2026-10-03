@@ -38,8 +38,7 @@
          was dropped the navbar and every heading silently fell back to the
          browser's default sans. It stays until a licensed copy is self-hosted
          in public/fonts. --}}
-    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
-          rel="stylesheet">
+    @include('partials.font-neutral')
     @vite(['resources/css/purlstudios.css', 'resources/css/sustainability-report.css'])
 </head>
 <body>

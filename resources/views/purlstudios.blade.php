@@ -16,12 +16,14 @@
          browser's default sans. It stays until a licensed copy is self-hosted
          in public/fonts. Archivo below is only the fallback if this host is
          unreachable - it is not a replacement. --}}
-    <link href="https://db.onlinewebfonts.com/c/bf015bb4130c2f06c7a3060579578f0c?family=Neutral+Sans"
-          rel="stylesheet">
+    @include('partials.font-neutral')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap"
-          rel="stylesheet">
+    {{-- Archivo is only the fallback face, so it loads without blocking render. --}}
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+    {{-- The hero poster is the LCP element: fetch it first. --}}
+    <link rel="preload" as="image" href="{{ asset('images/vid-poster.webp') }}" fetchpriority="high">
     {{-- purlstudios.css keeps the shared palette, container, buttons and type
          helpers that about/terms also rely on; home-v2.css is homepage-only. --}}
     @vite(['resources/css/purlstudios.css', 'resources/css/home-v2.css'])
@@ -45,15 +47,30 @@
         <div class="hv-hero-media" aria-hidden="true">
             <video id="hvVideo"
                    poster="{{ asset('images/vid-poster.webp') }}"
+                   data-webm="{{ asset('images/hero-sewing-bg.webm') }}"
+                   data-mp4="{{ asset('images/hero-sewing-bg.mp4') }}"
+                   autoplay
                    playsinline
                    muted
                    loop
-                   preload="metadata">
-                {{-- 1280px, no audio, faststart. WebM (1.2 MB) first for browsers
-                     that support it, MP4 (1.6 MB) fallback for Safari/older. --}}
-                <source src="{{ asset('images/hero-sewing-bg.webm') }}" type="video/webm">
-                <source src="{{ asset('images/hero-sewing-bg.mp4') }}" type="video/mp4">
-            </video>
+                   preload="auto"></video>
+            {{-- Exactly ONE full-quality file is ever requested. Apple devices (every
+                 iPhone/iPad browser, and Safari on Mac) get the H.264 MP4, which they
+                 always play. Everything else gets the smaller VP9 WebM, falling back
+                 to the MP4 if WebM is not supported. Listing both as <source> tags
+                 let both download. --}}
+            <script>
+                (function () {
+                    var v = document.getElementById('hvVideo');
+                    if (!v) return;
+                    var ua = navigator.userAgent || '';
+                    var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+                    var safari = /Safari/.test(ua) && !/Chrome|Chromium|Android|Edg\//.test(ua);
+                    var webm = !!v.canPlayType && v.canPlayType('video/webm; codecs="vp9"') !== '';
+                    v.muted = true;
+                    v.src = (!ios && !safari && webm) ? v.dataset.webm : v.dataset.mp4;
+                })();
+            </script>
         </div>
         <span class="hv-hero-overlay" aria-hidden="true"></span>
         <span class="hv-hero-glow" aria-hidden="true"></span>
