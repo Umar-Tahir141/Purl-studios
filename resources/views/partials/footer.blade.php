@@ -2,7 +2,7 @@
      included on pages that also include this footer. Loaded here, like
      navbar.css is loaded from partials/navbar, so every public page gets
      them regardless of which page stylesheet it uses. --}}
-@vite(['resources/css/site-chrome.css'])
+@include('partials.inline-css', ['entries' => ['resources/css/site-chrome.css']])
 
 {{-- ============ FOOTER ============
      Rebuilt from the Figma frame "Footer" (node 2733:20700 / card
@@ -53,7 +53,7 @@
                 <div class="psf-col psf-col--contact">
                     <h3>Contact Us</h3>
                     <ul>
-                        <li>Email: <a href="mailto:info@purlstudios.com">info@purlstudios.com</a></li>
+                        <li>Email: <!--email_off--><a href="mailto:info@purlstudios.com">info@purlstudios.com</a><!--/email_off--></li>
                         <li>Phone: <a href="tel:+13468058224">+1 (346) 805-8224</a></li>
                     </ul>
                 </div>
@@ -64,7 +64,7 @@
 
         <div class="psf-bottom">
             <a href="{{ route('home') }}" class="psf-mark" data-turbo="false">
-                <img loading="lazy" decoding="async" src="{{ asset('images/purl-studios-final.png') }}" alt="Purl Studios"
+                <img loading="lazy" decoding="async" src="{{ asset('images/purl-studios-final.webp') }}" srcset="{{ asset('images/purl-studios-final-200.webp') }} 1x, {{ asset('images/purl-studios-final.webp') }} 2x" alt="Purl Studios"
                      width="143" height="54">
             </a>
 

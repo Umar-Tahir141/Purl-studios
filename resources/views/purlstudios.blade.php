@@ -17,8 +17,6 @@
          in public/fonts. Archivo below is only the fallback if this host is
          unreachable - it is not a replacement. --}}
     @include('partials.font-neutral')
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {{-- Archivo is only the fallback face, so it loads without blocking render. --}}
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
@@ -203,6 +201,8 @@
 
                     <figure class="hv-solution-map">
                         <img src="{{ asset('images/pakistan-apparel-network.webp') }}"
+                             srcset="{{ asset('images/pakistan-apparel-network-700.webp') }} 700w, {{ asset('images/pakistan-apparel-network.webp') }} 1308w"
+                             sizes="(max-width: 900px) 92vw, 650px"
                              alt="Map of the Purl Studios apparel manufacturing network across Pakistan, with partner factories connected to a single product"
                              width="1308" height="876" loading="lazy" decoding="async">
                     </figure>
@@ -250,6 +250,8 @@
 
                 <figure class="hv-sustain-photo" data-rise>
                     <img src="{{ asset('images/hand-embroidery-knitwear-production.webp') }}"
+                             srcset="{{ asset('images/hand-embroidery-knitwear-production-700.webp') }} 700w, {{ asset('images/hand-embroidery-knitwear-production.webp') }} 1000w"
+                             sizes="(max-width: 900px) 92vw, 650px"
                          alt="Hand embroidery and knitwear produced within the Purl Studios network"
                          width="1000" height="1368" loading="lazy" decoding="async">
                 </figure>
