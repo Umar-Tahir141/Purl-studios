@@ -1,4 +1,4 @@
-@vite(['resources/css/navbar.css'])
+@include('partials.inline-css', ['entries' => ['resources/css/navbar.css']])
 <!-- ============ NAVBAR ============ -->
 <nav id="psNavbar">
     <a href="{{ url('/') }}" class="nav-logo">

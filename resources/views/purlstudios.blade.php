@@ -26,7 +26,7 @@
     <link rel="preload" as="image" href="{{ asset('images/vid-poster.webp') }}" fetchpriority="high">
     {{-- purlstudios.css keeps the shared palette, container, buttons and type
          helpers that about/terms also rely on; home-v2.css is homepage-only. --}}
-    @vite(['resources/css/purlstudios.css', 'resources/css/home-v2.css'])
+    @include('partials.inline-css', ['entries' => ['resources/css/purlstudios.css', 'resources/css/home-v2.css']])
     @include('partials.seo', [
         'metaTitle' => "Low MOQ Clothing Manufacturer in Pakistan | Purl Studios",
         'metaDescription' => "Low MOQ clothing manufacturer in Pakistan. Custom apparel from 50 pieces per style, with sampling, production, QC and delivery.",
