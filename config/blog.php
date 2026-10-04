@@ -31,6 +31,7 @@ return [
             'image_width'      => 1733,
             'image_height'     => 907,
             'image_alt'        => 'Hand browsing a rail of lilac, purple and white clothes on wooden hangers.',
+            'faq_heading' => 'FAQ (for featured snippets)',
             'faqs' => [
                 ['q' => 'What is a non-fast fashion brand?',
                  'a' => 'A brand that prioritizes quality, durability, smaller collections, and responsible practices over rapid, high-volume trend production.'],
@@ -79,6 +80,7 @@ return [
             'image_width'      => 1360,
             'image_height'     => 768,
             'image_alt'        => 'Fashion tech pack with flat sketch, measurements, and fabric swatches next to a finished knit garment.',
+            'faq_heading' => 'Tech Pack FAQ: Answers From Purl Studios',
             'faqs' => [
                 ['q' => 'What is a tech pack in fashion?',
                  'a' => "A tech pack is the technical document that tells a manufacturer exactly how to make your garment. It brings together flat sketches, measurements, materials, construction details, and labeling in one place, so the factory builds what you designed instead of guessing. At Purl Studios, it's the first thing we look at when we start a new style."],

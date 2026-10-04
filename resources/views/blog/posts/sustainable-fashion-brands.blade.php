@@ -17,7 +17,7 @@
         <li><a href="#ecological-fashion-brands">Ecological fashion brands</a></li>
         <li><a href="#industry-impact">The impact of non-fast fashion brands on the industry</a></li>
         <li><a href="#conclusion">Conclusion</a></li>
-        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#faq">FAQ (for featured snippets)</a></li>
     </ol>
 </div>
 
@@ -59,10 +59,10 @@
 </ul>
 
 <h3>Examples of Notable Ethical Brands</h3>
-<p><strong>1. People Tree</strong><br>A pioneer of fair trade fashion, People Tree works with artisan and farmer groups and has long centered fair trade and organic materials in its collections. <strong>Best for:</strong> everyday dresses, knitwear, and organic cotton basics.</p>
-<p><strong>2. Eileen Fisher</strong><br>Known for minimalist, easy-to-layer pieces, Eileen Fisher has built a reputation around timeless design and a take-back program that gives used garments a second life. <strong>Best for:</strong> a capsule wardrobe in neutral tones.</p>
-<p><strong>3. Kotn</strong><br>This brand focuses on Egyptian cotton and works directly with farming communities, with an emphasis on traceability from field to finished piece. <strong>Best for:</strong> soft tees, sweatshirts, and loungewear.</p>
-<p><strong>4. Patagonia</strong><br>Famous for durable outdoor gear, Patagonia backs its products with repair services and its Worn Wear resale program, and it is vocal about environmental activism. <strong>Best for:</strong> jackets, fleeces, and long-lasting outdoor clothing.</p>
+<p><strong>1. People Tree</strong><br>A pioneer of fair trade fashion, <a href="https://peopletree.de/en" target="_blank" rel="noopener">People Tree</a> works with artisan and farmer groups and has long centered fair trade and organic materials in its collections. <strong>Best for:</strong> everyday dresses, knitwear, and organic cotton basics.</p>
+<p><strong>2. Eileen Fisher</strong><br>Known for minimalist, easy-to-layer pieces, <a href="https://www.eileenfisher.com/" target="_blank" rel="noopener">Eileen Fisher</a> has built a reputation around timeless design and a take-back program that gives used garments a second life. <strong>Best for:</strong> a capsule wardrobe in neutral tones.</p>
+<p><strong>3. Kotn</strong><br>This brand focuses on <a href="https://kotn.com/" target="_blank" rel="noopener">Egyptian cotton</a> and works directly with farming communities, with an emphasis on traceability from field to finished piece. <strong>Best for:</strong> soft tees, sweatshirts, and loungewear.</p>
+<p><strong>4. Patagonia</strong><br>Famous for durable outdoor gear, <a href="https://www.patagonia.com/" target="_blank" rel="noopener">Patagonia</a> backs its products with repair services and its Worn Wear resale program, and it is vocal about environmental activism. <strong>Best for:</strong> jackets, fleeces, and long-lasting outdoor clothing.</p>
 
 <h2 id="high-quality-clothing-brands">High-Quality Clothing Brands</h2>
 
@@ -98,7 +98,7 @@
 <p>Every brand on this list relies on one thing in common: a manufacturing partner that can deliver consistent quality in smaller runs. Slow fashion doesn't work with the high-volume, low-cost production model. It needs manufacturers who value craftsmanship, clear communication, and realistic production timelines.</p>
 
 <h3>Where Purl Studios Fits In</h3>
-<p>Purl Studios is an apparel manufacturer that helps clothing brands turn their designs into finished products. Our range includes activewear, workwear, and knitwear, categories where fabric choice, fit, and construction directly affect how long a garment lasts. For new and growing brands, we support the move from idea to production, including guidance on preparing designs for manufacturing, so quality is built in from the first sample.</p>
+<p><a href="https://purlstudios.com/">Purl Studios</a> is an apparel manufacturer that helps clothing brands turn their designs into finished products. Our range includes activewear, workwear, and knitwear, categories where fabric choice, fit, and construction directly affect how long a garment lasts. For new and growing brands, we support the move from idea to production, including guidance on preparing designs for manufacturing, so quality is built in from the first sample.</p>
 <p>Why this matters for slow fashion:</p>
 <ul class="post-list">
     <li><strong>Quality-focused production:</strong> Strong construction means garments hold up to repeated wear and washing.</li>
@@ -112,9 +112,9 @@
 <p>Ecological fashion brands put the environment first. They use organic, recycled, or low-impact materials, reduce water and energy use, and rethink packaging and waste. This matters because the fashion industry is widely linked to carbon emissions, water consumption, and textile waste, so material choices make a real difference.</p>
 
 <h3>Leading Brands in Ecological Fashion</h3>
-<p><strong>5. Pact</strong><br>Pact is an American clothing brand that makes everyday basics from organic cotton, a fabric grown with fewer synthetic chemicals than conventional cotton. Its products are made in Fair Trade Certified factories, which means workers receive fair pay and safer conditions. The pieces are simple and soft, such as tees, underwear, and loungewear, designed to be worn often and last. Prices are higher than fast fashion but lower than most ethical brands, making Pact a good entry point into sustainable fashion. <strong>Best for:</strong> underwear, tees, and loungewear on a mid-range budget.</p>
-<p><strong>6. Stella McCartney</strong><br>Stella McCartney is a luxury fashion house founded in 2001 that has never used leather, fur, feathers, or exotic skins. Instead, it develops alternatives such as plant-based leathers and uses organic cotton, recycled synthetics, and responsibly sourced viscose and wool. The brand also invests in material innovation, pushing the wider luxury industry toward lower-impact options. Its tailored coats and elevated essentials are made to last, which fits the slow fashion approach. The price is high, so it suits shoppers who see a purchase as a long-term investment. <strong>Best for:</strong> high-end, cruelty-free fashion.</p>
-<p><strong>7. Veja</strong><br>Veja is a French sneaker brand founded in 2005 that built its reputation on transparent sourcing. Its sneakers use organic cotton, wild rubber tapped from the Amazon, and recycled or lower-impact materials in place of conventional ones. The brand works directly with farming and rubber-tapping communities and is open about its supply chain, which is rare in footwear. The designs are clean and minimal, so they pair easily with most outfits and stay in style for years. Prices sit above fast fashion sneakers, but durability and timeless looks improve the cost per wear. <strong>Best for:</strong> everyday sneakers.</p>
+<p><strong>5. Pact</strong><br><a href="https://wearpact.com/" target="_blank" rel="noopener">Pact</a> is an American clothing brand that makes everyday basics from organic cotton, a fabric grown with fewer synthetic chemicals than conventional cotton. Its products are made in Fair Trade Certified factories, which means workers receive fair pay and safer conditions. The pieces are simple and soft, such as tees, underwear, and loungewear, designed to be worn often and last. Prices are higher than fast fashion but lower than most ethical brands, making Pact a good entry point into sustainable fashion. <strong>Best for:</strong> underwear, tees, and loungewear on a mid-range budget.</p>
+<p><strong>6. Stella McCartney</strong><br><a href="https://www.stellamccartney.com/gb/en/" target="_blank" rel="noopener">Stella McCartney</a> is a luxury fashion house founded in 2001 that has never used leather, fur, feathers, or exotic skins. Instead, it develops alternatives such as plant-based leathers and uses organic cotton, recycled synthetics, and responsibly sourced viscose and wool. The brand also invests in material innovation, pushing the wider luxury industry toward lower-impact options. Its tailored coats and elevated essentials are made to last, which fits the slow fashion approach. The price is high, so it suits shoppers who see a purchase as a long-term investment. <strong>Best for:</strong> high-end, cruelty-free fashion.</p>
+<p><strong>7. Veja</strong><br><a href="https://www.veja-store.com/fr_fr/" target="_blank" rel="noopener">Veja</a> is a French sneaker brand founded in 2005 that built its reputation on transparent sourcing. Its sneakers use organic cotton, wild rubber tapped from the Amazon, and recycled or lower-impact materials in place of conventional ones. The brand works directly with farming and rubber-tapping communities and is open about its supply chain, which is rare in footwear. The designs are clean and minimal, so they pair easily with most outfits and stay in style for years. Prices sit above fast fashion sneakers, but durability and timeless looks improve the cost per wear. <strong>Best for:</strong> everyday sneakers.</p>
 
 <h2 id="industry-impact">The Impact of Non-Fast Fashion Brands on the Industry</h2>
 

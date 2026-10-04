@@ -106,7 +106,7 @@
 
             @if ($faqs)
                 <section class="post-faq" aria-labelledby="faq">
-                    <h2 id="faq">Tech Pack FAQ: Answers From Purl Studios</h2>
+                    <h2 id="faq">{{ $post['faq_heading'] ?? 'FAQ' }}</h2>
                     @foreach ($faqs as $faq)
                         <details class="post-faq-item" @if ($loop->first) open @endif>
                             <summary><h3>{{ $faq['q'] }}</h3></summary>
