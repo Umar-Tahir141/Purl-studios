@@ -54,7 +54,7 @@
     $seoType  = $metaType ?? 'website';   // 'article' on blog posts
 
     // Bump this when the favicon artwork changes - see the note above.
-    $faviconVersion = '2';
+    $faviconVersion = '3';
 
     // Built here rather than inline: Blade's @json directive cannot parse a
     // multi-line array literal - it truncates at the first ")".
