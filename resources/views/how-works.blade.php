@@ -35,7 +35,7 @@
             'points' => [
                 'Build your product from the ground up materials, fit, construction notes, and embellishments, all in your control.',
                 'Use ready-made tech pack modules and library assets to move faster.',
-                'Or skip the manual work entirely and let the Co-Pilot build it with you, conversation by conversation.',
+                'Our tech pack builder enables you to develop a comprehensive tech pack independently in seven guided steps, eliminating the need for a designer.',
                 'Either way, your product, your specs, your pace.',
             ],
         ],
