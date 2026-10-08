@@ -299,8 +299,8 @@
 <section class="cap-section cap-section--pad100" aria-labelledby="cap-decoration">
     <div class="cap-wrap">
         <div class="cap-head-center">
-            <p class="cap-eyebrow">Raw Materials</p>
-            <h2 class="cap-h2" id="cap-decoration">Dyeing &amp; <em>Washes</em></h2>
+            <p class="cap-eyebrow">Finish Your Product</p>
+            <h2 class="cap-h2" id="cap-decoration">Embellish<em>ment</em></h2>
             <p class="cap-lead">
                 We offer a wide range of decoration techniques to help brands create products that
                 stand out. Whether your design is vibrant, clean, or elaborate, we help select the
