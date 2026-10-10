@@ -1,0 +1,20 @@
+#!/bin/bash
+# Alerts (max once per 6h per problem) if WAL archiving is failing or the
+# last successful full backup is older than 36 hours.
+set -uo pipefail
+S=/data/state; now=$(date -u +%s)
+alert_once () {  # key subject body
+  local f=$S/alerted_$1
+  if [ ! -f $f ] || [ $((now - $(cat $f))) -gt 21600 ]; then
+    echo $now > $f; /usr/local/bin/pg-alert "$2" "$3"
+  fi
+}
+read -r failed_at archived_at <<<"$(psql -tA -F' ' -c "select coalesce(extract(epoch from last_failed_time)::bigint,0), coalesce(extract(epoch from last_archived_time)::bigint,0) from pg_stat_archiver")"
+if [ "${failed_at:-0}" -gt "${archived_at:-0}" ]; then
+  alert_once wal "Database WAL archiving to R2 is FAILING" "pg_stat_archiver: last failure $(date -ud @$failed_at), last success $(date -ud @${archived_at:-0}). Point-in-time backups are not being saved. Check: flyctl logs -a purlstudios-pg"
+fi
+last=$(cat $S/last_backup_ok 2>/dev/null || echo 0)
+if [ "$last" -gt 0 ] && [ $((now - last)) -gt 129600 ]; then
+  alert_once full "Database full backup is overdue" "Last successful full backup: $(date -ud @$last). See /data/state/backup.log on purlstudios-pg."
+fi
+echo "$(date -u '+%F %T') check: archived_at=$archived_at failed_at=$failed_at last_full=$last"

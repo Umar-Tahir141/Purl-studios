@@ -1,0 +1,33 @@
+#!/bin/bash
+# pg-import <source-url-env-var-name>
+# Copies a whole database (pg_dump -> pg_restore) into $POSTGRES_DB, owned by
+# role purlstudios, then verifies EVERY table's exact row count and every
+# sequence value against the source. Exits non-zero on any mismatch.
+# Used for the Managed Postgres -> self-hosted migration. Run as postgres.
+set -euo pipefail
+SRC="${!1:?source url env var is empty}"; DB="${POSTGRES_DB}"; S=/data/state
+echo "== dump source"
+pg_dump -Fc --no-owner --no-acl -d "$SRC" -f $S/import.pgdump
+pg_restore -l $S/import.pgdump \
+  | grep -vE 'EXTENSION - (pg_stat_monitor|pgaudit)|COMMENT - EXTENSION (pg_stat_monitor|pgaudit)|SCHEMA - public |COMMENT - SCHEMA public' \
+  > $S/import.list
+echo "== reset target schema"
+psql -v ON_ERROR_STOP=1 -d "$DB" -c "DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public AUTHORIZATION purlstudios;"
+echo "== restore"
+pg_restore --no-owner --no-acl --exit-on-error --role=purlstudios -L $S/import.list -d "$DB" $S/import.pgdump
+psql -q -d "$DB" -c "ANALYZE"
+echo "== verify row counts"
+q_tables="select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"
+bad=0; n=0
+for t in $(psql -tA -d "$SRC" -c "$q_tables"); do
+  a=$(psql -tA -d "$SRC" -c "select count(*) from public.\"$t\"")
+  b=$(psql -tA -d "$DB"  -c "select count(*) from public.\"$t\"")
+  n=$((n+1)); [ "$a" = "$b" ] || { echo "MISMATCH $t source=$a target=$b"; bad=1; }
+  printf '%-40s %8s %8s\n' "$t" "$a" "$b"
+done
+q_seq="select sequencename||'='||coalesce(last_value,0) from pg_sequences where schemaname='public' order by 1"
+diff <(psql -tA -d "$SRC" -c "$q_seq") <(psql -tA -d "$DB" -c "$q_seq") || { echo "SEQUENCE MISMATCH"; bad=1; }
+tdst=$(psql -tA -d "$DB" -c "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")
+[ "$n" = "$tdst" ] || { echo "TABLE COUNT MISMATCH source=$n target=$tdst"; bad=1; }
+rm -f $S/import.pgdump $S/import.list
+[ $bad = 0 ] && echo "== VERIFIED: $n tables, all row counts and sequences match" || { echo "== VERIFICATION FAILED"; exit 1; }

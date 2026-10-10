@@ -35,9 +35,11 @@ primary_region = "ams"
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = false
+  # Second machine is a standby: Fly stops it when idle and starts it
+  # automatically on a traffic spike or if the running machine fails.
+  auto_stop_machines = "stop"
   auto_start_machines = true
-  min_machines_running = 2
+  min_machines_running = 1
 
   [[http_service.checks]]
     # Reverb serves only /app/{appKey}, /apps/{appId}/* and /up - it has NO

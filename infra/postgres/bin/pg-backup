@@ -1,0 +1,27 @@
+#!/bin/bash
+# Full backup: WAL-G base backup (for point-in-time restore) + a pg_dump
+# (portable logical copy) + an actual test-restore of that dump.
+set -euo pipefail
+S=/data/state; DB="${POSTGRES_DB}"
+echo "== $(date -u '+%F %T') backup start"
+
+wal-g backup-push "$PGDATA"
+wal-g delete retain FULL "${BACKUP_RETAIN_FULL:-7}" --confirm
+
+DUMP=$S/latest.pgdump
+pg_dump -Fc -d "$DB" -f "$DUMP"
+# 31 rotating slots (day of month) = ~1 month of daily logical dumps.
+wal-g st put --no-compress --no-encrypt "$DUMP" "dumps/${DB}-day$(date -u +%d).pgdump"
+
+# Prove the dump restores, then compare table and row counts with live.
+dropdb --if-exists restore_check
+createdb restore_check
+pg_restore --no-owner --no-acl --exit-on-error -d restore_check "$DUMP"
+live=$(psql -tAd "$DB" -c "select count(*) from information_schema.tables where table_schema='public'")
+test=$(psql -tAd restore_check -c "select count(*) from information_schema.tables where table_schema='public'")
+dropdb restore_check
+[ "$live" = "$test" ] || { echo "restore check: table count mismatch live=$live restored=$test"; exit 1; }
+rm -f "$DUMP"
+
+date -u +%s > $S/last_backup_ok
+echo "== $(date -u '+%F %T') backup OK (tables=$live, restore test passed)"

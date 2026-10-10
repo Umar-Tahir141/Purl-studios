@@ -1,0 +1,21 @@
+#!/bin/bash
+# Tiny scheduler (runs as postgres). Every minute:
+#  - once per UTC day at/after BACKUP_TIME_UTC: full backup (pg-backup)
+#  - every 30 min: health check of WAL archiving and backup age (pg-check)
+set -uo pipefail
+S=/data/state
+until pg_isready -q; do sleep 5; done
+while true; do
+  today=$(date -u +%F); hm=$(date -u +%H%M); min=$(date -u +%M)
+  if [ "$hm" -ge "${BACKUP_TIME_UTC:-0230}" ] && [ "$(cat $S/last_backup_day 2>/dev/null)" != "$today" ]; then
+    echo "$today" > $S/last_backup_day
+    /usr/local/bin/pg-backup >> $S/backup.log 2>&1 \
+      || /usr/local/bin/pg-alert "Nightly database backup FAILED" "$(tail -n 60 $S/backup.log)"
+  fi
+  if [ "$min" = "00" ] || [ "$min" = "30" ]; then
+    /usr/local/bin/pg-check >> $S/check.log 2>&1 || true
+  fi
+  # keep logs small
+  for f in $S/backup.log $S/check.log; do [ -f $f ] && [ $(stat -c%s $f) -gt 2000000 ] && tail -n 2000 $f > $f.tmp && mv $f.tmp $f; done
+  sleep 60
+done

@@ -1,0 +1,59 @@
+# Self-hosted Postgres for PurlStudios (replaces Fly Managed Postgres).
+# Private only: no [http_service] / [[services]], so no public IP is ever
+# allocated. Apps reach it at purlstudios-pg.internal:5432 over Fly's
+# encrypted private network.
+#
+# Deploy:  flyctl deploy --config infra/postgres/fly.toml --remote-only
+# Runbook: infra/postgres/README.md
+app = "purlstudios-pg"
+primary_region = "ams"
+kill_signal = "SIGINT"     # Postgres "fast shutdown": rolls back open txns, flushes, exits cleanly
+kill_timeout = 60
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PGDATA = "/data/pgdata"
+  POSTGRES_USER = "postgres"
+  POSTGRES_DB = "purlstudios_production"
+  PGHOST = "/var/run/postgresql"
+  PGUSER = "postgres"
+  # WAL-G: continuous WAL archiving + daily base backups to Cloudflare R2.
+  # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_ENDPOINT are Fly secrets.
+  # Same private bucket as uploads (the app's R2 key is scoped to it), separate prefix.
+  WALG_S3_PREFIX = "s3://purlstudios-production/_db-backups/wal-g"
+  AWS_REGION = "auto"
+  AWS_S3_FORCE_PATH_STYLE = "true"
+  WALG_COMPRESSION_METHOD = "zstd"
+  # Nightly backup runs once a day at/after this UTC time (catches up after restarts).
+  # Empty volume => restore from R2 instead of creating an empty database.
+  RESTORE_FROM_R2 = "1"
+  BACKUP_TIME_UTC = "0230"
+  BACKUP_RETAIN_FULL = "7"
+  ALERT_EMAIL = "info@purlstudios.com"
+  ALERT_FROM = "Purl Studios DB <no-reply@purlstudios.com>"
+
+[mounts]
+  source = "pg_data"
+  destination = "/data"
+  initial_size = "3gb"
+  snapshot_retention = 14          # daily Fly volume snapshots kept 14 days
+  auto_extend_size_threshold = 80
+  auto_extend_size_increment = "1gb"
+  auto_extend_size_limit = "20gb"
+
+[[restart]]
+  policy = "always"
+
+[checks]
+  [checks.postgres]
+    type = "tcp"
+    port = 5432
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "30s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

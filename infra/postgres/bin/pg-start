@@ -1,0 +1,44 @@
+#!/bin/bash
+# Container entrypoint: starts the backup scheduler, then Postgres in the foreground.
+set -euo pipefail
+mkdir -p "$PGDATA" /data/state
+chown postgres:postgres /data/state
+chmod 700 /data/state
+
+EXTRA=()
+# Disaster recovery: a brand-new EMPTY volume is never initialised as an empty
+# database. With RESTORE_FROM_R2=1 (set in fly.toml) it is rebuilt from the
+# latest R2 base backup + WAL (point-in-time, newest data), then promoted.
+if [ ! -s "$PGDATA/PG_VERSION" ] && [ "${RESTORE_FROM_R2:-0}" = "1" ]; then
+  echo "pg-start: empty data dir - restoring from R2 ($WALG_S3_PREFIX)"
+  chown postgres:postgres "$PGDATA"; chmod 700 "$PGDATA"
+  gosu postgres wal-g backup-fetch "$PGDATA" LATEST
+  gosu postgres touch "$PGDATA/recovery.signal"
+  EXTRA=(-c 'restore_command=/usr/local/bin/wal-g wal-fetch %f %p' -c recovery_target_action=promote)
+  /usr/local/bin/pg-alert "Database was RESTORED from R2 backup" "purlstudios-pg started on an empty volume and restored the latest backup + WAL. Verify the app and data." &
+fi
+
+# Scheduler runs as postgres; restarted automatically if it ever exits.
+# (RUN_SCHEDULER=0 / ARCHIVE_MODE=off are only for throwaway restore drills.)
+if [ "${RUN_SCHEDULER:-1}" = "1" ]; then
+  ( while true; do gosu postgres /usr/local/bin/pg-scheduler || true; sleep 15; done ) &
+fi
+
+exec docker-entrypoint.sh postgres \
+  -c listen_addresses='*' \
+  -c max_connections=100 \
+  -c shared_buffers=256MB \
+  -c effective_cache_size=640MB \
+  -c work_mem=4MB \
+  -c maintenance_work_mem=64MB \
+  -c max_wal_size=512MB \
+  -c min_wal_size=80MB \
+  -c checkpoint_completion_target=0.9 \
+  -c wal_level=replica \
+  -c archive_mode=${ARCHIVE_MODE:-on} \
+  -c 'archive_command=/usr/local/bin/wal-g wal-push %p' \
+  -c archive_timeout=60 \
+  -c password_encryption=scram-sha-256 \
+  -c log_min_duration_statement=1000 \
+  -c 'log_line_prefix=%m [%p] %u@%d ' \
+  "${EXTRA[@]}"

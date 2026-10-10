@@ -1,0 +1,17 @@
+#!/bin/bash
+# Disaster-recovery drill: rebuild the DB purely from R2 (base backup + WAL) into a scratch dir,
+# run it on port 5433, compare with live, then delete it. Never touches the live cluster.
+set -euo pipefail
+D=/data/state/drill; rm -rf $D
+psql -qtAc "select pg_switch_wal()" >/dev/null; sleep 5      # push the newest WAL to R2 first
+echo "== fetch latest base backup from R2"
+wal-g backup-fetch $D LATEST
+touch $D/recovery.signal; chmod 700 $D
+echo "== replay WAL from R2"
+pg_ctl -D $D -o "-p 5433 -c listen_addresses='' -c unix_socket_directories=/tmp -c shared_buffers=32MB -c archive_mode=off -c restore_command='wal-g wal-fetch %f %p' -c recovery_target_action=promote" -l /tmp/drill.log -w -t 180 start
+for i in $(seq 1 60); do [ "$(psql -h /tmp -p 5433 -tAc 'select pg_is_in_recovery()')" = f ] && break; sleep 2; done
+q="select string_agg(t||'='||c, ' ' order by t) from (select 'users' t, count(*) c from users union all select 'messages', count(*) from messages union all select 'products', count(*) from products union all select 'quotations', count(*) from quotations union all select 'login_attempts', count(*) from login_attempts) x"
+live=$(psql -tAd purlstudios_production -c "$q"); restored=$(psql -h /tmp -p 5433 -tAd purlstudios_production -c "$q")
+echo "live:     $live"; echo "restored: $restored"
+pg_ctl -D $D -m fast stop >/dev/null; rm -rf $D
+[ "$live" = "$restored" ] && echo "== DRILL PASSED: restored copy matches live" || { echo "== DRILL MISMATCH"; tail -20 /tmp/drill.log; exit 1; }
