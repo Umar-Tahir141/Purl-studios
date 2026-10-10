@@ -391,16 +391,19 @@
 
 .psf-footer {
     background: #FBFBFB;
-    padding: clamp(24px, 5.56vw, 80px) clamp(16px, 5.56vw, 80px);
+    /* top gap kept; side and bottom gaps removed so the card runs edge to edge */
+    padding: clamp(24px, 5.56vw, 80px) 0 0;
 }
 
 .psf-card {
-    max-width: 1290px;                       /* Figma card width */
-    margin-inline: auto;
-    /* 71.67 / 57.33 / 35.83 / 57.33 */
-    padding: clamp(32px, 4.98vw, 71.67px) clamp(20px, 3.98vw, 57.33px)
+    width: 100%;                             /* full width; was max-width 1290px, centred */
+    /* 71.67 / 57.33 / 35.83 / 57.33 - vertical padding unchanged, so the
+       card height is the same. Side padding grows on wide screens so the
+       content keeps its original 1290px column. */
+    padding: clamp(32px, 4.98vw, 71.67px)
+             max(clamp(20px, 3.98vw, 57.33px), calc((100% - 1290px) / 2 + 57.33px))
              clamp(24px, 2.49vw, 35.83px);
-    border-radius: clamp(18px, 2.49vw, 35.83px);
+    border-radius: clamp(18px, 2.49vw, 35.83px) clamp(18px, 2.49vw, 35.83px) 0 0;
     background: #6D20EC;
     display: flex;
     flex-direction: column;
