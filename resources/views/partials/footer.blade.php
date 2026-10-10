@@ -76,6 +76,7 @@
                     <li><a href="https://wa.me/923206424525" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on WhatsApp"><img loading="lazy" decoding="async" src="{{ asset('images/Whatsapp.png') }}" width="24" height="24" alt="Chat with Purl Studios on WhatsApp"></a></li>
                     <li><a href="https://www.tiktok.com/@purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on TikTok"><img loading="lazy" decoding="async" src="{{ asset('images/Tiktok.png') }}" width="47" height="47" alt="Purl Studios TikTok"></a></li>
                     <li><a href="https://www.linkedin.com/company/purl-studios/" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on LinkedIn"><img loading="lazy" decoding="async" src="{{ asset('images/Linkedin.png') }}" width="47" height="47" alt="Purl Studios LinkedIn company page"></a></li>
+                    <li><a href="https://x.com/purlstudios" target="_blank" rel="noopener noreferrer" aria-label="Purl Studios on X"><img loading="lazy" decoding="async" src="{{ asset('images/X-icon.svg') }}" width="24" height="24" alt="Purl Studios on X"></a></li>
                 </ul>
 
                 <p class="psf-copy">&copy; {{ date('Y') }} Purl Studios. All rights reserved.</p>
