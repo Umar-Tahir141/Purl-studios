@@ -71,7 +71,7 @@
     <li><strong>Transparent pricing and payment terms:</strong> itemized costs with clearly stated deposits and balances</li>
     <li><strong>Export experience:</strong> proven reliability in delivering to US warehouses and fulfillment centers</li>
 </ul>
-<p>Purl Studios offers a dependable path from concept to finished collection. Our team in Pakistan brings proven textile expertise and a genuine commitment to craftsmanship, and we are proud to support the skilled people behind every garment we produce. We manufacture apparel for brands in the United States and worldwide, with structured sampling, flexible order sizes, quality control at each stage of production, and clear communication from first quote to final shipment.</p>
+<p>Purl Studios offers a dependable path from concept to finished collection. Our team in Pakistan brings proven textile expertise and a genuine commitment to craftsmanship, and we are proud to support the skilled people behind every garment we produce. We manufacture <a href="https://www.exportbureau.com/link_images.html?code=195186">apparel</a> for brands in the United States and worldwide, with structured sampling, flexible order sizes, quality control at each stage of production, and clear communication from first quote to final shipment.</p>
 <p>To begin, share your tech pack, sketches, or a reference sample, and we will provide a transparent quote with confirmed timelines and terms. If you are planning your next collection, we welcome the opportunity to discuss how we can support your production goals.</p>
 <p><a href="{{ route('login') }}" data-turbo="false">Access Your Brand’s Workspace at Purl Studios</a></p>
 
