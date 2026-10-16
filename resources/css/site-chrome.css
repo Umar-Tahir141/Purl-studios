@@ -403,7 +403,7 @@
     padding: clamp(32px, 4.98vw, 71.67px)
              max(clamp(20px, 3.98vw, 57.33px), calc((100% - 1290px) / 2 + 57.33px))
              clamp(24px, 2.49vw, 35.83px);
-    border-radius: clamp(18px, 2.49vw, 35.83px) clamp(18px, 2.49vw, 35.83px) 0 0;
+    /* border-radius: clamp(18px, 2.49vw, 35.83px) clamp(18px, 2.49vw, 35.83px) 0 0; */
     background: #6D20EC;
     display: flex;
     flex-direction: column;
