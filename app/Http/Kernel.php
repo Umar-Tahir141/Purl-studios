@@ -71,5 +71,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role'           => \App\Http\Middleware\EnsureUserHasRole::class,
     'account.active' => \App\Http\Middleware\CheckAccountActive::class,
+    // Billing PIN middleware
+    'billing.pin' => \App\Http\Middleware\CheckBillingPinUnlock::class,
     ];
 }

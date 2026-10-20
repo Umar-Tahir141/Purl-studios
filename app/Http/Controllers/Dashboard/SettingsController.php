@@ -18,7 +18,10 @@ class SettingsController extends Controller
         $user    = auth()->user();
         $profile = $this->profileFor($user);
 
-        return view('userdash-partials.setting', compact('user', 'profile'));
+        // Drives the "Set Billing PIN" vs "Change Billing PIN" button label.
+        $hasBillingPin = $profile->hasBillingPin();
+
+        return view('userdash-partials.setting', compact('user', 'profile', 'hasBillingPin'));
     }
 
     /**

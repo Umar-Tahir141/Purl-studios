@@ -124,6 +124,25 @@
                 </div>
                 <button type="button" class="btn-pill" onclick="openChangePasswordModal()">Change</button>
             </div>
+
+            <div class="settings-row">
+                <div class="settings-row-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div class="settings-row-text">
+                    <div class="settings-row-title">Billing PIN</div>
+                    <div class="settings-row-sub" id="billingPinSub">
+                        @if($hasBillingPin)
+                            Required every time the Billing tab is opened. Only someone with the PIN can view billing and invoices.
+                        @else
+                            Add a 6-digit PIN so only you can open the Billing tab.
+                        @endif
+                    </div>
+                </div>
+                <button type="button" class="btn-pill" id="billingPinBtn" onclick="openBillingPinModal()">
+                    {{ $hasBillingPin ? 'Change Billing PIN' : 'Set Billing PIN' }}
+                </button>
+            </div>
         </div>
 
         {{-- SUPPORT CTA --}}
@@ -185,6 +204,60 @@
                 <div class="settings-modal-foot">
                     <button type="button" class="btn-pill" onclick="closeChangePasswordModal()">Cancel</button>
                     <button type="submit" class="btn-pill btn-pill-solid" id="cpSubmitBtn">Update password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- BILLING PIN MODAL --}}
+    <div class="settings-modal-overlay" id="billingPinOverlay" onclick="if(event.target===this) closeBillingPinModal()">
+        <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="billingPinTitle">
+            <div class="settings-modal-head">
+                <div class="settings-card-title" id="billingPinTitle" style="margin:0;">
+                    {{ $hasBillingPin ? 'Change Billing PIN' : 'Set Billing PIN' }}
+                </div>
+                <button type="button" class="settings-modal-close" onclick="closeBillingPinModal()" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            {{-- Stage 1: send the code --}}
+            <div id="bpStageSend">
+                <p style="margin:0 0 4px;font-size:13.5px;color:#6b6780;line-height:1.6;">
+                    We'll email a 6-digit verification code to <strong>{{ $user->email }}</strong> to confirm it's really you before changing who can see billing.
+                </p>
+
+                <div class="settings-modal-msg" id="bpSendMessage"></div>
+
+                <div class="settings-modal-foot">
+                    <button type="button" class="btn-pill" onclick="closeBillingPinModal()">Cancel</button>
+                    <button type="button" class="btn-pill btn-pill-solid" id="bpSendBtn" onclick="sendBillingPinOtp()">Send code</button>
+                </div>
+            </div>
+
+            {{-- Stage 2: enter code + new PIN --}}
+            <form id="bpStageVerify" style="display:none;" onsubmit="submitBillingPinForm(event)">
+                <div class="settings-field">
+                    <label for="bpOtp">Verification code</label>
+                    <input type="text" id="bpOtp" name="otp" inputmode="numeric" maxlength="6" autocomplete="off" required>
+                </div>
+                <div class="settings-field" style="margin-top:14px;">
+                    <label for="bpPin">New 6-digit PIN</label>
+                    <input type="password" id="bpPin" name="pin" inputmode="numeric" maxlength="6" autocomplete="off" required>
+                </div>
+                <div class="settings-field" style="margin-top:14px;">
+                    <label for="bpPinConfirm">Confirm PIN</label>
+                    <input type="password" id="bpPinConfirm" name="pin_confirmation" inputmode="numeric" maxlength="6" autocomplete="off" required>
+                </div>
+
+                <div class="settings-modal-msg" id="bpMessage"></div>
+
+                <div class="settings-modal-foot" style="justify-content:space-between;align-items:center;">
+                    <button type="button" class="btn-pill" style="border:none;padding-left:0;" onclick="sendBillingPinOtp(true)">Resend code</button>
+                    <div style="display:flex;gap:10px;">
+                        <button type="button" class="btn-pill" onclick="closeBillingPinModal()">Cancel</button>
+                        <button type="submit" class="btn-pill btn-pill-solid" id="bpSubmitBtn">Save PIN</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -344,7 +417,7 @@
     .settings-inline-msg.ok   { color: #067647; }
     .settings-inline-msg.err  { color: #d92d20; }
 
-    /* Change-password modal */
+    /* Change-password / billing-pin modal */
     .settings-modal-overlay {
         display: none;
         position: fixed;
@@ -582,6 +655,152 @@
             // Laravel validation errors come back as { errors: { field: [msg] } }
             const first = body.errors ? Object.values(body.errors)[0] : null;
             setMsg(Array.isArray(first) ? first[0] : (body.message || 'Could not update your password.'), 'err');
+        })
+        .catch(() => setMsg('Something went wrong. Please try again.', 'err'))
+        .finally(() => {
+            btn.disabled = false;
+            btn.textContent = originalLabel;
+        });
+    }
+
+    /* ── Billing PIN modal ── */
+
+    function openBillingPinModal() {
+        const overlay = document.getElementById('billingPinOverlay');
+        if (!overlay) return;
+
+        // Always start at stage 1 (send code) when the modal is opened.
+        document.getElementById('bpStageSend').style.display = '';
+        document.getElementById('bpStageVerify').style.display = 'none';
+        document.getElementById('bpStageVerify').reset();
+
+        const sendMsg = document.getElementById('bpSendMessage');
+        sendMsg.textContent = '';
+        sendMsg.className = 'settings-modal-msg';
+
+        const msg = document.getElementById('bpMessage');
+        msg.textContent = '';
+        msg.className = 'settings-modal-msg';
+
+        overlay.classList.add('open');
+        document.body.classList.add('settings-modal-lock');
+    }
+
+    function closeBillingPinModal() {
+        const overlay = document.getElementById('billingPinOverlay');
+        if (!overlay) return;
+        overlay.classList.remove('open');
+        document.body.classList.remove('settings-modal-lock');
+    }
+
+    function sendBillingPinOtp(isResend) {
+        const sendBtn   = document.getElementById('bpSendBtn');
+        const sendMsg   = document.getElementById('bpSendMessage');
+        const verifyMsg = document.getElementById('bpMessage');
+
+        const setSendMsg = (text, cls) => {
+            sendMsg.textContent = text;
+            sendMsg.className = 'settings-modal-msg show ' + cls;
+        };
+        const setVerifyMsg = (text, cls) => {
+            verifyMsg.textContent = text;
+            verifyMsg.className = 'settings-modal-msg show ' + cls;
+        };
+
+        if (sendBtn) {
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending…';
+        }
+
+        fetch("{{ route('dashboard.settings.billing-pin.send-otp') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+        })
+        .then(res => res.json().then(body => ({ ok: res.ok, body })))
+        .then(({ ok, body }) => {
+            if (ok && body.ok) {
+                document.getElementById('bpStageSend').style.display = 'none';
+                document.getElementById('bpStageVerify').style.display = '';
+                if (isResend) {
+                    setVerifyMsg('A new code has been sent to your email.', 'ok');
+                }
+                setTimeout(() => document.getElementById('bpOtp')?.focus(), 30);
+                return;
+            }
+            setSendMsg((body && body.message) || 'Could not send the code. Please try again.', 'err');
+        })
+        .catch(() => setSendMsg('Something went wrong. Please try again.', 'err'))
+        .finally(() => {
+            if (sendBtn) {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send code';
+            }
+        });
+    }
+
+    function submitBillingPinForm(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('bpSubmitBtn');
+        const msg = document.getElementById('bpMessage');
+        const setMsg = (text, cls) => {
+            msg.textContent = text;
+            msg.className = 'settings-modal-msg show ' + cls;
+        };
+
+        const otp     = document.getElementById('bpOtp').value.trim();
+        const pin     = document.getElementById('bpPin').value.trim();
+        const confirm = document.getElementById('bpPinConfirm').value.trim();
+
+        if (!/^\d{6}$/.test(otp)) {
+            setMsg('Enter the 6-digit code from your email.', 'err');
+            return;
+        }
+        if (!/^\d{6}$/.test(pin)) {
+            setMsg('The PIN must be exactly 6 digits.', 'err');
+            return;
+        }
+        if (pin !== confirm) {
+            setMsg('The PIN and its confirmation do not match.', 'err');
+            return;
+        }
+
+        btn.disabled = true;
+        const originalLabel = btn.textContent;
+        btn.textContent = 'Saving…';
+
+        fetch("{{ route('dashboard.settings.billing-pin.update') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify({
+                otp,
+                pin,
+                pin_confirmation: confirm,
+            }),
+        })
+        .then(res => res.json().then(body => ({ ok: res.ok, body })))
+        .then(({ ok, body }) => {
+            if (ok && body.ok) {
+                setMsg(body.message || 'Your Billing PIN has been saved.', 'ok');
+
+                const billBtn = document.getElementById('billingPinBtn');
+                if (billBtn) billBtn.textContent = 'Change Billing PIN';
+                const sub = document.getElementById('billingPinSub');
+                if (sub) sub.textContent = 'Required every time the Billing tab is opened. Only someone with the PIN can view billing and invoices.';
+
+                setTimeout(closeBillingPinModal, 1200);
+                return;
+            }
+            const first = body.errors ? Object.values(body.errors)[0] : null;
+            setMsg(Array.isArray(first) ? first[0] : (body.message || 'Could not save the PIN.'), 'err');
         })
         .catch(() => setMsg('Something went wrong. Please try again.', 'err'))
         .finally(() => {

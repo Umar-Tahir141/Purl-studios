@@ -21,11 +21,20 @@ class UserProfile extends Model
     'phone',
     'address',
     'password_changed_at',
+    'billing_pin_hash',
+    'billing_pin_set_at',
 ];
+
+    // Never let this leak out through ->toArray() / ->toJson() if the
+    // profile model is ever serialized to the frontend.
+    protected $hidden = [
+        'billing_pin_hash',
+    ];
 
     protected $casts = [
         'used_before'         => 'boolean',
         'password_changed_at' => 'datetime',
+        'billing_pin_set_at'  => 'datetime',
     ];
 
     /**
@@ -50,6 +59,14 @@ class UserProfile extends Model
         }
 
         return Uploads::url($value);
+    }
+
+    /**
+     * Whether a Billing PIN has been set for this account.
+     */
+    public function hasBillingPin(): bool
+    {
+        return !empty($this->billing_pin_hash);
     }
 
     // -------------------------------------------------------------------------

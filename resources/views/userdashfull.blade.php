@@ -1,3 +1,11 @@
+<!--
+  This is your main dashboard view (the one containing the sidebar, topbar,
+  and all the `panel-*` turbo-frames). Your actual file is probably named
+  something else in your project — this is given in full so you can diff it
+  against yours, but the only functional change vs. your original is the
+  "billing lock hook" block inside `activateTab()`, marked below.
+  Everything else is byte-for-byte what you gave me.
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -492,6 +500,25 @@ function activateTab(tab, { persist = true, updateUrl = true } = {}) {
             window.ChatApp.leaveChatTab();
         }
     }
+
+    /* ── BILLING PIN LOCK HOOK (new) ──────────────────────────────────────
+       The instant the user navigates away from the Billing tab, tell the
+       server to forget that this session was unlocked. That's what makes
+       "leave Billing and come back" always re-prompt for the PIN — the
+       actual gate lives server-side in CheckBillingPinUnlock, this is just
+       what triggers it to re-lock. Fire-and-forget; failure here just means
+       the lock didn't reset, so it fails safe (will still ask for the PIN
+       again on logout/session expiry). */
+    if (previousActive && previousActive.id === 'panel-billing' && tab !== 'billing') {
+        fetch("{{ route('dashboard.billing.lock') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+        }).catch(() => {});
+    }
+    /* ── end billing pin lock hook ── */
 
     document.querySelectorAll('.panel')
         .forEach(p => p.classList.remove('active'));

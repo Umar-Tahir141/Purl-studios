@@ -29,6 +29,7 @@ use App\Http\Controllers\Dashboard\SettingsController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminBillingController;
 use App\Http\Controllers\Dashboard\TechPackController;
+use App\Http\Controllers\Dashboard\BillingPinController; // BILLING PIN: new controller
 
 
 /*
@@ -411,7 +412,9 @@ Route::get('/products/{product}/production-quote-view', [FacultyDashboardControl
 
 
     Route::middleware(['auth', 'role:user', 'account.active'])->group(function () {
-    Route::get('/dashboard/billing', [BillingController::class, 'index'])->name('dashboard.billing');
+    Route::get('/dashboard/billing', [BillingController::class, 'index'])
+        ->middleware('billing.pin') // BILLING PIN: gates this route behind the PIN
+        ->name('dashboard.billing');
 Route::get('/dashboard/sampling', [SamplingController::class, 'index'])->name('dashboard.sampling');
 Route::get('/dashboard/production', [ProductionController::class, 'index'])->name('dashboard.production');
 Route::get('/dashboard/chat', [ChatPanelController::class, 'index'])->name('dashboard.chat');
@@ -419,6 +422,21 @@ Route::get('/dashboard/settings', [SettingsController::class, 'index'])->name('d
 Route::post('/dashboard/settings/update', [SettingsController::class, 'update'])->name('dashboard.settings.update');
 Route::post('/dashboard/settings/avatar', [SettingsController::class, 'uploadAvatar'])->name('dashboard.settings.avatar');
 Route::post('/dashboard/settings/password', [SettingsController::class, 'updatePassword'])->name('dashboard.settings.password');
+
+// BILLING PIN: new routes — unlock/lock the Billing tab, and set/change the PIN from Settings
+Route::post('/dashboard/billing/unlock', [BillingPinController::class, 'unlock'])
+    ->middleware('throttle:10,1')
+    ->name('dashboard.billing.unlock');
+Route::post('/dashboard/billing/lock', [BillingPinController::class, 'lock'])
+    ->name('dashboard.billing.lock');
+Route::post('/dashboard/settings/billing-pin/send-otp', [BillingPinController::class, 'sendOtp'])
+    ->middleware('throttle:5,1')
+    ->name('dashboard.settings.billing-pin.send-otp');
+Route::post('/dashboard/settings/billing-pin', [BillingPinController::class, 'update'])
+    ->middleware('throttle:10,1')
+    ->name('dashboard.settings.billing-pin.update');
+// END BILLING PIN routes
+
 // user side
 Route::get('/dashboard/products/{product}/tracking', [\App\Http\Controllers\Dashboard\TrackingController::class, 'show'])
     ->name('dashboard.products.tracking');
