@@ -211,7 +211,7 @@ return [
         ],
         [
             'slug'             => 'activewear-sets-how-to-pick',
-            'title'            => 'How to Pick the Right One',
+            'title'            => 'How to Pick the Right Activewear set',
             'meta_title'       => 'Activewear Sets: How to Pick the Right One',
             'meta_description' => 'Activewear sets should do more than match. Find ones that move with you, handle sweat and stretch, and look great beyond the gym.',
             'excerpt'          => 'How to choose an activewear set by workout, fit, compression and fabric, plus care tips and how to get custom sets made.',
