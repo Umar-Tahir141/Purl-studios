@@ -44,6 +44,8 @@
                 ['img' => 'images/knitwear/striped-crewneck-sweatshirt-tan.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Striped Crewneck Sweatshirt Tan', 'tag' => 'Sweat Shirts', 'desc' => 'Tonal stripes, relaxed fit', 'alt' => 'Tan striped crewneck sweatshirt with a relaxed fit'],
                 ['img' => 'images/knitwear/striped-crewneck-sweatshirt-yellow.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Striped Crewneck Sweatshirt Yellow', 'tag' => 'Sweat Shirts', 'desc' => 'Bold stripe, dropped shoulder', 'alt' => 'Yellow striped crewneck sweatshirt with dropped shoulder seams'],
                 ['img' => 'images/knitwear/striped-crewneck-sweatshirt-navy-blue.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Striped Crewneck Sweatshirt Navy Blue', 'tag' => 'Sweat Shirts', 'desc' => 'Contrast stripe knit, crew neckline', 'alt' => 'Navy blue and yellow striped crewneck sweatshirt'],
+                ['img' => 'images/knitwear/plain-crewneck-sweatshirt-cream.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Plain Crewneck Sweatshirt Cream', 'tag' => 'Sweat Shirts', 'desc' => 'Plain, Crew Neck', 'alt' => 'Yellow striped crewneck sweatshirt with dropped shoulder seams'],
+                ['img' => 'images/knitwear/plain-crewneck-sweatshirt-yellow.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Plain Crewneck Sweatshirt Yellow', 'tag' => 'Sweat Shirts', 'desc' => 'Plain, Light Contrast', 'alt' => 'Navy blue and yellow striped crewneck sweatshirt'],
             ],
         ],
         [
