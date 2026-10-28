@@ -39,6 +39,11 @@
                 ['img' => 'images/knitwear/Black%20Tailored%20Sweatpants%20on%20Grey.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Tailored Sweatpants', 'tag' => 'Sweatpants', 'desc' => 'Clean tapered fit', 'alt' => 'Black tailored sweatpants on a grey background, custom sweatpants manufacturer'],
                 ['img' => 'images/knitwear/Blush%20Pink%20Jogger%20Sweatpants.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Jogger Sweatpants', 'tag' => 'Joggers', 'desc' => 'Elastic waist, ribbed cuffs', 'alt' => 'Blush pink jogger sweatpants with ribbed cuffs'],
                 ['img' => 'images/knitwear/High-Waisted%20Wide-Leg%20Trousers.webp', 'w' => 1096, 'h' => 1435, 'title' => 'High-Waisted Trousers', 'tag' => 'Trousers', 'desc' => 'High rise, wide leg', 'alt' => 'High-waisted wide-leg knit trousers'],
+                ['img' => 'images/knitwear/High-Waisted%20Wide-Leg%20Trousers.webp', 'w' => 1096, 'h' => 1435, 'title' => 'High-Waisted Trousers', 'tag' => 'Trousers', 'desc' => 'High rise, wide leg', 'alt' => 'High-waisted wide-leg knit trousers'],
+                ['img' => 'images/knitwear/striped-crewneck-sweatshirt-blue.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Striped Crewneck Sweatshirt Blue', 'tag' => 'Sweat Shirts', 'desc' => 'Striped crewneck, ribbed cuffs and hem', 'alt' => 'Navy blue striped crewneck sweatshirt with ribbed cuffs and hem'],
+                ['img' => 'images/knitwear/striped-crewneck-sweatshirt-tan.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Striped Crewneck Sweatshirt Tan', 'tag' => 'Sweat Shirts', 'desc' => 'Tonal stripes, relaxed fit', 'alt' => 'Tan striped crewneck sweatshirt with a relaxed fit'],
+                ['img' => 'images/knitwear/striped-crewneck-sweatshirt-yellow.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Striped Crewneck Sweatshirt Yellow', 'tag' => 'Sweat Shirts', 'desc' => 'Bold stripe, dropped shoulder', 'alt' => 'Yellow striped crewneck sweatshirt with dropped shoulder seams'],
+                ['img' => 'images/knitwear/striped-crewneck-sweatshirt-navy-blue.webp', 'w' => 1096, 'h' => 1435, 'title' => 'Striped Crewneck Sweatshirt Navy Blue', 'tag' => 'Sweat Shirts', 'desc' => 'Contrast stripe knit, crew neckline', 'alt' => 'Navy blue and yellow striped crewneck sweatshirt'],
             ],
         ],
         [
