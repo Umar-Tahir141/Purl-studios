@@ -16,6 +16,34 @@ return [
     'per_page' => 9,
 
     'posts' => [
+
+        [
+            'slug'             => 'halloween-party-ideas-easy-spooky',
+            'title'            => '8 Easy Halloween Party Ideas to Throw a Spooky Bash',
+            'meta_title'       => '8 Easy Halloween Party Ideas to Throw a Spooky Bash',
+            'meta_description' => 'Discover easy Halloween party ideas for food, decor, games, and costumes. Budget-friendly tips for kids, teens, and adults, from purlstudios.',
+            'excerpt'          => 'Budget-friendly Halloween party ideas for decor, food, games, and music, plus tips by audience, last-minute fixes, and custom party apparel.',
+            'category'         => 'Lifestyle',
+            'keywords'         => ['halloween party ideas', 'easy halloween party ideas', 'halloween party food ideas', 'halloween party games', 'halloween decorations', 'halloween costumes'],
+            'published'        => '2026-10-28',
+            'updated'          => '2026-10-28',
+            'read_minutes'     => 9,
+            'image'            => 'images/halloween_bash_decore_ideas.webp',
+            'image_width'      => 1672,
+            'image_height'     => 941,
+            'image_alt'        => 'A black lace masquerade mask, a small pumpkin, a purple potion bottle, and a mini black cauldron arranged on a dark wood table.',
+            'faq_heading' => 'Frequently Asked Questions',
+            'faqs' => [
+                ['q' => 'What are some easy Halloween party ideas on a budget?',
+                 'a' => 'Use lighting and a clear theme instead of expensive props. Make decor from paper and jars, serve a few simple themed snacks, and run free games like a costume contest or mystery box.'],
+                ['q' => 'How do I make a Halloween party fun for both kids and adults?',
+                 'a' => 'Create separate zones or timeframes. Offer crafts and treats for kids, then shift to a spookier atmosphere, music, and drinks as the evening goes on.'],
+                ['q' => 'What food should I serve at a Halloween party?',
+                 'a' => 'A mix of finger foods (mummy hot dogs, dips, meatballs), a few sweet treats (cupcakes, caramel apples, cookies), and a signature drink works well. Keep items easy to eat while standing.'],
+                ['q' => 'How far in advance should I plan a Halloween party?',
+                 'a' => 'Two to four weeks is ideal for invitations, decor, and a menu. But a good party can come together in a weekend with strong lighting, a few snacks, and one or two games.'],
+            ],
+        ],
         [
             'slug'             => 'wholesale-clothing-essentials-sweatshirts-polos-hats',
             'title'            => '5 Wholesale Apparel Essentials',
