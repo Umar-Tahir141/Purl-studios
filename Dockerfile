@@ -30,9 +30,18 @@ RUN npm run build
 ############################################
 # Stage 2 — Composer dependencies
 ############################################
-FROM composer:2 AS vendor
+# Pinned to PHP 8.2 (matching the production stage below) instead of the
+# floating `composer:2` base image. composer:2's bundled PHP version drifts
+# over time (it recently moved to 8.6), which breaks platform-requirement
+# resolution for dependencies capped at PHP 8.4/8.5 (e.g. sabberworm/php-css-parser,
+# nette/utils via barryvdh/laravel-dompdf). Pinning both stages to the same
+# PHP version keeps composer install resolving against what actually ships.
+FROM php:8.2-cli-alpine AS vendor
 ENV COMPOSER_ALLOW_SUPERUSER=1
 WORKDIR /app
+# Grab only the composer binary from the official composer image; do not use
+# that image as the base, since its PHP version is what was floating above.
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 COPY . .
