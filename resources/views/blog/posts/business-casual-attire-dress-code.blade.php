@@ -78,11 +78,11 @@
     <li><strong>Tie:</strong> usually optional.</li>
 </ul>
 
-<figure class="post-figure">
+{{-- <figure class="post-figure">
     <img src="{{ asset('images/Five-Men_s-Business-Casual-Outfit-Lineup.webp') }}"
          alt="Five men's business casual outfit lineups laid flat: a navy blazer, white shirt and grey trousers with black loafers; a camel blazer, chambray shirt and navy chinos with brown loafers; a charcoal sweater and olive chinos with brown loafers; a navy quarter-zip sweater and beige chinos with tan suede loafers; a white button-down and olive chinos with white sneakers."
          width="1600" height="717" loading="lazy" decoding="async">
-</figure>
+</figure> --}}
 
 <h3>Women</h3>
 <ul class="post-list">
