@@ -41,7 +41,7 @@
 <p>Share yarns and colors across styles where you can. That lets you reach yarn minimums more easily and keeps the collection looking cohesive. Our guide to <a href="{{ url('/blog/how-to-start-a-clothing-brand') }}">how to start a clothing brand</a> covers budgeting and range planning in more detail.</p>
 
 <h2 id="step-2">Step 2: Choose Silhouettes and Design Details</h2>
-<p>Silhouette is the overall shape: fitted, regular, relaxed, boxy, cropped or oversized. Details are the neckline, sleeve type, hem, cuffs and trims. According to Britannica, a sweater is an outer garment, usually knitted or crocheted, worn on the upper body and either pulled over the head or buttoned at the front or back. Your collection plan decides which of those forms you offer.</p>
+<p>Silhouette is the overall shape: fitted, regular, relaxed, boxy, cropped or oversized. Details are the neckline, sleeve type, hem, cuffs and trims. According to <a href="https://www.britannica.com/topic/sweater">Britannica</a>, a sweater is an outer garment, usually knitted or crocheted, worn on the upper body and either pulled over the head or buttoned at the front or back. Your collection plan decides which of those forms you offer.</p>
 <p>Keep these production points in mind while you design:</p>
 <ul class="post-list">
     <li><strong>Necklines</strong> such as turtlenecks must stretch over the head and recover, so test the opening.</li>
@@ -52,7 +52,7 @@
 <p>If you also plan matching bottoms, see our guide to <a href="{{ url('/blog/types-of-pants-for-women') }}">women's pants</a> for pairing ideas.</p>
 
 <h2 id="step-3">Step 3: Select Yarns and Knit Structures</h2>
-<p>Yarn controls feel, warmth, care and price. Woolmark's fiber guide describes merino, cashmere and alpaca as warm options and cotton as a more breathable one. Yarn selection and its relationship to the knitting machine are central to knitwear quality, as Woolmark's Introduction to Knitwear manual points out in its coverage of knitted apparel.</p>
+<p>Yarn controls feel, warmth, care and price. <a href="https://www.woolmark.com/fibre/">Woolmark's fiber guide</a> describes merino, cashmere and alpaca as warm options and cotton as a more breathable one. Yarn selection and its relationship to the knitting machine are central to knitwear quality, as <a href="https://www.woolmark.com/globalassets/_06-new-woolmark/_industry/certification/_old-certification/product-specifications/ak-1_knitted_apparel_products_2016-1_3nov14_f.pdf">Woolmark's Introduction to Knitwear manual</a> points out in its coverage of knitted apparel.</p>
 <div class="post-table-wrap" role="region" aria-label="Yarn options by goal" tabindex="0">
     <table class="post-table">
         <thead>
@@ -94,7 +94,7 @@
     <li><strong>Fit sample:</strong> checks measurements and wearability on a fit model.</li>
     <li><strong>Pre-production sample:</strong> confirms the approved version before bulk.</li>
 </ul>
-<p>For sizing, many brands use ASTM D5585 as a starting point. It provides standard tables of body measurements for adult women's misses figure types in sizes 00 to 20. Adjust the numbers for your own customer and fit, and measure garments flat and relaxed. When you grade sizes, increase body width, armholes and sleeves proportionally rather than just enlarging the smallest size.</p>
+<p>For sizing, many brands use <a href="https://www.astm.org/d5585-21.html">ASTM D5585</a> as a starting point. It provides standard tables of body measurements for adult women's misses figure types in sizes 00 to 20. Adjust the numbers for your own customer and fit, and measure garments flat and relaxed. When you grade sizes, increase body width, armholes and sleeves proportionally rather than just enlarging the smallest size.</p>
 
 <h2 id="step-6">Step 6: Test Quality Before Bulk</h2>
 <p>Knitwear can shrink, pill, twist or lose shape, so test before you order in volume. Ask for:</p>
@@ -110,8 +110,8 @@
 <h2 id="step-7">Step 7: Labels and Compliance</h2>
 <p>Labels are part of the product. Rules differ by market, so confirm the requirements for each country you sell in. Two US examples illustrate the typical content:</p>
 <ul class="post-list">
-    <li><strong>Fiber content, origin and responsible company.</strong> The FTC's Textile Fiber Rule requires that certain textiles sold in the United States carry labels showing the generic fiber names and percentages by weight, the manufacturer or marketer name and the country of origin.</li>
-    <li><strong>Care instructions.</strong> Under the Care Labeling Rule, manufacturers and importers must provide regular care instructions, and they must have a reasonable basis for them.</li>
+    <li><strong>Fiber content, origin and responsible company.</strong> The <a href="https://www.ftc.gov/legal-library/browse/rules/textile-fiber-rule">FTC's Textile Fiber</a> Rule requires that certain textiles sold in the United States carry labels showing the generic fiber names and percentages by weight, the manufacturer or marketer name and the country of origin.</li>
+    <li><strong>Care instructions.</strong> Under the <a href="https://www.ftc.gov/legal-library/browse/rules/care-labeling-textile-wearing-apparel-certain-piece-goods">Care Labeling Rule</a>, manufacturers and importers must provide regular care instructions, and they must have a reasonable basis for them.</li>
 </ul>
 <p>That is why testing matters: a care label should reflect how the garment actually behaves. Woolmark's care guidance advises washing wool knitwear in lukewarm water with a mild detergent, avoiding harsh agitation and drying it flat. Use your own test results to write your label, and check current rules or a specialist before printing. This guide is not legal advice.</p>
 

@@ -37,7 +37,7 @@
 <ul class="post-list">
     <li><strong>Less cutting waste is possible.</strong> Some knitting methods shape the garment panels directly on the machine instead of cutting them from a roll of fabric, so there are fewer offcuts.</li>
     <li><strong>Long life is possible.</strong> A well-made sweater can last many seasons, and wearing a garment longer is one of the most effective ways to reduce its impact per wear.</li>
-    <li><strong>Natural fiber options are wide.</strong> Cotton, wool, cashmere and alpaca all have certified supply chains. According to Woolmark, wool is a natural, renewable and biodegradable fiber.</li>
+    <li><strong>Natural fiber options are wide.</strong> Cotton, wool, cashmere and alpaca all have certified supply chains. According to <a href="https://www.woolmark.com/about/the-woolmark/">Woolmark</a>, wool is a natural, renewable and biodegradable fiber.</li>
 </ul>
 <p>Knitwear also has weak points. Pilling and shrinkage can shorten a sweater's life, synthetic knits can shed fibers in the wash, and blended yarns are harder to recycle than single-fiber ones. A good plan addresses these weaknesses directly rather than ignoring them.</p>
 
@@ -50,7 +50,7 @@
         </thead>
         <tbody>
             <tr><th scope="row">Organic cotton</th><td>Grown without synthetic pesticides under organic rules</td><td>GOTS, Organic Content Standard</td><td>Certification must cover the whole chain, not just the farm</td></tr>
-            <tr><th scope="row">Better Cotton</th><td>Improves farming practices, not organic</td><td>Better Cotton</td><td>Not the same as organic; check what the claim means</td></tr>
+            <tr><th scope="row">Better Cotton</th><td>Improves farming practices, not organic</td><td><a href="https://bettercotton.org/what-we-do/">Better Cotton</a></td><td>Not the same as organic; check what the claim means</td></tr>
             <tr><th scope="row">Recycled cotton</th><td>Reuses cotton waste, reducing virgin fiber</td><td>Global Recycled Standard, Recycled Claim Standard</td><td>Often blended with other fibers for strength</td></tr>
             <tr><th scope="row">Responsible wool and merino</th><td>Natural, renewable fiber with animal welfare and land criteria</td><td>Responsible Wool Standard</td><td>Welfare and land practices vary by farm; ask for proof</td></tr>
             <tr><th scope="row">Cashmere</th><td>Premium natural fiber</td><td>Check for responsible sourcing programs</td><td>High price and complex supply chains</td></tr>
@@ -61,10 +61,10 @@
 </div>
 
 <h3>Cotton</h3>
-<p>Cotton is among the most common knitwear fibers. The Global Organic Textile Standard (GOTS) is a certification for textiles made with organic fibers that combines environmental and social requirements with independent certification across the processing chain. Textile Exchange's Organic Content Standard verifies the organic content of a product. Better Cotton takes a different route and focuses on improving farming practices, so do not describe it as organic.</p>
+<p>Cotton is among the most common knitwear fibers. The <a href="https://global-standards.org/our-standards/gots">Global Organic Textile Standard (GOTS)</a> is a certification for textiles made with organic fibers that combines environmental and social requirements with independent certification across the processing chain. Textile Exchange's <a href="https://textileexchange.org/organic-content-standard/">Organic Content Standard</a> verifies the organic content of a product. Better Cotton takes a different route and focuses on improving farming practices, so do not describe it as organic.</p>
 
 <h3>Wool, Merino and Cashmere</h3>
-<p>Wool and cashmere give knitwear warmth, softness and long life. The Responsible Wool Standard is a Textile Exchange certification that addresses animal welfare and fiber integrity from farm to product. If you use wool, ask your supplier for the certificate and the transaction records that connect it to your order.</p>
+<p>Wool and cashmere give knitwear warmth, softness and long life. The <a href="https://textileexchange.org/responsible-wool-standard/">Responsible Wool Standard</a> is a Textile Exchange certification that addresses animal welfare and fiber integrity from farm to product. If you use wool, ask your supplier for the certificate and the transaction records that connect it to your order.</p>
 
 <figure class="post-figure">
     <img src="{{ asset('images/sustainable-fibers-for-knitwear.webp') }}"
@@ -82,25 +82,25 @@
 <p>Standards cover different things, and mixing them up is a common source of weak claims. Think in four layers.</p>
 
 <h3>Fiber Standards</h3>
-<p>These check the raw material: GOTS and the Organic Content Standard for organic fiber, the Responsible Wool Standard for wool, and the Global Recycled Standard for recycled content. They tell customers where the raw material came from.</p>
+<p>These check the raw material: GOTS and the Organic Content Standard for organic fiber, the Responsible Wool Standard for wool, and the <a href="https://textileexchange.org/recycled-claim-global-recycled-standard/">Global Recycled Standard</a> for recycled content. They tell customers where the raw material came from.</p>
 
 <h3>Chemical and Product Safety Standards</h3>
 <ul class="post-list">
-    <li><strong>OEKO-TEX STANDARD 100</strong> is a label for textiles tested for harmful substances, from yarn to finished product.</li>
-    <li><strong>bluesign APPROVED</strong> looks at chemical inputs, materials, manufacturing processes and product safety.</li>
-    <li>The <strong>ZDHC Foundation</strong> provides a Manufacturing Restricted Substances List and a roadmap aimed at eliminating hazardous chemicals from textile supply chains.</li>
+    <li><strong><a href="https://www.oeko-tex.com/en/our-standards/oeko-tex-standard-100">OEKO-TEX STANDARD 100</a></strong> is a label for textiles tested for harmful substances, from yarn to finished product.</li>
+    <li><strong><a href="https://www.bluesign.com/en/what-is-bluesign-approved">bluesign APPROVED</a></strong> looks at chemical inputs, materials, manufacturing processes and product safety.</li>
+    <li>The <strong><a href="https://www.zdhc.org/">ZDHC Foundation</a></strong> provides a Manufacturing Restricted Substances List and a roadmap aimed at eliminating hazardous chemicals from textile supply chains.</li>
 </ul>
 
 <h3>Factory and Supply Chain Tools</h3>
-<p>The Higg Index tools from Cascale help measure environmental and social performance across the apparel value chain. Brands and factories use them to benchmark and improve.</p>
+<p>The <a href="https://cascale.org/tools-programs/higg-index-tools/">Higg Index tools from Cascale</a> help measure environmental and social performance across the apparel value chain. Brands and factories use them to benchmark and improve.</p>
 
 <h3>Strategy and Circularity Frameworks</h3>
-<p>The Ellen MacArthur Foundation's fashion work promotes circular design, reuse and circular business models for fashion. The UN Fashion Industry Charter for Climate Action sets a sector goal of net-zero emissions by 2050.</p>
+<p>The <a href="https://www.ellenmacarthurfoundation.org/topics/fashion/overview">Ellen MacArthur Foundation's</a> fashion work promotes circular design, reuse and circular business models for fashion. The <a href="https://unfccc.int/climate-action/sectoral-engagement-for-climate-action/fashion-charter">UN Fashion Industry Charter</a> for Climate Action sets a sector goal of net-zero emissions by 2050.</p>
 
 <h3>Two Things to Know Before You Rely on a Certificate</h3>
 <ol class="post-steps">
     <li><strong>A certified fiber does not make a certified garment.</strong> GOTS, for example, requires every company involved in producing a labeled product to be certified by an approved body. Buying GOTS yarn and sending it to an uncertified factory does not give you a GOTS garment.</li>
-    <li><strong>Standards are changing.</strong> Textile Exchange is merging its current standards into the Materials Matter Standard. Its published timeline has the new standard taking effect on December 31, 2026, and becoming mandatory on December 31, 2027. Existing certifications remain usable until then, but check the latest scheme rules before you print claims on labels.</li>
+    <li><strong>Standards are changing.</strong> Textile Exchange is merging its current standards into the <a href="https://textileexchange.org/materials-matter-standard/">Materials Matter Standard</a>. Its published timeline has the new standard taking effect on December 31, 2026, and becoming mandatory on December 31, 2027. Existing certifications remain usable until then, but check the latest scheme rules before you print claims on labels.</li>
 </ol>
 
 <h2 id="low-waste">Low-Waste Knitting Methods</h2>
@@ -134,7 +134,7 @@
     <li><strong>Test for durability.</strong> Ask for pilling, shrinkage and abrasion tests on your yarn and structure.</li>
     <li><strong>Choose stable structures.</strong> Dense knits and good-quality yarn tend to hold shape better than loose, low-twist ones.</li>
     <li><strong>Keep fiber blends simple.</strong> Single-fiber or two-fiber garments are easier to recycle than complex blends.</li>
-    <li><strong>Write clear care instructions.</strong> Woolmark's care guidance advises washing wool knitwear in lukewarm water with a mild detergent, avoiding harsh agitation and drying flat.</li>
+    <li><strong>Write clear care instructions.</strong> <a href="https://www.woolmark.com/care">Woolmark's care guidance</a> advises washing wool knitwear in lukewarm water with a mild detergent, avoiding harsh agitation and drying flat.</li>
     <li><strong>Think about repair and end of life.</strong> Include spare buttons or yarn, and consider take-back or resale programs as your brand grows.</li>
 </ul>
 

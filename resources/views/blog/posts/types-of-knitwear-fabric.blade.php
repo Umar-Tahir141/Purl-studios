@@ -24,8 +24,8 @@
 <p>A knitted fabric is built from rows of connected loops. That structure is why knits stretch and recover more easily than woven cloth, and why they feel soft against the skin.</p>
 <p>There are two main ways to knit:</p>
 <ul class="post-list">
-    <li><strong>Weft knitting</strong> uses one continuous yarn that forms loops across the width of the fabric. It is the most common method for T-shirts, sweaters and sweatshirts. Britannica's overview of weft knitting covers the basics.</li>
-    <li><strong>Warp knitting</strong> uses many yarns running lengthwise, with each needle forming its own loop. The result is a more stable, less stretchy fabric. Textile School explains warp knitting in more technical detail.</li>
+    <li><strong>Weft knitting</strong> uses one continuous yarn that forms loops across the width of the fabric. It is the most common method for T-shirts, sweaters and sweatshirts. <a href="https://www.britannica.com/topic/textile/Weft-knitting">Britannica's overview of weft knitting</a> covers the basics.</li>
+    <li><strong>Warp knitting</strong> uses many yarns running lengthwise, with each needle forming its own loop. The result is a more stable, less stretchy fabric. <a href="https://www.textileschool.com/169/warp-knitting/">Textile School explains warp knitting</a> in more technical detail.</li>
 </ul>
 <p>When you brief a factory, three separate details define a knit:</p>
 <ol class="post-steps">
@@ -41,7 +41,7 @@
 <h3>Understanding GSM and Gauge</h3>
 <p>Two numbers appear in almost every factory brief for knitwear:</p>
 <ul class="post-list">
-    <li><strong>GSM</strong> measures fabric weight in grams per square meter. Higher GSM usually means a heavier, warmer, more opaque fabric and a higher material cost. Textile Notes' GSM chart lists typical weights for common fabrics.</li>
+    <li><strong>GSM</strong> measures fabric weight in grams per square meter. Higher GSM usually means a heavier, warmer, more opaque fabric and a higher material cost. <a href="https://textilenotes.com/fabric/fabric-gsm-chart">Textile Notes' GSM chart</a> lists typical weights for common fabrics.</li>
     <li><strong>Gauge</strong> measures how many needles sit in one inch of the knitting machine. A higher gauge means finer yarn and a smoother, lighter fabric. A lower gauge means thicker yarn and a bulkier fabric.</li>
 </ul>
 <p>Jersey, rib, terry and fleece are usually specified by GSM. Sweaters are usually specified by gauge and fiber.</p>
@@ -57,7 +57,7 @@
 <h3>1. Single Jersey</h3>
 <p>Single jersey is the simplest weft knit, made on one set of needles. It has a smooth face and a slightly textured back, and it stretches mostly across the width. Its edges tend to curl when cut, which matters for sewing and finishing.</p>
 <ul class="post-list">
-    <li><strong>Typical weight:</strong> roughly 120 to 200 GSM, according to Dexitex's single jersey guide.</li>
+    <li><strong>Typical weight:</strong> roughly 120 to 200 GSM, according to <a href="https://dexitex.com/fabrics/single-jersey">Dexitex's single jersey guide.</a></li>
     <li><strong>Best for:</strong> T-shirts, base layers and lightweight tops.</li>
 </ul>
 <p><strong>Manufacturing notes:</strong> Single jersey curls at cut edges and can twist after washing, so factories often pair it with good-quality yarn and a stabilizing finish. Ask for a wash test that reports shrinkage and twist before bulk production. Lighter weights can look see-through in white and pale colors, so check opacity against a light source.</p>
@@ -72,7 +72,7 @@
 <h3>3. Interlock Knit</h3>
 <p>Interlock is a double-layer weft knit where two sets of loops lock together. Both faces look smooth and the fabric is thicker, softer and more stable than single jersey. It does not curl at the edges as much.</p>
 <ul class="post-list">
-    <li><strong>Typical weight:</strong> roughly 180 to 260 GSM, as noted by Dexitex.</li>
+    <li><strong>Typical weight:</strong> roughly 180 to 260 GSM, as noted by <a href="https://dexitex.com/fabrics/rib-knit">Dexitex.</a></li>
     <li><strong>Best for:</strong> polos, structured tees, baby clothing and premium basics.</li>
 </ul>
 <p><strong>Manufacturing notes:</strong> Interlock usually costs more than single jersey because it uses more yarn and a more involved machine setup. In return you get stable dimensions, a smooth surface for printing and embroidery, and edges that lie flatter, which makes cutting and sewing easier.</p>
@@ -80,7 +80,7 @@
 <h3>4. Piqué Knit</h3>
 <p>Piqué combines knit and tuck stitches to create a raised, honeycomb-like surface. It breathes well and holds its shape, which is why it is the classic polo shirt fabric. For more on shirt fabrics, see our guide to <a href="{{ url('/blog/types-of-textile-fabric-polo-hoodies-and-textile-waste') }}">textile fabrics for polos and hoodies</a>.</p>
 <ul class="post-list">
-    <li><strong>Typical weight:</strong> roughly 150 to 250 GSM, per Topade Textile.</li>
+    <li><strong>Typical weight:</strong> roughly 150 to 250 GSM, per <a hrfer="https://topadetextile.com/fabric-knowledge/what-is-pique-knit-fabric/">Topade Textile.</a></li>
     <li><strong>Best for:</strong> polo shirts, sportswear and warm-weather tops.</li>
 </ul>
 <p><strong>Manufacturing notes:</strong> Several piqué variants exist, from fine to coarse textures, so ask for a physical reference rather than a name alone. The uneven surface can affect how prints and embroidery sit, so confirm placement and artwork on a sample before bulk.</p>
@@ -88,7 +88,7 @@
 <h3>5. French Terry</h3>
 <p>French terry has a smooth face and soft, unbrushed loops on the back. The loops absorb moisture and give the fabric a cozy, breathable feel without the bulk of fleece. It is a staple of modern loungewear.</p>
 <ul class="post-list">
-    <li><strong>Typical weight:</strong> roughly 240 to 500 GSM depending on the build, per Textile Notes.</li>
+    <li><strong>Typical weight:</strong> roughly 240 to 500 GSM depending on the build, per <a href="https://textilenotes.com/fabric/french-terry-fabric">Textile Notes.</a></li>
     <li><strong>Best for:</strong> sweatshirts, lightweight hoodies and joggers. See our <a href="{{ url('/blog/best-hoodies-styles-guide') }}">hoodie styles guide</a> for how these fabrics are used in finished garments.</li>
 </ul>
 <p><strong>Manufacturing notes:</strong> French terry can be pure cotton, cotton-polyester or include a little elastane. A cotton-polyester blend generally resists shrinkage better, while pure cotton feels softer and more natural. Some mills lightly brush the loop side, which gives a feel between terry and fleece, so state clearly which one you want.</p>
@@ -96,7 +96,7 @@
 <h3>6. Fleece</h3>
 <p>Fleece starts as a loop-back knit whose surface is then brushed to raise a soft, insulating pile.</p>
 <ul class="post-list">
-    <li><strong>Typical weight:</strong> roughly 200 to 400 GSM, per Textile Notes.</li>
+    <li><strong>Typical weight:</strong> roughly 200 to 400 GSM, per <a href="https://textilenotes.com/fabric/fleece-fabric">Textile Notes</a>.</li>
     <li><strong>Best for:</strong> hoodies, zip jackets and cold-weather casual wear.</li>
 </ul>
 <p><strong>Manufacturing notes:</strong> Fleece is prone to pilling, where small balls of fiber form with rubbing. Quality depends on the yarn, the pile density and any anti-pill finish. Fleece is also bulkier to ship and sew than terry, which affects freight and cutting cost. Specify weight, pile finish and any anti-pill requirement in the tech pack.</p>
@@ -104,7 +104,7 @@
 <h3>7. Waffle (Thermal) Knit</h3>
 <p>Waffle knit forms a grid of raised ridges and recessed squares. The texture traps air for warmth while keeping the fabric light, and it looks distinctive even in plain colors.</p>
 <ul class="post-list">
-    <li><strong>Typical weight:</strong> roughly 180 to 280 GSM, according to HD Creation Group.</li>
+    <li><strong>Typical weight:</strong> roughly 180 to 280 GSM, according to <a href="https://www.hdcreationgroup.com/blog/waffle-knit-fabric-structure-gsm-properties">HD Creation Group</a>.</li>
     <li><strong>Best for:</strong> thermal tops, loungewear and light layering pieces.</li>
 </ul>
 <p><strong>Manufacturing notes:</strong> Deep textures can shrink or distort unevenly if the fabric is not well finished, so request wash testing. The texture can also make large flat prints look broken up, so many brands use embroidery, small labels or simple placements instead.</p>
@@ -112,7 +112,7 @@
 <h3>8. Ponte (Double Knit)</h3>
 <p>Ponte is a compact double knit with a firm, smooth hand and good recovery. It looks closer to a woven fabric and resists sagging and wrinkling, which makes it popular for tailored knit pieces.</p>
 <ul class="post-list">
-    <li><strong>Typical weight:</strong> roughly 250 to 350 GSM, per TexSupplyHub.</li>
+    <li><strong>Typical weight:</strong> roughly 250 to 350 GSM, per <a href="https://www.texsupplyhub.com/textile-guide/ponte-roma-fabric">TexSupplyHub</a>.</li>
     <li><strong>Best for:</strong> trousers, dresses, skirts, blazers and uniforms.</li>
 </ul>
 <p><strong>Manufacturing notes:</strong> Ponte tends to hold its shape better than jersey, which suits tailored knit pieces. Blends with polyester and elastane are common to balance structure, stretch and price. Because a smooth, dense fabric shows seams and hems clearly, check pressing and finishing on trousers and blazers.</p>
@@ -203,8 +203,8 @@
 <h2 id="fibers">Fibers Used in Knitwear</h2>
 <p>The structure sets the look and stretch. The fiber sets the feel, care and price.</p>
 <ul class="post-list">
-    <li><strong>Cotton</strong> is soft, breathable and common in jersey, interlock, terry and fleece. Lightweight cotton jerseys typically fall around 120 to 200 GSM, per Textile Notes' GSM chart.</li>
-    <li><strong>Merino wool</strong> is fine, warm and temperature-regulating. Merino garments are often grouped into light, medium and heavy weights; Smartwool's merino weight guide shows how.</li>
+    <li><strong>Cotton</strong> is soft, breathable and common in jersey, interlock, terry and fleece. Lightweight cotton jerseys typically fall around 120 to 200 GSM, per <a href="https://textilenotes.com/fabric/fabric-gsm-chart">Textile Notes' GSM chart.</a></li>
+    <li><strong>Merino wool</strong> is fine, warm and temperature-regulating. Merino garments are often grouped into light, medium and heavy weights; <a href="https://www.smartwool.com/en-us/blogs/smartwool-blog/exploring-weights-of-merino-wool-fabrics-for-various-seasons">Smartwool's merino weight guide</a> shows how.</li>
     <li><strong>Cashmere</strong> is soft and premium, usually used in fine-gauge sweaters.</li>
     <li><strong>Acrylic</strong> is a synthetic wool alternative that is lighter on cost and easy to care for.</li>
     <li><strong>Viscose</strong> is a regenerated cellulose fiber with a smooth drape.</li>
@@ -242,7 +242,7 @@
 </ol>
 
 <h2 id="sampling">From Swatch to Bulk: Sampling and Quality Checks</h2>
-<p>Yarn selection and the relationship between yarn and knitting machine are central to knitwear quality, as Woolmark's Introduction to Knitwear manual explains. Before you approve bulk production, work through these steps:</p>
+<p>Yarn selection and the relationship between yarn and knitting machine are central to knitwear quality, as <a href="https://www.woolmark.com/globalassets/_06-new-woolmark/_industry/certification/_old-certification/_licensee-portal/learn-about-wool/training-manuals/intro-to-knitwear.pdf">Woolmark's Introduction to Knitwear manual</a> explains. Before you approve bulk production, work through these steps:</p>
 <ol class="post-steps">
     <li><strong>Request swatches</strong> in your target structure, fiber and weight, and compare them side by side.</li>
     <li><strong>Check the weight</strong> against your GSM target.</li>
